@@ -1,0 +1,88 @@
+# CLAUDE.md
+
+## What this is
+
+A Kotlin Multiplatform app (Android + iOS, Compose Multiplatform UI) built as a small platform of
+internal addons: leaving-home checklist, meal tracking, accounting, bowel tracker. Solo project.
+The app is fully offline: user data never leaves the device. See `docs/constitution.md`.
+
+> Status: the Gradle project does not exist yet. Week 1 creates it from the JetBrains KMP wizard.
+> Commands and the module map below are the target layout; update this file when they change.
+
+## Commands
+
+- `./gradlew check` – unit tests (JVM/Android), detekt, ktlint, Android Lint, Kover, dependency rules
+- `./gradlew :<module>:jvmTest` (or `:testDebugUnitTest`) – one module's tests; prefer this while iterating
+- `./gradlew :composeApp:assembleDebug` – Android debug build
+- `./scripts/check-offline.sh` – fails if the app gains network access (also runs in CI)
+- iOS: there is no local Mac. iOS is built and tested only by `.github/workflows/ios.yml` on GitHub's
+  macOS runners. Don't try to run Xcode or iOS simulator tasks locally.
+
+## Module map and dependency rules
+
+```
+composeApp/          app shell: Koin start, Navigation 3 back stack, addon registry wiring
+iosApp/              thin Swift wrapper (MainViewController only)
+core/addon-api       the Addon contract (interfaces only)
+core/registry        static list of addons, wired in composeApp
+core/<service>       storage, media, notifications, security, logging, ui, testing
+addons/<name>        one module per addon
+build-logic/         Gradle convention plugins
+gradle/libs.versions.toml  the only place versions live
+```
+
+- An addon depends only on `core/addon-api` and the `core/*` services it needs. **Never on another addon.**
+- `core/*` never depends on `addons/*`.
+- Business logic lives in `commonMain`. Platform code sits behind interfaces injected by Koin;
+  `expect`/`actual` only for tiny primitives.
+
+## The addon contract (summary; source of truth is `core/addon-api`)
+
+Every addon provides:
+1. A stable `id`, display name (string resource) and icon.
+2. Required capabilities (camera, notifications, …) with permission rationale text.
+3. One Koin module.
+4. Navigation 3 entries: its own `@Serializable` route keys and entry providers.
+5. Its own Room database (own `@Database` class and file, built with `core/storage`'s factory), with migrations.
+6. `export()` to an encrypted file the user moves themselves, and `deleteAllData()`.
+7. Tests in `commonTest` for its domain logic and both export/delete paths.
+
+## Hard rules
+
+- **Offline only.** No `INTERNET` permission, no networking library (Ktor, OkHttp, Retrofit, Firebase,
+  any analytics/crash/ads SDK), no backend, no sync, no OS cloud backup. No location features in v1: the leaving-home checklist
+  is opened by hand or by a timed local reminder. Crashes go to an on-device log only.
+- **No new dependency without an ADR** (`/adr`). Check the library supports Android *and* iOS targets.
+  Versions only in `gradle/libs.versions.toml`.
+- **No personal data in logs**, test fixtures or Claude sessions. Use generated fakes.
+- **All UI text via Compose Multiplatform string resources.** English only for now; no hard-coded strings.
+- Minimum OS: Android 10 (minSdk 29), iOS 17.
+- Data at rest: app-private storage, OS encryption (iOS complete file protection), optional app lock.
+- Don't edit `.github/workflows/**`, the Gradle wrapper or `docs/constitution.md`; hooks block it. Ask Cata.
+
+## Stack (decided; each has an ADR in `docs/adr/`)
+
+Kotlin 2.5 · Compose Multiplatform · Room KMP (bundled SQLite driver) · Koin · Navigation 3 ·
+kotlinx.serialization · coroutines/Flow · DataStore KMP (settings) · Kermit (logging, local log only) ·
+Coil 3 (local images only, no network module) · own thin camera wrappers over CameraX / AVFoundation in
+`core/media` · kotlin.test + Turbine + kotlinx-coroutines-test, hand-written fakes (no mocking library) ·
+detekt + ktlint · Kover. Anything not on this list needs an ADR first.
+
+## Workflow
+
+1. `/spec <idea>` → `docs/specs/NNN-name/spec.md` (EARS acceptance criteria, data classification, open questions).
+2. Cata answers the open questions. Don't plan around unanswered ones.
+3. `/plan-tasks NNN` → `plan.md` + `tasks.md`, reviewed by the `architect` subagent; irreversible choices → `/adr`.
+4. Per task: plan mode first, implement, `test-writer` for tests from the acceptance criteria,
+   `privacy-reviewer` on the diff, `/code-review` locally, then a PR. One task per PR.
+5. If behaviour changed, update the spec in the same PR.
+
+Model use (Claude Pro): Sonnet by default, `/model opusplan` for specs and architecture, Haiku for mechanical edits.
+Subagents only when asked for or listed in the workflow above. `/clear` between tasks.
+
+## Pointers
+
+- Skills: `.claude/skills/` (`spec`, `plan-tasks`, `adr`, `new-addon`, `kmp-conventions`, `testing-kmp`)
+- Path-scoped rules: `.claude/rules/`
+- Specs: `docs/specs/` · ADRs: `docs/adr/` · Principles: `docs/constitution.md`
+- Setup notes and prerequisites: `docs/claude-code-setup.md`

@@ -1,0 +1,17 @@
+name: Feature
+description: A feature backed by a spec in docs/specs
+labels: [feature]
+body:
+  - type: input
+    id: spec
+    attributes:
+      label: Spec
+      description: Path to the spec (write it with /spec first)
+      placeholder: docs/specs/NNN-name/spec.md
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: One or two sentences. Don't copy the spec here; link to it.

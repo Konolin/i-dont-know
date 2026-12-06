@@ -1,0 +1,22 @@
+name: Bug
+description: Something that doesn't work as the spec says
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Never paste real personal, health or financial data here: this repository is public."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and OS version
+      placeholder: Android 15 / iOS 18
