@@ -49,7 +49,8 @@ Personal tweaks go in `.claude/settings.local.json` (git-ignored).
    variables → Actions. Install the [Claude GitHub App](https://github.com/apps/claude) on this repo.
 2. **Ruleset on `main`** (Settings → Rules → Rulesets): require a PR, require status checks `offline`,
    `check`, `ios`, `dependency-review`; block force pushes; require linear history.
-3. **Security** (Settings → Code security): enable Dependabot alerts, secret scanning and push protection.
+3. **Security** (Settings → Code security): enable the **Dependency graph** (the `dependency-review` check
+   fails until it is on), Dependabot alerts, secret scanning and push protection.
 4. **Projects**: create a board for the Feature and Task issues.
 
 ## Using Claude on GitHub
