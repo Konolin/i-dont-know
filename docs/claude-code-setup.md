@@ -1,0 +1,60 @@
+# Claude Code setup
+
+What is in the repo, what you need to install once, and the one-time GitHub settings.
+
+## In the repo
+
+| Path | What |
+| --- | --- |
+| `CLAUDE.md` | Project memory: commands, module map, addon contract, hard rules, workflow |
+| `.claude/settings.json` | Sonnet default, permissions, hooks, plugins, `ENABLE_CODE_SECURITY_REVIEW=0` |
+| `.claude/rules/` | Path-scoped rules for `addons/`, `core/`, iOS and Gradle files |
+| `.claude/skills/` | `/spec`, `/plan-tasks`, `/adr`, `/new-addon` (typed only), `kmp-conventions`, `testing-kmp` (reference) |
+| `.claude/agents/` | `architect`, `test-writer`, `privacy-reviewer` subagents (Sonnet) |
+| `.claude/hooks/` | 4 local gates (below) |
+| `.claude/claude-security-guidance.md` | GDPR rules for the security-guidance plugin |
+| `scripts/check-offline.sh` | Fails if a network permission, library or API appears |
+| `scripts/scaffold-addon.sh` | Copies `addons/_template` to a new addon (used by `/new-addon`) |
+| `.github/workflows/` | `ci`, `ios`, `security`, `claude` |
+
+### Hooks
+
+| Hook | When | Does |
+| --- | --- | --- |
+| `protect-files.sh` | before Edit/Write | Denies secrets, keystores, Gradle wrapper, workflows, constitution; asks for `libs.versions.toml`, `build-logic/`, the hooks and settings |
+| `format-and-check.sh` | after Edit/Write of `.kt`/`.kts` | `ktlint -F` the file; leftover violations go back to Claude |
+| `require-tests-on-commit.sh` | before `git commit` | Denies commits changing `src/*Main` without `src/*Test`, unless the message has `[no-tests]` and a reason |
+| `tests-before-stop.sh` | when Claude finishes | Runs unit tests of changed modules only; on failure Claude keeps working |
+
+Test each once by asking Claude to break the rule (edit a workflow, commit code without tests, …).
+
+## Install once on your PC (all free)
+
+1. Claude Code (logged in with Claude Pro).
+2. **Git for Windows** (Claude Code runs hooks with Git Bash on Windows).
+3. **jq** – the hooks read their input with it (`winget install jqlang.jq`); python3 also works as a fallback.
+4. **ktlint** CLI for the format hook (`winget install pinterest.ktlint` or the release jar). Without it the
+   hook does nothing and CI still runs ktlint.
+5. JDK 21 and Android Studio (or IntelliJ IDEA) with the Kotlin Multiplatform plugin.
+6. Plugins: settings.json enables `kotlin-lsp`, `security-guidance`, `code-review` and `commit-commands`
+   from the official marketplace; accept the prompt on first start, or run
+   `/plugin install <name>@claude-plugins-official`. `kotlin-lsp` also needs JetBrains' `kotlin-lsp` binary.
+7. `gh` CLI, logged in (`gh auth login`); the skills use it for issues.
+
+Personal tweaks go in `.claude/settings.local.json` (git-ignored).
+
+## One-time GitHub settings
+
+1. **Secret** `CLAUDE_CODE_OAUTH_TOKEN`: run `claude setup-token`, add it under Settings → Secrets and
+   variables → Actions. Install the [Claude GitHub App](https://github.com/apps/claude) on this repo.
+2. **Ruleset on `main`** (Settings → Rules → Rulesets): require a PR, require status checks `offline`,
+   `check`, `ios`, `dependency-review`; block force pushes; require linear history.
+3. **Security** (Settings → Code security): enable Dependabot alerts, secret scanning and push protection.
+4. **Projects**: create a board for the Feature and Task issues.
+
+## Using Claude on GitHub
+
+- `@claude review` on a PR runs the code-review plugin and posts inline comments.
+- `@claude <request>` on an issue or PR gets interactive help.
+- Both use your Pro limits, so use them on PRs that touch storage, permissions, crypto or the addon contract.
+  Nothing runs automatically on every push.

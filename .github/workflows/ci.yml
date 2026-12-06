@@ -1,0 +1,64 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Fast, always-on gate for ADR-0011: no network permission, library or API.
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./scripts/check-offline.sh
+
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      gradle: ${{ steps.d.outputs.gradle }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: d
+        run: |
+          if [ -f gradlew ]; then echo "gradle=true" >> "$GITHUB_OUTPUT"
+          else echo "gradle=false" >> "$GITHUB_OUTPUT"; echo "::notice::No Gradle project yet; skipping the build."; fi
+
+  # ./gradlew check = unit tests, detekt, ktlint, Android Lint, koverVerify, dependency rules.
+  # Skipped (reported as success) until the Gradle project exists.
+  check:
+    needs: detect
+    if: needs.detect.outputs.gradle == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+      - name: Check (tests, detekt, ktlint, lint, coverage)
+        run: ./gradlew check --continue
+      - name: Build Android debug
+        run: ./gradlew :composeApp:assembleDebug
+      - name: Offline check incl. merged manifest and runtime classpath
+        run: ./scripts/check-offline.sh --classpath
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: '**/build/reports/**'
+          retention-days: 7

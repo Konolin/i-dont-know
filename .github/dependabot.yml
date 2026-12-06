@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      # Kotlin, Compose Multiplatform, AGP and detekt are coupled: upgrade them together.
+      kotlin-toolchain:
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "org.jetbrains.compose*"
+          - "com.android.tools.build*"
+          - "com.android.application"
+          - "com.android.library"
+          - "com.android.kotlin.multiplatform.library"
+          - "io.gitlab.arturbosch.detekt*"
+          - "dev.detekt*"
+          - "com.google.devtools.ksp*"
+          - "androidx.room*"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

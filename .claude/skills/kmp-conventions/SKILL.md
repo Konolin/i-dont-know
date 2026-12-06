@@ -1,0 +1,64 @@
+---
+name: kmp-conventions
+description: This project's Kotlin Multiplatform conventions (source sets, expect/actual vs interfaces, coroutines and Flow, Koin modules, Room KMP, Navigation 3, errors, serialization, Gradle). Use when writing or reviewing Kotlin code in commonMain, androidMain or iosMain, or Gradle build files.
+---
+
+# KMP conventions
+
+Our decisions, not a tutorial. ADR numbers in brackets.
+
+## Source sets
+- Logic, ViewModels, repositories and UI live in `commonMain`. `androidMain` / `iosMain` only implement
+  platform interfaces.
+- No JVM-only APIs in common code: use `kotlinx-datetime` (not `java.time`), `kotlinx-io`/Okio (not `java.io`),
+  `kotlinx.atomicfu` or `Mutex` (not `synchronized`), `kotlin.uuid.Uuid` for ids.
+- Prefer an interface in `commonMain` with Android/iOS implementations bound in Koin. Use `expect`/`actual`
+  only for tiny primitives (e.g. a platform name, a file-protection flag).
+
+## Dependency injection – Koin [ADR-0005]
+- One Koin `module { }` per addon and per core service, exposed through the Addon contract.
+- Constructor injection only; no `KoinComponent`/`get()` inside classes except at the composition root.
+- `Dispatchers` are injected (a `DispatcherProvider`), never hard-coded, so tests can use `StandardTestDispatcher`.
+- `commonTest` has a test that verifies the whole graph (Koin `verify()`); keep it green.
+
+## State, coroutines and Flow
+- ViewModels expose one `StateFlow<UiState>` (immutable data class) and accept events through functions.
+- Repositories expose `Flow` for observed data and `suspend` functions for one-shot operations.
+- Use `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)` for UI state.
+- No `GlobalScope`. Long work is scoped to the ViewModel or an injected application scope.
+
+## Errors
+- Expected failures are values: a sealed `DomainError` per addon, returned as `Result`-like sealed types.
+- Exceptions only for programmer errors. Catch at the repository edge, log the type (Kermit) without
+  user content, map to `DomainError`.
+
+## Storage – Room KMP [ADR-0004]
+- One `AppDatabase` in `core/storage` with the bundled SQLite driver; addons contribute entities/DAOs.
+- Table names prefixed with the addon id. UUID primary keys (`Uuid` as text) plus `createdAt`/`updatedAt`
+  timestamps, so imported export files can be merged safely.
+- Every schema change: bump the version, add a migration, add a migration test, export the schema JSON.
+- Settings (small key-values) use DataStore KMP through a `core` settings interface, not Room. [ADR-0014]
+
+## Navigation 3 [ADR-0006]
+- The app owns the back stack as a `List<NavKey>`. Route keys are `@Serializable` data objects/classes
+  defined in the addon that owns the screen.
+- Addons contribute entry providers through the Addon contract; no addon navigates into another addon's routes.
+
+## Serialization
+- `kotlinx.serialization` for routes and export files. Export formats are versioned (`formatVersion` field)
+  and never change incompatibly without a migration.
+
+## UI
+- Compose Multiplatform, Material 3. All strings in Compose resources (`Res.string.*`), English only for now. [ADR-0009]
+- Images: Coil 3 loading local files only, no `coil-network-*` artifact. [ADR-0014]
+- Camera: our own thin wrappers in `core/media` over CameraX and AVFoundation. [ADR-0014]
+- Accessibility: content descriptions on icons, 48dp touch targets, support font scaling.
+
+## Logging [ADR-0014]
+- Kermit, writing to the on-device log only. Log ids, states and error types; never user content,
+  health or financial values, or coordinates.
+
+## Gradle
+- Versions only in `gradle/libs.versions.toml`. Convention plugins in `build-logic` set targets
+  (Android minSdk 29, iOS 17), detekt, ktlint and Kover. Module scripts stay a few lines long.
+- No networking libraries, ever [ADR-0011]. New libraries need an ADR.

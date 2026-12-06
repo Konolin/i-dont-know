@@ -1,0 +1,16 @@
+name: Task
+description: One PR-sized task from a spec's tasks.md
+labels: [task]
+body:
+  - type: input
+    id: tasks
+    attributes:
+      label: tasks.md entry
+      placeholder: docs/specs/NNN-name/tasks.md – T1
+    validations:
+      required: true
+  - type: input
+    id: acs
+    attributes:
+      label: Acceptance criteria covered
+      placeholder: AC-1, AC-2

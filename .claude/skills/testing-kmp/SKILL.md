@@ -1,0 +1,34 @@
+---
+name: testing-kmp
+description: How tests are written in this project (kotlin.test, Turbine, runTest, hand-written fakes, Room migration tests, Compose UI tests, Roborazzi, Maestro). Use when writing, fixing or reviewing tests.
+---
+
+# Testing conventions [ADR-0010]
+
+## Unit tests
+- Framework: `kotlin.test` in `commonTest` (same tests run on JVM and iOS). No Kotest, no mocking library:
+  Kotlin/Native can't mock, so use hand-written fakes from `core/testing`.
+- Name tests after behaviour and the acceptance criterion: `` `AC-3 when the list is empty shows the empty state`() ``.
+- Coroutines: `runTest { }` from `kotlinx-coroutines-test`, inject a `StandardTestDispatcher` via the
+  `DispatcherProvider`; use `advanceUntilIdle()` / virtual time, never `delay` with real time.
+- Flows: Turbine (`flow.test { assertEquals(x, awaitItem()) }`); finish with `cancelAndIgnoreRemainingEvents()`
+  only when trailing emissions don't matter.
+- Fakes: in-memory implementations of repositories and core services with a few helpers to set state
+  and inspect calls. One fake per interface, shared across addons.
+- Test data is generated and obviously fake ("Test meal 1"). Never real personal data.
+
+## What every addon must test
+- Domain logic for each AC.
+- `export()` then import round-trip, and `deleteAllData()` leaving no rows or files.
+- Room migrations (`MigrationTestHelper`) for each schema version bump.
+- The Koin graph verification test in `composeApp` covers the new module.
+
+## Where tests run
+- `./gradlew :module:jvmTest` (or the Android host test task) locally and in `ci.yml`. Kover measures JVM
+  coverage only, so keep logic in `commonMain`; minimum 60% line coverage on `core/*` and addon domain code.
+- `iosSimulatorArm64Test` runs only in `ios.yml` on GitHub macOS runners.
+
+## UI tests
+- Compose UI tests with `runComposeUiTest { }` in `commonTest` for screen behaviour.
+- Roborazzi screenshot tests (Android/JVM) for each screen state, once screenshots are set up.
+- Maestro flows in `maestro/<addon-id>/*.yaml`, named `<addon>_<journey>.yaml`, for end-to-end smoke runs.
