@@ -21,7 +21,8 @@ iOS is built and tested only by `ios.yml` on `macos-latest`. It runs on every PR
 
 - Good: zero cost; iOS breakage caught on every relevant PR.
 - Bad: slow feedback for iOS-specific bugs; no manual simulator testing.
-- Follow-up: revisit before the first App Store release (needs a Mac or a rented cloud Mac, and the $99/yr Apple Developer Program).
+- Maestro flows run on an iOS simulator in `ios.yml`, with screenshots uploaded as artifacts, so the iOS UI can be seen without a Mac.
+- Follow-up: a manual pass on a Mac before release; revisit before the first App Store release (needs a Mac or a rented cloud Mac, and the $99/yr Apple Developer Program).
 
 ## Privacy impact
 

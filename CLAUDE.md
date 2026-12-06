@@ -25,7 +25,7 @@ composeApp/          app shell: Koin start, Navigation 3 back stack, addon regis
 iosApp/              thin Swift wrapper (MainViewController only)
 core/addon-api       the Addon contract (interfaces only)
 core/registry        static list of addons, wired in composeApp
-core/<service>       storage, media, location, notifications, security, logging, ui, testing
+core/<service>       storage, media, notifications, security, logging, ui, testing
 addons/<name>        one module per addon
 build-logic/         Gradle convention plugins
 gradle/libs.versions.toml  the only place versions live
@@ -40,18 +40,18 @@ gradle/libs.versions.toml  the only place versions live
 
 Every addon provides:
 1. A stable `id`, display name (string resource) and icon.
-2. Required capabilities (camera, location, notifications, …) with permission rationale text.
+2. Required capabilities (camera, notifications, …) with permission rationale text.
 3. One Koin module.
 4. Navigation 3 entries: its own `@Serializable` route keys and entry providers.
-5. Room entities/DAOs in the shared database, tables prefixed with the addon id, with migrations.
+5. Its own Room database (own `@Database` class and file, built with `core/storage`'s factory), with migrations.
 6. `export()` to an encrypted file the user moves themselves, and `deleteAllData()`.
 7. Tests in `commonTest` for its domain logic and both export/delete paths.
 
 ## Hard rules
 
 - **Offline only.** No `INTERNET` permission, no networking library (Ktor, OkHttp, Retrofit, Firebase,
-  any analytics/crash/ads SDK), no backend, no sync, no OS cloud backup. Location uses on-device GPS only
-  (`LocationManager.GPS_PROVIDER`, never Play services). Crashes go to an on-device log only.
+  any analytics/crash/ads SDK), no backend, no sync, no OS cloud backup. No location features in v1: the leaving-home checklist
+  is opened by hand or by a timed local reminder. Crashes go to an on-device log only.
 - **No new dependency without an ADR** (`/adr`). Check the library supports Android *and* iOS targets.
   Versions only in `gradle/libs.versions.toml`.
 - **No personal data in logs**, test fixtures or Claude sessions. Use generated fakes.

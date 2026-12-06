@@ -10,7 +10,7 @@
 
 A private, offline personal toolkit made of small addons on one shared core:
 
-- Leaving-home checklist (camera, notifications, location)
+- Leaving-home checklist (camera, notifications; opened by hand or by a timed reminder)
 - Meal tracking
 - Accounting
 - Bowel tracker

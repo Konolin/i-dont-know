@@ -6,7 +6,7 @@
 #   addon-template   -> <addon-id>              (module path, addon id)
 #   addontemplate    -> <addonid>               (package segment, e.g. addons.mealtracker)
 #   AddonTemplate    -> <AddonId>               (class names, e.g. MealTrackerAddon)
-#   addon_template   -> <addon_id>              (Room table prefix)
+#   addon_template   -> <addon_id>              (database file name)
 set -euo pipefail
 
 id="${1:-}"
@@ -40,5 +40,5 @@ settings="$root/settings.gradle.kts"
 line="include(\":addons:$id\")"
 grep -qF "$line" "$settings" || echo "$line" >> "$settings"
 
-echo "Created addons/$id (package addons.$pkg, class prefix $pascal, table prefix ${snake}_)."
+echo "Created addons/$id (package addons.$pkg, class prefix $pascal, database ${snake}.db)."
 echo "Next: register ${pascal}Addon in core/registry and add the dependency in composeApp."

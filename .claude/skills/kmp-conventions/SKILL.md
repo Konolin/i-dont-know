@@ -33,8 +33,9 @@ Our decisions, not a tutorial. ADR numbers in brackets.
   user content, map to `DomainError`.
 
 ## Storage – Room KMP [ADR-0004]
-- One `AppDatabase` in `core/storage` with the bundled SQLite driver; addons contribute entities/DAOs.
-- Table names prefixed with the addon id. UUID primary keys (`Uuid` as text) plus `createdAt`/`updatedAt`
+- One Room database per addon: its own `@Database` class and file in the addon module, built with the
+  `core/storage` factory (bundled SQLite driver, app-private path, file protection, backup exclusion).
+  `core/storage` never references addon entities. UUID primary keys (`Uuid` as text) plus `createdAt`/`updatedAt`
   timestamps, so imported export files can be merged safely.
 - Every schema change: bump the version, add a migration, add a migration test, export the schema JSON.
 - Settings (small key-values) use DataStore KMP through a `core` settings interface, not Room. [ADR-0014]

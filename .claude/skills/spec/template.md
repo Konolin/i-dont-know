@@ -25,7 +25,7 @@
 
 ## Permissions and platform services
 
-<Camera, location (GPS only), notifications…; the rationale text shown to the user; iOS vs Android differences.>
+<Camera, notifications…; no location in v1; the rationale text shown to the user; iOS vs Android differences.>
 
 ## Out of scope
 

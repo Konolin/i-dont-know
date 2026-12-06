@@ -15,14 +15,15 @@ Addons store structured data locally on Android and iOS.
 
 ## Decision
 
-Room KMP with the bundled SQLite driver. One database per app in `core/storage`; addons contribute entities/DAOs with tables prefixed by the addon id. UUID keys and created/updated timestamps on every row.
+Room KMP with the bundled SQLite driver. **One Room database per addon**: each addon module has its own `@Database` class and database file. `core/storage` provides only the shared builder (driver, app-private path, iOS file protection, backup exclusion) and never depends on addon entities. UUID keys and created/updated timestamps on every row.
 
 ## Consequences
 
 - Good: familiar for a JPA developer; schema export and migration tests.
-- Bad: one shared database version means addon schema changes bump the global version.
+- Good: addons version and migrate independently; per-addon export/delete is a file operation.
+- Bad: no cross-addon queries or transactions (addons must not share data anyway).
 - Follow-up: migration tests in CI for every version bump.
 
 ## Privacy impact
 
-All addon data lives in this database or app-private files; both are covered by export/delete.
+Each addon's data lives in its own database file plus app-private files; deleting an addon's data removes them.

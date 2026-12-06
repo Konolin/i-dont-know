@@ -32,3 +32,5 @@ description: How tests are written in this project (kotlin.test, Turbine, runTes
 - Compose UI tests with `runComposeUiTest { }` in `commonTest` for screen behaviour.
 - Roborazzi screenshot tests (Android/JVM) for each screen state, once screenshots are set up.
 - Maestro flows in `maestro/<addon-id>/*.yaml`, named `<addon>_<journey>.yaml`, for end-to-end smoke runs.
+  `ios.yml` runs them on an iOS simulator; add `takeScreenshot` at key steps, since the uploaded screenshots
+  are the only way to see the iOS UI without a Mac.

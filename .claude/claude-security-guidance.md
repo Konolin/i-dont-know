@@ -4,6 +4,7 @@ This app stores health (bowel, meals), financial (accounting), location and home
 Treat GDPR Article 9 special-category data as the default for anything an addon stores.
 
 Flag any change that:
+- adds a location permission or location API (none in v1);
 - adds the Android `INTERNET` permission, a networking API or library, or any SDK that can send data
   (analytics, crash reporting, ads, Play services location);
 - logs, prints or puts into a notification any user-entered content, health or financial values, or coordinates;

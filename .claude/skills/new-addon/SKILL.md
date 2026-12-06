@@ -16,7 +16,7 @@ The copying is done by a deterministic script; your job is filling in the specif
    first "hello" addon built in spec 000 (addon platform), so that spec has to land first.
 2. Validate the id: lowercase kebab-case, not already under `addons/`.
 3. Run `./scripts/scaffold-addon.sh <addon-id>`. It copies the template, renames packages
-   (`addons.template` → `addons.<idwithoutdashes>`), table prefix, class names and the module path, and
+   (`addons.template` → `addons.<idwithoutdashes>`), database file name, class names and the module path, and
    adds `include(":addons:<addon-id>")` to `settings.gradle.kts`.
 4. Register the addon in `core/registry` (the static addon list) and add the module dependency in
    `composeApp`.

@@ -13,7 +13,7 @@ None / <describe; this needs Cata's approval>
 
 ## Storage
 
-Tables (prefixed with the addon id), columns, indices, migration from version N to N+1.
+The addon's own Room database: entities, columns, indices, migration from version N to N+1.
 
 ## Export and delete
 
