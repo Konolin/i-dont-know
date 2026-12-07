@@ -82,6 +82,7 @@ public interface Addon {
     public suspend fun hasExportableData(): Boolean // AC-26
     public suspend fun export(): ExportResult       // Success(plaintext versioned JSON bytes) | Failure(type); the shell encrypts
     public suspend fun deleteAllData(): DeleteResult // Deleted | Failure(type); idempotent (AC-20)
+    public suspend fun importData(plaintext: ByteArray): ImportResult // spec 002; Imported(added, updated, skipped) | Failure(type)
 }
 ```
 

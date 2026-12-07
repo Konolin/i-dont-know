@@ -1,0 +1,147 @@
+# 002 – Import data from an export file
+
+- Status: Draft
+- Addon / module: `composeApp`, `core/addon-api`, `core/security`, `core/storage`, every addon (first: `addons/bowel-tracker`)
+- Related: spec 000 (export, AC-38 to AC-43), spec 001 (bowel tracker fields), ADR-0012 (export and import),
+  ADR-0017 (UUIDs and timestamps make merging safe), ADR-0019 and ADR-0020 (planned in 000 T0), `kmp-conventions` → Input safety
+
+## Problem
+
+Export (spec 000) gives the user an encrypted backup file, but a backup they can't restore is useless when the
+phone is lost or replaced. Import reads that file back in on the same or another phone. The file may have been
+damaged, tampered with, or come from someone else, so the app treats it as untrusted input: it checks
+everything before writing, and either imports all of it or nothing.
+
+## User stories
+
+- As a user, I want to import an export file with its passphrase so that I get my data back on a new phone.
+- As a user, I want importing the same file twice, or an older file, to not create duplicates or overwrite newer
+  changes, so that I can import without worrying.
+- As a user, I want a clear message when a file can't be imported, and my existing data left untouched.
+
+## Acceptance criteria (EARS)
+
+Starting an import
+- AC-1: THE Settings screen SHALL show a second entry, `settings_import`, below `settings_export`. This amends spec 000 AC-25 ("one entry"), updated in the same change.
+- AC-2: WHEN the user taps `settings_import` THE app SHALL open the system file picker (Android `ACTION_OPEN_DOCUMENT`, iOS document picker in import mode).
+- AC-3: IF the user cancels the file picker THEN THE app SHALL return to Settings and change nothing.
+- AC-4: THE app SHALL accept files only through the system file picker, and SHALL NOT register to open files from other apps.
+
+Checking the file before decryption
+- AC-5: THE app SHALL read at most 20 MB of the picked file; IF the file is larger, or its size is unknown and the read passes 20 MB, THEN THE app SHALL stop reading and show `import_too_large`.
+- AC-26: IF the file can't be opened or reading it fails THEN THE app SHALL show `import_failed`.
+- AC-6: IF the file's header can't be read, or its `fileFormatVersion` is not one the app knows THEN THE app SHALL show `import_not_an_export`.
+- AC-7: IF the header names an addon id the app doesn't register THEN THE app SHALL show `import_unknown_addon`.
+- AC-27: IF the header's KDF name is not the one ADR-0019 fixes, or its iteration count or salt length is outside the bounds ADR-0019 fixes THEN THE app SHALL show `import_not_an_export` without deriving a key.
+- AC-28: THE app SHALL show every message in this spec in a snackbar, except `import_wrong_passphrase`, which SHALL show under the passphrase field.
+
+Passphrase and decryption
+- AC-8: WHEN the header is valid THE app SHALL show the dialog `import_passphrase_title` with the addon's display name, one password field `import_passphrase`, and the buttons `import_continue` and `remove_cancel`.
+- AC-29: WHILE the passphrase field is empty THE app SHALL disable `import_continue`.
+- AC-30: WHILE the key is being derived and the data decrypted and imported THE app SHALL show `import_working`, disable both buttons, and ignore a second import request.
+- AC-9: WHEN the user taps `remove_cancel` THE app SHALL close the dialog and change nothing.
+- AC-10: IF decryption fails (wrong passphrase, changed header, or damaged data; the app can't tell these apart) THEN THE app SHALL show `import_wrong_passphrase` and keep the dialog open so the user can try again.
+- AC-11: THE app SHALL NOT store or log the passphrase, the file name, its path or any record content, and SHALL keep decrypted data in memory only.
+
+Validating the content
+- AC-12: WHEN decryption succeeds THE app SHALL pass the plaintext to the addon's import, which SHALL check its own `formatVersion` and every field before writing anything.
+- AC-13: IF the addon's `formatVersion` is newer than the app supports THEN THE app SHALL show `import_newer_version`.
+- AC-14: IF any record fails validation THEN THE app SHALL import nothing and show `import_invalid_content`.
+- AC-31: IF the plaintext is not valid JSON, or has a missing, unknown or wrongly typed field, or a record with `deletedAt` THEN THE app SHALL import nothing and show `import_invalid_content`.
+
+Merging
+- AC-15: WHEN all records are valid THE app SHALL write them in one database transaction: a record whose id is not stored is added; a record whose id is stored is applied only if its `updatedAt` is later than the stored row's `updatedAt`, otherwise skipped.
+- AC-16: IF the stored row with the same id is deleted (a tombstone) and its `updatedAt` is later than or equal to the imported record's THEN THE app SHALL keep it deleted; IF the imported record's `updatedAt` is later THEN THE app SHALL replace the tombstone with the record and count it as updated.
+- AC-32: THE app SHALL count as skipped every valid record it does not write.
+- AC-17: IF writing fails THEN THE app SHALL roll back the whole transaction and show `import_failed`.
+- AC-18: WHEN the import succeeds THE app SHALL show `import_done` with the number of entries added, updated and skipped.
+- AC-19: WHEN the records are committed and the addon is not added THE app SHALL add it (spec 000 AC-14) so its card appears on Home; IF adding it fails THEN THE app SHALL still show `import_done` (the data is saved and can be reached by adding the addon by hand).
+- AC-20: WHEN the same file is imported twice THE second import SHALL add and update nothing and report every entry as skipped.
+
+Bowel tracker validation (the first addon to support import)
+- AC-21: THE bowel tracker's import SHALL reject a record whose id is not a valid UUID.
+- AC-33: THE bowel tracker's import SHALL reject a record whose `ratingHalfStars` is missing or outside 0–10.
+- AC-34: THE bowel tracker's import SHALL reject a record whose tag is not `HOME`, `WORK`, `FRIENDS_HOME` or null.
+- AC-35: THE bowel tracker's import SHALL reject a record whose description is longer than 500 code points.
+- AC-36: THE bowel tracker's import SHALL reject a record that has only some of latitude, longitude and accuracy, or where latitude is outside −90 to 90, longitude outside −180 to 180, accuracy negative, or any of them NaN or infinite.
+- AC-37: THE bowel tracker's import SHALL reject a record whose time zone id is empty or longer than 64 characters.
+- AC-38: THE bowel tracker's import SHALL reject a record whose `createdAt` is later than its `updatedAt`.
+- AC-22: THE bowel tracker's import SHALL reject a record whose entry time, `createdAt` or `updatedAt` is later than the current time plus 24 hours, or before 1 Jan 2000.
+- AC-23: THE bowel tracker's import SHALL reject a file that has the same id twice.
+- AC-24: THE bowel tracker's import SHALL accept a time zone id the device doesn't know and show the entry per spec 001 AC-45.
+
+Accessibility
+- AC-25: THE app SHALL give every control in this spec a screen-reader label and a touch target of at least 48 × 48 dp.
+
+## Data classification
+
+Import stores nothing new of its own, apart from adding the addon's id to the added-addons list (spec 000) under
+AC-19. Imported records go into the addon's existing tables with the addon's own
+classification (spec 001 for the bowel tracker), and are covered by its export and `deleteAllData()`.
+
+| Field | Class | Stored where | Export | Delete |
+| --- | --- | --- | --- | --- |
+| Picked file contents | same as the exported addon's data | memory only, during the import | n/a | discarded when the import ends |
+| Import passphrase | secret | memory only, during the dialog | never | discarded when the dialog closes |
+
+## User-facing text
+
+| Key | Text | Used by |
+| --- | --- | --- |
+| `settings_import` | Import data | AC-1 |
+| `import_too_large` | This file is too large to be an export from this app. | AC-5 |
+| `import_not_an_export` | This file isn't an iDontKnow export, or it was made by a newer version of the app. | AC-6 |
+| `import_unknown_addon` | This export is for an addon this version of the app doesn't have. | AC-7 |
+| `import_passphrase_title` | Import %1$s data | AC-8 |
+| `import_passphrase` | Passphrase | AC-8 |
+| `import_continue` | Import | AC-8 |
+| `import_working` | Importing… | AC-30 |
+| `import_wrong_passphrase` | Couldn't open the file. Check the passphrase and try again. | AC-10 |
+| `import_newer_version` | This export was made by a newer version of the app. Update the app and try again. | AC-13 |
+| `import_invalid_content` | This file contains data the app can't read. Nothing was imported. | AC-14 |
+| `import_failed` | Couldn't import the data. Nothing was changed. Try again. | AC-17, AC-26 |
+| `import_done` | Import finished: %1$d added, %2$d updated, %3$d skipped. | AC-18 |
+
+## Permissions and platform services
+
+None. The system file picker grants access to the one file the user picks.
+
+## Out of scope
+
+- Importing several files at once, or an "import all" file.
+- Opening an export file from another app ("Open with", share sheet).
+- Showing a preview of the records before importing.
+- Changing the passphrase of an existing file.
+
+## Open questions
+
+None. The decisions below were made by Claude on 7 Dec 2026 at Cata's request; Cata can override any of them.
+
+## Decisions
+
+1. **Newer `updatedAt` wins, per record** (AC-15, AC-16). Every entity already has a UUID and timestamps (ADR-0017),
+   so a merge is safe and importing twice is harmless. The alternative, "replace everything", would silently delete
+   entries made after the export.
+2. **All or nothing** (AC-14, AC-17). A half-imported file is harder to reason about than a clear failure.
+3. **20 MB limit** (AC-5). A text-only addon's export is a few hundred KB even after years of daily use; the limit
+   stops the app from reading a huge or hostile file into memory. Photo addons will revisit it.
+4. **Importing adds the addon if needed** (AC-19). The user's intent is clearly to have that data in the app.
+5. **Contract change.** Each addon needs `importData(plaintext): ImportResult` next to `export()`, where
+   `ImportResult` is `Imported(added, updated, skipped)` or a failure (`NewerVersion`, `InvalidContent`,
+   `StorageFailed`). This change adds it to the contract sketch in 000's plan, so ADR-0020 (000 T0) records it
+   with the rest of the contract.
+6. **Time bounds for imported records** (AC-22). Up to 24 hours in the future allows for two phones whose clocks
+   or time zones differ; a later time can only come from a damaged or edited file. 1 Jan 2000 is a floor no real
+   entry can be below. Saving in the app still rejects any future time (spec 001 AC-15).
+7. **No record count limit.** The 20 MB cap already bounds the work; a separate count limit adds nothing.
+8. **A file whose records are all skipped still adds the addon** (AC-19). The user asked for that data, and it
+   is already there.
+
+## Reviewer notes
+
+spec-reviewer findings (7 Dec 2026) applied: KDF parameter bounds before deriving a key (AC-27), strict JSON
+decoding (AC-31), complete bowel tracker field rules split per rule (AC-21, AC-33 to AC-38), spec 000 AC-25
+amended, `importData` added to the contract sketch in 000's plan, reasons for the time bounds, read cap with
+unknown size and read failure (AC-5, AC-26), order and failure of adding the addon (AC-19), empty passphrase and
+busy state (AC-29, AC-30), message placement (AC-28), tombstone replacement and skipped count (AC-16, AC-32),
+no logging of file name, path or content (AC-11). Its three new questions are answered in Decisions 6 to 8.
