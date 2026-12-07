@@ -9,7 +9,7 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 | `CLAUDE.md` | Project memory: commands, module map, addon contract, hard rules, workflow |
 | `.claude/settings.json` | Sonnet default, permissions, hooks, plugins, `ENABLE_CODE_SECURITY_REVIEW=0` |
 | `.claude/rules/` | Path-scoped rules for `addons/`, `core/`, iOS and Gradle files |
-| `.claude/skills/` | `/spec`, `/plan-tasks`, `/adr`, `/new-addon`, `/retro` (typed only), `/learn`, `architecture`, `kmp-conventions`, `testing-kmp` (reference) |
+| `.claude/skills/` | `/spec`, `/plan-tasks`, `/adr`, `/new-addon`, `/retro` (typed only), `/learn`, `/address-review`, `pr-review` (CI only), `architecture`, `kmp-conventions`, `testing-kmp` (reference) |
 | `.claude/agents/` | `spec-reviewer`, `architect`, `test-writer`, `acceptance-reviewer`, `privacy-reviewer` subagents (Sonnet) |
 | `.claude/hooks/` | 4 local gates, plus 2 helpers that subagents use (below) |
 | `.claude/claude-security-guidance.md` | GDPR rules for the security-guidance plugin |
@@ -17,7 +17,7 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 | `scripts/check-architecture.sh` | Fails on module/layer import violations (ADR-0015); runs per file in the edit hook |
 | `.gitattributes`, `.editorconfig` | LF line endings, UTF-8, final newline; ktlint style for the IDE and the hook |
 | `scripts/scaffold-addon.sh` | Copies `addons/_template` to a new addon (used by `/new-addon`) |
-| `.github/workflows/` | `ci`, `ios`, `security`, `claude` |
+| `.github/workflows/` | `ci`, `ios`, `security`, `claude`, `pr-review` |
 
 ### Learning loop
 
@@ -79,6 +79,17 @@ Personal tweaks go in `.claude/settings.local.json` (git-ignored).
 
 ## Using Claude on GitHub
 
+- **Independent review** (`pr-review.yml`, skill `pr-review`): when one of your PRs is marked **ready for
+  review** (or opened as non-draft), a fresh Claude in CI reviews the diff against the task's ACs,
+  `CLAUDE.md`, the architecture and kmp-conventions rules and privacy. It posts up to 10 inline comments
+  and one "Independent review" summary, as `github-actions[bot]`. It doesn't share the authoring
+  session's context, which is the point: it catches what the author talked itself into.
+  - Runs once per PR. Add the `re-review` label for another run; the workflow removes the label after.
+  - Only for PRs you (or Claude on your behalf, which shows as you) opened from a branch in this repo,
+    and only when you are the one who marked it ready or added the label. No fork PRs, no Dependabot,
+    no `pull_request_target`. Read-only contents, `pull-requests: write`, no secret but the OAuth token.
+  - The author answers every comment with `/address-review` (fix, or reply with a reason) before you merge.
+  - Sonnet, 30 turns max, 20 min timeout: roughly one review's worth of your Pro limit per PR.
 - `@claude review` on a PR runs the code-review plugin and posts inline comments.
 - `@claude <request>` on an issue or PR gets interactive help.
 - Both use your Pro limits, so use them on PRs that touch storage, permissions, crypto or the addon contract.

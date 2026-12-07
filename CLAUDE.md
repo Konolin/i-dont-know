@@ -97,6 +97,11 @@ detekt + ktlint · Kover. Anything not on this list needs an ADR first.
 4. Per task: plan mode first, implement, `test-writer` for tests from the acceptance criteria,
    then before the PR: `acceptance-reviewer` (does it meet the task's ACs), `privacy-reviewer` on the
    diff, `/code-review` locally. One task per PR; the PR description lists the ACs it covers.
+   Open the PR as a **draft** and push freely; mark it **ready for review** only when the local reviewers
+   pass and CI is green. That triggers the independent review (`pr-review` workflow and skill): a fresh
+   Claude in CI that comments inline and posts a summary. Answer every comment with `/address-review`
+   (fix it, or reply with a reason) before Cata merges. One review per PR; Cata adds the `re-review`
+   label for another.
 5. If behaviour changed, update the spec in the same PR.
 6. End of each task: `/learn` notes what worked, what didn't, and subagents' **Learnings** in
    `.claude/learnings/NNN.md` (git-ignored, local only). Also run it when Cata corrects how you work.
@@ -108,7 +113,7 @@ Subagents only when asked for or listed in the workflow above. `/clear` between 
 
 ## Pointers
 
-- Skills: `.claude/skills/` (`spec`, `plan-tasks`, `adr`, `new-addon`, `learn`, `retro`, `architecture`, `kmp-conventions`, `testing-kmp`)
+- Skills: `.claude/skills/` (`spec`, `plan-tasks`, `adr`, `new-addon`, `learn`, `retro`, `architecture`, `kmp-conventions`, `testing-kmp`, `address-review`; `pr-review` runs only in CI)
 - Subagents: `.claude/agents/` (`spec-reviewer`, `architect`, `test-writer`, `acceptance-reviewer`, `privacy-reviewer`)
 - Path-scoped rules: `.claude/rules/`
 - Specs: `docs/specs/` · ADRs: `docs/adr/` · Principles: `docs/constitution.md`
