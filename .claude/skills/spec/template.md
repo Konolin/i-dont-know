@@ -33,7 +33,7 @@ Exact wording for messages the ACs mention. English only for now; keys become `R
 
 ## Permissions and platform services
 
-<Camera, notifications…; no location in v1; the rationale text shown to the user; iOS vs Android differences.>
+<Camera, notifications…; location only one-shot in the foreground (ADR-0018); the rationale text shown to the user; iOS vs Android differences.>
 
 ## Out of scope
 

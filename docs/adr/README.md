@@ -21,3 +21,4 @@ New libraries, Addon contract changes and platform choices need an ADR before th
 | [0014](0014-small-libraries.md) | DataStore KMP, Kermit, Coil 3 (local only), own camera wrappers | Accepted |
 | [0015](0015-addon-layers-and-boundary-checks.md) | Layers inside an addon, naming, and cheap boundary checks | Proposed |
 | [0016](0016-konsist-architecture-tests.md) | Konsist for architecture tests | Proposed |
+| [0018](0018-one-shot-device-location.md) | One-shot device location for addons that ask for it | Proposed |

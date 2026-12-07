@@ -10,5 +10,5 @@ paths:
 - `iosApp` stays a thin wrapper: `MainViewController` hosting Compose. No business logic in Swift.
 - No SKIE, no Swift export (see ADRs). Objective-C export defaults are enough.
 - Mark stored files with `NSFileProtectionComplete` and exclude them from iCloud backup.
-- No networking APIs (`URLSession`, etc.). No Core Location in v1.
+- No networking APIs (`URLSession`, etc.). Core Location only "When In Use" with `requestLocation()` (ADR-0018); no "Always", no region monitoring.
 - Remember iOS limits: one-shot permission prompts, background execution limits, photo library vs camera permissions.

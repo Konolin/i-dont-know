@@ -53,7 +53,7 @@ Every addon provides:
 ## Hard rules
 
 - **Offline only.** No `INTERNET` permission, no networking library (Ktor, OkHttp, Retrofit, Firebase,
-  any analytics/crash/ads SDK), no backend, no sync, no OS cloud backup. No location features in v1: the leaving-home checklist
+  any analytics/crash/ads SDK), no backend, no sync, no OS cloud backup. No location triggers or background location in v1; one-shot foreground location on a user tap only (ADR-0018). The leaving-home checklist
   is opened by hand or by a timed local reminder. Crashes go to an on-device log only.
 - **No new dependency without an ADR** (`/adr`). Check the library supports Android *and* iOS targets.
   Versions only in `gradle/libs.versions.toml`.

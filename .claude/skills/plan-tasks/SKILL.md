@@ -3,7 +3,7 @@ name: plan-tasks
 description: Turn an approved spec into plan.md and tasks.md, get the architect subagent to review the plan, and create GitHub Issues for the tasks. Use when Cata types /plan-tasks with a spec number.
 argument-hint: "<spec number, e.g. 003>"
 disable-model-invocation: true
-allowed-tools: Read, Glob, Grep, Edit(docs/specs/**), Bash(gh issue *), Bash(gh label *)
+allowed-tools: Read, Glob, Grep, Edit(docs/specs/**), Bash(gh issue *), Bash(gh label *), Bash(gh api *)
 ---
 
 # /plan-tasks
@@ -29,9 +29,21 @@ Plan spec `$ARGUMENTS`.
 6. Write `tasks.md` from [tasks-template.md](tasks-template.md). Each task is one PR: small, independently
    testable, naming the acceptance criteria it covers. Tests are part of each task, not a separate task.
    Order tasks so no task needs a later one; an AC belongs to the first task that can fully deliver it.
+   Each task lists **Blocked by**: the earlier tasks it needs (`none` if it can start now). Keep the
+   graph as wide as the work allows, so independent tasks can run in parallel.
    The last task's "Done when" includes `/retro NNN`.
 7. Show Cata the plan summary, the task list and any ADRs needed. After Cata confirms, create Issues:
    one Feature issue for the spec (if missing) and one issue per task. Create the `task` and `feature`
    labels first if `gh label list` doesn't show them. Then
    `gh issue create --title "<NNN> T<n>: <title>" --body "<task text + link to tasks.md>" --label task`.
-   Don't copy spec text into issues; link to it. Write each issue number back into `tasks.md`.
+   The body names the ACs it covers by id with a link to the spec (`AC-3, AC-4 in docs/specs/NNN-…/spec.md`)
+   and says "One PR. Done when: …" from the task. Don't copy spec text into issues; link to it.
+8. Link the issues so the order shows on GitHub. Links take the numeric issue **id**, not the number:
+   `id=$(gh api repos/{owner}/{repo}/issues/<n> --jq .id)`.
+   - Each task issue is a sub-issue of the Feature issue:
+     `gh api -X POST repos/{owner}/{repo}/issues/<feature n>/sub_issues -F sub_issue_id=<task id>`.
+   - Each "Blocked by" becomes a dependency:
+     `gh api -X POST repos/{owner}/{repo}/issues/<task n>/dependencies/blocked_by -F issue_id=<blocking task id>`.
+   If a link call fails, write "Blocked by #n" in the issue body instead and carry on.
+9. Write each issue number back into `tasks.md`, then show Cata which tasks can start now (nothing
+   blocking them).
