@@ -1,8 +1,8 @@
 # 001 – Bowel tracker
 
-- Status: Draft
+- Status: Ready for planning
 - Addon / module: `addons/bowel-tracker`, `core/location` (new, ADR-0018)
-- Related: spec 000 (addon platform), ADR-0018 (one-shot device location, Proposed), ADR-0017 (sync-ready
+- Related: spec 000 (addon platform), ADR-0018 (one-shot device location), ADR-0017 (sync-ready
   data), ADR-0011, ADR-0012
 
 ## Problem
@@ -28,6 +28,7 @@ Entry list (the addon's start screen)
 - AC-2: THE entry list SHALL show for each entry its local calendar date, its time of day (AC-3), its star rating and its tag if it has one.
 - AC-3: THE app SHALL compute the time of day from the entry's local time in its stored time zone: `bowel_time_morning` 05:00–11:59, `bowel_time_noon` 12:00–16:59, `bowel_time_evening` 17:00–21:59, `bowel_time_night` 22:00–04:59. The date shown is the local calendar date, so an entry at 02:00 on 8 Dec shows 8 Dec, Night.
 - AC-4: THE entry list SHALL NOT show the description or the location.
+- AC-47: THE entry list SHALL show the date as `bowel_date_today` or `bowel_date_yesterday` for those days, as weekday, day and short month ("Mon 7 Dec") for other dates in the current year, and as day, short month and year ("7 Dec 2025") for earlier years.
 - AC-5: WHILE there are no entries THE entry list SHALL show `bowel_list_empty`.
 - AC-6: THE entry list SHALL show a `bowel_add` button.
 
@@ -56,7 +57,8 @@ Entry form (add and edit)
 - AC-26: WHEN the user taps back or uses system back on the entry form while any value differs from the values the form opened with THE app SHALL ask `bowel_discard_title` with `bowel_discard` and `bowel_keep_editing`.
 
 Location
-- AC-27: THE entry form SHALL show a `bowel_location_use` button and SHALL NOT read the device location until the user taps it.
+- AC-27: WHILE the user is adding a new entry THE entry form SHALL show a `bowel_location_use` button and SHALL NOT read the device location until the user taps it.
+- AC-48: WHILE the user is editing an existing entry THE entry form SHALL NOT show `bowel_location_use`; it SHALL show `bowel_location_remove` if the entry has a location.
 - AC-28: WHEN the user taps `bowel_location_use` and the app has never asked for location permission THE app SHALL show `bowel_location_rationale`, then the system prompt for location while the app is in use.
 - AC-29: WHILE the app is waiting for a position THE entry form SHALL show `bowel_location_finding` in place of the `bowel_location_use` button, and the rest of the form SHALL stay usable.
 - AC-30: WHEN permission is granted THE app SHALL request one current position and attach its latitude, longitude and accuracy to the form, showing `bowel_location_saved`.
@@ -114,6 +116,8 @@ The time zone is stored so the time of day (AC-3) doesn't change when the user l
 | `bowel_time_noon` | Noon | AC-3 |
 | `bowel_time_evening` | Evening | AC-3 |
 | `bowel_time_night` | Night | AC-3 |
+| `bowel_date_today` | Today | AC-47 |
+| `bowel_date_yesterday` | Yesterday | AC-47 |
 | `bowel_detail_title` | Entry | AC-7 (top bar) |
 | `bowel_detail_no_tag` | No tag | AC-8 |
 | `bowel_detail_no_description` | No notes | AC-9 |
@@ -175,15 +179,20 @@ The time zone is stored so the time of day (AC-3) doesn't change when the user l
 
 ## Open questions
 
-1. Are the time-of-day boundaries in AC-3 right (Morning 05:00–11:59, Noon 12:00–16:59, Evening
-   17:00–21:59, Night 22:00–04:59)? – blocks: AC-3
-2. How should the date show in the list: "Today" / "Yesterday" / "Mon 7 Dec", or always "7 Dec 2026"? – blocks: AC-2
-3. When editing an old entry, may `bowel_location_use` attach the current position (which may not be
-   where it happened), or should it be offered only when adding? – blocks: AC-27, AC-30
-4. Is ADR-0018 (one-shot foreground location) accepted? Until it is, AC-27 to AC-38 and AC-44 can't be
-   built. – blocks: location ACs
-5. Does an export with no entries produce a file? Spec 000 AC-26 hides addons with no entries, so the
-   assumed answer is no. – blocks: AC-42
+None. The questions below were answered on 7 Dec 2026 by Claude at Cata's request; Cata can override any of them.
+
+## Decisions
+
+1. **Time-of-day boundaries as proposed** (AC-3): Morning 05:00–11:59, Noon 12:00–16:59, Evening
+   17:00–21:59, Night 22:00–04:59. They match how people describe their day; the date shown stays the
+   calendar date.
+2. **Relative dates in the list** (AC-47): "Today", "Yesterday", then "Mon 7 Dec" this year and
+   "7 Dec 2025" for older years. Recent entries are what you scan most, and the weekday helps spot routines.
+3. **"Use my location" only when adding** (AC-27, AC-48). When editing later, the phone is usually
+   somewhere else, so the position would be wrong. Editing can still remove a saved location.
+4. **ADR-0018 is accepted** (PR #5 merged it; its status now says Accepted).
+5. **No file for an empty export.** An addon with no entries isn't listed on the Export data screen
+   (spec 000 AC-26), so `export()` is never called without data.
 
 ## Reviewer notes
 
