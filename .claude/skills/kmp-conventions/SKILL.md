@@ -68,7 +68,19 @@ The code is read by a developer new to the project, not only by Claude. Optimise
   - `deletedAt`: nullable. A user delete sets it and clears the row's user content (a tombstone keeps only
     id and timestamps). DAO queries filter `deletedAt IS NULL`; export skips tombstones' content.
     `deleteAllData()` still removes every row physically.
-- Every schema change: bump the version, add a migration, add a migration test, export the schema JSON.
+- Migrations: Room's own tooling is our Flyway; the exported schema JSON is the versioned history.
+  - Each addon module sets `room { schemaDirectory("$projectDir/schemas") }` and commits
+    `schemas/<Database>/<N>.json`. Never `exportSchema = false` **(checked)**.
+  - Any entity change bumps the `@Database` version. A schema JSON merged to `main` is frozen: change it
+    and existing installs fail Room's integrity check **(checked by `scripts/check-room-schemas.sh`)**.
+  - Prefer `@AutoMigration(from, to)`; add an `AutoMigrationSpec` with `@RenameColumn`, `@DeleteColumn`,
+    `@RenameTable` or `@DeleteTable` when Room can't infer the change. Write a manual
+    `Migration(from, to)` (on `SQLiteConnection`) for splits, merges and data rewrites; keep its SQL as
+    literal strings, since a constant that changes later would change an old migration.
+  - Never `fallbackToDestructiveMigration*` **(checked)**: the data is the user's only copy. A missing
+    migration should crash in tests, not wipe a phone.
+  - New columns get a default (or are nullable) so old rows migrate; backfill in the migration if not.
+  - Every version step has a migration test in `jvmTest` (see `testing-kmp`).
 - Settings (small key-values) use DataStore KMP through a `core` settings interface, not Room. [ADR-0014]
 
 ## Navigation 3 [ADR-0006]

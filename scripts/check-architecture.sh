@@ -87,6 +87,16 @@ for f in "${files[@]}"; do
     violation "$rel" "$n" uuid-primary-key "autoGenerate primary key. Use a Uuid id generated in the app (kmp-conventions → Storage)."
   done < <(grep -nE 'autoGenerate[[:space:]]*=[[:space:]]*true' "$rel" | grep -vE '^[0-9]+:[[:space:]]*//')
 
+  # 6. Migrations never throw user data away, and Room always exports the schema they are tested against.
+  while IFS=: read -r n line; do
+    case "$line" in *"// arch-ignore"*) continue ;; esac
+    violation "$rel" "$n" no-destructive-migration "Destructive migration wipes the user's only copy of their data. Write a migration instead."
+  done < <(grep -nE '\bfallbackToDestructiveMigration[A-Za-z]*\b' "$rel" | grep -vE '^[0-9]+:[[:space:]]*//')
+  while IFS=: read -r n line; do
+    case "$line" in *"// arch-ignore"*) continue ;; esac
+    violation "$rel" "$n" export-schema "exportSchema = false. Schema JSON is needed for AutoMigration and migration tests."
+  done < <(grep -nE 'exportSchema[[:space:]]*=[[:space:]]*false' "$rel" | grep -vE '^[0-9]+:[[:space:]]*//')
+
   case "$rel" in
     composeApp/*|*/di/*) ;;
     *)

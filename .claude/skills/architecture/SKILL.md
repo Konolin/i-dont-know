@@ -112,7 +112,8 @@ Walk this for every change; each item fails silently at runtime.
 - [ ] Koin module includes every new class the screens need; the Koin `verify()` test covers it.
 - [ ] New route key has an entry provider and is reachable from a screen or the addon's start route.
 - [ ] Every new table, column or file is in `export()`, import and `deleteAllData()`, with tests.
-- [ ] Schema change: version bump, migration, migration test, exported schema JSON.
+- [ ] Schema change: version bump, new schema JSON committed (old ones untouched), AutoMigration or
+  Migration, migration test that checks the data survived. `./scripts/check-room-schemas.sh` passes.
 - [ ] New entity has `Uuid` id, `createdAt`/`updatedAt` (UTC), `deletedAt`, and its queries skip soft-deleted rows.
 - [ ] Every new string is in Compose resources and used via `Res.string.*`.
 - [ ] Capabilities the code uses are declared with rationale text; nothing is requested at startup.
