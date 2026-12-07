@@ -1,6 +1,6 @@
 # 0011 – The app is fully offline: no data leaves the device
 
-- Status: Accepted
+- Status: Accepted (location permission line superseded by ADR-0018)
 - Date: 2026-12-06
 - Deciders: Cata
 
@@ -25,4 +25,4 @@ Fully offline. No `INTERNET` permission on Android, no network code on iOS, no b
 
 ## Privacy impact
 
-No location permission is requested at all in v1. Dev tooling (GitHub, CI, Claude Code) is out of scope: it never touches app data.
+No location permission is requested at all in v1. Superseded by ADR-0018: one-shot foreground location on an explicit tap is allowed; triggers and background location are still out. Dev tooling (GitHub, CI, Claude Code) is out of scope: it never touches app data.

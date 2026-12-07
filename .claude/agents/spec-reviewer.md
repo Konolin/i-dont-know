@@ -26,7 +26,7 @@ Check:
 5. **User-facing text.** Messages the ACs mention (errors, confirmations, empty states, permission
    rationale) have their exact wording in the spec's user-facing text table, so code and tests can
    match it word for word.
-6. **Hard rules.** Nothing needs network, sync, cloud backup, location (v1), or a library outside the
+6. **Hard rules.** Nothing needs network, sync, cloud backup, background location or geofencing (v1; one-shot foreground location is allowed by ADR-0018), or a library outside the
    decided stack. If it does, it must be an open question, not a design.
 7. **Leftovers.** No `TBD`, `TODO`, `???`, template hints or empty sections. An empty section that
    doesn't apply says "None" and why.

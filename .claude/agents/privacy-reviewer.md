@@ -21,8 +21,8 @@ Start with `git diff main...HEAD` (or the range you were given), then read `docs
 
 Check:
 1. Nothing leaves the device: no `INTERNET` permission, no networking APIs or libraries, no analytics,
-   crash-reporting, ads or Play services SDKs, no Coil network module, no `URLSession`. No location permission or
-   location APIs in v1.
+   crash-reporting, ads or Play services SDKs, no Coil network module, no `URLSession`. Location only as in ADR-0018:
+   foreground, one-shot, on a user tap; no background location, geofencing or Play services location.
 2. Logging: no user content, health/financial values, coordinates, photo paths with user text, or ids that
    identify a person in Kermit logs, exceptions, notifications or file names.
 3. Storage: app-private only; Android backup off (`allowBackup=false`, data extraction rules); iOS files

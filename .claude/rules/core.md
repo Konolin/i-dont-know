@@ -12,7 +12,8 @@ paths:
   Ask before making one.
 - Each platform service (`media`, `notifications`, `security`, `storage`) is an interface in
   `commonMain` with Android/iOS implementations bound in Koin. `expect`/`actual` only for tiny primitives.
-- No `core/location` in v1: no location permission or APIs (ADR-0011).
+- `core/location` offers one-shot foreground position only, on an explicit user tap (ADR-0018). No background
+  location, geofencing or Google Play services.
 - `core/storage`: the shared Room database builder (bundled SQLite driver, app-private path, iOS complete
   data protection, excluded from iCloud / Android backup). Each addon owns its database; never add addon
   entities here.
