@@ -84,13 +84,17 @@ detekt + ktlint · Kover. Anything not on this list needs an ADR first.
    then before the PR: `acceptance-reviewer` (does it meet the task's ACs), `privacy-reviewer` on the
    diff, `/code-review` locally. One task per PR; the PR description lists the ACs it covers.
 5. If behaviour changed, update the spec in the same PR.
+6. End of each task: `/learn` notes what worked, what didn't, and subagents' **Learnings** in
+   `.claude/learnings/NNN.md` (git-ignored, local only). Also run it when Cata corrects how you work.
+7. Last task of a feature: `/retro NNN` turns those notes into small edits to skills, agents, rules and
+   this file, listed under **Claude setup changes** in that PR, then deletes the notes.
 
 Model use (Claude Pro): Sonnet by default, `/model opusplan` for specs and architecture, Haiku for mechanical edits.
 Subagents only when asked for or listed in the workflow above. `/clear` between tasks.
 
 ## Pointers
 
-- Skills: `.claude/skills/` (`spec`, `plan-tasks`, `adr`, `new-addon`, `architecture`, `kmp-conventions`, `testing-kmp`)
+- Skills: `.claude/skills/` (`spec`, `plan-tasks`, `adr`, `new-addon`, `learn`, `retro`, `architecture`, `kmp-conventions`, `testing-kmp`)
 - Subagents: `.claude/agents/` (`spec-reviewer`, `architect`, `test-writer`, `acceptance-reviewer`, `privacy-reviewer`)
 - Path-scoped rules: `.claude/rules/`
 - Specs: `docs/specs/` · ADRs: `docs/adr/` · Principles: `docs/constitution.md`

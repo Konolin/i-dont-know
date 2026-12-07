@@ -29,6 +29,7 @@ Plan spec `$ARGUMENTS`.
 6. Write `tasks.md` from [tasks-template.md](tasks-template.md). Each task is one PR: small, independently
    testable, naming the acceptance criteria it covers. Tests are part of each task, not a separate task.
    Order tasks so no task needs a later one; an AC belongs to the first task that can fully deliver it.
+   The last task's "Done when" includes `/retro NNN`.
 7. Show Cata the plan summary, the task list and any ADRs needed. After Cata confirms, create Issues:
    one Feature issue for the spec (if missing) and one issue per task. Create the `task` and `feature`
    labels first if `gh label list` doesn't show them. Then

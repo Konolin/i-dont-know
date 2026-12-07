@@ -61,3 +61,8 @@ Return:
 4. User-facing text that differs from the spec, or "All texts match" / "No user-facing text changed".
 5. What was done well (one to three points).
 6. What you couldn't check (for example iOS-only code, tests you couldn't run).
+
+Last, add a **Learnings** section: anything in your own instructions (this file or the skills you
+loaded) that was wrong, missing, or made you waste effort on this run, as
+`<file> – <proposed change> – <what happened>`. Write "None" if nothing. The main session passes it to
+`/learn`; you don't write files for it.

@@ -44,3 +44,8 @@ instead of assuming it's fine or broken.
 Return findings, most severe first: `[critical|high|medium|low] file:line – issue – fix`.
 End with "No findings" for each area that's clean, so the reviewer can see it was checked, and list
 what you could not check (for example iOS code that only CI builds).
+
+Last, add a **Learnings** section: anything in your own instructions (this file or the skills you
+loaded) that was wrong, missing, or made you waste effort on this run, as
+`<file> – <proposed change> – <what happened>`. Write "None" if nothing. The main session passes it to
+`/learn`; you don't write files for it.

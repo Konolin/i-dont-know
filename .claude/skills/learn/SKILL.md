@@ -1,0 +1,36 @@
+---
+name: learn
+description: Append what was learned while working (an approach that worked or failed, a skill or agent instruction that was wrong, missing or wasted effort) to the feature's local learnings file, for /retro to turn into setup changes later. Use at the end of each task, after a subagent report has a Learnings section, or when Cata corrects how Claude works.
+argument-hint: "[spec number] [what happened]"
+allowed-tools: Read, Glob, Bash(git branch*), Bash(git log*), Edit(.claude/learnings/**)
+---
+
+# /learn
+
+Note learnings for: $ARGUMENTS
+
+The file is `.claude/learnings/NNN.md` (git-ignored, so it stays on this machine across the feature's
+task branches and never reaches `main`). Take `NNN` from the arguments, else from the branch name or
+the task's spec, else use `misc`.
+
+1. Collect learnings from this task only:
+   - your own work: something you tried that failed and why, a step that turned out unnecessary, a
+     convention you had to guess, a command that didn't work as documented;
+   - the **Learnings** sections of subagent reports from this task;
+   - corrections from Cata about how to work (these are the most valuable; quote them).
+2. Keep only what would change a future session's behaviour. Skip one-off facts about this feature's
+   code: they belong in the spec, plan or code comments, not in the setup.
+3. Read the file first; if the same learning is there, add to its `Seen` count instead of a new entry.
+4. Append each one in this format, newest last:
+
+```markdown
+## L<n>: <one-line summary>
+- Task: <NNN T<n> or branch>  · Seen: 1  · Source: main session | <agent name> | Cata
+- What happened: <the evidence, concrete: command, file, error, correction>
+- Worked / didn't: <worked | didn't work | wasted effort | missing rule>
+- Proposed change: <file to change> – <the rule, one or two lines, as it would read there>
+```
+
+5. Never write personal data, health or financial values, or user content into the file. Describe
+   the situation, not the data.
+6. Tell Cata in one line how many learnings were added and to which file.

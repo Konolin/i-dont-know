@@ -9,7 +9,7 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 | `CLAUDE.md` | Project memory: commands, module map, addon contract, hard rules, workflow |
 | `.claude/settings.json` | Sonnet default, permissions, hooks, plugins, `ENABLE_CODE_SECURITY_REVIEW=0` |
 | `.claude/rules/` | Path-scoped rules for `addons/`, `core/`, iOS and Gradle files |
-| `.claude/skills/` | `/spec`, `/plan-tasks`, `/adr`, `/new-addon` (typed only), `architecture`, `kmp-conventions`, `testing-kmp` (reference) |
+| `.claude/skills/` | `/spec`, `/plan-tasks`, `/adr`, `/new-addon`, `/retro` (typed only), `/learn`, `architecture`, `kmp-conventions`, `testing-kmp` (reference) |
 | `.claude/agents/` | `spec-reviewer`, `architect`, `test-writer`, `acceptance-reviewer`, `privacy-reviewer` subagents (Sonnet) |
 | `.claude/hooks/` | 4 local gates, plus 2 helpers that subagents use (below) |
 | `.claude/claude-security-guidance.md` | GDPR rules for the security-guidance plugin |
@@ -18,6 +18,20 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 | `.gitattributes`, `.editorconfig` | LF line endings, UTF-8, final newline; ktlint style for the IDE and the hook |
 | `scripts/scaffold-addon.sh` | Copies `addons/_template` to a new addon (used by `/new-addon`) |
 | `.github/workflows/` | `ci`, `ios`, `security`, `claude` |
+
+### Learning loop
+
+The setup improves itself per feature, through the normal PR review:
+
+1. During a feature, `/learn` appends what worked, what didn't, Cata's corrections and the subagents'
+   **Learnings** to `.claude/learnings/NNN.md`. The folder is git-ignored: the notes stay on your
+   machine across the feature's task branches and never reach `main`. (Cloud sessions lose them when
+   the container goes away; run `/retro` from your PC.)
+2. In the feature's last task, `/retro NNN` decides per learning (apply / merge / drop / ask), makes
+   the smallest edits to skills, agents, rules or CLAUDE.md, puts a table under **Claude setup
+   changes** in that PR, and deletes the notes.
+3. You review those edits with the feature. Hooks still deny the constitution, workflows and Gradle
+   wrapper and ask before hooks or `settings.json` change, so `/retro` lists those as questions.
 
 ### Hooks
 

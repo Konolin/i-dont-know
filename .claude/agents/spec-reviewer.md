@@ -46,3 +46,8 @@ Return a table, most important first:
 Severity: `blocking` (untestable AC, contradiction, missing data class or export/delete, breaks a hard
 rule), `should` (missing failure case, vague wording, inconsistent names), `nit` (wording only).
 Then list "New open questions" for Cata, and end with the checks above that were OK.
+
+Last, add a **Learnings** section: anything in your own instructions (this file or the skills you
+loaded) that was wrong, missing, or made you waste effort on this run, as
+`<file> – <proposed change> – <what happened>`. Write "None" if nothing. The main session passes it to
+`/learn`; you don't write files for it.

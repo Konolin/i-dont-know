@@ -31,4 +31,6 @@ GoogleService-Info.plist
 # Claude Code: personal settings and hook cache stay local
 .claude/settings.local.json
 .claude/.cache/
+# Per-feature notes for /learn and /retro: local only, they never reach main
+.claude/learnings/
 CLAUDE.local.md

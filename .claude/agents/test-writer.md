@@ -43,3 +43,8 @@ Steps:
 
 Return: the test files written, an AC → test table (AC, test name, normal / failure / boundary
 covered), the test run result, and any gaps (ACs you couldn't test and why, spec problems found).
+
+Last, add a **Learnings** section: anything in your own instructions (this file or the skills you
+loaded) that was wrong, missing, or made you waste effort on this run, as
+`<file> – <proposed change> – <what happened>`. Write "None" if nothing. The main session passes it to
+`/learn`; you don't write files for it.

@@ -40,3 +40,8 @@ Return a findings list, most important first:
 For each check above with nothing to report, write "OK" so it's clear it was checked.
 Then list "Decisions needing an ADR" with a one-line draft title each. If asked to draft an ADR, return
 its full text in the format of `.claude/skills/adr/template.md` for the main session to write.
+
+Last, add a **Learnings** section: anything in your own instructions (this file or the skills you
+loaded) that was wrong, missing, or made you waste effort on this run, as
+`<file> – <proposed change> – <what happened>`. Write "None" if nothing. The main session passes it to
+`/learn`; you don't write files for it.
