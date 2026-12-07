@@ -97,8 +97,8 @@ detekt + ktlint · Kover. Anything not on this list needs an ADR first.
 4. Per task: plan mode first, implement, `test-writer` for tests from the acceptance criteria,
    then before the PR: `acceptance-reviewer` (does it meet the task's ACs), `privacy-reviewer` on the
    diff, `/code-review` locally. One task per PR; the PR description lists the ACs it covers.
-   Open the PR as a **draft** and push freely; mark it **ready for review** only when the local reviewers
-   pass and CI is green. That triggers the independent review (`pr-review` workflow and skill): a fresh
+   Open the PR as a **draft** and push freely. When the local reviewers pass and CI is green, mark it
+   **ready for review** yourself (`gh pr ready <n>`; don't wait for Cata). That triggers the independent review (`pr-review` workflow and skill): a fresh
    Claude in CI that comments inline and posts a summary. Answer every comment with `/address-review`
    (fix it, or reply with a reason) before Cata merges. One review per PR; Cata adds the `re-review`
    label for another.

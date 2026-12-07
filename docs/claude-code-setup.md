@@ -80,7 +80,8 @@ Personal tweaks go in `.claude/settings.local.json` (git-ignored).
 ## Using Claude on GitHub
 
 - **Independent review** (`pr-review.yml`, skill `pr-review`): when one of your PRs is marked **ready for
-  review** (or opened as non-draft), a fresh Claude in CI reviews the diff against the task's ACs,
+  review** (or opened as non-draft). Claude opens PRs as drafts and marks them ready itself once its local
+  reviewers pass and CI is green, so the review starts without you, a fresh Claude in CI reviews the diff against the task's ACs,
   `CLAUDE.md`, the architecture and kmp-conventions rules and privacy. It posts up to 10 inline comments
   and one "Independent review" summary, as `github-actions[bot]`. It doesn't share the authoring
   session's context, which is the point: it catches what the author talked itself into.
