@@ -55,7 +55,7 @@ Addons catalog
 - AC-24: IF the stored list names an addon id that the app no longer registers THEN THE app SHALL skip it on Home and the Addons screen and leave its stored data untouched.
 
 Settings and export
-- AC-25: THE Settings screen SHALL show one entry, `settings_export`.
+- AC-25: THE Settings screen SHALL show the entry `settings_export` (spec 002 adds `settings_import` below it).
 - AC-26: WHEN the user taps `settings_export` THE app SHALL show the Export data screen listing each addon that has at least one record that is not deleted, whether the addon is added or was removed with `remove_keep`.
 - AC-27: IF no addon has such a record THEN THE Export data screen SHALL show `export_nothing`.
 - AC-28: WHEN the user confirms a valid passphrase (AC-38 to AC-41) THE app SHALL write the addon's `export()` output, already encrypted (AC-42), to a temporary file in app-private storage.
@@ -136,7 +136,7 @@ permission.
 - Downloading addons. Every addon ships in the app binary (constitution 4); downloads may come later
   and would need an ADR.
 - Reordering or favouriting cards on Home.
-- Settings other than Export data.
+- Settings other than Export data and Import data (spec 002).
 - Import of export files: spec 002 (Decision 2).
 - Exporting all addons at once (Decision 3).
 - App lock (ADR-0007 keeps it optional; not in v1).
