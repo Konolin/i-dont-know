@@ -49,6 +49,7 @@ Every addon provides:
 5. Its own Room database (own `@Database` class and file, built with `core/storage`'s factory), with migrations.
 6. `export()` to an encrypted file the user moves themselves, and `deleteAllData()`.
 7. Tests in `commonTest` for its domain logic and both export/delete paths.
+8. An optional `shareable` capability, off for every addon in v1; finance addons never set it (ADR-0017).
 
 ## Hard rules
 
@@ -61,6 +62,8 @@ Every addon provides:
 - **All UI text via Compose Multiplatform string resources.** English only for now; no hard-coded strings.
 - **Code is written for a developer who didn't write it:** clear names, comments that say why, KDoc on
   `core` API (see `kmp-conventions` → "Code people can read").
+- **Sync-ready data:** every entity has a `Uuid` id (never auto-increment), `createdAt`/`updatedAt` in UTC
+  and soft delete via `deletedAt` (ADR-0017; details in `kmp-conventions`).
 - Minimum OS: Android 10 (minSdk 29), iOS 17.
 - Data at rest: app-private storage, OS encryption (iOS complete file protection), optional app lock.
 - Don't edit `.github/workflows/**`, the Gradle wrapper or `docs/constitution.md`; hooks block it. Ask Cata.

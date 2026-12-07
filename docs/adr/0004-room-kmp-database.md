@@ -15,7 +15,7 @@ Addons store structured data locally on Android and iOS.
 
 ## Decision
 
-Room KMP with the bundled SQLite driver. **One Room database per addon**: each addon module has its own `@Database` class and database file. `core/storage` provides only the shared builder (driver, app-private path, iOS file protection, backup exclusion) and never depends on addon entities. UUID keys and created/updated timestamps on every row.
+Room KMP with the bundled SQLite driver. **One Room database per addon**: each addon module has its own `@Database` class and database file. `core/storage` provides only the shared builder (driver, app-private path, iOS file protection, backup exclusion) and never depends on addon entities. UUID keys, created/updated timestamps and soft delete on every row (ADR-0017).
 
 ## Consequences
 

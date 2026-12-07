@@ -81,6 +81,12 @@ for f in "${files[@]}"; do
     violation "$rel" "$n" no-globalscope "GlobalScope. Scope work to the ViewModel or an injected application scope."
   done < <(grep -nE '\bGlobalScope\b' "$rel" | grep -vE '^[0-9]+:[[:space:]]*(import|//)')
 
+  # 5. Sync-ready ids (ADR-0017): UUIDs generated in the app, never auto-increment keys.
+  while IFS=: read -r n line; do
+    case "$line" in *"// arch-ignore"*) continue ;; esac
+    violation "$rel" "$n" uuid-primary-key "autoGenerate primary key. Use a Uuid id generated in the app (kmp-conventions → Storage)."
+  done < <(grep -nE 'autoGenerate[[:space:]]*=[[:space:]]*true' "$rel" | grep -vE '^[0-9]+:[[:space:]]*//')
+
   case "$rel" in
     composeApp/*|*/di/*) ;;
     *)
