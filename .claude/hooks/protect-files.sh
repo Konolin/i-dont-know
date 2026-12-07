@@ -26,6 +26,16 @@ if [ -n "$cmd" ]; then
     || { grep -Eq -- "$writes" <<<"$cmd" && grep -Eq -- "$protected" <<<"$cmd"; }; then
     decide deny "This command looks like it writes to a protected file (workflows, Gradle wrapper, constitution, secrets). Those are changed by Cata only; describe the change instead."
   fi
+  # Secrets and credentials are never read into the session, where injected text could get them sent out.
+  # (Read(...) deny rules cover the Read tool; this covers cat/grep/cp/... in a shell.)
+  secrets='(\.env\b|\.(jks|keystore|p12|pem|key|mobileprovision)\b|local\.properties|\.ssh/|\.aws/|\.gnupg/|\.netrc|\.git-credentials|\.config/gh/|\.claude/\.credentials|\.gradle/gradle\.properties)'
+  if grep -Eq -- "$secrets" <<<"$cmd" && grep -Eq -- '(^|[[:space:];&|(])(cat|less|more|head|tail|grep|rg|awk|sed|base64|xxd|od|strings|cp|scp|curl|tar|zip)[[:space:]]' <<<"$cmd"; then
+    decide deny "This command reads a secret or credential file. Claude never reads secrets; ask Cata if a value is needed."
+  fi
+  # Anything that can send data off the machine needs a human yes, so injected text can't exfiltrate.
+  if grep -Eq -- '(^|[[:space:];&|(])(curl|wget|nc|ncat|netcat|socat|telnet|scp|sftp|rsync|ssh|ftp)[[:space:]]|/dev/tcp/' <<<"$cmd"; then
+    decide ask "This command can send data over the network. Check the destination and what it sends."
+  fi
   exit 0
 fi
 
