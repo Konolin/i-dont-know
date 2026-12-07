@@ -20,8 +20,26 @@ print("" if d is None else (str(d).lower() if isinstance(d,bool) else d))' "$jso
 }
 
 # Path relative to the project root, with forward slashes (works on Windows Git Bash too).
+# Windows paths can come as C:\x, c:/x or /c/x, so the root prefix is compared case-insensitively
+# in all three forms, and "./" and "dir/../" segments are folded so they can't dodge a pattern.
 rel_path() {
-  local p="${1//\\//}" root="${CLAUDE_PROJECT_DIR//\\//}"
-  p="${p#"$root"/}"
+  local p="${1//\\//}" root="${CLAUDE_PROJECT_DIR:-$PWD}"
+  root="${root//\\//}"
+  root="${root%/}"
+  local candidates=("$root")
+  if [[ "$root" =~ ^([A-Za-z]):(/.*)$ ]]; then
+    candidates+=("/${BASH_REMATCH[1],,}${BASH_REMATCH[2]}")
+  elif [[ "$root" =~ ^/([A-Za-z])(/.*)$ ]]; then
+    candidates+=("${BASH_REMATCH[1]}:${BASH_REMATCH[2]}")
+  fi
+  local c lp="${p,,}"
+  for c in "${candidates[@]}"; do
+    if [[ "$lp" == "${c,,}/"* ]]; then p="${p:${#c}+1}"; break; fi
+  done
+  while [[ "$p" == ./* ]]; do p="${p#./}"; done
+  p="${p//\/.\///}"
+  while [[ "$p" =~ (^|/)([^/]+)/\.\./ ]] && [ "${BASH_REMATCH[2]}" != ".." ]; do
+    p="${p/"${BASH_REMATCH[0]}"/${BASH_REMATCH[1]}}"
+  done
   printf '%s' "$p"
 }

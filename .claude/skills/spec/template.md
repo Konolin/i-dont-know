@@ -23,6 +23,14 @@
 | --- | --- | --- | --- | --- |
 | | normal / personal / health / financial / location / photo | table or file | yes | yes |
 
+## User-facing text
+
+Exact wording for messages the ACs mention. English only for now; keys become `Res.string.<key>`.
+
+| Key | Text | Used by |
+| --- | --- | --- |
+| `<addon>_<screen>_<what>` | | AC-n |
+
 ## Permissions and platform services
 
 <Camera, notifications…; no location in v1; the rationale text shown to the user; iOS vs Android differences.>
@@ -33,4 +41,8 @@
 
 ## Open questions
 
-1.
+1. <question>? – blocks: <AC or section>
+
+## Reviewer notes
+
+<spec-reviewer findings that were not applied, and why.>

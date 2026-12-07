@@ -10,8 +10,8 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 | `.claude/settings.json` | Sonnet default, permissions, hooks, plugins, `ENABLE_CODE_SECURITY_REVIEW=0` |
 | `.claude/rules/` | Path-scoped rules for `addons/`, `core/`, iOS and Gradle files |
 | `.claude/skills/` | `/spec`, `/plan-tasks`, `/adr`, `/new-addon` (typed only), `kmp-conventions`, `testing-kmp` (reference) |
-| `.claude/agents/` | `architect`, `test-writer`, `privacy-reviewer` subagents (Sonnet) |
-| `.claude/hooks/` | 4 local gates (below) |
+| `.claude/agents/` | `spec-reviewer`, `architect`, `test-writer`, `acceptance-reviewer`, `privacy-reviewer` subagents (Sonnet) |
+| `.claude/hooks/` | 4 local gates, plus 2 helpers that subagents use (below) |
 | `.claude/claude-security-guidance.md` | GDPR rules for the security-guidance plugin |
 | `scripts/check-offline.sh` | Fails if a network permission, library or API appears |
 | `scripts/scaffold-addon.sh` | Copies `addons/_template` to a new addon (used by `/new-addon`) |
@@ -21,10 +21,18 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 
 | Hook | When | Does |
 | --- | --- | --- |
-| `protect-files.sh` | before Edit/Write | Denies secrets, keystores, Gradle wrapper, workflows, constitution; asks for `libs.versions.toml`, `build-logic/`, the hooks and settings |
-| `format-and-check.sh` | after Edit/Write of `.kt`/`.kts` | `ktlint -F` the file; leftover violations go back to Claude |
-| `require-tests-on-commit.sh` | before `git commit` | Denies commits changing `src/*Main` without `src/*Test`, unless the message has `[no-tests]` and a reason |
+| `protect-files.sh` | before Edit/Write and Bash | Denies secrets, keystores, Gradle wrapper, workflows, constitution; asks for `libs.versions.toml`, `build-logic/`, the hooks and settings. For Bash it catches the obvious shell writes (`>`, `sed -i`, `cp`, `mv`, `rm`, `git checkout --`) to the denied files; best effort, not a sandbox |
+| `format-and-check.sh` | after Edit/Write of `.kt`/`.kts` | Flags hard-coded UI text in `src/*Main` (`Text("…")`, `contentDescription = "…"`; silence one line with `// i18n-ignore` and a reason), then `ktlint -F` the file; leftovers go back to Claude |
+| `require-tests-on-commit.sh` | before `git commit` (also `git add … && git commit`, `-a`) | Denies commits changing `src/*Main` without `src/*Test`, unless the message has `[no-tests]` and a reason |
 | `tests-before-stop.sh` | when Claude finishes | Runs unit tests of changed modules only; on failure Claude keeps working |
+
+Subagent helpers (wired in the agents' frontmatter, because a subagent's `tools` list can't hold
+patterns like `Bash(git diff*)`):
+
+| Hook | Used by | Does |
+| --- | --- | --- |
+| `bash-allowlist.sh` | reviewers, `test-writer` | Allows only commands starting with the given prefixes, with no `;`, `&&`, pipes or redirects |
+| `path-allowlist.sh` | `test-writer` | Allows edits only under test source sets, `core/testing/` and `maestro/` |
 
 Test each once by asking Claude to break the rule (edit a workflow, commit code without tests, …).
 

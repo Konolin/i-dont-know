@@ -70,11 +70,14 @@ detekt + ktlint · Kover. Anything not on this list needs an ADR first.
 
 ## Workflow
 
-1. `/spec <idea>` → `docs/specs/NNN-name/spec.md` (EARS acceptance criteria, data classification, open questions).
+1. `/spec <idea>` → `docs/specs/NNN-name/spec.md` (EARS acceptance criteria, data classification,
+   user-facing text, open questions), reviewed by the `spec-reviewer` subagent.
 2. Cata answers the open questions. Don't plan around unanswered ones.
-3. `/plan-tasks NNN` → `plan.md` + `tasks.md`, reviewed by the `architect` subagent; irreversible choices → `/adr`.
+3. `/plan-tasks NNN` → `plan.md` (with sourced context facts and AC coverage) + `tasks.md`, reviewed by
+   the `architect` subagent; irreversible choices → `/adr`.
 4. Per task: plan mode first, implement, `test-writer` for tests from the acceptance criteria,
-   `privacy-reviewer` on the diff, `/code-review` locally, then a PR. One task per PR.
+   then before the PR: `acceptance-reviewer` (does it meet the task's ACs), `privacy-reviewer` on the
+   diff, `/code-review` locally. One task per PR; the PR description lists the ACs it covers.
 5. If behaviour changed, update the spec in the same PR.
 
 Model use (Claude Pro): Sonnet by default, `/model opusplan` for specs and architecture, Haiku for mechanical edits.
@@ -83,6 +86,7 @@ Subagents only when asked for or listed in the workflow above. `/clear` between 
 ## Pointers
 
 - Skills: `.claude/skills/` (`spec`, `plan-tasks`, `adr`, `new-addon`, `kmp-conventions`, `testing-kmp`)
+- Subagents: `.claude/agents/` (`spec-reviewer`, `architect`, `test-writer`, `acceptance-reviewer`, `privacy-reviewer`)
 - Path-scoped rules: `.claude/rules/`
 - Specs: `docs/specs/` · ADRs: `docs/adr/` · Principles: `docs/constitution.md`
 - Setup notes and prerequisites: `docs/claude-code-setup.md`

@@ -24,8 +24,16 @@ Check:
    its licence and maintenance, and that it doesn't call the network.
 6. Consistency with accepted ADRs. Flag contradictions; propose superseding instead of silently diverging.
 7. Task size: each task in tasks.md fits one reviewable PR.
+8. Coverage: every AC in spec.md is handled by the plan and by at least one task; no task covers an
+   AC that depends on a later task. The plan doesn't add behaviour the spec doesn't ask for.
+9. Reuse: before accepting a new core service or helper, search for an existing one that does the job.
+
+Base each finding on something you read: quote the plan line and the ADR, rule or code it conflicts
+with. A contradiction inside the spec itself is a question for Cata, not a plan error; report it
+separately.
 
 Return a findings list, most important first:
 `[blocking|should|nit] file:line – problem – suggested fix`.
+For each check above with nothing to report, write "OK" so it's clear it was checked.
 Then list "Decisions needing an ADR" with a one-line draft title each. If asked to draft an ADR, return
 its full text in the format of `.claude/skills/adr/template.md` for the main session to write.

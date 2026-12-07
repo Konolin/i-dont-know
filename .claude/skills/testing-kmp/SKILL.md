@@ -16,6 +16,15 @@ description: How tests are written in this project (kotlin.test, Turbine, runTes
 - Fakes: in-memory implementations of repositories and core services with a few helpers to set state
   and inspect calls. One fake per interface, shared across addons.
 - Test data is generated and obviously fake ("Test meal 1"). Never real personal data.
+- ACs are fixed: never reword an AC or weaken an assertion to get a test green. If the AC is wrong,
+  change the spec in the same PR and say so.
+
+## Coverage per AC
+For each AC test the normal case, the `IF … THEN` failure case, and the boundaries that apply:
+- empty, one, many; max length; duplicate entries
+- time: time zone change, DST switch, midnight, device reboot (for reminders), a fixed `Clock` in tests
+- money: rounding, zero and negative amounts
+- user-facing text: assert the resource key, not the English string, so wording changes stay in the spec
 
 ## What every addon must test
 - Domain logic for each AC.
