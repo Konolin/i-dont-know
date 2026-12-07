@@ -24,5 +24,8 @@ The copying is done by a deterministic script; your job is filling in the specif
    required capabilities with rationale text, route keys for the screens the spec lists, and the entity
    fields from its data classification. Otherwise leave the template's TODOs.
 6. Make sure `export()` and `deleteAllData()` cover every entity, and the test stubs name the spec's ACs.
-7. Run `./gradlew :addons:<addon-id>:check` and `./gradlew :composeApp:assembleDebug`. Fix failures.
+7. Keep the template's layout (`ui/`, `domain/`, `data/`, `di/`, `navigation/`) and the naming from
+   the `architecture` skill. Run `./scripts/check-architecture.sh`,
+   `./gradlew :addons:<addon-id>:check` and `./gradlew :composeApp:assembleDebug`. Fix failures.
+   Walk the `architecture` skill's checklist (registry, Koin, routes, export/delete, strings).
 8. Summarise what was generated and which TODOs remain.

@@ -29,5 +29,12 @@ Best run with `/model opusplan` (Opus plans, Sonnet executes).
    financial / location / photo) and how export and delete cover it.
 6. Privacy check: confirm nothing leaves the device. If the idea seems to need the network, sync or a
    cloud service, write that as an open question instead of designing it.
-7. Put every assumption you made into **Open questions**. Don't invent answers to them.
-8. Stop. Show Cata the open questions and ask for answers. Do not write a plan or code.
+7. User-facing text: put the exact wording of every message the ACs mention (errors, confirmations,
+   empty states, permission rationale) in the **User-facing text** table, with a proposed resource key.
+   Code and tests match this wording word for word.
+8. Put every assumption you made into **Open questions**, each with what it blocks. Don't invent
+   answers to them. No `TBD` or `TODO` anywhere else: a section that doesn't apply says "None" and why.
+9. Ask the `spec-reviewer` subagent to review the spec. Fix its blocking findings that don't need
+   Cata's input; turn the rest into open questions. Don't argue with a finding silently: either fix it
+   or list it under "Reviewer notes" at the end of the spec with the reason.
+10. Stop. Show Cata the open questions and ask for answers. Do not write a plan or code.

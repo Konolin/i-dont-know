@@ -4,6 +4,8 @@ paths:
 ---
 # Rules for addon modules
 
+- Layout and naming follow the `architecture` skill: `ui/`, `domain/`, `data/`, `di/`, `navigation/`,
+  with `ui → domain ← data`. `./scripts/check-architecture.sh` checks the imports.
 - Depend only on `:core:addon-api` and the `:core:*` services you need. Never import from another addon;
   if two addons need the same thing, it belongs in a `core` module (propose it in the plan first).
 - Expose exactly one `Addon` implementation, one Koin module and the addon's Navigation 3 route keys

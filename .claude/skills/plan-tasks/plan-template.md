@@ -2,6 +2,19 @@
 
 Spec: [spec.md](spec.md)
 
+## Context
+
+Facts found before planning, each with its source. No opinions here.
+
+- `path/to/File.kt:10-25` – <what it does that matters for this plan>
+- Searches with no results: `grep "<term>" in <scope> → 0 matches`
+
+## AC coverage
+
+| AC | Plan section | Task |
+| --- | --- | --- |
+| AC-1 | Storage | T1 |
+
 ## Modules touched
 
 | Module | Change |

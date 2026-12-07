@@ -1,20 +1,40 @@
 #!/usr/bin/env bash
 # PreToolUse (Edit|Write|MultiEdit|NotebookEdit): deny edits to secrets and CI gates,
 # ask before touching dependency versions, build logic and the Claude setup itself.
+# PreToolUse (Bash): best-effort check that a shell command doesn't write to the files that are
+# denied above (sed -i, redirects, tee, cp/mv/rm, git checkout/restore). Not a sandbox: it catches
+# the obvious route around the Edit check, nothing more.
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"
-
-input="$(cat)"
-file="$(json_get "$input" tool_input.file_path)"
-[ -z "$file" ] && file="$(json_get "$input" tool_input.notebook_path)"
-[ -z "$file" ] && exit 0
-rel="$(rel_path "$file")"
-name="${rel##*/}"
 
 decide() { # $1 = deny|ask, $2 = reason
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"%s","permissionDecisionReason":"%s"}}\n' "$1" "$2"
   exit 0
 }
+
+input="$(cat)"
+
+# --- Bash ---------------------------------------------------------------------------------------
+cmd="$(json_get "$input" tool_input.command)"
+if [ -n "$cmd" ]; then
+  protected='(\.github/workflows/|gradle/wrapper/|docs/constitution\.md|\.(jks|keystore|p12|mobileprovision)\b|google-services\.json|GoogleService-Info\.plist|local\.properties|\.env\b)'
+  # A redirect whose target is a protected path ("2>&1" alone doesn't count).
+  redirect=">>?[[:space:]]*[\"']?[^[:space:]\"'&]*${protected}"
+  # A writing command anywhere in a line that also names a protected path.
+  writes='(^|[[:space:];&|(])(sed[^|;&]* -i|perl[^|;&]* -i|tee|cp|mv|rm|truncate|dd|install|ln)[[:space:]]|git[^|;&]* (checkout|restore|rm|mv)[[:space:]]'
+  if grep -Eq -- "$redirect" <<<"$cmd" \
+    || { grep -Eq -- "$writes" <<<"$cmd" && grep -Eq -- "$protected" <<<"$cmd"; }; then
+    decide deny "This command looks like it writes to a protected file (workflows, Gradle wrapper, constitution, secrets). Those are changed by Cata only; describe the change instead."
+  fi
+  exit 0
+fi
+
+# --- Edit / Write -------------------------------------------------------------------------------
+file="$(json_get "$input" tool_input.file_path)"
+[ -z "$file" ] && file="$(json_get "$input" tool_input.notebook_path)"
+[ -z "$file" ] && exit 0
+rel="$(rel_path "$file")"
+name="${rel##*/}"
 
 case "$name" in
   *.jks|*.keystore|*.p12|*.mobileprovision|google-services.json|GoogleService-Info.plist|local.properties|.env|.env.*)
