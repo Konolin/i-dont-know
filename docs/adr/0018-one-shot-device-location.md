@@ -1,6 +1,6 @@
 # 0018 – One-shot device location for addons that ask for it
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-07
 - Deciders: Cata
 - Supersedes: the "no location permission at all in v1" line of ADR-0011 (the rest of ADR-0011 stands)

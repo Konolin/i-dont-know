@@ -1,6 +1,6 @@
 # 000 – Addon platform and app shell
 
-- Status: Draft
+- Status: Ready for planning
 - Addon / module: `composeApp`, `core/addon-api`, `core/registry`, `core/storage`, `core/ui`
 - Related: ADR-0006 (Navigation 3), ADR-0011 (offline), ADR-0012 (encrypted export), ADR-0017 (sync-ready
   data), spec 001 (bowel tracker, the first real addon)
@@ -56,9 +56,9 @@ Addons catalog
 
 Settings and export
 - AC-25: THE Settings screen SHALL show one entry, `settings_export`.
-- AC-26: WHEN the user taps `settings_export` THE app SHALL show the Export data screen listing each added addon that has at least one record that is not deleted.
-- AC-27: IF no added addon has such a record THEN THE Export data screen SHALL show `export_nothing`.
-- AC-28: WHEN the user picks an addon on the Export data screen THE app SHALL write the addon's `export()` output, already encrypted, to a temporary file in app-private storage.
+- AC-26: WHEN the user taps `settings_export` THE app SHALL show the Export data screen listing each addon that has at least one record that is not deleted, whether the addon is added or was removed with `remove_keep`.
+- AC-27: IF no addon has such a record THEN THE Export data screen SHALL show `export_nothing`.
+- AC-28: WHEN the user confirms a valid passphrase (AC-38 to AC-41) THE app SHALL write the addon's `export()` output, already encrypted (AC-42), to a temporary file in app-private storage.
 - AC-29: WHEN the temporary file is written THE app SHALL open the system save dialog with the file name `idontknow-<addon id>-<yyyy-MM-dd>.export`, and the name SHALL contain nothing else.
 - AC-30: WHEN the user confirms the save dialog THE app SHALL copy the file to the chosen place, delete the temporary file and show `export_done` in a snackbar.
 - AC-31: IF the user cancels the save dialog THEN THE app SHALL delete the temporary file and show nothing.
@@ -71,11 +71,20 @@ Privacy and accessibility
 - AC-36: THE iOS app SHALL mark every file it stores as excluded from backup (`isExcludedFromBackup`) with complete file protection.
 - AC-37: THE app SHALL give every card, button and navigation item in this spec a screen-reader label and a touch target of at least 48 × 48 dp.
 
+Export passphrase
+- AC-38: WHEN the user picks an addon on the Export data screen THE app SHALL show the dialog `export_passphrase_title` with `export_passphrase_warning`, two password fields `export_passphrase` and `export_passphrase_repeat`, and the buttons `export_continue` and `remove_cancel`.
+- AC-39: IF the passphrase is shorter than 10 characters THEN THE app SHALL show `export_passphrase_too_short` and disable `export_continue`.
+- AC-40: IF the two fields differ THEN THE app SHALL show `export_passphrase_mismatch` and disable `export_continue`.
+- AC-41: WHEN the user taps `remove_cancel` in the passphrase dialog THE app SHALL close it and write nothing.
+- AC-42: THE app SHALL encrypt the export with a key derived from the passphrase and a random salt, so the file can be decrypted on any device with the passphrase alone, and SHALL NOT store or log the passphrase.
+- AC-43: THE export file SHALL start with an unencrypted header holding only a file format version, the addon id and the key-derivation parameters, followed by the encrypted data.
+
 ## Data classification
 
 | Field | Class | Stored where | Export | Delete |
 | --- | --- | --- | --- | --- |
 | Added addon ids, in the order added | normal | DataStore (`core/storage`) | no (app setting, not user content) | entry removed on `remove_keep` or `remove_delete`; all cleared on uninstall |
+| Export passphrase | secret | memory only, during the export | never | discarded when the dialog closes |
 | Temporary export file | same as the exported addon's data; encrypted before it is written | app-private storage with complete file protection | is the export | deleted after save, cancel, failure (AC-30 to AC-32) or at next start (AC-33) |
 
 Each addon's own data is classified in its spec. Data an addon keeps after `remove_keep` stays under
@@ -104,6 +113,13 @@ that addon's classification and is covered by its `deleteAllData()`.
 | `remove_delete_failed` | Couldn't delete the data. The addon is still added. Try again. | AC-21 |
 | `settings_export` | Export data | AC-25 |
 | `export_title` | Export data | AC-5 |
+| `export_passphrase_title` | Choose a passphrase | AC-38 |
+| `export_passphrase_warning` | You'll need this passphrase to open the file. It can't be recovered if you forget it. | AC-38 |
+| `export_passphrase` | Passphrase | AC-38 |
+| `export_passphrase_repeat` | Repeat passphrase | AC-38 |
+| `export_continue` | Export | AC-38 |
+| `export_passphrase_too_short` | Use at least 10 characters. | AC-39 |
+| `export_passphrase_mismatch` | The passphrases don't match. | AC-40 |
 | `export_nothing` | There's nothing to export yet. | AC-27 |
 | `export_done` | Export saved. | AC-30 |
 | `export_failed` | Couldn't save the export. Check there's free space and try again. | AC-32 |
@@ -121,6 +137,8 @@ permission.
   and would need an ADR.
 - Reordering or favouriting cards on Home.
 - Settings other than Export data.
+- Import of export files: spec 002 (Decision 2).
+- Exporting all addons at once (Decision 3).
 - App lock (ADR-0007 keeps it optional; not in v1).
 - Sharing between users. The `shareable` flag from ADR-0017 is in the contract, off for every addon, and
   not shown anywhere in the shell in v1.
@@ -128,13 +146,23 @@ permission.
 
 ## Open questions
 
-1. How is the export file encrypted: a passphrase the user types at export time (and needs again to
-   import), or a key kept on the device (then the file can't be opened on a new phone)? – blocks: AC-28
-2. Is import (reading an export file back in) part of v1? ADR-0012 says each addon "can import". – blocks: Settings scope, an import AC set
-3. Should Export data also offer "all addons at once" (one file per addon)? – blocks: AC-26
-4. Home cards are assumed to appear in the order the addons were added. Is that right? – blocks: AC-7
-5. Data kept after `remove_keep` can only be exported or deleted by adding the addon again. Is that
-   enough, or should Export data and a "delete data" action also list removed addons? – blocks: AC-17, AC-26
+None. The questions below were answered on 7 Dec 2026 by Claude at Cata's request; Cata can override any of them.
+
+## Decisions
+
+1. **Export encryption: a passphrase typed at export time** (AC-38 to AC-43). A key kept on the phone
+   would make the file useless after losing the phone, which is the main reason to export. The exact
+   key derivation and cipher are chosen in the plan, using platform crypto only (no new library without
+   an ADR). The passphrase has no recovery; the dialog says so.
+2. **Import: yes for v1, but as its own spec 002**, planned after 000 and 001. A backup you can't restore
+   is a trap, but merge rules (same id twice, newer `updatedAt` wins, unknown format versions) deserve
+   their own review. This spec makes the file importable: format version and addon id in the header (AC-43).
+3. **No "export all at once" in v1.** There is one addon; one file per addon is enough. Revisit when a
+   second addon ships.
+4. **Home order: the order addons were added** (AC-7). Predictable, and needs no reordering UI.
+5. **Kept data of a removed addon:** it appears on the Export data screen (AC-26), so a backup is always
+   possible. Deleting it means adding the addon again and removing it with `remove_delete`: one extra
+   step for a rare case, instead of a second delete path to build and test.
 
 ## Reviewer notes
 
