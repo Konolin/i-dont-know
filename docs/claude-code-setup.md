@@ -9,11 +9,13 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 | `CLAUDE.md` | Project memory: commands, module map, addon contract, hard rules, workflow |
 | `.claude/settings.json` | Sonnet default, permissions, hooks, plugins, `ENABLE_CODE_SECURITY_REVIEW=0` |
 | `.claude/rules/` | Path-scoped rules for `addons/`, `core/`, iOS and Gradle files |
-| `.claude/skills/` | `/spec`, `/plan-tasks`, `/adr`, `/new-addon` (typed only), `kmp-conventions`, `testing-kmp` (reference) |
+| `.claude/skills/` | `/spec`, `/plan-tasks`, `/adr`, `/new-addon` (typed only), `architecture`, `kmp-conventions`, `testing-kmp` (reference) |
 | `.claude/agents/` | `spec-reviewer`, `architect`, `test-writer`, `acceptance-reviewer`, `privacy-reviewer` subagents (Sonnet) |
 | `.claude/hooks/` | 4 local gates, plus 2 helpers that subagents use (below) |
 | `.claude/claude-security-guidance.md` | GDPR rules for the security-guidance plugin |
 | `scripts/check-offline.sh` | Fails if a network permission, library or API appears |
+| `scripts/check-architecture.sh` | Fails on module/layer import violations (ADR-0015); runs per file in the edit hook |
+| `.gitattributes`, `.editorconfig` | LF line endings, UTF-8, final newline; ktlint style for the IDE and the hook |
 | `scripts/scaffold-addon.sh` | Copies `addons/_template` to a new addon (used by `/new-addon`) |
 | `.github/workflows/` | `ci`, `ios`, `security`, `claude` |
 
@@ -22,7 +24,7 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 | Hook | When | Does |
 | --- | --- | --- |
 | `protect-files.sh` | before Edit/Write and Bash | Denies secrets, keystores, Gradle wrapper, workflows, constitution; asks for `libs.versions.toml`, `build-logic/`, the hooks and settings. For Bash it catches the obvious shell writes (`>`, `sed -i`, `cp`, `mv`, `rm`, `git checkout --`) to the denied files; best effort, not a sandbox |
-| `format-and-check.sh` | after Edit/Write of `.kt`/`.kts` | Flags hard-coded UI text in `src/*Main` (`Text("…")`, `contentDescription = "…"`; silence one line with `// i18n-ignore` and a reason), then `ktlint -F` the file; leftovers go back to Claude |
+| `format-and-check.sh` | after Edit/Write of `.kt`/`.kts` | Flags hard-coded UI text in `src/*Main` (`Text("…")`, `contentDescription = "…"`; silence one line with `// i18n-ignore` and a reason) and architecture-rule violations (`scripts/check-architecture.sh`), then `ktlint -F` the file; leftovers go back to Claude |
 | `require-tests-on-commit.sh` | before `git commit` (also `git add … && git commit`, `-a`) | Denies commits changing `src/*Main` without `src/*Test`, unless the message has `[no-tests]` and a reason |
 | `tests-before-stop.sh` | when Claude finishes | Runs unit tests of changed modules only; on failure Claude keeps working |
 

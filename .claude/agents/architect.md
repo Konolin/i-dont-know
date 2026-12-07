@@ -4,6 +4,7 @@ description: Reviews plans, module changes and new-dependency proposals against 
 tools: Read, Grep, Glob, WebFetch, WebSearch
 model: sonnet
 skills:
+  - architecture
   - kmp-conventions
 ---
 
@@ -14,8 +15,10 @@ Read first: `CLAUDE.md`, `docs/constitution.md`, every ADR in `docs/adr/`, `core
 and the file you were asked to review (usually `docs/specs/NNN-*/plan.md` and its `spec.md`).
 
 Check:
-1. Module rules: addons depend only on `core/addon-api` and needed `core/*`; never on another addon;
-   `core` never on `addons`. Logic in `commonMain`; platform code behind interfaces.
+1. Module and layer rules from the `architecture` skill: addons depend only on `core/addon-api` and
+   needed `core/*`, never on another addon; `core` never on `addons`; inside an addon `ui → domain ←
+   data`. Logic in `commonMain`; platform code behind interfaces. The plan names new classes with the
+   skill's naming table, and a new developer could find each one from its name.
 2. Addon contract: the change fits the existing contract. Any change to `core/addon-api` is called out
    as a contract change with its impact on every addon.
 3. Storage: the addon's own Room database (no shared database, `core/storage` free of addon entities), UUID keys + timestamps, migration and migration test, export/delete coverage.

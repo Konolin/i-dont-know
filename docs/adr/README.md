@@ -19,3 +19,5 @@ New libraries, Addon contract changes and platform choices need an ADR before th
 | [0012](0012-no-sync-encrypted-export.md) | No sync; encrypted export/import files | Accepted |
 | [0013](0013-local-crash-log.md) | Crash reporting is a local on-device log only | Accepted |
 | [0014](0014-small-libraries.md) | DataStore KMP, Kermit, Coil 3 (local only), own camera wrappers | Accepted |
+| [0015](0015-addon-layers-and-boundary-checks.md) | Layers inside an addon, naming, and cheap boundary checks | Proposed |
+| [0016](0016-konsist-architecture-tests.md) | Konsist for architecture tests | Proposed |

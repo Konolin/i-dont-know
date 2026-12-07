@@ -15,6 +15,7 @@ The app is fully offline: user data never leaves the device. See `docs/constitut
 - `./gradlew :<module>:jvmTest` (or `:testDebugUnitTest`) – one module's tests; prefer this while iterating
 - `./gradlew :composeApp:assembleDebug` – Android debug build
 - `./scripts/check-offline.sh` – fails if the app gains network access (also runs in CI)
+- `./scripts/check-architecture.sh` – module and layer import rules (ADR-0015); the edit hook runs it per file
 - iOS: there is no local Mac. iOS is built and tested only by `.github/workflows/ios.yml` on GitHub's
   macOS runners. Don't try to run Xcode or iOS simulator tasks locally.
 
@@ -32,6 +33,8 @@ gradle/libs.versions.toml  the only place versions live
 ```
 
 - An addon depends only on `core/addon-api` and the `core/*` services it needs. **Never on another addon.**
+- Inside an addon: `ui/`, `domain/`, `data/`, `di/`, `navigation/`, with `ui → domain ← data`. Layers,
+  naming and the "lint can't see this" checklist: the `architecture` skill.
 - `core/*` never depends on `addons/*`.
 - Business logic lives in `commonMain`. Platform code sits behind interfaces injected by Koin;
   `expect`/`actual` only for tiny primitives.
@@ -56,6 +59,8 @@ Every addon provides:
   Versions only in `gradle/libs.versions.toml`.
 - **No personal data in logs**, test fixtures or Claude sessions. Use generated fakes.
 - **All UI text via Compose Multiplatform string resources.** English only for now; no hard-coded strings.
+- **Code is written for a developer who didn't write it:** clear names, comments that say why, KDoc on
+  `core` API (see `kmp-conventions` → "Code people can read").
 - Minimum OS: Android 10 (minSdk 29), iOS 17.
 - Data at rest: app-private storage, OS encryption (iOS complete file protection), optional app lock.
 - Don't edit `.github/workflows/**`, the Gradle wrapper or `docs/constitution.md`; hooks block it. Ask Cata.
@@ -85,7 +90,7 @@ Subagents only when asked for or listed in the workflow above. `/clear` between 
 
 ## Pointers
 
-- Skills: `.claude/skills/` (`spec`, `plan-tasks`, `adr`, `new-addon`, `kmp-conventions`, `testing-kmp`)
+- Skills: `.claude/skills/` (`spec`, `plan-tasks`, `adr`, `new-addon`, `architecture`, `kmp-conventions`, `testing-kmp`)
 - Subagents: `.claude/agents/` (`spec-reviewer`, `architect`, `test-writer`, `acceptance-reviewer`, `privacy-reviewer`)
 - Path-scoped rules: `.claude/rules/`
 - Specs: `docs/specs/` · ADRs: `docs/adr/` · Principles: `docs/constitution.md`

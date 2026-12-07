@@ -16,3 +16,4 @@ Spec: docs/specs/NNN-…/spec.md · Task: #
 - [ ] `acceptance-reviewer` run for the task
 - [ ] `privacy-reviewer` run if this touches storage, permissions, logging, export or platform code
 - [ ] UI strings are in string resources
+- [ ] `./scripts/check-architecture.sh` passes and the `architecture` skill's checklist is walked

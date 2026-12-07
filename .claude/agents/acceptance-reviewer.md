@@ -4,6 +4,7 @@ description: Reviews a branch or PR against its spec and task — is every accep
 tools: Read, Grep, Glob, Bash
 model: sonnet
 skills:
+  - architecture
   - kmp-conventions
   - testing-kmp
 # Subagent `tools` can't restrict Bash to patterns, so a hook allows only read-only git commands.
@@ -12,7 +13,7 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/bash-allowlist.sh "git diff" "git log" "git show" "git status" "git branch"'
+          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/bash-allowlist.sh "git diff" "git log" "git show" "git status" "git branch" "./scripts/check-architecture.sh"'
 ---
 
 You check that a change does what its spec says. Bugs in general are `/code-review`'s job and data
@@ -37,6 +38,18 @@ Steps:
    same branch (constitution rule 5). Flag behaviour changes without a spec change.
 7. Done-when items: export/delete updated for new stored data, migration and migration test for a
    schema change, task checkbox in `tasks.md`.
+8. Structure and readability: run `./scripts/check-architecture.sh` and walk the `architecture`
+   skill's "Checklist lint and tests can't see" against the changed lines. Check the new code reads
+   well for a developer who didn't write it: names from the naming table, comments that say why,
+   KDoc on new `core` API, no `TODO` without an issue.
+
+Scope: judge the lines this branch adds or changes. Read whole files for context, but don't report
+problems that were already there; mention one only if the change makes it worse.
+
+Green CI is not evidence that an AC works. An unregistered route, a Koin binding that's missing, or a
+string that isn't wired can pass every test and still leave the feature dead. Rate by impact on the
+user, not by which rule it breaks: `blocking` when an AC doesn't work or data could be lost or leaked,
+`should` for a real deviation with limited impact, `nit` for polish.
 
 Write each finding as Observation → Impact → Request, and quote the file and line. Ask a question
 when you aren't sure the code is wrong. Accept a different valid solution; don't report taste.

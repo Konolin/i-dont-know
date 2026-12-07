@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# PostToolUse (Edit|Write|MultiEdit): flag hard-coded UI text in production Kotlin, then ktlint-format
-# the edited file and report what is left.
+# PostToolUse (Edit|Write|MultiEdit): flag hard-coded UI text and architecture-rule violations in the
+# edited Kotlin file, then ktlint-format it and report what is left.
 # Type errors come from the kotlin-lsp plugin, so there is no Gradle compile here (budget < 2 s).
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"
@@ -24,6 +24,14 @@ case "$rel" in
       status=2
     fi ;;
 esac
+
+# Module and layer boundaries (ADR-0015): addon -> addon, core -> addon, ui -> data, platform imports
+# in commonMain, GlobalScope, KoinComponent outside di/.
+arch="${CLAUDE_PROJECT_DIR:-.}/scripts/check-architecture.sh"
+if [ -x "$arch" ] && ! out="$("$arch" "$file" 2>&1)"; then
+  echo "$out" >&2
+  status=2
+fi
 
 if ! command -v ktlint >/dev/null 2>&1; then
   # Not installed yet (see docs/claude-code-setup.md). CI still runs ktlint via Gradle.

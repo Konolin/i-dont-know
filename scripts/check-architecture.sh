@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Cheap boundary checks on Kotlin imports (ADR-0015). Fails on the rules in the `architecture` skill
+# that a grep can see; Konsist tests (ADR-0016, once accepted) cover the rest.
+#   ./scripts/check-architecture.sh                 check every .kt file under addons/, core/, composeApp/
+#   ./scripts/check-architecture.sh <file.kt>...    check only these files (used by the format hook)
+# Output: one "path:line: [rule] message" per violation. Exit 1 if any.
+# Silence a single line with a trailing "// arch-ignore: <reason>".
+set -uo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root" || exit 2
+
+if [ $# -gt 0 ]; then
+  files=("$@")
+else
+  mapfile -t files < <(find addons core composeApp -name '*.kt' -not -path '*/build/*' 2>/dev/null)
+fi
+
+fail=0
+violation() { echo "$1:$2: [$3] $4"; fail=1; }
+
+for f in "${files[@]}"; do
+  rel="${f//\\//}"
+  rel="${rel#"$root"/}"
+  [ -f "$rel" ] || continue
+  case "$rel" in *.kt) ;; *) continue ;; esac
+
+  # Only production source sets are layered; tests may reach across layers of their own module.
+  main=0
+  [[ "$rel" =~ /src/[A-Za-z0-9]+Main/ ]] && main=1
+
+  addon=""
+  [[ "$rel" =~ ^addons/([^/]+)/ ]] && addon="${BASH_REMATCH[1]//-/}"
+  [ "$addon" = "_template" ] && addon="addontemplate"   # see scripts/scaffold-addon.sh
+
+  layer=""
+  [[ "$rel" =~ /(domain|data|ui)/ ]] && layer="${BASH_REMATCH[1]}"
+
+  while IFS=: read -r n line; do
+    case "$line" in *"// arch-ignore"*) continue ;; esac
+    imp="$(sed -E 's/^[[:space:]]*import[[:space:]]+([^[:space:]]+).*/\1/' <<<"$line")"
+
+    # 1. No addon depends on another addon; core never depends on addons.
+    if [[ "$imp" =~ \.addons\.([a-z0-9_]+)\. ]]; then
+      other="${BASH_REMATCH[1]}"
+      if [ -n "$addon" ] && [ "$other" != "$addon" ]; then
+        violation "$rel" "$n" addon-to-addon "addons/$addon imports addon '$other' ($imp). Move the shared part to core."
+      elif [[ "$rel" == core/* ]]; then
+        violation "$rel" "$n" core-to-addon "core imports an addon ($imp). Core must not know which addons exist."
+      fi
+    fi
+
+    [ $main -eq 1 ] || continue
+
+    # 2. Common code stays platform-free.
+    if [[ "$rel" == */src/commonMain/* ]] && [[ "$imp" =~ ^(java|javax|android|platform)\. ]]; then
+      violation "$rel" "$n" platform-in-common "commonMain imports $imp. Put it behind a core interface or use kotlinx-* instead."
+    fi
+
+    # 3. Layers inside an addon: ui -> domain <- data.
+    case "$layer" in
+      domain)
+        if [[ "$imp" =~ \.(ui|data|di)\. ]] || [[ "$imp" =~ ^(androidx\.room|androidx\.compose|org\.jetbrains\.compose|androidx\.lifecycle|org\.koin)\. ]]; then
+          violation "$rel" "$n" domain-purity "domain imports $imp. Domain is plain Kotlin; depend on an interface instead."
+        fi ;;
+      data)
+        if [[ "$imp" =~ \.ui\. ]] || [[ "$imp" =~ ^(androidx\.compose|org\.jetbrains\.compose)\. ]]; then
+          violation "$rel" "$n" data-to-ui "data imports $imp. Storage must not know about screens."
+        fi ;;
+      ui)
+        if [[ "$imp" =~ \.data\. ]] || [[ "$imp" =~ ^androidx\.room\. ]] || [[ "$imp" =~ (Entity|Dao)$ ]]; then
+          violation "$rel" "$n" ui-to-data "ui imports $imp. Screens use domain models; map entities in data."
+        fi ;;
+    esac
+  done < <(grep -nE '^[[:space:]]*import[[:space:]]' "$rel" 2>/dev/null)
+
+  [ $main -eq 1 ] || continue
+
+  # 4. Code rules from kmp-conventions that a grep can see.
+  while IFS=: read -r n line; do
+    case "$line" in *"// arch-ignore"*) continue ;; esac
+    violation "$rel" "$n" no-globalscope "GlobalScope. Scope work to the ViewModel or an injected application scope."
+  done < <(grep -nE '\bGlobalScope\b' "$rel" | grep -vE '^[0-9]+:[[:space:]]*(import|//)')
+
+  case "$rel" in
+    composeApp/*|*/di/*) ;;
+    *)
+      while IFS=: read -r n line; do
+        case "$line" in *"// arch-ignore"*) continue ;; esac
+        violation "$rel" "$n" koin-service-locator "KoinComponent outside di/ or composeApp. Use constructor injection."
+      done < <(grep -nE '\bKoinComponent\b' "$rel" | grep -vE '^[0-9]+:[[:space:]]*(import|//)') ;;
+  esac
+done
+
+if [ $fail -ne 0 ]; then
+  echo "Architecture rules: see .claude/skills/architecture/SKILL.md (silence one line with // arch-ignore: <reason>)."
+fi
+exit $fail

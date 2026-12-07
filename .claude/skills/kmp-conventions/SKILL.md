@@ -5,7 +5,31 @@ description: This project's Kotlin Multiplatform conventions (source sets, expec
 
 # KMP conventions
 
-Our decisions, not a tutorial. ADR numbers in brackets.
+Our decisions, not a tutorial. ADR numbers in brackets. Module layout, layers and naming are in the
+`architecture` skill.
+
+## Code people can read
+The code is read by a developer new to the project, not only by Claude. Optimise for them.
+- Small functions with one job; a name that says what it does in the user's terms. If a block needs a
+  comment to say *what* it does, extract a function with that name instead.
+- Comments explain *why*: a constraint, a spec rule (`// AC-4: reminders skip public holidays`), a
+  platform quirk, a decision with its ADR. Don't restate the code. No decorative separator comments.
+- KDoc on every public declaration in `core/*` (it's the API addons build on) and on each `Addon`
+  implementation. Inside an addon, KDoc only where the name isn't enough.
+- `TODO(#123): reason` with an issue number; no bare TODOs or FIXMEs on `main`.
+- Validate input at the edge and fail fast: split valid from invalid once, then the rest of the code
+  only handles valid data. Check rules in the same order the spec lists its ACs, so a reviewer can read
+  code and spec side by side.
+- Explicit types on public functions and properties (`core/*` uses Kotlin explicit API mode). Inside
+  functions, let inference work.
+- Prefer immutable data (`val`, `List`, `data class` with `copy`) and expressions over flags. No `!!`
+  outside tests; handle the null or make the type non-null.
+- Keep the internals private: expose a function, not a mutable map or a `MutableStateFlow`.
+- Collections: use the standard operators (`map`, `filter`, `groupBy`, `associateBy`) for
+  transformations; a plain `for` loop is fine when it reads better. Don't stream the same list twice.
+- Smallest diff that fixes the root cause in one place. Unrelated cleanup goes in its own commit or PR
+  (Boy Scout rule, kept separate so the review stays readable).
+- Files: UTF-8, LF line endings, one trailing newline (`.gitattributes` and `.editorconfig` enforce it).
 
 ## Source sets
 - Logic, ViewModels, repositories and UI live in `commonMain`. `androidMain` / `iosMain` only implement
@@ -17,7 +41,8 @@ Our decisions, not a tutorial. ADR numbers in brackets.
 
 ## Dependency injection – Koin [ADR-0005]
 - One Koin `module { }` per addon and per core service, exposed through the Addon contract.
-- Constructor injection only; no `KoinComponent`/`get()` inside classes except at the composition root.
+- Constructor injection only; no `KoinComponent`/`get()` inside classes except at the composition root
+  (`KoinComponent` outside `di/` and `composeApp` is checked by `scripts/check-architecture.sh`).
 - `Dispatchers` are injected (a `DispatcherProvider`), never hard-coded, so tests can use `StandardTestDispatcher`.
 - `commonTest` has a test that verifies the whole graph (Koin `verify()`); keep it green.
 
@@ -25,7 +50,7 @@ Our decisions, not a tutorial. ADR numbers in brackets.
 - ViewModels expose one `StateFlow<UiState>` (immutable data class) and accept events through functions.
 - Repositories expose `Flow` for observed data and `suspend` functions for one-shot operations.
 - Use `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)` for UI state.
-- No `GlobalScope`. Long work is scoped to the ViewModel or an injected application scope.
+- No `GlobalScope` (checked by `scripts/check-architecture.sh`). Long work is scoped to the ViewModel or an injected application scope.
 
 ## Errors
 - Expected failures are values: a sealed `DomainError` per addon, returned as `Result`-like sealed types.
@@ -62,4 +87,6 @@ Our decisions, not a tutorial. ADR numbers in brackets.
 ## Gradle
 - Versions only in `gradle/libs.versions.toml`. Convention plugins in `build-logic` set targets
   (Android minSdk 29, iOS 17), detekt, ktlint and Kover. Module scripts stay a few lines long.
+- `core/*` modules turn on `explicitApi()`; detekt's `UndocumentedPublicClass` and
+  `UndocumentedPublicFunction` run on `core/*` so the public API stays documented.
 - No networking libraries, ever [ADR-0011]. New libraries need an ADR.

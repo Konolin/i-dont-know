@@ -4,6 +4,9 @@ paths:
 ---
 # Rules for core modules
 
+- `core` is the API every addon builds on, so it is written for a reader: KDoc on every public
+  declaration, explicit API mode, small interfaces named after what they do (`ReminderScheduler`, not
+  `NotificationManager`), and a fake for each in `core/testing`.
 - `core/*` never depends on `addons/*`. `core/addon-api` contains interfaces and small value types only.
 - A change to `core/addon-api` is a contract change: it needs a spec or ADR and touches every addon.
   Ask before making one.
