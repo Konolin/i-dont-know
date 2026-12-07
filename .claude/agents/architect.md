@@ -21,7 +21,7 @@ Check:
    skill's naming table, and a new developer could find each one from its name.
 2. Addon contract: the change fits the existing contract. Any change to `core/addon-api` is called out
    as a contract change with its impact on every addon.
-3. Storage: the addon's own Room database (no shared database, `core/storage` free of addon entities), UUID keys + timestamps, migration and migration test, export/delete coverage.
+3. Storage: the addon's own Room database (no shared database, `core/storage` free of addon entities), UUID keys (no auto-increment), UTC `createdAt`/`updatedAt`, `deletedAt` soft delete (ADR-0017), migration and migration test, export/delete coverage.
 4. Offline guarantee: nothing introduces networking, sync, cloud backup, or an SDK that sends data.
 5. Dependencies: any new library needs an ADR. Check (web) that it supports Android and iOS targets,
    its licence and maintenance, and that it doesn't call the network.

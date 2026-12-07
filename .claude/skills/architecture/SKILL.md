@@ -100,6 +100,8 @@ avoid `Manager`, `Helper`, `Util`, `Data`, `Info`.
 - New platform capability → a `core/<service>` interface in `commonMain`, Android and iOS
   implementations, a fake in `core/testing`, then addons use the interface.
 - New contract need → change `core/addon-api` only with a spec or ADR; it touches every addon.
+- Sharing between users: not in v1. An addon may later opt in via the contract's `shareable`
+  capability (off by default); finance addons never do. [ADR-0017]
 - When unsure how to do something, copy the pattern from `addons/_template` and `core/*`, which are
   kept deliberate. Consistency with the codebase beats a cleverer local design.
 
@@ -110,7 +112,9 @@ Walk this for every change; each item fails silently at runtime.
 - [ ] Koin module includes every new class the screens need; the Koin `verify()` test covers it.
 - [ ] New route key has an entry provider and is reachable from a screen or the addon's start route.
 - [ ] Every new table, column or file is in `export()`, import and `deleteAllData()`, with tests.
-- [ ] Schema change: version bump, migration, migration test, exported schema JSON.
+- [ ] Schema change: version bump, new schema JSON committed (old ones untouched), AutoMigration or
+  Migration, migration test that checks the data survived. `./scripts/check-room-schemas.sh` passes.
+- [ ] New entity has `Uuid` id, `createdAt`/`updatedAt` (UTC), `deletedAt`, and its queries skip soft-deleted rows.
 - [ ] Every new string is in Compose resources and used via `Res.string.*`.
 - [ ] Capabilities the code uses are declared with rationale text; nothing is requested at startup.
 - [ ] Writes give visible feedback; failures map to a `<Name>Error` the screen shows.

@@ -16,6 +16,7 @@ The app is fully offline: user data never leaves the device. See `docs/constitut
 - `./gradlew :composeApp:assembleDebug` – Android debug build
 - `./scripts/check-offline.sh` – fails if the app gains network access (also runs in CI)
 - `./scripts/check-architecture.sh` – module and layer import rules (ADR-0015); the edit hook runs it per file
+- `./scripts/check-room-schemas.sh` – fails if a committed Room schema JSON changed (missing version bump); run before a PR that touches entities
 - iOS: there is no local Mac. iOS is built and tested only by `.github/workflows/ios.yml` on GitHub's
   macOS runners. Don't try to run Xcode or iOS simulator tasks locally.
 
@@ -49,6 +50,7 @@ Every addon provides:
 5. Its own Room database (own `@Database` class and file, built with `core/storage`'s factory), with migrations.
 6. `export()` to an encrypted file the user moves themselves, and `deleteAllData()`.
 7. Tests in `commonTest` for its domain logic and both export/delete paths.
+8. An optional `shareable` capability, off for every addon in v1; finance addons never set it (ADR-0017).
 
 ## Hard rules
 
@@ -61,6 +63,10 @@ Every addon provides:
 - **All UI text via Compose Multiplatform string resources.** English only for now; no hard-coded strings.
 - **Code is written for a developer who didn't write it:** clear names, comments that say why, KDoc on
   `core` API (see `kmp-conventions` → "Code people can read").
+- **Sync-ready data:** every entity has a `Uuid` id (never auto-increment), `createdAt`/`updatedAt` in UTC
+  and soft delete via `deletedAt` (ADR-0017; details in `kmp-conventions`).
+- **Never lose user data on upgrade:** every schema change bumps the version with a tested migration; no
+  destructive fallback; committed schema JSON is never edited (`kmp-conventions` → Storage).
 - Minimum OS: Android 10 (minSdk 29), iOS 17.
 - Data at rest: app-private storage, OS encryption (iOS complete file protection), optional app lock.
 - Don't edit `.github/workflows/**`, the Gradle wrapper or `docs/constitution.md`; hooks block it. Ask Cata.
