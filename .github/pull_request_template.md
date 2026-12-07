@@ -22,3 +22,5 @@ Spec: docs/specs/NNN-…/spec.md · Task: #
 - [ ] UI strings are in string resources
 - [ ] `/learn` run for this task (and `/retro NNN` if it's the feature's last task)
 - [ ] `./scripts/check-architecture.sh` passes and the `architecture` skill's checklist is walked
+- [ ] Opened as a draft; Claude marks it ready for review once the above is done (that starts the independent review)
+- [ ] Every independent-review comment fixed or answered with a reason (`/address-review`)
