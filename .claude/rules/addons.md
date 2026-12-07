@@ -13,6 +13,8 @@ paths:
 - Room: the addon has its own `@Database` class, entities and DAOs, and its own database file, built with
   the `core/storage` factory.
   Every schema change ships a migration and a migration test.
+  Queries bind every value (`@Query` with `:name`); never build SQL from strings (`kmp-conventions` → Input safety).
+- `import` of an export file verifies, then parses, then validates every field before one transactional write.
 - Implement `export()` and `deleteAllData()` for every table and file the addon owns, with tests.
 - Classify each stored field in the spec (normal / personal / health / financial / location).
   Health and financial fields never appear in logs, notifications text or file names.

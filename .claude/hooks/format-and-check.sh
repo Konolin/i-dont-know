@@ -33,6 +33,13 @@ if [ -x "$arch" ] && ! out="$("$arch" "$file" 2>&1)"; then
   status=2
 fi
 
+# Input safety: string-built SQL, unreviewed @RawQuery, WebView (kmp-conventions → Input safety).
+inputs="${CLAUDE_PROJECT_DIR:-.}/scripts/check-input-safety.sh"
+if [ -x "$inputs" ] && ! out="$("$inputs" "$file" 2>&1)"; then
+  echo "$out" >&2
+  status=2
+fi
+
 if ! command -v ktlint >/dev/null 2>&1; then
   # Not installed yet (see docs/claude-code-setup.md). CI still runs ktlint via Gradle.
   exit $status

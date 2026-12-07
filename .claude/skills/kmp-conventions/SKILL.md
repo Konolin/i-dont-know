@@ -92,6 +92,30 @@ The code is read by a developer new to the project, not only by Claude. Optimise
 - `kotlinx.serialization` for routes and export files. Export formats are versioned (`formatVersion` field)
   and never change incompatibly without a migration.
 
+## Input safety
+Anything typed by the user, read from an imported file or handed over by the OS is untrusted input.
+`./scripts/check-input-safety.sh` checks the parts marked **(checked)**; the edit hook runs it per file.
+- **SQL: values are always bound, never pasted into the SQL text.** Use `@Query` with `:name` parameters
+  (also for `LIKE`: bind `"%$term%"` as the value, not in the query) **(checked)**.
+  - No string templates, `+` or `StringBuilder` in SQL text **(checked)**. Migration SQL is literal text.
+  - `execSQL` / `RoomRawQuery` take a literal or a `const val`, with values as `?` bind arguments **(checked)**.
+  - `@RawQuery` only when `@Query` can't express it (e.g. optional filters). Build the SQL only from
+    constants chosen in code (column names from an enum, never from input), bind every value, and add
+    `// sql-reviewed: <why>` on the annotation line **(checked)**. Sort order: map a domain enum to a fixed
+    `ORDER BY` clause.
+- **Importing an export file** (ADR-0012): the file may be tampered with or from someone else.
+  Check the size limit before reading, verify the authenticated encryption (AES-GCM tag) before parsing,
+  then check `formatVersion`. Decode into import DTOs (`ignoreUnknownKeys = false`), validate every field
+  (ids parse as `Uuid`, timestamps in range, enums known, text length-capped) and write through the DAOs
+  in one transaction; on any failure nothing is written and the user sees a generic error. Never use a
+  path or file name from inside the file. Tests cover a wrong key, a truncated file and a wrong version.
+- **No ways in from other apps in v1:** no deep links or custom URL schemes, only the launcher activity is
+  exported, no exported providers/receivers/services **(checked)**. Navigation keys come from the app's
+  own back stack, never from an `Intent`. Shared files arrive only through the system file picker.
+- **No WebView / WKWebView** **(checked)**. Text the user typed is shown as plain `Text`, never parsed as
+  markup or links.
+- User text is length-capped in the domain layer before it reaches storage.
+
 ## UI
 - Compose Multiplatform, Material 3. All strings in Compose resources (`Res.string.*`), English only for now. [ADR-0009]
 - Images: Coil 3 loading local files only, no `coil-network-*` artifact. [ADR-0014]

@@ -14,6 +14,7 @@
     "allow": [
       "Bash(./gradlew *)",
       "Bash(./scripts/check-offline.sh*)",
+      "Bash(./scripts/check-input-safety.sh*)",
       "Bash(./scripts/scaffold-addon.sh *)",
       "Bash(git status*)",
       "Bash(git diff*)",
@@ -38,7 +39,18 @@
       "Read(**/*.jks)",
       "Read(**/*.keystore)",
       "Read(**/*.p12)",
-      "Read(**/*.mobileprovision)"
+      "Read(**/*.mobileprovision)",
+      "Read(**/local.properties)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.netrc)",
+      "Read(~/.git-credentials)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.gradle/gradle.properties)",
+      "Read(~/.claude/.credentials.json)"
     ]
   },
   "hooks": {
