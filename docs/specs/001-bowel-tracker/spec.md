@@ -3,7 +3,7 @@
 - Status: Draft
 - Addon / module: `addons/bowel-tracker`, `core/location` (new, ADR-0018)
 - Related: spec 000 (addon platform), ADR-0018 (one-shot device location, Proposed), ADR-0017 (sync-ready
-  data; in PR #4, not merged yet), ADR-0011, ADR-0012
+  data), ADR-0011, ADR-0012
 
 ## Problem
 

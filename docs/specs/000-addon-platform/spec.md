@@ -3,7 +3,7 @@
 - Status: Draft
 - Addon / module: `composeApp`, `core/addon-api`, `core/registry`, `core/storage`, `core/ui`
 - Related: ADR-0006 (Navigation 3), ADR-0011 (offline), ADR-0012 (encrypted export), ADR-0017 (sync-ready
-  data; in PR #4, not merged yet), spec 001 (bowel tracker, the first real addon)
+  data), spec 001 (bowel tracker, the first real addon)
 
 ## Problem
 
