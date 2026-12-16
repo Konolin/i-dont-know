@@ -18,7 +18,8 @@ The app is fully offline: user data never leaves the device. See `docs/constitut
 - `./scripts/check-architecture.sh` – module and layer import rules (ADR-0015); the edit hook runs it per file
 - `./scripts/check-input-safety.sh` – string-built SQL, raw queries, WebView, deep links, exported components; the edit hook runs it per file
 - `./scripts/check-room-schemas.sh` – fails if a committed Room schema JSON changed (missing version bump); run before a PR that touches entities
-- `./scripts/check-claude-setup.sh` – checks skills, agents, hookify rules and settings.json still load (names, descriptions, links); run after editing `.claude/`
+- `./scripts/check-code-smells.sh` – swallowed failures, `!!`, console logging, JVM-only APIs in `commonMain`; the edit hook runs it per file
+- `./scripts/check-claude-setup.sh` – checks skills, agents and settings.json still load (names, descriptions, links); run after editing `.claude/`
 - iOS: there is no local Mac. iOS is built and tested only by `.github/workflows/ios.yml` on GitHub's
   macOS runners. Don't try to run Xcode or iOS simulator tasks locally.
 
@@ -119,7 +120,7 @@ Subagents only when asked for or listed in the workflow above. `/clear` between 
 
 - Skills: `.claude/skills/` (`spec`, `plan-tasks`, `adr`, `new-addon`, `learn`, `retro`, `architecture`, `kmp-conventions`, `testing-kmp`, `ui-design`, `address-review`; `pr-review` runs only in CI)
 - Subagents: `.claude/agents/` (`spec-reviewer`, `architect`, `test-writer`, `acceptance-reviewer`, `privacy-reviewer`)
-- Path-scoped rules: `.claude/rules/` · Hookify warnings: `.claude/hookify.*.local.md`
+- Path-scoped rules: `.claude/rules/`
 - Plugins (which are on, which aren't and why): `docs/claude-code-setup.md` → Plugins
 - Specs: `docs/specs/` · ADRs: `docs/adr/` · Principles: `docs/constitution.md`
 - Setup notes and prerequisites: `docs/claude-code-setup.md`

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Checks the Claude Code setup files for the mistakes that make a skill, agent or hookify rule
+# Checks the Claude Code setup files for the mistakes that make a skill or agent
 # silently stop working: a missing or mismatched name, a description Claude can't use to pick it,
-# a broken link to a sibling file, an agent preloading a skill that doesn't exist, an invalid regex.
+# a broken link to a sibling file, an agent preloading a skill that doesn't exist, broken settings.json.
 # Rules come from the skill-creator and plugin-dev plugins' validators, cut down to what applies here.
-#   ./scripts/check-claude-setup.sh     check .claude/skills, .claude/agents, .claude/hookify.*.local.md
+#   ./scripts/check-claude-setup.sh     check .claude/skills, .claude/agents and .claude/settings.json
 # Output: one "path: [rule] message" per problem. Exit 1 if any. Warnings (prefixed "warn") don't fail.
 set -uo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -69,22 +69,6 @@ for f in .claude/agents/*.md; do
     [ -f ".claude/skills/$s/SKILL.md" ] || problem "$f" skills "preloads skill '$s', which doesn't exist"
   done < <(awk 'NR > 1 && $0 == "---" { exit } /^skills:/ { on = 1; next } on && /^[ \t]+- / { sub(/^[ \t]+- /, ""); print; next } on { on = 0 }' "$f")
   grep -qF "\`$name\`" CLAUDE.md || warn "$f" pointer "CLAUDE.md's Pointers section doesn't name \`$name\`"
-done
-
-# Hookify rules (read by the hookify plugin from .claude/hookify.*.local.md)
-for f in .claude/hookify.*.local.md; do
-  [ -e "$f" ] || continue
-  if ! has_frontmatter "$f"; then problem "$f" frontmatter "no YAML frontmatter between --- lines"; continue; fi
-  [ -n "$(field "$f" name)" ] || problem "$f" name "missing name"
-  case "$(field "$f" enabled)" in true|false) ;; *) problem "$f" enabled "enabled must be true or false" ;; esac
-  case "$(field "$f" event)" in bash|file|stop|prompt|all) ;; *) problem "$f" event "event must be bash, file, stop, prompt or all" ;; esac
-  case "$(field "$f" action)" in ""|warn|block) ;; *) problem "$f" action "action must be warn or block" ;; esac
-  if command -v python3 >/dev/null 2>&1; then
-    while IFS= read -r p; do
-      python3 -c 'import re, sys; re.compile(sys.argv[1], re.IGNORECASE)' "$p" 2>/dev/null \
-        || problem "$f" pattern "invalid regex: $p"
-    done < <(awk 'NR > 1 && $0 == "---" { exit } /^[ \t-]*pattern:/ { sub(/^[ \t-]*pattern:[ \t]*/, ""); print }' "$f")
-  fi
 done
 
 # Settings must stay valid JSON, or Claude Code ignores the whole file.

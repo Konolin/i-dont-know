@@ -3,7 +3,7 @@ name: retro
 description: At the end of a feature, turn the learnings noted in .claude/learnings/NNN.md into small, evidence-backed edits to the project's skills, agents, rules and CLAUDE.md, list them for review in the feature's last PR, and delete the notes. Use when Cata types /retro with a spec number.
 argument-hint: "<spec number, e.g. 003>"
 disable-model-invocation: true
-allowed-tools: Read, Glob, Grep, Edit(.claude/skills/**), Edit(.claude/agents/**), Edit(.claude/rules/**), Edit(.claude/hookify.*), Write(.claude/hookify.*), Edit(CLAUDE.md), Edit(docs/claude-code-setup.md), Edit(.claude/learnings/**), Bash(git diff*), Bash(git log*), Bash(git status*), Bash(./scripts/check-claude-setup.sh*)
+allowed-tools: Read, Glob, Grep, Edit(.claude/skills/**), Edit(.claude/agents/**), Edit(.claude/rules/**), Edit(CLAUDE.md), Edit(docs/claude-code-setup.md), Edit(.claude/learnings/**), Bash(git diff*), Bash(git log*), Bash(git status*), Bash(./scripts/check-claude-setup.sh*)
 ---
 
 # /retro
@@ -34,8 +34,8 @@ feature's last task, so the setup changes are reviewed and merged with that PR.
    - A skill that wasn't used when it should have been needs a better `description`, not more body:
      say what it does and when to use it, with the words Cata actually types. A reference skill's
      detail that's needed only sometimes moves to a sibling file the SKILL.md links to.
-   - A learning that is a code pattern a regex can see becomes a hookify warn rule
-     (`.claude/hookify.<name>.local.md`, format in the `hookify:writing-rules` skill), not more prose.
+   - A learning that is a code pattern a regex can see becomes a rule in `scripts/check-code-smells.sh`,
+     not more prose. That script is a gate the edit hook runs, so it's an `ask` item (step 5).
 5. Don't edit protected files: hooks deny `docs/constitution.md`, `.github/workflows/**` and the Gradle
    wrapper, and ask before `.claude/hooks/**` and `.claude/settings.json`. Write those as `ask` items
    with the exact change you'd make.

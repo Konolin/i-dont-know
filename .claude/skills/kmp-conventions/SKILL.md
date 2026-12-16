@@ -66,7 +66,8 @@ The code is read by a developer new to the project, not only by Claude. Optimise
   - A Flow's `.catch { }` emits an error state the screen shows; it doesn't just log and complete.
   - No quiet fallback that hides lost data: not `?: emptyList()` after a failed read, not a default
     value after a failed parse. Fall back only where the spec says so, and test that path.
-- Hookify rules warn on these patterns as you write (`docs/claude-code-setup.md` → Hookify rules).
+- `./scripts/check-code-smells.sh` flags broad, empty and `runCatching` catches as you edit (the format
+  hook runs it); silence a deliberate one with `// smell-ok: <reason>`.
 
 ## Types that keep their rules
 Make invalid states impossible to build, so the rules live in one place a reader can find.
