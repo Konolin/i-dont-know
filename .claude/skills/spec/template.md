@@ -25,7 +25,8 @@
 
 ## User-facing text
 
-Exact wording for messages the ACs mention. English only for now; keys become `Res.string.<key>`.
+Exact wording for messages the ACs mention, written with the `ui-design` skill's "Words on screen"
+rules. English only for now; keys become `Res.string.<key>`.
 
 | Key | Text | Used by |
 | --- | --- | --- |

@@ -19,7 +19,9 @@ the task's spec, else use `misc`.
    - the **Learnings** sections of subagent reports from this task;
    - corrections from Cata about how to work (these are the most valuable; quote them).
 2. Keep only what would change a future session's behaviour. Skip one-off facts about this feature's
-   code: they belong in the spec, plan or code comments, not in the setup.
+   code: they belong in the spec, plan or code comments, not in the setup. If the mistake is a code
+   pattern a regex could spot in an edit (like `catch (e: Exception) {}`), propose a hookify warn rule
+   (`.claude/hookify.<name>.local.md`) as the change; it catches the next one while it's written.
 3. Read the file first; if the same learning is there, add to its `Seen` count instead of a new entry.
 4. Append each one in this format, newest last:
 

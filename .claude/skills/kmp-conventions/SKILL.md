@@ -52,10 +52,32 @@ The code is read by a developer new to the project, not only by Claude. Optimise
 - Use `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)` for UI state.
 - No `GlobalScope` (checked by `scripts/check-architecture.sh`). Long work is scoped to the ViewModel or an injected application scope.
 
-## Errors
-- Expected failures are values: a sealed `DomainError` per addon, returned as `Result`-like sealed types.
+## Errors: no silent failures
+- Expected failures are values: a sealed `<Name>Error` per addon, returned as `Result`-like sealed types.
 - Exceptions only for programmer errors. Catch at the repository edge, log the type (Kermit) without
-  user content, map to `DomainError`.
+  user content, map to `<Name>Error`.
+- Every failure ends somewhere the user or the log can see it. Why: the data is the user's only copy,
+  and a write that fails quietly looks exactly like one that worked.
+  - Catch the narrowest type you can name (`SQLiteException`, `IOException`), never bare
+    `Exception`/`Throwable` except at one top-level boundary that logs and maps.
+  - No empty `catch`, and no `runCatching { }` around suspend calls: it also catches
+    `CancellationException` and breaks coroutine cancellation. If you must catch broadly inside a
+    coroutine, rethrow `CancellationException` first.
+  - A Flow's `.catch { }` emits an error state the screen shows; it doesn't just log and complete.
+  - No quiet fallback that hides lost data: not `?: emptyList()` after a failed read, not a default
+    value after a failed parse. Fall back only where the spec says so, and test that path.
+- Hookify rules warn on these patterns as you write (`docs/claude-code-setup.md` → Hookify rules).
+
+## Types that keep their rules
+Make invalid states impossible to build, so the rules live in one place a reader can find.
+- A value with a rule gets its own type: `@JvmInline value class Rating private constructor(val halfStars: Int)`
+  with a `companion fun of(…): Rating?` (or a `<Name>Error`) that validates once at the edge. The
+  rest of the code takes `Rating`, never a raw `Double`.
+- Mutually exclusive states are a sealed interface (`Loading`, `Empty`, `Loaded(items)`, `Failed(error)`),
+  not a data class with nullable fields and boolean flags that can contradict each other.
+- Domain models are immutable `data class`es; constructors with `init { require(…) }` only for
+  programmer errors, never for user input (that's a `<Name>Error`).
+- Don't add a type that only renames another without a rule; a wrapper must earn its place.
 
 ## Storage – Room KMP [ADR-0004]
 - One Room database per addon: its own `@Database` class and file in the addon module, built with the

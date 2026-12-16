@@ -18,6 +18,7 @@ The app is fully offline: user data never leaves the device. See `docs/constitut
 - `./scripts/check-architecture.sh` – module and layer import rules (ADR-0015); the edit hook runs it per file
 - `./scripts/check-input-safety.sh` – string-built SQL, raw queries, WebView, deep links, exported components; the edit hook runs it per file
 - `./scripts/check-room-schemas.sh` – fails if a committed Room schema JSON changed (missing version bump); run before a PR that touches entities
+- `./scripts/check-claude-setup.sh` – checks skills, agents, hookify rules and settings.json still load (names, descriptions, links); run after editing `.claude/`
 - iOS: there is no local Mac. iOS is built and tested only by `.github/workflows/ios.yml` on GitHub's
   macOS runners. Don't try to run Xcode or iOS simulator tasks locally.
 
@@ -97,6 +98,9 @@ detekt + ktlint · Kover. Anything not on this list needs an ADR first.
 4. Per task: plan mode first, implement, `test-writer` for tests from the acceptance criteria,
    then before the PR: `acceptance-reviewer` (does it meet the task's ACs), `privacy-reviewer` on the
    diff, `/code-review` locally. One task per PR; the PR description lists the ACs it covers.
+   Screens and components follow the `ui-design` skill. A task that touches export/import, crypto,
+   storage paths or permissions also gets `/claude-security` (scan changes) before the PR; it is
+   heavy on the Pro limit, so only those.
    Open the PR as a **draft** and push freely. When the local reviewers pass and CI is green, mark it
    **ready for review** yourself (`gh pr ready <n>`; don't wait for Cata). That triggers the independent review (`pr-review` workflow and skill): a fresh
    Claude in CI that comments inline and posts a summary. Answer every comment with `/address-review`
@@ -113,8 +117,9 @@ Subagents only when asked for or listed in the workflow above. `/clear` between 
 
 ## Pointers
 
-- Skills: `.claude/skills/` (`spec`, `plan-tasks`, `adr`, `new-addon`, `learn`, `retro`, `architecture`, `kmp-conventions`, `testing-kmp`, `address-review`; `pr-review` runs only in CI)
+- Skills: `.claude/skills/` (`spec`, `plan-tasks`, `adr`, `new-addon`, `learn`, `retro`, `architecture`, `kmp-conventions`, `testing-kmp`, `ui-design`, `address-review`; `pr-review` runs only in CI)
 - Subagents: `.claude/agents/` (`spec-reviewer`, `architect`, `test-writer`, `acceptance-reviewer`, `privacy-reviewer`)
-- Path-scoped rules: `.claude/rules/`
+- Path-scoped rules: `.claude/rules/` · Hookify warnings: `.claude/hookify.*.local.md`
+- Plugins (which are on, which aren't and why): `docs/claude-code-setup.md` → Plugins
 - Specs: `docs/specs/` · ADRs: `docs/adr/` · Principles: `docs/constitution.md`
 - Setup notes and prerequisites: `docs/claude-code-setup.md`

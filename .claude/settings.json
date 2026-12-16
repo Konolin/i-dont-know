@@ -8,13 +8,16 @@
     "kotlin-lsp@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": true,
     "code-review@claude-plugins-official": true,
-    "commit-commands@claude-plugins-official": true
+    "commit-commands@claude-plugins-official": true,
+    "hookify@claude-plugins-official": true,
+    "claude-security@claude-plugins-official": true
   },
   "permissions": {
     "allow": [
       "Bash(./gradlew *)",
       "Bash(./scripts/check-offline.sh*)",
       "Bash(./scripts/check-input-safety.sh*)",
+      "Bash(./scripts/check-claude-setup.sh*)",
       "Bash(./scripts/scaffold-addon.sh *)",
       "Bash(git status*)",
       "Bash(git diff*)",
