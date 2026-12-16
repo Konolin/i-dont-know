@@ -51,7 +51,13 @@ if you have more, keep the most severe and list the rest in the summary in one l
      data classification in the spec matches what is stored.
    - **Correctness**: bugs you can point to (wrong condition, missed error path, race, lost update,
      coroutine scope leaks, migration that drops data).
-   - **Readability**: names and comments a developer who didn't write it can follow; KDoc on `core` API.
+   - **Silent failures**: a `catch`, `.catch { }`, `runCatching` or `?:` fallback that hides a failure
+     from the user and the log, a broad catch that also eats `CancellationException`
+     (`kmp-conventions` → Errors).
+   - **Tests**: each would fail if its behaviour broke, and checks what the user observes, not internals.
+   - **Readability**: names and comments a developer who didn't write it can follow; comments that
+     still match the code; KDoc on `core` API; values with rules in their own type
+     (`kmp-conventions` → Types); UI follows the `ui-design` skill (theme tokens, no hard-coded look).
    - **Setup changes**: if the diff edits `CLAUDE.md`, skills, agents, hooks or `settings.json`, check
      they don't weaken a hard rule or a guard, and say in the summary that Cata should read them.
    Skip what CI already enforces (ktlint, detekt formatting, `check-offline.sh` passing) unless the

@@ -30,6 +30,9 @@ Steps:
 2. Read the change: `git diff main...HEAD` and `git log main..HEAD --oneline`.
 3. For each AC the task covers, find the code that implements it and the test named after it
    (`` `AC-n …` ``). Read the test: does it assert what the AC says, including the `IF … THEN` case?
+   Ask of each test: would it fail if the behaviour broke (delete the key line in your head)? Does it
+   check what the user observes rather than internals, so a refactor keeps it green? Rate a missing
+   test by what it would have caught: data loss or a leak is `blocking`, a wrong screen is `should`.
 4. User-facing text: every new or changed string resource and UI text. Each must come from Compose
    resources, and where the spec's user-facing text table gives the wording, match it exactly
    (punctuation, placeholders). List only the ones that differ, quoting both.
@@ -41,7 +44,11 @@ Steps:
 8. Structure and readability: run `./scripts/check-architecture.sh` and walk the `architecture`
    skill's "Checklist lint and tests can't see" against the changed lines. Check the new code reads
    well for a developer who didn't write it: names from the naming table, comments that say why,
-   KDoc on new `core` API, no `TODO` without an issue.
+   KDoc on new `core` API, no `TODO` without an issue. Check each new or changed comment against the
+   code under it: a comment that describes what the code no longer does is a `should`.
+9. Failure paths: every `catch`, `.catch { }`, `runCatching` and `?:` fallback the diff adds ends in an
+   error the user sees or a log line, as `kmp-conventions` → Errors says. A swallowed failure on a
+   write is `blocking`.
 
 Scope: judge the lines this branch adds or changes. Read whole files for context, but don't report
 problems that were already there; mention one only if the change makes it worse.

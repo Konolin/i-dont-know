@@ -25,7 +25,8 @@ Check:
    needs.
 5. **User-facing text.** Messages the ACs mention (errors, confirmations, empty states, permission
    rationale) have their exact wording in the spec's user-facing text table, so code and tests can
-   match it word for word.
+   match it word for word. The wording follows the `ui-design` skill's "Words on screen" rules (user's
+   words, an action keeps its name through the flow, errors say what to do next).
 6. **Hard rules.** Nothing needs network, sync, cloud backup, background location or geofencing (v1; one-shot foreground location is allowed by ADR-0018), or a library outside the
    decided stack. If it does, it must be an open question, not a design.
 7. **Leftovers.** No `TBD`, `TODO`, `???`, template hints or empty sections. An empty section that

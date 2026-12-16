@@ -34,3 +34,6 @@ GoogleService-Info.plist
 # Per-feature notes for /learn and /retro: local only, they never reach main
 .claude/learnings/
 CLAUDE.local.md
+# Claude Security scan reports: a public repo must not publish an unfixed finding
+CLAUDE-SECURITY-*/
+.claude-security-run/

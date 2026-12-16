@@ -117,5 +117,10 @@ Walk this for every change; each item fails silently at runtime.
 - [ ] New entity has `Uuid` id, `createdAt`/`updatedAt` (UTC), `deletedAt`, and its queries skip soft-deleted rows.
 - [ ] Every new string is in Compose resources and used via `Res.string.*`.
 - [ ] Capabilities the code uses are declared with rationale text; nothing is requested at startup.
-- [ ] Writes give visible feedback; failures map to a `<Name>Error` the screen shows.
+- [ ] Writes give visible feedback; failures map to a `<Name>Error` the screen shows. No catch,
+  `.catch {}` or `?:` fallback swallows a failure (`kmp-conventions` → Errors).
+- [ ] Values with rules (rating, amount, text limits) have their own validated type; UI state is a
+  sealed type when its states exclude each other (`kmp-conventions` → Types).
+- [ ] Comments and KDoc still match the code they sit on; no comment describes old behaviour.
+- [ ] New screen or component follows the `ui-design` skill: theme tokens only, previews per state.
 - [ ] Nothing logs user content.

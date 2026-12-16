@@ -1,6 +1,6 @@
 ---
 name: new-addon
-description: Scaffold a new addon module (addons/<name>) from the template, register it, and add its Koin module, Navigation 3 route, export/delete stubs and test stubs. Use when Cata types /new-addon.
+description: Scaffold a new addon module under addons/ from the template, register it, and add its Koin module, Navigation 3 route, export/delete stubs and test stubs. Use when Cata types /new-addon.
 argument-hint: "<addon-id in kebab-case> [spec number]"
 disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Edit, Bash(./scripts/scaffold-addon.sh *), Bash(./gradlew *)

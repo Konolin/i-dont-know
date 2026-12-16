@@ -31,6 +31,8 @@ Best run with `/model opusplan` (Opus plans, Sonnet executes).
    cloud service, write that as an open question instead of designing it.
 7. User-facing text: put the exact wording of every message the ACs mention (errors, confirmations,
    empty states, permission rationale) in the **User-facing text** table, with a proposed resource key.
+   Follow the `ui-design` skill's "Words on screen": the user's words, buttons that say what happens,
+   errors that say what to do next.
    Code and tests match this wording word for word.
 8. Put every assumption you made into **Open questions**, each with what it blocks. Don't invent
    answers to them. No `TBD` or `TODO` anywhere else: a section that doesn't apply says "None" and why.
