@@ -29,6 +29,7 @@ while IFS=$'\t' read -r status path _; do
   [[ "$path" =~ /schemas/.+/[0-9]+\.json$ ]] || continue
   case "$status" in
     M*) echo "$path: [frozen-schema] schema of a released version changed. Bump the @Database version and add a migration instead."; fail=1 ;;
+    R*) echo "$path: [schema-renamed] old schema JSON renamed. Keep every version under its own number; migration tests need them."; fail=1 ;;
     D*) echo "$path: [schema-deleted] old schema JSON removed. Keep every version; migration tests need them."; fail=1 ;;
   esac
 done <<<"$changed"

@@ -1,10 +1,18 @@
 ## What and why
 
-Spec: docs/specs/NNN-…/spec.md · Task: #
+Spec: docs/specs/NNN-…/spec.md · Task: # · Review tier: full | standard | light (CLAUDE.md workflow step 4)
 
 ## Acceptance criteria covered
 
 - AC-
+
+## Decisions
+
+<New or changed records in `docs/decisions/` (ADR or DEC), and anything decided by Claude at Cata's request. Otherwise delete this section.>
+
+## Verification
+
+<Commands run by `/verify` and the last lines of their output.>
 
 ## Claude setup changes
 
@@ -14,13 +22,15 @@ Spec: docs/specs/NNN-…/spec.md · Task: #
 
 - [ ] Tests cover the acceptance criteria above (and export/delete if stored data changed)
 - [ ] Spec updated if behaviour changed
-- [ ] No new dependency, or an ADR is linked
-- [ ] Nothing can leave the device (`./scripts/check-offline.sh` passes)
+- [ ] No new dependency, or an ADR is linked and `docs/decisions/register.md` updated
+- [ ] `/verify` passes (offline, architecture, input safety, code smells; Room schemas if entities changed)
 - [ ] No personal, health or financial data in logs, fixtures or screenshots
-- [ ] `acceptance-reviewer` run for the task
-- [ ] `privacy-reviewer` run if this touches storage, permissions, logging, export or platform code
+- [ ] Reviewers for the tier were run: full = `acceptance-reviewer`, `privacy-reviewer`, `/code-review`, `/claude-security`; standard = `acceptance-reviewer`
 - [ ] UI strings are in string resources
-- [ ] `/learn` run for this task (and `/retro NNN` if it's the feature's last task)
-- [ ] `./scripts/check-architecture.sh` passes and the `architecture` skill's checklist is walked
+- [ ] `architecture` skill's checklist walked
 - [ ] Opened as a draft; Claude marks it ready for review once the above is done (that starts the independent review)
 - [ ] Every independent-review comment fixed or answered with a reason (`/address-review`)
+
+## Learnings
+
+<Added by `/learn` at the end of the task; `/retro` collects them. Delete if none.>

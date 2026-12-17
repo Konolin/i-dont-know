@@ -35,7 +35,8 @@ check_kotlin() { # $1 = relative path
   local rel="$1"
   # awk tracks """raw strings""" across lines so multi-line queries are checked too.
   awk -v SQL="$SQL" '
-    function sqlish(s) { return s ~ ("(^|[^A-Za-z_])" SQL "([^A-Za-z_]|$)") }
+    # Uppercase keywords anywhere, or a literal that starts like a statement in any case ("select ...").
+    function sqlish(s) { return s ~ ("(^|[^A-Za-z_])" SQL "([^A-Za-z_]|$)") || tolower(s) ~ /"[[:space:]]*(select|insert[[:space:]]+into|update|delete[[:space:]]+from|create[[:space:]]+(table|index)|drop[[:space:]]+table|alter[[:space:]]+table|pragma)[[:space:]]/ }
     function report(rule, msg) { printf "%d\t%s\t%s\n", NR, rule, msg }
     /input-safety-ignore/ { next }
     {
@@ -61,7 +62,8 @@ check_kotlin() { # $1 = relative path
         }
       }
       # Query APIs that take the SQL text itself: it must be a literal or a CONSTANT.
-      if (line ~ /(execSQL|rawQuery|RoomRawQuery|SimpleSQLiteQuery|compileStatement)\([[:space:]]*(sql|query)?[[:space:]]*=?[[:space:]]*[a-z]/)
+      if (line ~ /(execSQL|rawQuery|RoomRawQuery|SimpleSQLiteQuery|compileStatement)\([[:space:]]*(sql|query)?[[:space:]]*=?[[:space:]]*[a-z]/ \
+          || line ~ /(execSQL|rawQuery|RoomRawQuery|SimpleSQLiteQuery|compileStatement)\([^)]*(\+|\$\{|\$[A-Za-z_])/)
         report("sql-non-literal", "query text comes from a variable. Pass a literal or a const val; put values in bind arguments.")
       if (line ~ /@RawQuery/ && line !~ /sql-reviewed:/)
         report("raw-query", "@RawQuery needs \"// sql-reviewed: <why every value is bound>\" on this line. Prefer @Query.")
@@ -91,6 +93,8 @@ out=""
 for f in "${files[@]}"; do
   rel="${f//\\//}"
   rel="${rel#"$root"/}"
+  # Absolute paths in another form (/c/x vs C:/x, symlinks) would otherwise skip every path rule.
+  case "$rel" in /*|[A-Za-z]:/*) rel="$(realpath --relative-to="$(realpath "$root")" "$(realpath "$f")" 2>/dev/null || echo "$rel")" ;; esac
   [ -f "$rel" ] || continue
   case "$rel" in
     */src/*Main/*.kt) out+="$(check_kotlin "$rel")"$'\n' ;;

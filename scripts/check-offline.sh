@@ -35,6 +35,12 @@ fi
 if hits="$(grep -rnE "$FORBIDDEN_IMPORTS" --include='*.kt' --include='*.java' "${exclude[@]}" --exclude-dir=build . 2>/dev/null)"; then
   report "Networking API imported" "$hits"
 fi
+# Usages that need no import of their own: fully qualified JVM classes, and Apple classes reached through
+# a wildcard "import platform.Foundation.*". Comment lines are skipped.
+FORBIDDEN_USES='\b(java\.net\.(URL|URI|HttpURLConnection|Socket|DatagramSocket|http\.)|javax\.net\.|NSURLSession|NSURLConnection|NSURLRequest|NSMutableURLRequest|nw_connection_|CFNetwork|NSStream\.getStreamsToHost)'
+if hits="$(grep -rnE "$FORBIDDEN_USES" --include='*.kt' --include='*.java' "${exclude[@]}" --exclude-dir=build . 2>/dev/null | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|\*|/\*)')"; then
+  report "Networking API used" "$hits"
+fi
 if hits="$(grep -rnE 'URLSession|NSURLConnection|import Network\b' --include='*.swift' "${exclude[@]}" --exclude-dir=build . 2>/dev/null)"; then
   report "Networking API used in Swift" "$hits"
 fi

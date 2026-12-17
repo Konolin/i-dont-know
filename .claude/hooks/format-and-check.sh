@@ -3,7 +3,7 @@
 # edited Kotlin file, then ktlint-format it and report what is left.
 # Type errors come from the kotlin-lsp plugin, so there is no Gradle compile here (budget < 2 s).
 set -uo pipefail
-source "$(dirname "$0")/lib.sh"
+source "${0%/*}/lib.sh" || exit 2
 
 input="$(cat)"
 file="$(json_get "$input" tool_input.file_path)"
