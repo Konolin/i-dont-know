@@ -66,7 +66,7 @@ Facts found before planning, each with its source.
 ## Addon contract changes
 
 This spec creates the contract (`core/addon-api`). Its shape is recorded in **ADR-0020 – Addon contract v1**
-(task T0) before any code, as `docs/adr/README.md` requires for contract changes.
+(task T0) before any code, as `docs/decisions/adr/README.md` requires for contract changes.
 
 ```kotlin
 public interface Addon {

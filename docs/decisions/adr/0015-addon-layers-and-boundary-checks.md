@@ -1,6 +1,6 @@
 # 0015 – Layers inside an addon, naming, and cheap boundary checks
 
-- Status: Proposed
+- Status: Accepted (2026-12-17, by Claude at Cata's request; already enforced by `scripts/check-architecture.sh`)
 - Date: 2026-12-07
 - Deciders: Cata
 
