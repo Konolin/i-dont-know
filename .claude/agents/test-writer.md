@@ -12,10 +12,12 @@ hooks:
     - matcher: "Edit|Write|MultiEdit|NotebookEdit"
       hooks:
         - type: command
+          onFailure: block
           command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/path-allowlist.sh "(^|/)src/[A-Za-z0-9]+Test/" "^core/testing/" "^maestro/"'
     - matcher: "Bash"
       hooks:
         - type: command
+          onFailure: block
           command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/bash-allowlist.sh "./gradlew" "git diff" "git log" "git status"'
 ---
 

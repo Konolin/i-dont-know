@@ -29,7 +29,7 @@ For each AC test the normal case, the `IF … THEN` failure case, and the bounda
 ## What every addon must test
 - Domain logic for each AC.
 - `export()` then import round-trip, and `deleteAllData()` leaving no rows or files.
-- Room migrations for each schema version bump, in the addon's `jvmTest` with `room-testing`'s
+- Room migrations for each schema version bump, in the addon's `jvmTest` with `room3-testing`'s (`androidx.room3.testing`)
   `MigrationTestHelper` (schema directory, a temp database file, `BundledSQLiteDriver()`, the database
   class): `createDatabase(N)`, insert rows with raw SQL as version N wrote them, then
   `runMigrationsAndValidate(N + 1)` and assert the rows survived with the right values. One more test

@@ -4,6 +4,9 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    # Wait a week after a release before proposing it: most hijacked releases are caught within days.
+    cooldown:
+      default-days: 7
     groups:
       # Kotlin, Compose Multiplatform, AGP and detekt are coupled: upgrade them together.
       kotlin-toolchain:
@@ -24,3 +27,5 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7

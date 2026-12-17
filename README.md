@@ -5,7 +5,7 @@ Compose Multiplatform as a set of small internal addons (leaving-home checklist,
 bowel tracker). No accounts, no sync, nothing leaves the device.
 
 - Principles: [docs/constitution.md](docs/constitution.md)
-- Decisions: [docs/adr/](docs/adr/)
+- Decisions: [docs/decisions/adr/](docs/decisions/adr/)
 - Specs: [docs/specs/](docs/specs/)
 - Working with Claude Code in this repo: [CLAUDE.md](CLAUDE.md), [docs/claude-code-setup.md](docs/claude-code-setup.md)
 

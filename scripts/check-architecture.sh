@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Cheap boundary checks on Kotlin imports (ADR-0015). Fails on the rules in the `architecture` skill
-# that a grep can see; Konsist tests (ADR-0016, once accepted) cover the rest.
+# that a grep can see; Konsist tests (ADR-0016) cover the rest once the Gradle project exists.
 #   ./scripts/check-architecture.sh                 check every .kt file under addons/, core/, composeApp/
 #   ./scripts/check-architecture.sh <file.kt>...    check only these files (used by the format hook)
 # Output: one "path:line: [rule] message" per violation. Exit 1 if any.
@@ -21,6 +21,8 @@ violation() { echo "$1:$2: [$3] $4"; fail=1; }
 for f in "${files[@]}"; do
   rel="${f//\\//}"
   rel="${rel#"$root"/}"
+  # Absolute paths in another form (/c/x vs C:/x, symlinks) would otherwise skip every path rule.
+  case "$rel" in /*|[A-Za-z]:/*) rel="$(realpath --relative-to="$(realpath "$root")" "$(realpath "$f")" 2>/dev/null || echo "$rel")" ;; esac
   [ -f "$rel" ] || continue
   case "$rel" in *.kt) ;; *) continue ;; esac
 
@@ -40,8 +42,8 @@ for f in "${files[@]}"; do
     imp="$(sed -E 's/^[[:space:]]*import[[:space:]]+([^[:space:]]+).*/\1/' <<<"$line")"
 
     # 1. No addon depends on another addon; core never depends on addons.
-    if [[ "$imp" =~ \.addons\.([a-z0-9_]+)\. ]]; then
-      other="${BASH_REMATCH[1]}"
+    if [[ "$imp" =~ (^|\.)addons\.([a-z0-9_]+)\. ]]; then
+      other="${BASH_REMATCH[2]}"
       if [ -n "$addon" ] && [ "$other" != "$addon" ]; then
         violation "$rel" "$n" addon-to-addon "addons/$addon imports addon '$other' ($imp). Move the shared part to core."
       elif [[ "$rel" == core/* ]]; then

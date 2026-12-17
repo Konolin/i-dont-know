@@ -5,23 +5,26 @@
 # denied above (sed -i, redirects, tee, cp/mv/rm, git checkout/restore). Not a sandbox: it catches
 # the obvious route around the Edit check, nothing more.
 set -uo pipefail
-source "$(dirname "$0")/lib.sh"
+source "${0%/*}/lib.sh" || exit 2
 
 decide() { # $1 = deny|ask, $2 = reason
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"%s","permissionDecisionReason":"%s"}}\n' "$1" "$2"
   exit 0
 }
 
+require_json_parser
 input="$(cat)"
 
 # --- Bash ---------------------------------------------------------------------------------------
-cmd="$(json_get "$input" tool_input.command)"
+cmd="$(json_or_block "$input" tool_input.command)" || exit 2
 if [ -n "$cmd" ]; then
-  protected='(\.github/workflows/|gradle/wrapper/|docs/constitution\.md|\.(jks|keystore|p12|mobileprovision)\b|google-services\.json|GoogleService-Info\.plist|local\.properties|\.env\b)'
+  protected='(\.github/workflows([/[:space:]"'"'"']|$)|gradle/wrapper([/[:space:]"'"'"']|$)|docs/constitution\.md|\.(jks|keystore|p12|mobileprovision)\b|google-services\.json|GoogleService-Info\.plist|local\.properties|\.env\b)'
   # A redirect whose target is a protected path ("2>&1" alone doesn't count).
   redirect=">>?[[:space:]]*[\"']?[^[:space:]\"'&]*${protected}"
   # A writing command anywhere in a line that also names a protected path.
-  writes='(^|[[:space:];&|(])(sed[^|;&]* -i|perl[^|;&]* -i|tee|cp|mv|rm|truncate|dd|install|ln)[[:space:]]|git[^|;&]* (checkout|restore|rm|mv)[[:space:]]'
+  # Interpreters with inline code (python -c, node -e, …) and patch tools can write anywhere, so they
+  # count as writes when the line names a protected path.
+  writes='(^|[[:space:];&|(])(sed[^|;&]* -i|perl[^|;&]* -[a-z]*[ie]|tee|cp|mv|rm|truncate|dd|install|ln|patch|python3?[^|;&]* -c|node[^|;&]* -e|ruby[^|;&]* -e)[[:space:]]|git[^|;&]* (checkout|restore|rm|mv|apply|am)([[:space:]]|$)'
   if grep -Eq -- "$redirect" <<<"$cmd" \
     || { grep -Eq -- "$writes" <<<"$cmd" && grep -Eq -- "$protected" <<<"$cmd"; }; then
     decide deny "This command looks like it writes to a protected file (workflows, Gradle wrapper, constitution, secrets). Those are changed by Cata only; describe the change instead."
@@ -36,12 +39,16 @@ if [ -n "$cmd" ]; then
   if grep -Eq -- '(^|[[:space:];&|(])(curl|wget|nc|ncat|netcat|socat|telnet|scp|sftp|rsync|ssh|ftp)[[:space:]]|/dev/tcp/' <<<"$cmd"; then
     decide ask "This command can send data over the network. Check the destination and what it sends."
   fi
+  # gh can publish text in this public repo (issue/PR comments, API writes). Reading is fine.
+  if grep -Eq -- '(^|[[:space:];&|(])gh[[:space:]]+(api|issue[[:space:]]+(create|comment|edit|close|reopen|delete|transfer)|pr[[:space:]]+(create|comment|edit|review|merge|close|ready)|release|gist|secret|variable|repo[[:space:]]+(create|edit|delete))([[:space:]]|$)' <<<"$cmd"; then
+    decide ask "This gh command can publish or change something on GitHub (public repo). Check what it sends."
+  fi
   exit 0
 fi
 
 # --- Edit / Write -------------------------------------------------------------------------------
-file="$(json_get "$input" tool_input.file_path)"
-[ -z "$file" ] && file="$(json_get "$input" tool_input.notebook_path)"
+file="$(json_or_block "$input" tool_input.file_path)" || exit 2
+[ -z "$file" ] && { file="$(json_or_block "$input" tool_input.notebook_path)" || exit 2; }
 [ -z "$file" ] && exit 0
 rel="$(rel_path "$file")"
 name="${rel##*/}"

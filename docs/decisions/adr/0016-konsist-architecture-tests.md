@@ -1,6 +1,6 @@
 # 0016 – Konsist for architecture tests
 
-- Status: Proposed
+- Status: Accepted (2026-12-17, by Claude at Cata's request; adopt when the Gradle project exists and Konsist supports Kotlin 2.5, otherwise revisit)
 - Date: 2026-12-07
 - Deciders: Cata
 

@@ -1,0 +1,72 @@
+name: pr-review
+
+# Independent review of each PR, in a fresh context (skill: .claude/skills/pr-review).
+# Runs once, when a PR is marked ready for review (or opened as non-draft). Another run only when Cata
+# adds the `re-review` label; the label is removed afterwards. Billed to Cata's Claude Pro plan via
+# CLAUDE_CODE_OAUTH_TOKEN, so it never runs on every push.
+#
+# Security (public repo):
+# - `pull_request`, never `pull_request_target`: fork PRs get no secrets, and we also skip them below.
+# - Only PRs Konolin opened (Claude's PRs on Cata's behalf are opened as Konolin), and only when Konolin
+#   is the actor who marked it ready or added the label. No bots, no Dependabot.
+# - Contents read-only; the only write is PR comments. It posts as github-actions[bot] through
+#   GITHUB_TOKEN, so it doesn't get the Claude app's broader token. No other secret.
+# - PR title, body and branch names are never interpolated into `run:` or `prompt:`; the reviewer reads
+#   them itself and treats them as data. Claude gets read and comment tools only: no Edit, Write,
+#   push, network or web tools.
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, labeled]
+
+permissions: {}
+
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == 'Konolin' &&
+      github.actor == 'Konolin' &&
+      github.event.pull_request.state == 'open' &&
+      !github.event.pull_request.draft &&
+      (
+        github.event.action == 'opened' ||
+        github.event.action == 'ready_for_review' ||
+        (github.event.action == 'labeled' && github.event.label.name == 're-review')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: "/pr-review ${{ github.event.pull_request.number }}"
+          claude_args: >-
+            --model sonnet --max-turns 30
+            --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(git log:*),Bash(git diff:*),Bash(git show:*),mcp__github_inline_comment__create_inline_comment"
+            --disallowedTools "Edit,Write,MultiEdit,NotebookEdit,WebFetch,WebSearch,Bash(git push:*),Bash(curl:*),Bash(wget:*)"
+
+      # One review per label: take `re-review` off again so Cata can add it for the next run.
+      - name: Remove the re-review label
+        if: always() && github.event.action == 'labeled'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh api -X DELETE "repos/$REPO/issues/$PR/labels/re-review" || true

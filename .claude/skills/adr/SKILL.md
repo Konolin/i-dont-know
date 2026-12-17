@@ -1,22 +1,30 @@
 ---
 name: adr
-description: Write an Architecture Decision Record in MADR format under docs/adr/. Use when Cata types /adr, or when a plan lists a decision needing an ADR (new dependency, contract change, storage or platform choice).
+description: Record a decision under docs/decisions/ - an ADR for architecture, a library, the addon contract, storage or platform choices; a DEC record for process, AI setup, tooling, product, compliance or release choices - and add it to the decision register. Use when Cata types /adr, when a plan lists a decision needing an ADR, or when Cata delegates a choice ("you decide", "make the best decision").
 argument-hint: "<decision title>"
 disable-model-invocation: true
-allowed-tools: Read, Glob, Grep, Edit(docs/adr/**), WebSearch, WebFetch
+allowed-tools: Read, Glob, Grep, Edit(docs/decisions/**), WebSearch, WebFetch
 ---
 
 # /adr
 
 Record the decision: $ARGUMENTS
 
-1. Read `docs/adr/` to find the next number (`NNNN`, 4 digits) and to check no existing ADR already
-   covers this. If one does, propose superseding it instead.
-2. If the decision is about a library: confirm with a web search that it publishes artifacts for Android
+1. Read `docs/decisions/register.md` and check no existing record already covers this. If one does,
+   propose superseding it instead.
+2. Pick the kind:
+   - architecture, a new library, the addon contract, storage, platform → ADR in `docs/decisions/adr/`,
+     next `NNNN` (4 digits), from [template.md](template.md);
+   - anything else → `docs/decisions/records/DEC-NNNN-kebab-title.md`, from
+     `docs/decisions/records/template.md`.
+3. If the decision is about a library: confirm with a web search that it publishes artifacts for Android
    **and** the iOS targets, check its licence, last release date, and that it makes no network calls
    (or that its network part can be left out). Note the version you checked and the date.
-3. Write `docs/adr/NNNN-kebab-title.md` from [template.md](template.md). Keep it under one page.
-   At least two options considered, including "do nothing" where it makes sense.
-4. Status starts as `Proposed`. Only Cata changes it to `Accepted`.
-5. If it supersedes an ADR, set the old one's status to `Superseded by NNNN`.
-6. Update the index table in `docs/adr/README.md`.
+4. Keep it under one page. At least two options, including "do nothing" where it makes sense. Say who
+   decided, whether it is **model-sensitive** (rests on what today's AI can or can't do, and which
+   assumption), and a concrete **revisit when** trigger (`docs/decisions/README.md`).
+5. Status starts as `Proposed`. Only Cata changes it to `Accepted`, unless Cata delegated the choice in
+   this session: then write `Accepted`, `Decided by: Claude, at Cata's request`, and say so in the PR.
+6. If it supersedes a record, set the old one's status to `Superseded by <id>`; never rewrite the old one.
+7. Add or update its row in `docs/decisions/register.md` (and the ADR index in
+   `docs/decisions/adr/README.md` for an ADR).

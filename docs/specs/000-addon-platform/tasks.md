@@ -4,9 +4,9 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
 
 - [ ] T0: ADRs before code (#10) – covers no AC (decision records)
   - Blocked by: none
-  - Modules: `docs/adr`, `.claude/skills/architecture` (allowed dependencies of `core/addon-api`)
+  - Modules: `docs/decisions/adr`, `.claude/skills/architecture` (allowed dependencies of `core/addon-api`)
   - Done when: ADR-0019 (export encryption), ADR-0020 (addon contract v1) and ADR-0021 (kotlinx-datetime,
-    Compose `ui-test`) are written; Cata has accepted them and decided on ADR-0015 and ADR-0016.
+    Compose `ui-test`) are written and Cata has accepted them. (ADR-0015 and ADR-0016 were accepted on 2026-12-17.)
 - [ ] T1: Gradle project skeleton (#11) – covers AC-34, AC-35
   - Blocked by: none
   - Modules: `build-logic`, `gradle/libs.versions.toml`, `composeApp`, `iosApp`
