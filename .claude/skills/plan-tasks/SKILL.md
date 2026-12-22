@@ -35,8 +35,8 @@ Plan spec `$ARGUMENTS`.
    one Feature issue for the spec (if missing) and one issue per task. Use REST, since
    `gh issue` fails in project threads: `gh api -X POST repos/{owner}/{repo}/issues -f title="<NNN> T<n>: <title>"
    -f body="<body>" -f 'labels[]=task'`.
-   The body says one PR, names the ACs by id, and links to the task in `tasks.md` and to the spec. Don't copy modules,
-   "Done when" or spec text into it: copies drift (DEC-0008).
+   The body says one PR and links to the task in `tasks.md` and to the spec. Don't copy ACs, modules or "Done when"
+   into it: copies drift (DEC-0008).
 8. Link the issues so the order shows on GitHub. Links take the numeric issue **id**, not the number:
    `id=$(gh api repos/{owner}/{repo}/issues/<n> --jq .id)`.
    - Each task issue is a sub-issue of the Feature issue:

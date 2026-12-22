@@ -9,6 +9,6 @@
 
 ## Decision and justification
 
-After `/plan-tasks`, each task in `tasks.md` gets a GitHub issue that links the AC ids instead of
-copying them, with sub-issue and blocked-by links. Owner-only steps go on issue #8. One source of
+After `/plan-tasks`, each task in `tasks.md` gets a GitHub issue that links to the task instead of
+copying it, with sub-issue and blocked-by links. Owner-only steps go on issue #8. One source of
 truth avoids specs and issues drifting apart.
