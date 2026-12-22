@@ -7,7 +7,7 @@ Spec: [spec.md](spec.md)
 Facts found before planning, each with its source.
 
 - The Gradle project does not exist yet: the repo holds only `CLAUDE.md`, `README.md`, `docs/`, `scripts/`
-  and `.claude/` (`ls` at the repo root). `CLAUDE.md` "Status" says week 1 creates it from the JetBrains KMP wizard.
+  and `.claude/` (`ls` at the repo root). `CLAUDE.md` "Status" says task 000 T1 creates it.
 - Target modules: `androidApp`, `iosApp`, `composeApp`, `core/addon-api`, `core/<service>` (storage, media,
   notifications, security, logging, ui, testing), `addons/<name>`, `build-logic`, `gradle/libs.versions.toml`
   (`CLAUDE.md` "Module map").
@@ -43,8 +43,8 @@ Facts found before planning, each with its source.
 | AC-11 to AC-19, AC-21, AC-22, AC-24, AC-45 | Shell screens, Export and delete | T5 |
 | AC-20 | Addon contract, Storage | T6 |
 | AC-23 | Storage | T3 |
-| AC-25 to AC-27, AC-38 to AC-41, AC-46 | Shell screens, Export and delete | T9 |
-| AC-28 to AC-33, AC-47, AC-49 | Export and delete, Platform code | T10 |
+| AC-25 to AC-27, AC-38 to AC-41 | Shell screens, Export and delete | T9 |
+| AC-28 to AC-33, AC-46, AC-47, AC-49 | Export and delete, Platform code | T10 |
 | AC-34, AC-35 | Platform code | T1 |
 | AC-36 | Storage | T3 |
 | AC-37 | Shell screens | T11 |
@@ -129,6 +129,8 @@ The sketch hasn't been compiled: Google's Maven repository was blocked when it w
   with iOS `NSFileProtectionComplete` and `NSURLIsExcludedFromBackupKey`. Room files, the DataStore file, the log and
   `export-tmp/` all live under it (AC-36). The flags sit on the directory, not on each file, because DataStore
   replaces its file on every write and SQLite creates `-wal` and `-shm` itself; new files inherit the protection.
+- `core/logging` gets the log directory as a parameter from `composeApp`. It doesn't depend on `core/storage`, which logs
+  through it.
 - While an iPhone is locked, reads and writes under that directory fail and work again after unlock (ADR-0007). They
   are errors, never empty data: `AddedAddonsRepository` returns `Loaded`, `Corrupt` or `Unavailable` (AC-44).
 - `AddedAddonsRepository` (in `core/storage`) keeps the ordered list of added addon ids in DataStore under one
@@ -198,7 +200,7 @@ The sketch hasn't been compiled: Google's Maven repository was blocked when it w
   give the same bytes on both, round trip, wrong passphrase fails, tampered header fails, truncated file fails.
 - Compose UI tests (`runComposeUiTest`) for AC-1 to AC-10 and the dialogs.
 - Koin `verify()` test in `composeApp`'s `jvmTest` (it exists only on the JVM).
-- Every module has a `jvm()` target used only for tests, so Room, Compose UI and migration tests run on Linux without an
+- Every multiplatform module (`composeApp`, `core/*`, `addons/*`) has a `jvm()` target used only for tests, so Room, Compose UI and migration tests run on Linux without an
   emulator or Robolectric. The Android save dialog is checked by hand on a phone (T10).
 - AC-35 is checked by `check-input-safety.sh`: `allowBackup="false"` and `dataExtractionRules` are required, and the
   rules file must have all three sections.
@@ -225,11 +227,7 @@ All written in T0, before T2:
 - **ADR-0020 – Addon contract v1.** The interfaces above, their Koin / Navigation 3 / Compose resources dependencies,
   result types, named holder bindings with overrides off, loading and removal semantics, the back stack that isn't
   saved, and the in-memory export limit.
-- **ADR-0021 – Baseline libraries and tools.** The libraries `kmp-conventions` and `testing-kmp` already assume but the
-  stack list doesn't name: kotlinx-datetime, Compose `ui-test`, KSP, and detekt 2 while it is still an alpha (the stable
-  1.23 predates Kotlin 2.5).
-
-ADR-0022 (project structure, test target, build tool versions) is already written; T1 follows it.
+ADR-0022 (project structure, test target, build tool versions and baseline libraries) is already written; T1 follows it.
 
 ## Architect review notes
 

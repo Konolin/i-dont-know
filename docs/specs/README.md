@@ -10,5 +10,5 @@ One folder per feature: `NNN-short-name/` with `spec.md`, then `plan.md` and `ta
 - If behaviour changes in a PR, the spec changes in the same PR.
 
 The first spec is `000-addon-platform`: the app shell (Home, Addons, Settings), the Addon contract,
-capabilities and export/delete. The first real addon is `001-bowel-tracker`; a trivial "hello" addon can
-still become `addons/_template`.
+capabilities and export/delete. The first real addon is `001-bowel-tracker`. Task 000 T6 builds
+`addons/_template`, which `/new-addon` copies.

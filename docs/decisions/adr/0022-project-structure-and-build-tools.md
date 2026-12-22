@@ -30,9 +30,13 @@ Option 2, with a `jvm()` target.
 | `androidApp` | `MainActivity`, manifest, application id, activity-result wiring |
 | `iosApp` | thin Swift wrapper |
 | `composeApp` | the shell as a KMP library (`com.android.kotlin.multiplatform.library`), with `registeredAddons` |
-| `core/*`, `addons/*` | KMP libraries: `android`, `iosArm64`, `iosSimulatorArm64`, and `jvm` for tests only, never shipped |
+| `composeApp`, `core/*`, `addons/*` | KMP libraries: `android`, `iosArm64`, `iosSimulatorArm64`, and `jvm` for tests only, never shipped |
 
 `core/registry` is gone: the list of addons imports every addon, which `core` may never do, so it lives in `composeApp`.
+
+This record also accepts the libraries and tools in the table below that no other ADR names, because the conventions, tests
+or annotation processing already depend on them: KSP, kotlinx-serialization, coroutines and datetime, lifecycle, Compose
+`ui-test`, detekt, ktlint and Kover. Anything beyond the table needs its own ADR.
 
 Starting versions for 000 T1. "Built" means compiled and tested in a throwaway project on 22 Dec 2026 (JVM and iOS targets,
 on Linux). "Docs" means read from release notes or package metadata only, because Google's Maven repository was blocked.
@@ -62,7 +66,8 @@ on Linux). "Docs" means read from release notes or package metadata only, becaus
   seconds; `compileTestKotlinIosSimulatorArm64` type-checks iOS code without a Mac.
 - Bad / accepted trade-offs: one more module; platform interfaces need a JVM fake.
 - Follow-ups: 000 T1 confirms every "docs" row and corrects this table. If `ios.yml` fails on the Xcode version, try the
-  `xcode-27` runner first. ADR-0021 (000 T0) covers whether we want the libraries not yet decided by an ADR.
+  `xcode-27` runner first. T1 also confirms each new library's licence and
+  that it makes no network calls.
 
 ## Privacy impact
 

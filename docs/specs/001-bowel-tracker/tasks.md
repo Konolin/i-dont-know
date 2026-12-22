@@ -5,7 +5,7 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #22
 - [ ] T1: Location service (#23) – covers no AC directly (used by T6)
   - Blocked by: 000 T8
   - Modules: `core/location`, `core/testing` (`FakeLocationProvider`), `androidApp` (permission launcher, manifest permissions)
-  - Done when: interfaces with KDoc, Android and iOS implementations, fake; unit tests for state mapping, timeout
+  - Done when: interfaces and `LocationButton` with KDoc, Android and iOS implementations, fake; unit tests for state mapping, timeout
     and cancel, provider choice and a fix without accuracy; the location button library builds and shows on Android;
     `check-offline.sh` and `check-input-safety.sh` pass.
 - [ ] T2: Bowel tracker addon and storage (#24) – covers AC-42, AC-43 (and the data layer for T3 to T7)
@@ -20,7 +20,7 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #22
   - Modules: `addons/bowel-tracker` (`domain/`, a temporary debug screen that T5 removes)
   - Done when: tests at every time-of-day boundary, DST gap and overlap, unknown zone, description cap with emoji and paste;
     date and time pickers and the rating slider shown on Android and in an iOS Maestro screenshot.
-- [ ] T4: Entry list and detail screens (#26) – covers AC-1, AC-2, AC-4 to AC-11, AC-47, AC-50
+- [ ] T4: Entry list and detail screens (#26) – covers AC-1, AC-2, AC-4 to AC-11, AC-47, AC-50, AC-51
   - Blocked by: T3
   - Modules: `addons/bowel-tracker` (`ui/list`, `ui/detail`)
   - Done when: UI and ViewModel tests for every AC listed, using seeded entries; labels and 48 dp targets in place.
@@ -35,9 +35,10 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #22
     add an entry and that open the export save dialog on iOS run in `ios.yml`.
 - [ ] T6: Location in the entry form (#28) – covers AC-27 to AC-38, AC-44, AC-48
   - Blocked by: T1, T7
-  - Modules: `addons/bowel-tracker`, `iosApp` (`Info.plist` usage string)
+  - Modules: `addons/bowel-tracker`, `iosApp` (`Info.plist` usage string), `maestro/bowel-tracker/`
   - Done when: the location capability is declared; tests for granted, approximate, denied, blocked, off, timeout
-    and cancel, app sent to the background; labels and 48 dp targets on the new controls; no position logged; `/retro 001` run
+    and cancel, app sent to the background; labels and 48 dp targets on the new controls; no position logged; the
+    add-entry Maestro flow saves an entry with a simulated location in `ios.yml`; `/retro 001` run
     and its **Claude setup changes** in the PR.
 
 T6 comes last: it depends on an alpha library, and the addon is useful without it.

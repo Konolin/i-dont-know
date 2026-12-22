@@ -40,7 +40,7 @@ Steps:
 2. Use `kotlin.test` in `commonTest`, `runTest` with an injected test dispatcher, Turbine for Flows, and
    fakes from `core/testing` (add a fake there if one is missing). No mocking libraries.
 3. Test data is generated and obviously fake. Never use realistic personal, health or financial data.
-4. Run the module's unit tests (`./gradlew :<module>:jvmTest` or the Android host test task). If the
+4. Run the module's unit tests (`./gradlew :<module>:jvmTest`). If the
    implementation doesn't exist yet, it's fine that tests fail to compile or fail; say which and why.
 
 Return: the test files written, an AC → test table (AC, test name, normal / failure / boundary

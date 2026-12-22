@@ -39,10 +39,11 @@ Detail
 - AC-9: THE detail screen SHALL show the description, or `bowel_detail_no_description` if it is empty.
 - AC-10: THE detail screen SHALL show `bowel_detail_location` with the accuracy in metres if a location was saved, or `bowel_detail_no_location` if not, and SHALL NOT show the coordinates.
 - AC-11: THE detail screen SHALL show `bowel_edit` and `bowel_delete` buttons.
+- AC-51: THE detail screen SHALL show `bowel_not_medical_advice` below the entry (DEC-0010).
 
 Entry form (add and edit)
 - AC-12: WHEN the user taps `bowel_add` THE app SHALL open the entry form titled `bowel_form_add_title`, with the time set to the current device time in the device's time zone, no rating, no tag, no location and an empty description.
-- AC-13: THE entry form SHALL let the user change the date, from 1 Jan 1970 on, and the time (hours and minutes).
+- AC-13: THE entry form SHALL let the user change the date, from 2 Jan 1970 on (so its UTC time is never before 1970, spec 002 AC-22), and the time (hours and minutes).
 - AC-14: IF the chosen local time does not exist because of a daylight-saving change THEN THE app SHALL move it forward by the length of the gap (02:30 becomes 03:30); IF it exists twice THEN THE app SHALL use the earlier one.
 - AC-49: WHILE the user has not changed the date or time THE app SHALL save the exact time the form opened with, and SHALL NOT apply AC-15.
 - AC-15: IF the chosen date and time is later than the current time when the user taps `bowel_save` THEN THE app SHALL keep the form open with all values, show `bowel_time_in_future` under the time field, and save nothing.
@@ -61,13 +62,13 @@ Entry form (add and edit)
 Location
 - AC-27: WHILE the user is adding a new entry THE entry form SHALL show a location button and SHALL NOT read the device location until the user taps it. On iOS the button's text is `bowel_location_use`; on Android it is the system's own location button with its label "Use precise location", which Google Play requires (ADR-0018).
 - AC-48: WHILE the user is editing an existing entry THE entry form SHALL NOT show the location button; it SHALL show `bowel_location_remove` if the entry has a location.
-- AC-28: WHILE the location button is shown THE entry form SHALL show `bowel_location_rationale` below it. WHEN the user taps the button, device location is on, and permission is neither granted nor blocked, THE app SHALL show the system prompt for location while the app is in use.
+- AC-28: WHILE the location button is shown THE entry form SHALL show `bowel_location_rationale` below it. WHEN the user taps the button, device location is on, and permission is neither granted nor blocked, THE app SHALL show the system prompt for location while the app is in use. On Android 17 and later the system's button shows its own prompt.
 - AC-29: WHILE the app is waiting for a position THE entry form SHALL show `bowel_location_finding` in place of the location button, and the rest of the form SHALL stay usable.
 - AC-30: WHEN permission is granted THE app SHALL request one current position and attach its latitude, longitude and accuracy to the form, showing `bowel_location_saved`.
 - AC-31: WHERE the user granted only approximate location THE app SHALL attach the approximate position with its reported accuracy.
 - AC-32: IF the user denies the permission THEN THE app SHALL show `bowel_location_denied` and keep the form usable without a location.
 - AC-33: IF the system refuses the permission without showing a prompt (denied permanently, or "Don't Allow" on iOS) when the user taps the location button THEN THE app SHALL show `bowel_location_blocked` with a `bowel_open_settings` button that opens the app's system settings.
-- AC-34: WHEN the user taps the location button THE app SHALL first check whether device location is on, before the permission; IF it is off THEN THE app SHALL show `bowel_location_off` and keep the form usable without a location.
+- AC-34: WHEN the user taps the location button THE app SHALL check whether device location is on, before asking for the permission or, on Android 17 and later where the system's button asks by itself, right after; IF it is off THEN THE app SHALL show `bowel_location_off` and keep the form usable without a location.
 - AC-35: IF no position with a valid accuracy arrives within 30 seconds, or the platform reports a failure earlier, THEN THE app SHALL stop the request, show `bowel_location_unavailable` and keep the form usable without a location.
 - AC-36: WHEN the user leaves the entry form, or the app goes to the background, while a position request is running THE app SHALL cancel the request. Saving while a request runs saves the entry without a position.
 - AC-37: WHILE a location is attached to the form THE entry form SHALL show a `bowel_location_remove` button that removes it.
@@ -100,8 +101,8 @@ is health-related. Location fields are also location data.
 | Latitude, longitude, accuracy (m) | location, health | `bowel_entry` | yes | cleared | removed |
 | Description (≤ 500 code points) | health | `bowel_entry` | yes | cleared | removed |
 | createdAt | normal | `bowel_entry` | yes | kept | removed |
-| updatedAt | normal | `bowel_entry` | yes | set to now | removed |
-| deletedAt | normal | `bowel_entry` | no (exported rows are never deleted) | set to now | removed |
+| updatedAt | normal | `bowel_entry` | yes | set as in AC-40 | removed |
+| deletedAt | normal | `bowel_entry` | no (exported rows are never deleted) | set as in AC-40 | removed |
 
 The time zone is stored so the time of day (AC-3) doesn't change when the user later travels.
 
@@ -126,6 +127,7 @@ The time zone is stored so the time of day (AC-3) doesn't change when the user l
 | `bowel_detail_no_description` | No notes | AC-9 |
 | `bowel_detail_location` | Location saved (±%1$d m) | AC-10 |
 | `bowel_detail_no_location` | No location | AC-10 |
+| `bowel_not_medical_advice` | For your own records. Not medical advice. | AC-51 |
 | `bowel_edit` | Edit | AC-11 |
 | `bowel_delete` | Delete | AC-11 |
 | `bowel_form_add_title` | New entry | AC-12 |

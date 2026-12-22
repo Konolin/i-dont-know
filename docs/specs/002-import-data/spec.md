@@ -33,7 +33,7 @@ Checking the file before decryption
 - AC-6: IF the header length is 0 or above 1,024 bytes, the file is shorter than its header, nonce and tag need, the header can't be read, or its `fileFormatVersion` is not one the app knows THEN THE app SHALL show `import_not_an_export`.
 - AC-7: IF the header names an addon id the app doesn't register THEN THE app SHALL show `import_unknown_addon`.
 - AC-27: IF the header's KDF name is not the one ADR-0019 fixes, or its iteration count or salt length is outside the bounds ADR-0019 fixes (600,000 to 2,000,000 iterations, a 16-byte salt) THEN THE app SHALL show `import_not_an_export` without deriving a key.
-- AC-28: THE app SHALL show every message in this spec in a snackbar, except `import_wrong_passphrase`, which SHALL show under the passphrase field. Showing a snackbar closes the passphrase dialog.
+- AC-28: THE app SHALL show the result and error messages in this spec in a snackbar, except `import_wrong_passphrase`, which SHALL show under the passphrase field. `import_working` SHALL show inside the dialog. Showing a snackbar closes the passphrase dialog.
 
 Passphrase and decryption
 - AC-8: WHEN the header is valid THE app SHALL show the dialog `import_passphrase_title` with the addon's display name, one password field `import_passphrase`, and the buttons `import_continue` and `remove_cancel`.
@@ -50,7 +50,7 @@ Validating the content
 - AC-31: IF the plaintext is not valid JSON, or its `formatVersion` is supported and a field is missing, unknown or wrongly typed, or a record has `deletedAt`, THEN THE app SHALL import nothing and show `import_invalid_content`.
 
 Merging
-- AC-15: WHEN all records are valid THE app SHALL write them in one database transaction: a record whose id is not stored is added; a record whose id is stored is applied only if its `updatedAt` is later than the stored row's `updatedAt`, otherwise skipped. The written row keeps the record's own `createdAt` and `updatedAt`.
+- AC-15: WHEN all records are valid THE app SHALL write them in one database transaction: a record whose id is not stored is added; a record whose id is stored and not deleted is applied only if its `updatedAt` is later than the stored row's `updatedAt`, otherwise skipped; for a deleted stored row see AC-16. The written row keeps the record's own `createdAt` and `updatedAt`.
 - AC-16: IF the stored row with the same id is deleted THEN THE app SHALL restore the imported record and count it as added.
 - AC-32: THE app SHALL count as skipped every valid record it does not write.
 - AC-17: IF writing fails THEN THE app SHALL roll back the whole transaction and show `import_failed`.
@@ -120,7 +120,7 @@ None. The decisions below were made by Claude on 7 Dec 2026 at Cata's request; C
 
 ## Decisions
 
-1. **Newer `updatedAt` wins, per record** (AC-15, AC-16). Every entity already has a UUID and timestamps (ADR-0017),
+1. **Newer `updatedAt` wins, per record, except that a deleted entry comes back** (AC-15, AC-16). Every entity already has a UUID and timestamps (ADR-0017),
    so a merge is safe and importing twice is harmless. The alternative, "replace everything", would silently delete
    entries made after the export. A deleted entry comes back (AC-16): undoing a mistake is a main reason to import on the
    same phone. The cost is that importing an old file also brings back entries deleted on purpose.

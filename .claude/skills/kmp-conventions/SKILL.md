@@ -36,7 +36,7 @@ The code is read by a developer new to the project, not only by Claude. Optimise
 - Constructor injection only; no `KoinComponent`/`get()` inside classes except at the composition root
   (`KoinComponent` outside `di/`, `composeApp` and `androidApp` is checked by `scripts/check-architecture.sh`).
 - `Dispatchers` are injected (a `DispatcherProvider`), never hard-coded, so tests can use `StandardTestDispatcher`.
-- Two bindings of the same type need a qualifier (`named(addon.id)`), and Koin starts with `allowOverride(false)`:
+- Two bindings of the same type need a qualifier (`named(addon.id.value)`), and Koin starts with `allowOverride(false)`:
   otherwise the last addon silently replaces the first one's binding.
 - A test in `composeApp`'s `jvmTest` verifies the whole graph (Koin `verify()` exists only on the JVM); keep it green.
 
@@ -83,7 +83,7 @@ Make invalid states impossible to build, so the rules live in one place a reader
     phone clock set back can't make an edit look older than what it replaced. An import keeps the file's
     timestamps. Convert to local time only in the UI.
   - `deletedAt`: nullable. A user delete sets it and clears the row's user content (a tombstone keeps only
-    id and timestamps). DAO queries filter `deletedAt IS NULL`; export skips tombstones' content.
+    id and timestamps). DAO queries filter `deletedAt IS NULL`; export leaves tombstones out.
     `deleteAllData()` still removes every row physically.
 - Migrations: Room's own tooling is our Flyway; the exported schema JSON is the versioned history.
   - Each addon module sets `room3 { schemaDirectory("$projectDir/schemas") }` and commits

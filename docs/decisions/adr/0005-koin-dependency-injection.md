@@ -35,4 +35,4 @@ None.
 - Koin ignores type arguments: two `Holder<A>` and `Holder<B>` singletons silently replace each other. Bindings that
   several addons repeat are `named("<addon id>")`, and Koin starts with `allowOverride(false)`.
 - Koin's compiler plugin now reports missing bindings at build time. Its table stops at Kotlin 2.4.20, so 000 T1 tries it
-  on 2.5; if it works, it replaces the `verify()` test. A new plugin still needs a line in ADR-0021.
+  on 2.5; if it works, it replaces the `verify()` test. A new plugin still needs its own ADR line.

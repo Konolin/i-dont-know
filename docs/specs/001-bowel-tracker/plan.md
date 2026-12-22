@@ -18,7 +18,7 @@ Facts found before planning, each with its source.
 - Entities: `Uuid` id stored as text, UTC epoch-ms `createdAt`/`updatedAt` from an injected `Clock`, nullable
   `deletedAt`; tombstones keep only id and timestamps; DAO queries filter `deletedAt IS NULL`; schema JSON
   committed and frozen (ADR-0017; `kmp-conventions` → Storage).
-- Dates and times use `kotlinx-datetime`, never `java.time` (`kmp-conventions` → Source sets); recorded as a library by ADR-0021 (000 T0).
+- Dates and times use `kotlinx-datetime`, never `java.time` (`kmp-conventions` → Source sets); accepted as a library in ADR-0022.
 - UI state holds values, not display strings; formatting happens in composables with string resources
   (`architecture` skill → Data shapes).
 - User text is length-capped in the domain layer (`kmp-conventions` → Input safety).
@@ -31,7 +31,7 @@ Facts found before planning, each with its source.
 | --- | --- | --- |
 | AC-42, AC-43 | Export and delete | T2 |
 | AC-3, AC-14, AC-21, AC-45 | Storage (domain rules) | T3 |
-| AC-1, AC-2, AC-4 to AC-11, AC-47, AC-50 | Screens | T4 |
+| AC-1, AC-2, AC-4 to AC-11, AC-47, AC-50, AC-51 | Screens | T4 |
 | AC-12, AC-13, AC-15 to AC-26, AC-49 | Screens | T5 |
 | AC-39 to AC-41 | Export and delete | T7 |
 | AC-46 | Screens | T7 |
@@ -41,7 +41,7 @@ Facts found before planning, each with its source.
 
 | Module | Change |
 | --- | --- |
-| `core/location` | New: `LocationProvider` and `LocationPermissionLauncher` interfaces, Android and iOS implementations |
+| `core/location` | New: `LocationProvider` and `LocationPermissionLauncher` interfaces, and a `LocationButton(label, onResult)` composable (the system button on Android, a normal button with `label` on iOS), with Android and iOS implementations |
 | `androidApp` | Registers the Android permission launcher with the activity; manifest declares the location permissions (ADR-0018) |
 | `core/testing` | `FakeLocationProvider` |
 | `addons/bowel-tracker` | New addon: `BowelTrackerAddon`, `di/`, `navigation/`, `ui/list`, `ui/detail`, `ui/form`, `domain/`, `data/` |
@@ -72,8 +72,8 @@ None. Uses the contract from spec 000 as is.
 No index: one person logs a few entries a day, the list loads them all, and adding one later is an easy migration.
 Schema JSON `schemas/.../1.json` committed. No migration yet (version 1).
 
-Domain model `BowelEntry` uses non-null fields; tombstones never leave `data`. A live row with a null content
-column is a bug: reading it fails as `StorageFailed` (AC-50), because skipping it would also drop it from the backup
+In the domain model `BowelEntry` only the tag and the location are optional; tombstones never leave `data`. A live row where
+`occurredAt`, `timeZoneId`, `ratingHalfStars` or `description` is null, or with only part of a location, is a bug: reading it fails as `StorageFailed` (AC-50), because skipping it would also drop it from the backup
 unnoticed. Edits use `WHERE id = :id AND deletedAt IS NULL`
 so a tombstone can't come back. `BowelEntryRepository` (domain) is implemented by `RoomBowelEntryRepository` (data);
 expected failures are `BowelTrackerError` (`NotFound`, `StorageFailed`). `Rating` is a value class of half
@@ -170,7 +170,7 @@ their own is Proposed ADR-0023: Cata decides before T2, and the nullable columns
 Review on 7 Dec 2026. Applied: `composeApp` wiring and manifest permissions in T1 with a
 `LocationPermissionLauncher` seam; storage and domain split into T2 and T3; class, route and table names; Info.plist
 exception; database reopen after `deleteAllData()` via `AddonDatabaseHolder`; import stated as spec 002;
-capabilities empty in T2, location capability added in T6; kotlinx-datetime recorded by ADR-0021; picker spike
+capabilities empty in T2, location capability added in T6; kotlinx-datetime recorded in an ADR; picker spike
 in T3; labels from the start; corrupt-row handling and tombstone-safe updates.
 
 Model review on 22 Dec 2026 ([report](../../decisions/reviews/2026-12.md)). Applied: Play's location button and provider

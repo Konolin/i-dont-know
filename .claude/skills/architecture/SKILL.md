@@ -32,12 +32,12 @@ follow the reason. ADR numbers in brackets. Machine-checked rules are marked **(
 
 ```
 addons/<id>/src/commonMain/kotlin/.../addons/<pkg>/
-  <Name>Addon.kt        the Addon implementation: id, name, icon, capabilities, module, routes, export/delete
+  <Name>Addon.kt        the Addon implementation: id, name, icon, capabilities, Koin module, routes
   di/                   the addon's one Koin module
   navigation/           route keys and entry providers
   ui/<screen>/          <Screen>Screen, <Screen>Content, <Screen>ViewModel, <Screen>UiState, small composables
   domain/               models, <Name>Repository interfaces, <Name>Error, use cases (only when needed)
-  data/                 <Name>Database, *Entity, *Dao, Room<Name>Repository, mappers, export format
+  data/                 <Name>Database, *Entity, *Dao, Room<Name>Repository, mappers, <Name>AddonData (exportable, export, deleteAllData)
 ```
 
 | Layer | May import | Must not import | Why |

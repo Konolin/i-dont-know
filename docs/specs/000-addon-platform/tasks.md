@@ -5,26 +5,25 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
 - [ ] T0: ADRs before code (#10) – covers no AC (decision records)
   - Blocked by: none
   - Modules: `docs/decisions/adr`, `.claude/skills/architecture` (allowed dependencies of `core/addon-api`)
-  - Done when: ADR-0019 (export encryption), ADR-0020 (addon contract v1) and ADR-0021 (baseline
-    libraries and tools) are written and Cata has accepted them. (ADR-0015, ADR-0016 and
+  - Done when: ADR-0019 (export encryption) and ADR-0020 (addon contract v1) are written and Cata has accepted them. (ADR-0015, ADR-0016 and
     ADR-0022 are already accepted.)
 - [ ] T1: Gradle project skeleton (#11) – covers AC-34, AC-35
   - Blocked by: none
   - Modules: `build-logic`, `gradle/libs.versions.toml`, `androidApp`, `composeApp`, `iosApp`
   - Done when: the app builds on Android and in `ios.yml` and shows an empty screen; `./gradlew check`,
     `check-offline.sh` and `check-input-safety.sh` pass in CI; manifest has `allowBackup="false"` and data extraction rules
-    (AC-35); versions and module split follow ADR-0022; every module has a `jvm()` target used only for tests, and one sample
+    (AC-35); versions and module split follow ADR-0022; every multiplatform module has a `jvm()` target used only for tests, and one sample
     Compose UI test and one Room test pass in `jvmTest`; a deliberate detekt violation in `commonMain` makes `check` fail
     (then removed); `compileTestKotlinIosSimulatorArm64` runs on Linux; `check-offline.sh --classpath` resolves the
     release configuration. Where the Room 3 or Navigation 3 snippets in the skills are wrong, this PR corrects them.
 - [ ] T2: Addon contract, logging and test fakes (#12) – covers no AC directly (foundation)
   - Blocked by: T0, T1
-  - Modules: `core/addon-api`, `core/logging`, `core/testing` (`FakeAddon`, `AddonContractTests`)
+  - Modules: `core/addon-api`, `core/logging`, `core/testing` (`FakeAddon`, `AddonContractTests`), `composeApp` (Koin start)
   - Done when: the contract from ADR-0020 compiles with KDoc on every public declaration; `FakeAddon` passes `AddonContractTests`;
     Koin starts with `allowOverride(false)`. The log's file writer comes in T3, under the protected directory.
 - [ ] T3: Storage core (#13) – covers AC-23, AC-36
   - Blocked by: T2
-  - Modules: `core/storage`, `core/logging` (file writer), `core/testing`
+  - Modules: `core/storage`, `core/logging` (file writer), `core/testing`, `composeApp` (prepares the protected directory at start)
   - Done when: `AddedAddonsRepository` keeps order across restarts and tells a corrupt list from an
     unavailable one; `ProtectedFiles` and `AddonDatabaseHolder`
     (lazy open, `exists()`, `read`/`write`/`observe`, `closeAndDelete()`, reopen, two holders side by side) tested on JVM.
@@ -32,14 +31,15 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
     and the root is excluded from backup (read through `NSURL` resource values).
 - [ ] T4: Shell navigation and Home (#14) – covers AC-1 to AC-10, AC-44, AC-48
   - Blocked by: T2, T3, and `docs/design/direction.md` (written with Cata, `ui-design` skill)
-  - Modules: `composeApp`, `core/ui`
-  - Done when: UI tests for AC-1 to AC-10 and AC-44 pass with `FakeAddon`, with labels and 48 dp targets; Koin `verify()` passes.
+  - Modules: `composeApp`, `core/ui`, `androidApp` and `iosApp` (app-switcher hiding)
+  - Done when: UI tests for AC-1 to AC-10 and AC-44 pass with `FakeAddon`, with labels and 48 dp targets; Koin `verify()` passes;
+    app-switcher hiding checked by hand on an Android 13+ phone and noted in the PR, on iOS before the first release.
 - [ ] T5: Addons catalog, add and remove (#15) – covers AC-11 to AC-19, AC-21, AC-22, AC-24, AC-45
   - Blocked by: T4
   - Modules: `composeApp`
   - Done when: tests for every AC listed, including delete failure and retry; unknown ids skipped.
 - [ ] T6: Addon template (#16) – covers AC-20 (runs the contract suite on a real database)
-  - Blocked by: T2, T3
+  - Blocked by: T4
   - Modules: `addons/_template`
   - Done when: the template compiles, passes `AddonContractTests` on Room, is not in `registeredAddons`, and
     `/new-addon` can copy it.
@@ -52,11 +52,12 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
   - Modules: `core/storage` (`UserFileSaver` + Android and iOS implementations), `androidApp` (activity result wiring), `core/testing`
   - Done when: both implementations compile and the fake covers picked, cancelled and failed. No screen opens the
     dialog yet: T10 checks it by hand on an Android phone, 001 T7 in a Maestro step on iOS.
-- [ ] T9: Settings, export list and passphrase dialog (#19) – covers AC-25 to AC-27, AC-38 to AC-41, AC-46
+- [ ] T9: Settings, export list and passphrase dialog (#19) – covers AC-25 to AC-27, AC-38 to AC-41
   - Blocked by: T5
   - Modules: `composeApp`
-  - Done when: tests for every AC listed, including removed-with-keep addons in the list.
-- [ ] T10: Write, save and clean up the export (#20) – covers AC-28 to AC-33, AC-47, AC-49
+  - Done when: tests for every AC listed, including removed-with-keep addons and an `Unknown` one in the list;
+    back from Export data shows Settings (AC-5, AC-6).
+- [ ] T10: Write, save and clean up the export (#20) – covers AC-28 to AC-33, AC-46, AC-47, AC-49
   - Blocked by: T7, T8, T9
   - Modules: `composeApp`, `core/storage`
   - Done when: tests for save, cancel, `export()` failure, write failure, copy failure, a save dialog that returns after

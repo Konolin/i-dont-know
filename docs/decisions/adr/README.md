@@ -27,5 +27,5 @@ New libraries, Addon contract changes and platform choices need an ADR before th
 | [0022](0022-project-structure-and-build-tools.md) | Project structure, test target and build tool versions | Accepted |
 | [0023](0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | Proposed |
 
-0019 (export encryption), 0020 (addon contract v1) and 0021 (baseline libraries and tools) are reserved for 000 T0, because
-the specs already refer to them. The next free number is 0024.
+0019 (export encryption) and 0020 (addon contract v1) are reserved for 000 T0, because the specs already refer to them.
+0021 was planned for baseline libraries, which 0022 now covers, and stays unused. The next free number is 0024.

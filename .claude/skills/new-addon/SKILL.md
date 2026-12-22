@@ -11,11 +11,11 @@ Create the addon: $ARGUMENTS
 
 The copying is done by a deterministic script; your job is filling in the specifics.
 
-1. Check `addons/_template/` exists. If it doesn't, stop and tell Cata: the template is extracted from the
-   first "hello" addon built in spec 000 (addon platform), so that spec has to land first.
+1. Check `addons/_template/` exists. If it doesn't, stop and tell Cata: task 000 T6 builds it, so
+   that task has to land first.
 2. Validate the id: lowercase kebab-case, not already under `addons/`.
 3. Run `./scripts/scaffold-addon.sh <addon-id>`. It copies the template, renames packages
-   (`addontemplate` → `<idwithoutdashes>`), database file name, class names and the module path, and
+   (`addontemplate` → `<idwithoutdashes>`), class names and the module path, and
    adds `include(":addons:<addon-id>")` to `settings.gradle.kts`.
 4. Add the addon to `registeredAddons` in `composeApp` and add the module dependency there.
 5. If a spec number was given, fill in display name, description and entity fields from the spec. Add
