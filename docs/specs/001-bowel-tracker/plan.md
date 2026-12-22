@@ -7,13 +7,13 @@ Spec: [spec.md](spec.md)
 Facts found before planning, each with its source.
 
 - No Kotlin code exists yet (`find . -name "*.kt"` → 0 files). This plan builds on spec 000's modules:
-  `core/addon-api` (`Addon` contract with `export()` returning plaintext JSON and `deleteAllData()`),
+  `core/addon-api` (`Addon`, `AddonNavigator`, and `AddonData` with `export()` returning plaintext JSON and `deleteAllData()`),
   `core/storage` (`AddonDatabaseHolder`, `ProtectedFiles`), `core/testing` (`AddonContractTests`), and
   `addons/_template` (000 plan; 000 tasks T2, T3, T6).
 - New addons are created with `/new-addon`, which copies `addons/_template` (`.claude/skills/new-addon/SKILL.md`).
 - Location: foreground one-shot only, through a new `core/location` service; Android `LocationManager`
-  (`getCurrentLocation` on API 30+, `requestSingleUpdate` on API 29), `ACCESS_FINE_LOCATION` and
-  `ACCESS_COARSE_LOCATION`; iOS Core Location "When In Use" with `requestLocation()`; no Play services
+  (`getCurrentLocation` on API 30+, `requestSingleUpdate` on API 29), precise position through the system location
+  button (`androidx.core.locationbutton`, an alpha that shows the normal prompt on Android 16 and lower); iOS Core Location "When In Use" with `requestLocation()`; no Play services
   (ADR-0018; `.claude/rules/core.md`, `.claude/rules/ios.md`; `check-offline.sh` forbids `com.google.android.gms`).
 - Entities: `Uuid` id stored as text, UTC epoch-ms `createdAt`/`updatedAt` from an injected `Clock`, nullable
   `deletedAt`; tombstones keep only id and timestamps; DAO queries filter `deletedAt IS NULL`; schema JSON
@@ -22,29 +22,30 @@ Facts found before planning, each with its source.
 - UI state holds values, not display strings; formatting happens in composables with string resources
   (`architecture` skill → Data shapes).
 - User text is length-capped in the domain layer (`kmp-conventions` → Input safety).
-- Spec 000 AC-26 lists an addon for export only if it has a record that is not deleted (`hasExportableData()`).
+- Spec 000 AC-26 lists an addon for export only if it has a record that is not deleted (`exportable()`).
 - Searches with no results: `grep -r "LocationManager\|CLLocationManager" .` outside `docs/` and `.claude/` → 0 matches.
 
 ## AC coverage
 
 | AC | Plan section | Task |
 | --- | --- | --- |
+| AC-42, AC-43 | Export and delete | T2 |
 | AC-3, AC-14, AC-21, AC-45 | Storage (domain rules) | T3 |
-| AC-1, AC-2, AC-4 to AC-11, AC-47 | Screens | T4 |
-| AC-12, AC-13, AC-15 to AC-26 | Screens | T5 |
-| AC-27 to AC-38, AC-44, AC-48 | Platform code | T6 |
-| AC-39 to AC-43 | Export and delete | T7 |
+| AC-1, AC-2, AC-4 to AC-11, AC-47, AC-50 | Screens | T4 |
+| AC-12, AC-13, AC-15 to AC-26, AC-49 | Screens | T5 |
+| AC-39 to AC-41 | Export and delete | T7 |
 | AC-46 | Screens | T7 |
+| AC-27 to AC-38, AC-44, AC-48 | Platform code | T6 |
 
 ## Modules touched
 
 | Module | Change |
 | --- | --- |
 | `core/location` | New: `LocationProvider` and `LocationPermissionLauncher` interfaces, Android and iOS implementations |
-| `composeApp` | Registers the Android permission launcher with the activity; manifest declares `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` |
+| `androidApp` | Registers the Android permission launcher with the activity; manifest declares the location permissions (ADR-0018) |
 | `core/testing` | `FakeLocationProvider` |
 | `addons/bowel-tracker` | New addon: `BowelTrackerAddon`, `di/`, `navigation/`, `ui/list`, `ui/detail`, `ui/form`, `domain/`, `data/` |
-| `core/registry`, `composeApp` | Register the addon and add the module dependency |
+| `composeApp` | Add to `registeredAddons` and add the module dependency |
 
 ## Addon contract changes
 
@@ -68,11 +69,12 @@ None. Uses the contract from spec 000 as is.
 | `createdAt`, `updatedAt` | INTEGER | UTC epoch ms |
 | `deletedAt` | INTEGER, nullable | tombstone marker |
 
-Index on `(deletedAt, occurredAt DESC, createdAt DESC)` for the list query (AC-1). Schema JSON `schemas/.../1.json`
-committed. No migration yet (version 1).
+No index: one person logs a few entries a day, the list loads them all, and adding one later is an easy migration.
+Schema JSON `schemas/.../1.json` committed. No migration yet (version 1).
 
 Domain model `BowelEntry` uses non-null fields; tombstones never leave `data`. A live row with a null content
-column is treated as corrupt: the mapper skips it and logs only the type. Edits use `WHERE id = :id AND deletedAt IS NULL`
+column is a bug: reading it fails as `StorageFailed` (AC-50), because skipping it would also drop it from the backup
+unnoticed. Edits use `WHERE id = :id AND deletedAt IS NULL`
 so a tombstone can't come back. `BowelEntryRepository` (domain) is implemented by `RoomBowelEntryRepository` (data);
 expected failures are `BowelTrackerError` (`NotFound`, `StorageFailed`). `Rating` is a value class of half
 stars (0–10). `TimeOfDay` and the list date label are computed in `domain` from `occurredAt` + `timeZoneId`
@@ -80,12 +82,20 @@ stars (0–10). `TimeOfDay` and the list date label are computed in `domain` fro
 
 ## Export and delete
 
-- `export()`: all non-deleted rows as JSON `{ "formatVersion": 1, "entries": [ … ] }` with the fields in AC-42.
-- `export()` serializes `BowelExportV1` / `BowelEntryExportV1` DTOs in `data/export/`.
+- `export()`: all non-deleted rows as JSON (AC-42). Timestamps are epoch milliseconds, and every key is always there:
+
+  ```json
+  {"formatVersion":1,"entries":[{"id":"<uuid>","occurredAt":1796637600000,"timeZoneId":"Europe/Berlin",
+   "ratingHalfStars":7,"tag":null,"latitude":null,"longitude":null,"accuracyMeters":null,"description":"",
+   "createdAt":1796637600000,"updatedAt":1796637600000}]}
+  ```
+
+- The DTOs `BowelExportV1` / `BowelEntryExportV1` in `data/export/` have **no default values**: kotlinx.serialization
+  leaves out properties equal to their default, and import rejects a file with a missing key.
 - `deleteAllData()`: `AddonDatabaseHolder.closeAndDelete()`; idempotent; the next use reopens an empty database
   (tested: delete all, then add an entry).
 - Import is spec 002; nothing here reads export files.
-- `hasExportableData()`: `SELECT EXISTS(... WHERE deletedAt IS NULL)`.
+- `exportable()`: `Nothing` when the database file doesn't exist, else `SELECT EXISTS(... WHERE deletedAt IS NULL)`.
 - Entry delete (AC-40): one `UPDATE` setting `deletedAt`, `updatedAt` and nulling every content column.
 
 ## Screens
@@ -96,9 +106,10 @@ stars (0–10). `TimeOfDay` and the list date label are computed in `domain` fro
 | Detail | `EntryDetail…` | `EntryDetailRoute(id)` |
 | Form | `EntryForm…`, `StarRatingInput` | `EntryFormRoute(id: String?)` (null = add) |
 
-Labels and 48 dp targets go in with each screen; T7 checks them all (AC-46). Material 3 `DatePicker` and
-`TimePicker` are experimental in Compose Multiplatform: T3 includes a short spike that shows both on Android and
-in the iOS Maestro screenshot, before T5 builds on them.
+Labels and 48 dp targets go in with each screen; T7 checks them all (AC-46). `StarRatingInput` is one slider for
+accessibility (`progressBarRangeInfo` and `setProgress`): ten separate half-star targets of 48 dp wouldn't fit a phone.
+T3 shows the Material 3 `DatePicker` and `TimePicker` and a slider with these semantics on a temporary debug screen on
+both platforms, before T5 builds on them.
 
 ## Platform code
 
@@ -106,19 +117,25 @@ in the iOS Maestro screenshot, before T5 builds on them.
 
 ```kotlin
 public interface LocationProvider {
-    public suspend fun permissionState(): LocationPermissionState   // NotAsked, Granted(precise), Denied, Blocked
+    public suspend fun isLocationEnabled(): Boolean                 // checked first (AC-34); on iOS off the main thread
+    public suspend fun permissionState(): LocationPermissionState   // Granted(precise), CanAsk, Blocked
     public suspend fun requestPermission(): LocationPermissionState
-    public suspend fun currentPosition(timeout: Duration): PositionResult // Position, Off, Unavailable
+    public suspend fun currentPosition(timeout: Duration): PositionResult // Position (accuracy always valid), Unavailable
 }
 ```
 
-- `LocationPermissionLauncher` is the seam for the platform prompt: `composeApp` registers the Android
+- `LocationPermissionLauncher` is the seam for the platform prompt: `androidApp` registers the Android
   implementation with the activity's result registry; iOS needs no launcher.
-- Android: permission via the Activity Result API through `LocationPermissionLauncher`; "blocked" detected with
-  `shouldShowRequestPermissionRationale` after a denial; `LocationManager.isLocationEnabled`; open settings with
-  `Settings.ACTION_APPLICATION_DETAILS_SETTINGS`. The request is cancelled with a `CancellationSignal` when the
-  coroutine is cancelled (AC-36).
-- iOS: `CLLocationManager` with a Kotlin delegate; `authorizationStatus` maps to the states; `accuracyAuthorization`
+- Android: the system location button asks for the permission on Android 17+; below that, its library falls back to the
+  normal prompt through `LocationPermissionLauncher`. Request whenever it isn't granted. "Blocked" means
+  `shouldShowRequestPermissionRationale` is false both before and after a refusal. Dismissing the first prompt looks
+  the same, so nothing is remembered: the next tap asks again. Open settings with
+  `Settings.ACTION_APPLICATION_DETAILS_SETTINGS`.
+- Android provider: `fused` when it exists (API 31+) and is enabled; otherwise `network` and `gps` together, first valid fix
+  wins. GPS alone usually fails indoors. A fix without `hasAccuracy()` isn't valid (AC-35). On cancel (AC-36) use the
+  `CancellationSignal` on API 30+, `removeUpdates(listener)` on API 29.
+- iOS: `CLLocationManager` with a Kotlin delegate; `denied` also means location is off for the whole phone, so
+  `locationServicesEnabled` is checked first; a negative accuracy is an invalid fix; `authorizationStatus` maps to the states; `accuracyAuthorization`
   reduced = approximate (AC-31); `requestLocation()` once, `stopUpdatingLocation()` on cancel;
   `UIApplicationOpenSettingsURLString` for AC-33. `NSLocationWhenInUseUsageDescription` added to `iosApp/Info.plist`. Info.plist can't use Compose resources, so
   this is a platform-file exception to the string-resource rule: the text is copied by hand from
@@ -127,10 +144,10 @@ public interface LocationProvider {
 
 ## Test strategy
 
-- `commonTest`: domain rules (time of day at every boundary incl. 04:59/05:00 and midnight, DST gap time, unknown
+- `commonTest`: domain rules (time of day at every boundary incl. 04:59/05:00 and midnight, DST gap and overlap, unchanged time kept to the millisecond, unknown
   zone, description cap with emoji and paste, rating values), ViewModels for list, detail, form and location
   flows with `FakeLocationProvider` and a fixed `Clock` and `TimeZone`.
-- `jvmTest`: Room DAO tests (sort order and tie-break, tombstone content cleared, `hasExportableData`), export JSON
+- `jvmTest`: Room DAO tests (sort order and tie-break, tombstone content cleared, `updatedAt` when the clock moves back, `exportable()`), export JSON
   shape, `deleteAllData()` leaves no file.
 - Compose UI tests for list, detail, form states and dialogs; string keys asserted, not English text.
 - `core/location` Android logic tested on JVM where possible; iOS behaviour checked by a Maestro flow in `ios.yml`
@@ -139,12 +156,14 @@ public interface LocationProvider {
 ## Risks
 
 - Location permission flows differ a lot between Android 10, 12+ and iOS; only CI covers iOS (ADR-0003).
-- Date and time pickers: Material 3 pickers in Compose Multiplatform are assumed available on both targets;
-  confirmed by the spike in T3 before building around them.
+- Whether Compose on iOS turns the rating control's slider semantics into VoiceOver's swipe up and down isn't confirmed;
+  T3 checks it. If not, add explicit custom actions.
+- The Android location button library is an alpha. Location is the last task, so a delay there doesn't block the addon.
 
 ## Decisions needing an ADR
 
-None. ADR-0018 already covers `core/location`.
+ADR-0018 covers `core/location` and the location button library. Whether deleted entries stay in this table or move to
+their own is Proposed ADR-0023: Cata decides before T2, and the nullable columns above, AC-40 and spec 002 follow it.
 
 ## Architect review notes
 
@@ -153,3 +172,7 @@ Review on 7 Dec 2026. Applied: `composeApp` wiring and manifest permissions in T
 exception; database reopen after `deleteAllData()` via `AddonDatabaseHolder`; import stated as spec 002;
 capabilities empty in T2, location capability added in T6; kotlinx-datetime recorded by ADR-0021; picker spike
 in T3; labels from the start; corrupt-row handling and tombstone-safe updates.
+
+Model review on 22 Dec 2026 ([report](../../decisions/reviews/2026-12.md)). Applied: Play's location button and provider
+order; exact export JSON; `updatedAt` that never goes back; unreadable rows fail instead of vanishing; export and delete
+all built in T2, where the contract tests need them; location moved to the end.
