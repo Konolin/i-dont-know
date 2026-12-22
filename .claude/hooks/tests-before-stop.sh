@@ -45,6 +45,8 @@ detail="$(grep -E 'FAILED|Test.*>|Exception|Error|e: ' <<<"$out" | head -40)"
 # JSON, not exit 2: on Stop, Claude Code ignores exit 2 when stderr contains "No such file" (hooks reference,
 # "Exit code output"), and a failing test can print that.
 reason="Unit tests failed for: ${tasks[*]}. Fix them before finishing."$'\n'"$detail"
-if command -v jq >/dev/null 2>&1; then jq -cn --arg r "$reason" '{decision:"block",reason:$r}'
-else python3 -c 'import json,sys; print(json.dumps({"decision":"block","reason":sys.argv[1]}))' "$reason"; fi
+json="$(jq -cn --arg r "$reason" '{decision:"block",reason:$r}' 2>/dev/null)"
+[ -n "$json" ] || json="$(python3 -c 'import json,sys; print(json.dumps({"decision":"block","reason":sys.argv[1]}))' "$reason" 2>/dev/null)"
+[ -n "$json" ] || { echo "$reason" >&2; exit 2; }   # no working JSON tool
+echo "$json"
 exit 0

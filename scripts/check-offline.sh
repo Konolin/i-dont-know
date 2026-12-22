@@ -16,11 +16,12 @@ FORBIDDEN_PERMS='android\.permission\.(INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI
 
 exclude=(--exclude-dir=.git --exclude-dir=.gradle --exclude-dir=.idea --exclude-dir=.claude)
 
-# 1. Manifests in source.
-if hits="$(grep -rnE "$FORBIDDEN_PERMS" --include=AndroidManifest.xml "${exclude[@]}" --exclude-dir=build . 2>/dev/null \
-  | grep -vE 'tools:node="remove"|^[^:]+:[0-9]+:[[:space:]]*<!--')"; then
-  report "Network permission declared in a manifest" "$hits"
-fi
+# 1. Manifests in source. A tag with tools:node="remove" takes a library's permission out, so it is ignored.
+while IFS= read -r m; do
+  if hits="$(tr '\n' ' ' < "$m" | sed -E 's/<!--[^>]*-->//g; s/<[^<>]*tools:node="remove"[^<>]*>//g' | grep -oE "$FORBIDDEN_PERMS")"; then
+    report "Network permission declared in $m" "$hits"
+  fi
+done < <(find . -name AndroidManifest.xml -not -path '*/build/*' -not -path './.git/*' -not -path './.claude/*' 2>/dev/null)
 
 # 2. Merged manifests (include permissions pulled in by libraries).
 while IFS= read -r m; do
@@ -29,7 +30,7 @@ done < <(find . -path '*/build/intermediates/merged_manifest*' -name AndroidMani
 
 # 3. Declared dependencies.
 if hits="$(grep -rnE "$FORBIDDEN_DEPS" --include='*.toml' --include='*.gradle.kts' --include='*.gradle' "${exclude[@]}" --exclude-dir=build . 2>/dev/null \
-  | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(#|//|\*|/\*)|\bexclude\(')"; then
+  | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(#|//|\*|exclude\()')"; then
   report "Forbidden networking/analytics dependency declared" "$hits"
 fi
 

@@ -35,7 +35,7 @@ for f in "${files[@]}"; do
   case "$rel" in *.kt) ;; *) continue ;; esac
   [[ "$rel" =~ /src/([A-Za-z0-9]+Main|main)/ ]] || continue   # tests may use !!, println, broad catches
 
-  code="$(awk -f scripts/kotlin-code.awk "$rel")"
+  code="$(awk -f scripts/kotlin-code.awk "$rel")" || { echo "could not scan $rel (awk failed)" >&2; exit 2; }
 
   grep_rule "$rel" swallowed-failure \
     "broad catch or runCatching. Catch the narrowest type and map it to the addon's Error; runCatching also eats CancellationException." \

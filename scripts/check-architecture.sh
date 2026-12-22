@@ -29,7 +29,7 @@ for f in "${files[@]}"; do
 
   # Only production source sets are layered; tests may reach across layers of their own module.
   main=0
-  [[ "$rel" =~ /src/[A-Za-z0-9]+Main/ ]] && main=1
+  [[ "$rel" =~ /src/([A-Za-z0-9]+Main|main)/ ]] && main=1
 
   addon=""
   [[ "$rel" =~ ^addons/([^/]+)/ ]] && addon="${BASH_REMATCH[1]//-/}"
@@ -80,7 +80,7 @@ for f in "${files[@]}"; do
   [ $main -eq 1 ] || continue
 
   # 4. Code rules from kmp-conventions that a grep can see, on the code without its comments.
-  code="$(awk -f scripts/kotlin-code.awk "$rel")"
+  code="$(awk -f scripts/kotlin-code.awk "$rel")" || { echo "could not scan $rel (awk failed)" >&2; exit 2; }
   while IFS=: read -r n line; do
     case "$line" in *"// arch-ignore"*) continue ;; esac
     violation "$rel" "$n" no-globalscope "GlobalScope. Scope work to the ViewModel or an injected application scope."

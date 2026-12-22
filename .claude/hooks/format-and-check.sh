@@ -20,6 +20,7 @@ case "$rel" in
     # animate*AsState(label = "alpha") is a debug name. A literal on the line after "Text(" counts too.
     hits="$(awk -f "${CLAUDE_PROJECT_DIR:-.}/scripts/kotlin-code.awk" "$file" 2>/dev/null | awk '
       /i18n-ignore/ { open = 0; next }
+      { gsub(/\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*/, "") }   # a value alone is not text
       open && /^[[:space:]]*(text[[:space:]]*=[[:space:]]*)?"[^"]*[A-Za-z]/ { print NR ":" $0 }
       { open = /(^|[^A-Za-z0-9_])(Basic)?Text\([[:space:]]*$/ }
       /(^|[^A-Za-z0-9_])(Basic)?Text\([[:space:]]*"[^"]*[A-Za-z]/ ||

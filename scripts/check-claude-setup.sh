@@ -72,7 +72,7 @@ done
 # Settings must stay valid JSON, or Claude Code ignores the whole file.
 # jq first: on Windows "python3" can be the Microsoft Store stub, which exists but runs nothing.
 if command -v jq >/dev/null 2>&1; then
-  jq empty .claude/settings.json 2>/dev/null || problem .claude/settings.json json "not valid JSON"
+  jq -e 'type == "object"' .claude/settings.json >/dev/null 2>&1 || problem .claude/settings.json json "not valid JSON"
 elif python3 -c 'import json' >/dev/null 2>&1; then
   python3 -c 'import json, sys; json.load(open(sys.argv[1]))' .claude/settings.json 2>/dev/null \
     || problem .claude/settings.json json "not valid JSON"
