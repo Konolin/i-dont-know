@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stop: if Kotlin files changed since the last green run, run the unit tests of the changed
-# Gradle modules only. On failure, exit 2 so Claude keeps working on the fix.
+# Gradle modules only. On failure, block the stop so Claude keeps working on the fix.
 set -uo pipefail
 source "${0%/*}/lib.sh" || exit 2
 
@@ -27,11 +27,10 @@ for f in $changed; do
   [ "$d" = "." ] && continue
   case "$d" in build-logic*) continue ;; esac
   module=":${d//\//:}"
-  build="$d/build.gradle.kts"
-  # TODO: revisit once the convention plugins exist; ideally each module exposes one "unitTest" task.
-  if grep -q 'jvm(' "$build"; then task="$module:jvmTest"
-  elif grep -Eq 'androidLibrary|kotlin\.multiplatform\.library' "$build"; then task="$module:testAndroidHostTest"
-  else task="$module:testDebugUnitTest"; fi
+  # Every module has a jvm() target for its tests, set by a convention plugin (ADR-0022), except the Android entry
+  # point, which holds no logic.
+  [ "$d" = androidApp ] && continue
+  task="$module:jvmTest"
   tasks+=("$task")
 done
 [ ${#tasks[@]} -eq 0 ] && exit 0
@@ -41,6 +40,11 @@ if out="$(./gradlew --daemon --build-cache --quiet "${tasks[@]}" 2>&1)"; then
   echo "$fingerprint" > "$cache_dir/last-green"
   exit 0
 fi
-echo "Unit tests failed for: ${tasks[*]}. Fix them before finishing." >&2
-echo "$out" | grep -E 'FAILED|Test.*>|Exception|Error|e: ' | head -40 >&2
-exit 2
+detail="$(grep -E 'FAILED|Test.*>|Exception|Error|e: ' <<<"$out" | head -40)"
+[ -n "$detail" ] || detail="$(tail -n 20 <<<"$out")"   # e.g. "Cannot locate tasks that match …"
+# JSON, not exit 2: on Stop, Claude Code ignores exit 2 when stderr contains "No such file" (hooks reference,
+# "Exit code output"), and a failing test can print that.
+reason="Unit tests failed for: ${tasks[*]}. Fix them before finishing."$'\n'"$detail"
+if command -v jq >/dev/null 2>&1; then jq -cn --arg r "$reason" '{decision:"block",reason:$r}'
+else python3 -c 'import json,sys; print(json.dumps({"decision":"block","reason":sys.argv[1]}))' "$reason"; fi
+exit 0

@@ -27,6 +27,7 @@ changed="$( { git diff --name-status "$mb" -- addons core; \
 
 while IFS=$'\t' read -r status path _; do
   [[ "$path" =~ /schemas/.+/[0-9]+\.json$ ]] || continue
+  [[ "$path" == addons/_template/* ]] && continue   # never installed on a phone, so it stays at version 1
   case "$status" in
     M*) echo "$path: [frozen-schema] schema of a released version changed. Bump the @Database version and add a migration instead."; fail=1 ;;
     R*) echo "$path: [schema-renamed] old schema JSON renamed. Keep every version under its own number; migration tests need them."; fail=1 ;;

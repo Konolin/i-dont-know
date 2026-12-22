@@ -24,23 +24,30 @@ if [ -n "$cmd" ]; then
   # A writing command anywhere in a line that also names a protected path.
   # Interpreters with inline code (python -c, node -e, …) and patch tools can write anywhere, so they
   # count as writes when the line names a protected path.
-  writes='(^|[[:space:];&|(])(sed[^|;&]* -i|perl[^|;&]* -[a-z]*[ie]|tee|cp|mv|rm|truncate|dd|install|ln|patch|python3?[^|;&]* -c|node[^|;&]* -e|ruby[^|;&]* -e)[[:space:]]|git[^|;&]* (checkout|restore|rm|mv|apply|am)([[:space:]]|$)'
+  start='(^|[[:space:];&|(])'
+  # File tools and git: the path has to be in the same simple command ("rm -r build && grep x <path>" is fine).
+  writes="${start}(sed[^|;&]* -i|perl[^|;&]* -[a-z]*[ie]|tee|cp|mv|rm|truncate|dd|install|ln|git[^|;&]* (checkout|restore|rm|mv))[^|;&]*${protected}"
+  inline="${start}(patch|python3?[^|;&]* -c|node[^|;&]* -e|ruby[^|;&]* -e)[[:space:]]|git[^|;&]* (apply|am)([[:space:]]|$)"
   if grep -Eq -- "$redirect" <<<"$cmd" \
-    || { grep -Eq -- "$writes" <<<"$cmd" && grep -Eq -- "$protected" <<<"$cmd"; }; then
+    || grep -Eq -- "$writes" <<<"$cmd" \
+    || { grep -Eq -- "$inline" <<<"$cmd" && grep -Eq -- "$protected" <<<"$cmd"; }; then
     decide deny "This command looks like it writes to a protected file (workflows, Gradle wrapper, constitution, secrets). Those are changed by Cata only; describe the change instead."
   fi
   # Secrets and credentials are never read into the session, where injected text could get them sent out.
   # (Read(...) deny rules cover the Read tool; this covers cat/grep/cp/... in a shell.)
-  secrets='(\.env\b|\.(jks|keystore|p12|pem|key|mobileprovision)\b|local\.properties|\.ssh/|\.aws/|\.gnupg/|\.netrc|\.git-credentials|\.config/gh/|\.claude/\.credentials|\.gradle/gradle\.properties)'
-  if grep -Eq -- "$secrets" <<<"$cmd" && grep -Eq -- '(^|[[:space:];&|(])(cat|less|more|head|tail|grep|rg|awk|sed|base64|xxd|od|strings|cp|scp|curl|tar|zip)[[:space:]]' <<<"$cmd"; then
+  secrets='(\.env\b|\.(jks|keystore|p12|pem|mobileprovision)\b|[[:space:]/][A-Za-z0-9_~-]+\.key([[:space:]]|$)|local\.properties|\.ssh/|\.aws/|\.gnupg/|\.netrc|\.git-credentials|\.config/gh/|\.claude/\.credentials|\.gradle/gradle\.properties)'
+  if grep -Eq -- "$secrets" <<<"$cmd" && grep -Eq -- "${start}(cat|less|more|head|tail|grep|rg|awk|sed|base64|xxd|od|strings|cp|scp|curl|tar|zip)[[:space:]]" <<<"$cmd"; then
     decide deny "This command reads a secret or credential file. Claude never reads secrets; ask Cata if a value is needed."
   fi
   # Anything that can send data off the machine needs a human yes, so injected text can't exfiltrate.
   if grep -Eq -- '(^|[[:space:];&|(])(curl|wget|nc|ncat|netcat|socat|telnet|scp|sftp|rsync|ssh|ftp)[[:space:]]|/dev/tcp/' <<<"$cmd"; then
     decide ask "This command can send data over the network. Check the destination and what it sends."
   fi
-  # gh can publish text in this public repo (issue/PR comments, API writes). Reading is fine.
-  if grep -Eq -- '(^|[[:space:];&|(])gh[[:space:]]+(api|issue[[:space:]]+(create|comment|edit|close|reopen|delete|transfer)|pr[[:space:]]+(create|comment|edit|review|merge|close|ready)|release|gist|secret|variable|repo[[:space:]]+(create|edit|delete))([[:space:]]|$)' <<<"$cmd"; then
+  # gh can publish text in this public repo (issue/PR comments, API writes). Reading is fine: "gh api <path>"
+  # is a GET unless a method, a field or an input file is given. "gh pr ready" publishes nothing (CLAUDE.md
+  # step 4 tells Claude to run it).
+  if grep -Eq -- "${start}gh[[:space:]]+api[[:space:]]([^|;&]*[[:space:]])?(-[XfF]|--(method|field|raw-field|input)|graphql)" <<<"$cmd" \
+    || grep -Eq -- '(^|[[:space:];&|(])gh[[:space:]]+(issue[[:space:]]+(create|comment|edit|close|reopen|delete|transfer)|pr[[:space:]]+(create|comment|edit|review|merge|close)|release|gist|secret|variable|repo[[:space:]]+(create|edit|delete))([[:space:]]|$)' <<<"$cmd"; then
     decide ask "This gh command can publish or change something on GitHub (public repo). Check what it sends."
   fi
   exit 0

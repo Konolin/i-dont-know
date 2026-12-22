@@ -16,8 +16,15 @@ status=0
 # (ADR-0009). Catches Text("…"), and text/label/title/placeholder/contentDescription = "…".
 case "$rel" in
   *src/*Main/*.kt)
-    hits="$(grep -nE '(\bText\(\s*"|\b(text|label|title|placeholder|contentDescription|supportingText)\s*=\s*")[^"$]*[A-Za-z]' "$file" \
-      | grep -vE '//\s*i18n-ignore' | head -10)"
+    # Comments are blanked first. "label" counts only when it reads like UI text (capital or a space), since
+    # animate*AsState(label = "alpha") is a debug name. A literal on the line after "Text(" counts too.
+    hits="$(awk -f "${CLAUDE_PROJECT_DIR:-.}/scripts/kotlin-code.awk" "$file" 2>/dev/null | awk '
+      /i18n-ignore/ { open = 0; next }
+      open && /^[[:space:]]*(text[[:space:]]*=[[:space:]]*)?"[^"]*[A-Za-z]/ { print NR ":" $0 }
+      { open = /(^|[^A-Za-z0-9_])(Basic)?Text\([[:space:]]*$/ }
+      /(^|[^A-Za-z0-9_])(Basic)?Text\([[:space:]]*"[^"]*[A-Za-z]/ ||
+      /(^|[^A-Za-z0-9_])(text|title|placeholder|contentDescription|supportingText)[[:space:]]*=[[:space:]]*"[^"]*[A-Za-z]/ ||
+      /(^|[^A-Za-z0-9_])label[[:space:]]*=[[:space:]]*"([^"]*[A-Z]|[^"]* )/ { print NR ":" $0 }' | head -10)"
     if [ -n "$hits" ]; then
       echo "Hard-coded UI text in $rel. Use Compose resources (stringResource(Res.string.…)) instead, or add '// i18n-ignore' with a reason:" >&2
       echo "$hits" >&2
