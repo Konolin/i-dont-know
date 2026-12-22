@@ -115,7 +115,7 @@ Walk this for every change; each item fails silently at runtime.
 - [ ] Every new table, column or file is in `export()`, `deleteAllData()` and, from spec 002 on, import, with tests.
 - [ ] Schema change: version bump, new schema JSON committed (old ones untouched), AutoMigration or
   Migration, migration test that checks the data survived. `./scripts/check-room-schemas.sh` passes.
-- [ ] New entity has `Uuid` id, `createdAt`/`updatedAt` (UTC), `deletedAt`, and its queries skip soft-deleted rows.
+- [ ] New entity has `Uuid` id, `createdAt`/`updatedAt` (UTC), and deleting it adds its id to `deleted_record`.
 - [ ] Every new string is in Compose resources and used via `Res.string.*`.
 - [ ] Capabilities the code uses are declared with rationale text; nothing is requested at startup.
 - [ ] Writes give visible feedback; failures map to a `<Name>Error` the screen shows. No catch,

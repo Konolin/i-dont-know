@@ -44,7 +44,8 @@ gradle/libs.versions.toml  the only place versions live
 - **No new dependency without an ADR** (`/adr`); it must support Android *and* iOS.
 - **No personal data in logs**, test fixtures or Claude sessions. Use generated fakes.
 - **All UI text via Compose string resources**, English only, worded as in the spec.
-- **Sync-ready data:** every entity has a `Uuid` id, UTC `createdAt`/`updatedAt`, and `deletedAt` (ADR-0017).
+- **Sync-ready data:** every entity has a `Uuid` id, UTC `createdAt`/`updatedAt`; a delete moves its id and time to the
+  database's `deleted_record` table (ADR-0017, ADR-0023).
 - **Never lose user data on upgrade:** every schema change bumps the version with a tested migration; no
   destructive fallback; committed schema JSON is never edited.
 - **Input is untrusted:** SQL values are bound, never concatenated; no deep links, exported components or

@@ -47,11 +47,11 @@ Validating the content
 - AC-12: WHEN decryption succeeds THE app SHALL pass the plaintext to the addon's import, which SHALL check its own `formatVersion` and every field before writing anything.
 - AC-13: THE addon SHALL read `formatVersion` before any other field; IF it is newer than the app supports THEN THE app SHALL show `import_newer_version`; IF it is missing or below 1 THEN THE app SHALL show `import_invalid_content`.
 - AC-14: IF any record fails validation THEN THE app SHALL import nothing and show `import_invalid_content`.
-- AC-31: IF the plaintext is not valid JSON, or its `formatVersion` is supported and a field is missing, unknown or wrongly typed, or a record has `deletedAt`, THEN THE app SHALL import nothing and show `import_invalid_content`.
+- AC-31: IF the plaintext is not valid JSON, or its `formatVersion` is supported and a field is missing, unknown or wrongly typed, THEN THE app SHALL import nothing and show `import_invalid_content`.
 
 Merging
-- AC-15: WHEN all records are valid THE app SHALL write them in one database transaction: a record whose id is not stored is added; a record whose id is stored and not deleted is applied only if its `updatedAt` is later than the stored row's `updatedAt`, otherwise skipped; for a deleted stored row see AC-16. The written row keeps the record's own `createdAt` and `updatedAt`.
-- AC-16: IF the stored row with the same id is deleted THEN THE app SHALL restore the imported record and count it as added.
+- AC-15: WHEN all records are valid THE app SHALL write them in one database transaction: a record whose id is not stored is added; a record whose id is stored is applied only if its `updatedAt` is later than the stored row's `updatedAt`, otherwise skipped. The written row keeps the record's own `createdAt` and `updatedAt`.
+- AC-16: IF an imported record's entry was deleted on this phone THEN THE app SHALL add it back, count it as added, and remove the record of its delete in the same transaction.
 - AC-32: THE app SHALL count as skipped every valid record it does not write.
 - AC-17: IF writing fails THEN THE app SHALL roll back the whole transaction and show `import_failed`.
 - AC-18: WHEN the import succeeds THE app SHALL show `import_done` with the number of entries added, updated and skipped.

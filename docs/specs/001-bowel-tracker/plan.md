@@ -16,13 +16,13 @@ Facts found before planning, each with its source.
   button (`androidx.core.locationbutton`, an alpha that shows the normal prompt on Android 16 and lower); iOS Core Location "When In Use" with `requestLocation()`; no Play services
   (ADR-0018; `.claude/rules/core.md`, `.claude/rules/ios.md`; `check-offline.sh` forbids `com.google.android.gms`).
 - Entities: `Uuid` id stored as text, UTC epoch-ms `createdAt`/`updatedAt` from an injected `Clock`, nullable
-  `deletedAt`; tombstones keep only id and timestamps; DAO queries filter `deletedAt IS NULL`; schema JSON
+  `deletedAt`; a deleted record leaves only its id and `deletedAt` in the `deleted_record` table (ADR-0023); schema JSON
   committed and frozen (ADR-0017; `kmp-conventions` → Storage).
 - Dates and times use `kotlinx-datetime`, never `java.time` (`kmp-conventions` → Source sets); accepted as a library in ADR-0022.
 - UI state holds values, not display strings; formatting happens in composables with string resources
   (`architecture` skill → Data shapes).
 - User text is length-capped in the domain layer (`kmp-conventions` → Input safety).
-- Spec 000 AC-26 lists an addon for export only if it has a record that is not deleted (`exportable()`).
+- Spec 000 AC-26 lists an addon for export only if it has a record (`exportable()`).
 - Searches with no results: `grep -r "LocationManager\|CLLocationManager" .` outside `docs/` and `.claude/` → 0 matches.
 
 ## AC coverage
@@ -59,30 +59,31 @@ None. Uses the contract from spec 000 as is.
 | Column | Type | Notes |
 | --- | --- | --- |
 | `id` | TEXT primary key | `Uuid` |
-| `occurredAt` | INTEGER, nullable | UTC epoch ms; null only in tombstones |
-| `timeZoneId` | TEXT, nullable | IANA id at logging time |
-| `ratingHalfStars` | INTEGER, nullable | 0–10 |
+| `occurredAt` | INTEGER | UTC epoch ms |
+| `timeZoneId` | TEXT | IANA id at logging time |
+| `ratingHalfStars` | INTEGER | 0–10 |
 | `tag` | TEXT, nullable | `HOME`, `WORK`, `FRIENDS_HOME` |
 | `latitude`, `longitude` | REAL, nullable | |
 | `accuracyMeters` | REAL, nullable | |
-| `description` | TEXT, nullable | ≤ 500 code points, checked in domain |
+| `description` | TEXT | ≤ 500 code points, checked in domain |
 | `createdAt`, `updatedAt` | INTEGER | UTC epoch ms |
-| `deletedAt` | INTEGER, nullable | tombstone marker |
+
+and one table `deleted_record` (`DeletedRecordEntity` from `core/storage`): `id` TEXT primary key, `deletedAt` INTEGER.
 
 No index: one person logs a few entries a day, the list loads them all, and adding one later is an easy migration.
 Schema JSON `schemas/.../1.json` committed. No migration yet (version 1).
 
-In the domain model `BowelEntry` only the tag and the location are optional; tombstones never leave `data`. A live row where
-`occurredAt`, `timeZoneId`, `ratingHalfStars` or `description` is null, or with only part of a location, is a bug: reading it fails as `StorageFailed` (AC-50), because skipping it would also drop it from the backup
-unnoticed. Edits use `WHERE id = :id AND deletedAt IS NULL`
-so a tombstone can't come back. `BowelEntryRepository` (domain) is implemented by `RoomBowelEntryRepository` (data);
+In the domain model `BowelEntry` only the tag and the location are optional, as in the table. A row with only part of a location,
+or with a tag the app doesn't know, is a bug: reading it fails as `StorageFailed` (AC-50), because skipping it would also drop it from the backup
+unnoticed. An edit is an `UPDATE … WHERE id = :id`; no matching row is `NotFound`, so an
+edit can't bring a deleted entry back. `BowelEntryRepository` (domain) is implemented by `RoomBowelEntryRepository` (data);
 expected failures are `BowelTrackerError` (`NotFound`, `StorageFailed`). `Rating` is a value class of half
 stars (0–10). `TimeOfDay` and the list date label are computed in `domain` from `occurredAt` + `timeZoneId`
 (AC-3, AC-45) and formatted in `ui` (AC-47).
 
 ## Export and delete
 
-- `export()`: all non-deleted rows as JSON (AC-42). Timestamps are epoch milliseconds, and every key is always there:
+- `export()`: all rows as JSON (AC-42). Timestamps are epoch milliseconds, and every key is always there:
 
   ```json
   {"formatVersion":1,"entries":[{"id":"<uuid>","occurredAt":1796637600000,"timeZoneId":"Europe/Berlin",
@@ -95,8 +96,8 @@ stars (0–10). `TimeOfDay` and the list date label are computed in `domain` fro
 - `deleteAllData()`: `AddonDatabaseHolder.closeAndDelete()`; idempotent; the next use reopens an empty database
   (tested: delete all, then add an entry).
 - Import is spec 002; nothing here reads export files.
-- `exportable()`: `Nothing` when the database file doesn't exist, else `SELECT EXISTS(... WHERE deletedAt IS NULL)`.
-- Entry delete (AC-40): one `UPDATE` setting `deletedAt`, `updatedAt` and nulling every content column.
+- `exportable()`: `Nothing` when the database file doesn't exist, else `SELECT EXISTS(SELECT 1 FROM bowel_entry)`.
+- Entry delete (AC-40): one transaction that deletes the row and inserts its id into `deleted_record`.
 
 ## Screens
 
@@ -147,7 +148,7 @@ public interface LocationProvider {
 - `commonTest`: domain rules (time of day at every boundary incl. 04:59/05:00 and midnight, DST gap and overlap, unchanged time kept to the millisecond, unknown
   zone, description cap with emoji and paste, rating values), ViewModels for list, detail, form and location
   flows with `FakeLocationProvider` and a fixed `Clock` and `TimeZone`.
-- `jvmTest`: Room DAO tests (sort order and tie-break, tombstone content cleared, `updatedAt` when the clock moves back, `exportable()`), export JSON
+- `jvmTest`: Room DAO tests (sort order and tie-break, delete leaves only id and time, `updatedAt` when the clock moves back, `exportable()`), export JSON
   shape, `deleteAllData()` leaves no file.
 - Compose UI tests for list, detail, form states and dialogs; string keys asserted, not English text.
 - `core/location` Android logic tested on JVM where possible; iOS behaviour checked by a Maestro flow in `ios.yml`
@@ -162,8 +163,8 @@ public interface LocationProvider {
 
 ## Decisions needing an ADR
 
-ADR-0018 covers `core/location` and the location button library. Whether deleted entries stay in this table or move to
-their own is Proposed ADR-0023: Cata decides before T2, and the nullable columns above, AC-40 and spec 002 follow it.
+ADR-0018 covers `core/location` and the location button library. ADR-0023 covers the
+`deleted_record` table.
 
 ## Architect review notes
 

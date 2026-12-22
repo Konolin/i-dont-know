@@ -24,7 +24,7 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
 - [ ] T3: Storage core (#13) – covers AC-23, AC-36
   - Blocked by: T2
   - Modules: `core/storage`, `core/logging` (file writer), `core/testing`, `composeApp` (prepares the protected directory at start)
-  - Done when: `AddedAddonsRepository` keeps order across restarts and tells a corrupt list from an
+  - Done when: `DeletedRecordEntity` and its DAO exist (ADR-0023); `AddedAddonsRepository` keeps order across restarts and tells a corrupt list from an
     unavailable one; `ProtectedFiles` and `AddonDatabaseHolder`
     (lazy open, `exists()`, `read`/`write`/`observe`, `closeAndDelete()`, reopen, two holders side by side) tested on JVM.
     In `ios.yml`: after two DataStore writes and a Room write, every file under the root reports complete protection

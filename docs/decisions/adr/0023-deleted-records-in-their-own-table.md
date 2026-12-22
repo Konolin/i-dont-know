@@ -1,15 +1,15 @@
 # 0023 – Deleted records in their own table
 
-- Status: Proposed
+- Status: Accepted (amends the soft-delete part of ADR-0017)
 - Date: 2026-12-22
-- Decided by: Cata (waiting; would amend the soft-delete part of ADR-0017)
+- Decided by: Claude, at Cata's request (delegated review). ADR-0017 is Cata's, so Cata can overrule this before 001 T2
 - Model-sensitive: no
 - Revisit when: a sharing feature is specified
 
 ## Context and problem
 
-ADR-0017 keeps a deleted record's id and timestamps, so a later sharing feature can tell other phones about the delete. Today's
-convention does this inside the entity's own table: set `deletedAt` and clear every other column. In spec 001 this makes the
+ADR-0017 keeps a deleted record's id and timestamps, so a later sharing feature can tell other phones about the delete. The first
+convention did this inside the entity's own table: set `deletedAt` and clear every other column. In spec 001 this makes the
 entry time, time zone and rating nullable although every real entry has them, and every query needs `deletedAt IS NULL`. One
 forgotten filter shows an empty entry. Changing this is free now; after the first release each addon needs a migration.
 
@@ -23,15 +23,21 @@ forgotten filter shows an empty entry. Changing this is free now; after the firs
 
 ## Decision
 
-Proposed: option 2, before the first schema is written (001 T2).
+Option 2, before the first schema is written (001 T2). `core/storage` provides the entity and its DAO, and every addon's
+database includes them.
+
+It still supports sharing, the reason ADR-0017 has soft delete. To pass a delete on, another phone needs the record's id
+and when it was deleted, to compare with its own `updatedAt`; both are kept. What is lost is `createdAt` of a deleted
+record, which no merge needs. `deletedAt` is never earlier than the record's last `updatedAt` plus 1 ms, so a phone
+clock set back can't make a delete look older than the edit before it.
 
 ## Consequences
 
 - Good: the database itself rejects an incomplete entry; list, export and "has data" queries get simpler.
 - Bad / accepted trade-offs: a delete writes two tables.
-- Follow-ups if accepted: ADR-0017's convention, `kmp-conventions` → Storage, the `architecture` checklist, spec 001 AC-40 with
-  its data classification and plan, and the addon template (000 T6). An import that restores an entry removes its
-  `deleted_record` row (spec 002 AC-16).
+- Applied in the same pull request: `kmp-conventions`, the `architecture` checklist, specs 000 to 002 and their plans. An
+  import that restores an entry removes its `deleted_record` row (spec 002 AC-16).
+- To go back: put `deletedAt` on each entity again. Free until the first release.
 
 ## Privacy impact
 

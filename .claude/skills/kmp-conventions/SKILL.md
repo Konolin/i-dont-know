@@ -82,8 +82,9 @@ Make invalid states impossible to build, so the rules live in one place a reader
     the time). On every user write set `updatedAt = max(now, previous updatedAt + 1 ms)`, so a
     phone clock set back can't make an edit look older than what it replaced. An import keeps the file's
     timestamps. Convert to local time only in the UI.
-  - `deletedAt`: nullable. A user delete sets it and clears the row's user content (a tombstone keeps only
-    id and timestamps). DAO queries filter `deletedAt IS NULL`; export leaves tombstones out.
+  - A user delete removes the row and, in the same transaction, inserts its `id` and `deletedAt` into the database's
+    `deleted_record` table (`DeletedRecordEntity` in `core/storage`) [ADR-0023]. No `deletedAt` column on entities, so required
+    columns stay non-null and queries need no filter. Exports leave `deleted_record` out; restoring a record removes its row.
     `deleteAllData()` still removes every row physically.
 - Migrations: Room's own tooling is our Flyway; the exported schema JSON is the versioned history.
   - Each addon module sets `room3 { schemaDirectory("$projectDir/schemas") }` and commits

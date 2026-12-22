@@ -76,12 +76,12 @@ Location
 
 Delete
 - AC-39: WHEN the user taps `bowel_delete` THE app SHALL ask `bowel_delete_title` with `bowel_delete_confirm` and `bowel_cancel`.
-- AC-40: WHEN the user confirms the delete THE app SHALL set the entry's `updatedAt` as in AC-25 and its `deletedAt` to the same value, clear every other column except its id and `createdAt`, and return to the entry list without it.
+- AC-40: WHEN the user confirms the delete THE app SHALL, in one transaction, remove the entry and record its id with the time of the delete (now, or 1 ms after the entry's `updatedAt` if that is later), and return to the entry list without it.
 - AC-41: IF the delete fails THEN THE app SHALL keep the entry unchanged and show `bowel_delete_failed`.
 
 Addon contract
-- AC-42: THE addon's `export()` SHALL write every entry that is not deleted with these fields: id, entry time (UTC), time zone id, rating, tag, latitude, longitude, accuracy, description, createdAt, updatedAt; plus a top-level `formatVersion` of 1.
-- AC-43: THE addon's `deleteAllData()` SHALL physically remove every entry, deleted ones included, and its database file (spec 000 AC-19 to AC-21).
+- AC-42: THE addon's `export()` SHALL write every entry with these fields: id, entry time (UTC), time zone id, rating, tag, latitude, longitude, accuracy, description, createdAt, updatedAt; plus a top-level `formatVersion` of 1.
+- AC-43: THE addon's `deleteAllData()` SHALL physically remove every entry, every record of a deleted one, and its database file (spec 000 AC-19 to AC-21).
 - AC-44: THE addon SHALL declare the location capability with the text `bowel_capability_location` (spec 000 AC-12).
 - AC-45: IF an entry's stored time zone id is not known to the device THEN THE app SHALL show that entry in the device's current time zone.
 - AC-46: THE app SHALL give every control in this addon a screen-reader label and a touch target of at least 48 × 48 dp.
@@ -91,18 +91,18 @@ Addon contract
 The whole entry row is treated as health data: even the tag or the time alone, next to a bowel movement,
 is health-related. Location fields are also location data.
 
-| Field | Class | Stored where | Export | Soft delete (AC-40) | `deleteAllData()` |
+| Field | Class | Stored where | Export | Delete (AC-40) | `deleteAllData()` |
 | --- | --- | --- | --- | --- | --- |
-| Entry id (UUID) | normal | `bowel_entry` | yes | kept | removed |
-| Entry time (UTC instant) | health | `bowel_entry` | yes | cleared | removed |
-| Time zone id at logging | health | `bowel_entry` | yes | cleared | removed |
-| Rating (stored as 0–10 half stars) | health | `bowel_entry` | yes | cleared | removed |
-| Tag (Home / Work / Friend's home / none) | health | `bowel_entry` | yes | cleared | removed |
-| Latitude, longitude, accuracy (m) | location, health | `bowel_entry` | yes | cleared | removed |
-| Description (≤ 500 code points) | health | `bowel_entry` | yes | cleared | removed |
-| createdAt | normal | `bowel_entry` | yes | kept | removed |
-| updatedAt | normal | `bowel_entry` | yes | set as in AC-40 | removed |
-| deletedAt | normal | `bowel_entry` | no (exported rows are never deleted) | set as in AC-40 | removed |
+| Entry id (UUID) | normal | `bowel_entry` | yes | removed | removed |
+| Entry time (UTC instant) | health | `bowel_entry` | yes | removed | removed |
+| Time zone id at logging | health | `bowel_entry` | yes | removed | removed |
+| Rating (stored as 0–10 half stars) | health | `bowel_entry` | yes | removed | removed |
+| Tag (Home / Work / Friend's home / none) | health | `bowel_entry` | yes | removed | removed |
+| Latitude, longitude, accuracy (m) | location, health | `bowel_entry` | yes | removed | removed |
+| Description (≤ 500 code points) | health | `bowel_entry` | yes | removed | removed |
+| createdAt | normal | `bowel_entry` | yes | removed | removed |
+| updatedAt | normal | `bowel_entry` | yes | removed | removed |
+| Id and delete time of a deleted entry | normal | `deleted_record` | no | added | removed |
 
 The time zone is stored so the time of day (AC-3) doesn't change when the user later travels.
 

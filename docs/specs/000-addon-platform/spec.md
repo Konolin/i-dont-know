@@ -56,7 +56,7 @@ Addons catalog
 
 Settings and export
 - AC-25: THE Settings screen SHALL show the entry `settings_export` (spec 002 adds `settings_import` below it).
-- AC-26: WHEN the user taps `settings_export` THE app SHALL show the Export data screen listing each addon that has at least one record that is not deleted, whether the addon is added or was removed with `remove_keep`.
+- AC-26: WHEN the user taps `settings_export` THE app SHALL show the Export data screen listing each addon that has at least one record, whether the addon is added or was removed with `remove_keep`.
 - AC-27: IF no addon has such a record THEN THE Export data screen SHALL show `export_nothing`.
 - AC-28: WHEN the user confirms a valid passphrase (AC-38 to AC-41) THE app SHALL encrypt the addon's `export()` output (AC-42) and write only the encrypted bytes to a temporary file in app-private storage.
 - AC-29: WHEN the temporary file is written THE app SHALL open the system save dialog with the file name `idontknow-<addon id>-<yyyy-MM-dd>.export` (the phone's local date), and the name SHALL contain nothing else.

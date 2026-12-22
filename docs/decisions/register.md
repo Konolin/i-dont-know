@@ -27,10 +27,10 @@ Last updated: 2026-12-22.
 | [ADR-0014](adr/0014-small-libraries.md) | DataStore, Kermit, Coil 3 (local), own camera wrappers | Accepted | Cata | yes: own wrappers assume the AI writes and maintains platform code cheaply | First camera addon |
 | [ADR-0015](adr/0015-addon-layers-and-boundary-checks.md) | Layers inside an addon and grep-based boundary checks | Accepted 2026-12-17 | Claude | yes: rules are checked because the model drifts from prose | Konsist tests exist (ADR-0016) |
 | [ADR-0016](adr/0016-konsist-architecture-tests.md) | Konsist for architecture tests | Accepted 2026-12-17 (adopt after 000 T6) | Claude | yes: same as ADR-0015 | T1 merges; Konsist 1.0 |
-| [ADR-0017](adr/0017-opt-in-sharing-later.md) | Opt-in sharing later; sync-ready data now (UUIDs, timestamps, soft delete) | Accepted (direction) | Cata | no | Any sharing feature is specified |
+| [ADR-0017](adr/0017-opt-in-sharing-later.md) | Opt-in sharing later; sync-ready data now (UUIDs, timestamps, recorded deletes) | Accepted (direction), amended 2026-12-22 | Cata | no | Any sharing feature is specified |
 | [ADR-0018](adr/0018-one-shot-device-location.md) | One-shot foreground location on a tap | Accepted, amended 2026-12-22 (Play location button) | Claude | no | A map view or offline tiles are wanted |
 | [ADR-0022](adr/0022-project-structure-and-build-tools.md) | `androidApp` + `composeApp` + `iosApp`, a test-only `jvm()` target, baseline libraries and versions | Accepted | Claude | no | First real build (000 T1); Kotlin supports newer Gradle or AGP |
-| [ADR-0023](adr/0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | **Proposed**, needed before 001 T2 | Cata | no | A sharing feature is specified |
+| [ADR-0023](adr/0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | Accepted | Claude; Cata can overrule before 001 T2 | no | A sharing feature is specified |
 
 Reserved for 000 T0: ADR-0019 export encryption, ADR-0020 addon contract v1. ADR-0021 stays unused (ADR-0022 covers it). The
 next free number is ADR-0024.

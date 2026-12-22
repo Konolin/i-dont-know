@@ -9,9 +9,9 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #22
     and cancel, provider choice and a fix without accuracy; the location button library builds and shows on Android;
     `check-offline.sh` and `check-input-safety.sh` pass.
 - [ ] T2: Bowel tracker addon and storage (#24) – covers AC-42, AC-43 (and the data layer for T3 to T7)
-  - Blocked by: 000 T5, 000 T6, Cata's answer on ADR-0023 (where deleted entries are kept)
+  - Blocked by: 000 T5, 000 T6
   - Modules: `addons/bowel-tracker` (`/new-addon bowel-tracker 001`), `composeApp`, `maestro/bowel-tracker/`
-  - Done when: entity, DAO, repository, schema JSON v1 committed; DAO tests (sort and tie-break, tombstone clearing,
+  - Done when: entity, DAO, repository, schema JSON v1 committed; DAO tests (sort and tie-break, delete leaves only id and time,
     `exportable()`, clock moved back); `export()` JSON matches the plan's sample; delete all, then add again works;
     `AddonContractTests` pass; the addon appears in the catalog with no capabilities yet; a Maestro flow that adds and
     removes it runs in `ios.yml`.

@@ -40,4 +40,4 @@ The constitution changes only by Cata, with an ADR, whatever the review finds.
 | Date | Model generation | Report | Outcome |
 | --- | --- | --- | --- |
 | 2026-12-16 | default in Claude Code, Dec 2026 | Research audit of AI-built app practices (project files, `research/`) | Led to DEC-0002 amendment, DEC-0003, DEC-0004, DEC-0007 amendment, DEC-0010, ADR-0004 amendment |
-| 2026-12-22 | newer default in Claude Code, Dec 2026 | [reviews/2026-12.md](reviews/2026-12.md), extended to specs, plans, scripts and workflows | ADR-0022; ADR-0023 (Proposed); amendments to ADR-0005, 0006, 0007, 0018; corrections to DEC-0004, 0005, 0006, 0010; spec fixes |
+| 2026-12-22 | newer default in Claude Code, Dec 2026 | [reviews/2026-12.md](reviews/2026-12.md), extended to specs, plans, scripts and workflows | ADR-0022, ADR-0023; amendments to ADR-0005, 0006, 0007, 0017, 0018; corrections to DEC-0004, 0005, 0006, 0010; spec fixes |

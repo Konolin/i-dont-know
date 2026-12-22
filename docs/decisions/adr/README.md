@@ -22,10 +22,10 @@ New libraries, Addon contract changes and platform choices need an ADR before th
 | [0014](0014-small-libraries.md) | DataStore KMP, Kermit, Coil 3 (local only), own camera wrappers | Accepted |
 | [0015](0015-addon-layers-and-boundary-checks.md) | Layers inside an addon, naming, and cheap boundary checks | Accepted |
 | [0016](0016-konsist-architecture-tests.md) | Konsist for architecture tests | Accepted (adopt after 000 T6) |
-| [0017](0017-opt-in-sharing-later.md) | Sharing between users may come later, opt-in per addon | Accepted (direction) |
+| [0017](0017-opt-in-sharing-later.md) | Sharing between users may come later, opt-in per addon | Accepted (direction, amended 2026-12-22) |
 | [0018](0018-one-shot-device-location.md) | One-shot device location for addons that ask for it | Accepted (amended 2026-12-22) |
 | [0022](0022-project-structure-and-build-tools.md) | Project structure, test target and build tool versions | Accepted |
-| [0023](0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | Proposed |
+| [0023](0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | Accepted |
 
 0019 (export encryption) and 0020 (addon contract v1) are reserved for 000 T0, because the specs already refer to them.
 0021 was planned for baseline libraries, which 0022 now covers, and stays unused. The next free number is 0024.

@@ -119,12 +119,13 @@ The sketch hasn't been compiled: Google's Maven repository was blocked when it w
 - `remove_keep` tells the addon nothing. No addon in specs 000 to 002 schedules anything; the first one with reminders
   needs a hook to cancel them (noted in ADR-0020).
 - `AddonContractTests` in `core/testing` is a shared suite each addon runs against itself: export covers every record,
-  export skips tombstones, `exportable()` creates no file, `deleteAllData()` idempotent and leaves no file, and the
+  a deleted record is in neither the export nor `exportable()` and its id is in `deleted_record`, `exportable()` creates no file, `deleteAllData()` idempotent and leaves no file, and the
   same repository instance works after a delete, on an empty database.
 
 ## Storage
 
-- No addon tables in 000.
+- No addon tables in 000. `core/storage` provides `DeletedRecordEntity` (table `deleted_record`: `id`, `deletedAt`) and its
+  DAO, which every addon's database includes (ADR-0023).
 - `ProtectedFiles` (in `core/storage`): prepares one app-private root directory at start, before anything is written,
   with iOS `NSFileProtectionComplete` and `NSURLIsExcludedFromBackupKey`. Room files, the DataStore file, the log and
   `export-tmp/` all live under it (AC-36). The flags sit on the directory, not on each file, because DataStore

@@ -16,6 +16,6 @@ paths:
   location, geofencing or Google Play services.
 - `core/storage`: the shared Room database builder (bundled SQLite driver, app-private path, iOS complete
   data protection, excluded from iCloud / Android backup). Each addon owns its database; never add addon
-  entities here.
+  entities here. The one shared entity is `DeletedRecordEntity` (ADR-0023).
 - `core/logging`: Kermit writing to the on-device log only. Log ids and states, never user content.
 - `core/testing`: hand-written fakes for every core service, used by addon tests.

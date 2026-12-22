@@ -45,7 +45,8 @@ if you have more, keep the most severe and list the rest in the summary in one l
      text matches the spec and is in string resources.
    - **Hard rules**: offline only (no network permission, library or API); no new dependency without an
      ADR, versions only in `libs.versions.toml`; no addon depending on another addon or `core` on an
-     addon; sync-ready entities (`Uuid` id, UTC `createdAt`/`updatedAt`, `deletedAt`); schema changes
+     addon; sync-ready entities (`Uuid` id, UTC `createdAt`/`updatedAt`, deletes
+     recorded in `deleted_record`); schema changes
      bump the version with a tested migration and never edit committed schema JSON; no SQL built from
      strings; no deep links, exported components or WebView.
    - **Privacy**: no personal, health, financial or location data in logs, exceptions, notifications,
