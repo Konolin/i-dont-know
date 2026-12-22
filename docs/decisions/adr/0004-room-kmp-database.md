@@ -20,7 +20,7 @@ Room KMP with the bundled SQLite driver, on the **Room 3** line (`androidx.room3
 ## Consequences
 
 - Good: familiar for a JPA developer; schema export and migration tests.
-- Good: addons version and migrate independently; per-addon export/delete is a file operation.
+- Good: addons version and migrate independently; deleting an addon's data is a file operation (export is JSON through the contract).
 - Bad: no cross-addon queries or transactions (addons must not share data anyway).
 - Follow-up: migration tests in CI for every version bump. Schema JSON is committed and frozen once on `main`; destructive migration is never used (rules in `kmp-conventions`).
 
@@ -37,7 +37,7 @@ migration is ever needed. What changes for us:
 - Package `androidx.room3`; annotation processing with KSP only.
 - A `SQLiteDriver` is mandatory: `BundledSQLiteDriver` on both platforms (already the plan).
 - DAO functions are `suspend` or return `Flow`, which matches our coroutines conventions.
-- Transactions use `useWriterConnection { it.withWriteTransaction { … } }` / `useReaderConnection`.
+- Transactions use `db.withWriteTransaction { … }` (an extension on `RoomDatabase`, not on the connection).
 - Migration tests use `androidx.room3.testing.MigrationTestHelper` (`testing-kmp` skill).
 - `fallbackToDestructiveMigration` is still never used (it deletes user data).
 

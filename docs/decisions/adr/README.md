@@ -10,9 +10,9 @@ New libraries, Addon contract changes and platform choices need an ADR before th
 | [0002](0002-public-github-repository.md) | Public GitHub repository | Accepted |
 | [0003](0003-ios-on-ci-only.md) | iOS is built and tested only on GitHub macOS runners | Accepted |
 | [0004](0004-room-kmp-database.md) | Room 3 (KMP) with the bundled SQLite driver | Accepted (amended 2026-12-17) |
-| [0005](0005-koin-dependency-injection.md) | Koin for dependency injection | Accepted |
-| [0006](0006-navigation-3.md) | Navigation 3 | Accepted |
-| [0007](0007-encryption-at-rest-and-app-lock.md) | OS encryption at rest plus an optional app lock | Accepted |
+| [0005](0005-koin-dependency-injection.md) | Koin for dependency injection | Accepted (amended 2026-12-22) |
+| [0006](0006-navigation-3.md) | Navigation 3 | Accepted (amended 2026-12-22) |
+| [0007](0007-encryption-at-rest-and-app-lock.md) | OS encryption at rest plus an optional app lock | Accepted (amended 2026-12-22) |
 | [0008](0008-minimum-os-versions.md) | Minimum OS: Android 10 and iOS 17 | Accepted |
 | [0009](0009-english-only-string-resources.md) | English only for v1, all text in string resources | Accepted |
 | [0010](0010-testing-framework.md) | kotlin.test + Turbine + kotlinx-coroutines-test, hand-written fakes | Accepted |
@@ -21,6 +21,11 @@ New libraries, Addon contract changes and platform choices need an ADR before th
 | [0013](0013-local-crash-log.md) | Crash reporting is a local on-device log only | Accepted |
 | [0014](0014-small-libraries.md) | DataStore KMP, Kermit, Coil 3 (local only), own camera wrappers | Accepted |
 | [0015](0015-addon-layers-and-boundary-checks.md) | Layers inside an addon, naming, and cheap boundary checks | Accepted |
-| [0016](0016-konsist-architecture-tests.md) | Konsist for architecture tests | Accepted (adopt once Kotlin 2.5 is supported) |
+| [0016](0016-konsist-architecture-tests.md) | Konsist for architecture tests | Accepted (adopt after 000 T6) |
 | [0017](0017-opt-in-sharing-later.md) | Sharing between users may come later, opt-in per addon | Accepted (direction) |
-| [0018](0018-one-shot-device-location.md) | One-shot device location for addons that ask for it | Accepted |
+| [0018](0018-one-shot-device-location.md) | One-shot device location for addons that ask for it | Accepted (amended 2026-12-22) |
+| [0022](0022-project-structure-and-build-tools.md) | Project structure, test target and build tool versions | Accepted |
+| [0023](0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | Proposed |
+
+0019 (export encryption), 0020 (addon contract v1) and 0021 (baseline libraries and tools) are reserved for 000 T0, because
+the specs already refer to them. The next free number is 0024.

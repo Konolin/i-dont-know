@@ -29,11 +29,12 @@ something", which pushes towards over-engineering.
 ## Decision and justification
 
 Option 3. The risky areas are where an independent pass has caught real problems in AI code; the rest
-gets one focused reviewer. Every reviewer is told to report correctness against the ACs and the rules,
+gets one focused reviewer. 000 T1 sets up dependencies but counts as *standard* (DEC-0002): it has no user data yet. Every reviewer is told to report correctness against the ACs and the rules,
 and to skip style.
 
 ## Consequences
 
-- Good: roughly halves the runs per PR.
+- Good: about 25 to 40% fewer runs than the full chain (corrected 2026-12-22: 12 of the 18 code tasks planned so far fall in
+  the full tier, so it isn't half).
 - Bad / accepted trade-offs: a non-risky PR can still hide a bug a second reviewer would have seen;
   the CI review is the backstop.

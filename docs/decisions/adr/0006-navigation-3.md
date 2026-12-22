@@ -26,3 +26,9 @@ Navigation 3. Each addon defines `@Serializable` route keys and entry providers,
 ## Privacy impact
 
 Route keys must not carry personal data (they may be saved in state).
+
+## Amendment 2026-12-22 (Claude, at Cata's request)
+
+The app always starts on Home (spec 000 AC-3), so the back stack isn't restored after the system kills the app. It is a
+plain list in a shell ViewModel, which survives rotation. Route keys therefore needn't be `@Serializable`, and nothing
+from them is written to saved state. If a later spec wants the open screen restored, keys become serializable then.

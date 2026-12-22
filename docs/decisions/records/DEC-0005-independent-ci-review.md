@@ -1,7 +1,7 @@
 # DEC-0005 – Independent Claude review in CI when a PR is marked ready
 
 - Type: process
-- Status: Accepted (workflow file waits for Cata; see the CI PR)
+- Status: Accepted (the workflow is on `main` since 2026-12-22; it can't run until the `CLAUDE_CODE_OAUTH_TOKEN` secret exists)
 - Date: 2026-12-07
 - Decided by: Cata
 - Model-sensitive: yes – assumes a fresh-context reviewer catches what the authoring session talked
@@ -23,9 +23,8 @@ Cata wanted a reviewer that doesn't share the author's context. A 2026 flaw in c
 ## Decision and justification
 
 Option 3, with: `pull_request` only (never `pull_request_target`), only Cata's own branches and
-actions, read-only contents, comment-only tools, the action pinned by commit SHA at v1.0.94 or later.
+actions, read-only contents, comment-only tools, the action at v1.0.94 or later (it uses `@v1`; pinning by commit SHA is on issue #8).
 
 ## Consequences
 
-- Follow-ups: Cata merges the CI PR that adds `.github/workflows/pr-review.yml` (hooks keep
-  workflows out of Claude's direct reach locally).
+- Follow-ups: Cata adds the secret (issue #8).
