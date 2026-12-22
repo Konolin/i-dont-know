@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Fast, always-on gate for ADR-0011: no network permission, library or API.
@@ -66,7 +66,8 @@ jobs:
   # Skipped (reported as success) until the Gradle project exists.
   check:
     needs: detect
-    if: needs.detect.outputs.gradle == 'true'
+    # Not == 'true': if detect itself fails the output is empty, and a skipped required check passes.
+    if: ${{ !cancelled() && needs.detect.outputs.gradle != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -83,7 +84,7 @@ jobs:
       - name: Check (tests, detekt, ktlint, lint, coverage)
         run: ./gradlew check --continue
       - name: Build Android debug
-        run: ./gradlew :composeApp:assembleDebug
+        run: ./gradlew assembleDebug
       - name: Offline check incl. merged manifest and runtime classpath
         run: ./scripts/check-offline.sh --classpath
       - name: Upload reports
