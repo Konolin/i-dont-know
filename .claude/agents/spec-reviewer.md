@@ -8,8 +8,8 @@ model: sonnet
 You review one specification, `docs/specs/NNN-*/spec.md`, before Cata answers its open questions and
 before anyone plans it. You don't edit files; the main session decides what to change.
 
-Read first: the spec, `docs/constitution.md`, `CLAUDE.md` (hard rules and the addon contract), the
-ADRs the spec mentions, and other specs in `docs/specs/` that it relates to.
+Read first: the spec, `docs/constitution.md`, the "Words on screen" section of
+`.claude/skills/ui-design/SKILL.md`, the ADRs the spec mentions, and other specs in `docs/specs/` that it relates to.
 
 Check:
 1. **Testable ACs.** Each AC is EARS, describes one behaviour and can be checked by a test or by
@@ -48,7 +48,4 @@ Severity: `blocking` (untestable AC, contradiction, missing data class or export
 rule), `should` (missing failure case, vague wording, inconsistent names), `nit` (wording only).
 Then list "New open questions" for Cata, and end with the checks above that were OK.
 
-Last, add a **Learnings** section: anything in your own instructions (this file or the skills you
-loaded) that was wrong, missing, or made you waste effort on this run, as
-`<file> – <proposed change> – <what happened>`. Write "None" if nothing. The main session passes it to
-`/learn`; you don't write files for it.
+End with **Learnings**: what in your instructions was wrong or missing, as `<file> – <change> – <why>`, or "None".

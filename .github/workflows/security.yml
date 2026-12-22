@@ -11,7 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  # Blocks PRs that add dependencies with known vulnerabilities. Free on public repos.
+  # Blocks PRs that add dependencies with known vulnerabilities. Free on public repos. It sees GitHub Actions
+  # only: GitHub's dependency graph can't read Gradle files until something submits a snapshot (#34).
   dependency-review:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -51,8 +52,8 @@ jobs:
           persist-credentials: false
       - id: d
         run: |
-          if [ -f gradlew ]; then echo 'languages=["actions","java-kotlin"]' >> "$GITHUB_OUTPUT"
-          else echo 'languages=["actions"]' >> "$GITHUB_OUTPUT"; fi
+          # Add "java-kotlin" here once CodeQL supports our Kotlin version (CLI 2.27.7 stops at 2.4.2).
+          echo 'languages=["actions"]' >> "$GITHUB_OUTPUT"
 
   codeql:
     needs: detect
@@ -85,7 +86,7 @@ jobs:
           build-mode: ${{ matrix.language == 'java-kotlin' && 'manual' || 'none' }}
       - if: matrix.language == 'java-kotlin'
         name: Build for CodeQL
-        run: ./gradlew :composeApp:assembleDebug --no-build-cache --no-configuration-cache
+        run: ./gradlew assembleDebug --no-build-cache --no-configuration-cache
       - uses: github/codeql-action/analyze@v4
         with:
           category: /language:${{ matrix.language }}

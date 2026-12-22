@@ -26,3 +26,13 @@ Rely on OS encryption (iOS files marked `NSFileProtectionComplete`) plus an opti
 ## Privacy impact
 
 Core of the data-at-rest story; the app lock must also hide content in the app switcher and notifications.
+
+## Amendment 2026-12-22 (Claude, at Cata's request)
+
+- The app lock is not in v1 (Cata's decision, spec 000). Hiding content in the app switcher doesn't need a lock, so it
+  stays in v1 (spec 000 AC-48).
+- On iOS the protection sits on one app directory, set before any file is created in it (spec 000 AC-36). A flag on a single
+  file is lost when a library replaces the file.
+- Trade-off of `NSFileProtectionComplete`: reads and writes fail while the phone is locked and work again after unlock.
+  They are temporary errors, never empty data. Reminders must carry their own text, and a crash while the phone is locked
+  may not reach the log.

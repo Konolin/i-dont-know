@@ -28,21 +28,22 @@ For each AC test the normal case, the `IF … THEN` failure case, and the bounda
 
 ## What every addon must test
 - Domain logic for each AC.
-- `export()` then import round-trip, and `deleteAllData()` leaving no rows or files.
+- `export()` covers every record, from spec 002 on an export then import round-trip, and `deleteAllData()` leaving no rows or files.
 - Room migrations for each schema version bump, in the addon's `jvmTest` with `room3-testing`'s (`androidx.room3.testing`)
   `MigrationTestHelper` (schema directory, a temp database file, `BundledSQLiteDriver()`, the database
   class): `createDatabase(N)`, insert rows with raw SQL as version N wrote them, then
-  `runMigrationsAndValidate(N + 1)` and assert the rows survived with the right values. One more test
+  `runMigrationsAndValidate(N + 1)`, all inside `runTest` (these functions suspend in Room 3), and assert the rows survived with the right values. One more test
   opens the oldest schema and migrates through every step to the latest.
 - The Koin graph verification test in `composeApp` covers the new module.
 
 ## Where tests run
-- `./gradlew :module:jvmTest` (or the Android host test task) locally and in `ci.yml`. Kover measures JVM
+- `./gradlew :module:jvmTest` locally and in `ci.yml`. Kover measures JVM
   coverage only, so keep logic in `commonMain`; minimum 60% line coverage on `core/*` and addon domain code.
-- `iosSimulatorArm64Test` runs only in `ios.yml` on GitHub macOS runners.
+- `iosSimulatorArm64Test` runs only in `ios.yml` on GitHub macOS runners. `compileTestKotlinIosSimulatorArm64`
+  type-checks the same code on any machine: run it before pushing iOS code.
 
 ## UI tests
-- Compose UI tests with `runComposeUiTest { }` in `commonTest` for screen behaviour.
+- Compose UI tests with `androidx.compose.ui.test.v2.runComposeUiTest { }` in `commonTest` for screen behaviour.
 - Roborazzi screenshot tests (Android/JVM) for each screen state, once screenshots are set up.
 - Maestro flows in `maestro/<addon-id>/*.yaml`, named `<addon>_<journey>.yaml`, for end-to-end smoke runs.
   `ios.yml` runs them on an iOS simulator; add `takeScreenshot` at key steps, since the uploaded screenshots

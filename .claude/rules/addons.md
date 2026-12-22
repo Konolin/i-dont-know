@@ -9,7 +9,7 @@ paths:
 - Depend only on `:core:addon-api` and the `:core:*` services you need. Never import from another addon;
   if two addons need the same thing, it belongs in a `core` module (propose it in the plan first).
 - Expose exactly one `Addon` implementation, one Koin module and the addon's Navigation 3 route keys
-  (`@Serializable`, defined in this module) and entry providers.
+  (defined in this module) and entry providers.
 - Room: the addon has its own `@Database` class, entities and DAOs, and its own database file, built with
   the `core/storage` factory.
   Every schema change ships a migration and a migration test.

@@ -2,7 +2,7 @@
 
 - Status: Accepted (2026-12-17, by Claude at Cata's request; already enforced by `scripts/check-architecture.sh`)
 - Date: 2026-12-07
-- Deciders: Cata
+- Deciders: Claude, at Cata's request
 
 ## Context and problem
 

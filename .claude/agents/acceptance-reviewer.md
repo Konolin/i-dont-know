@@ -14,7 +14,7 @@ hooks:
       hooks:
         - type: command
           onFailure: block
-          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/bash-allowlist.sh "git diff" "git log" "git show" "git status" "git branch" "./scripts/check-architecture.sh"'
+          command: 'export CLAUDE_PROJECT_DIR="$(git rev-parse --show-toplevel)"; "$CLAUDE_PROJECT_DIR"/.claude/hooks/bash-allowlist.sh "git diff" "git log" "git show" "git status" "git branch" "./scripts/check-architecture.sh"'
 ---
 
 You check that a change does what its spec says. Bugs in general are `/code-review`'s job and data
@@ -28,7 +28,8 @@ review against the spec the changed modules belong to and say so.
 Steps:
 1. Read `docs/specs/NNN-*/spec.md`, `plan.md` and the task in `tasks.md`: the ACs it covers and its
    "Done when" line.
-2. Read the change: `git diff main...HEAD` and `git log main..HEAD --oneline`.
+2. Read the change: `git diff origin/main...HEAD` and `git log origin/main..HEAD --oneline`; check `git status`
+   for uncommitted work and read that too.
 3. For each AC the task covers, find the code that implements it and the test named after it
    (`` `AC-n …` ``). Read the test: does it assert what the AC says, including the `IF … THEN` case?
    Ask of each test: would it fail if the behaviour broke (delete the key line in your head)? Does it
@@ -67,10 +68,6 @@ Return:
 2. AC table: | AC | Implemented in | Test | Status (done / partial / missing) | Note |
 3. Findings, most important first: `[blocking|should|nit] file:line – observation – impact – request`.
 4. User-facing text that differs from the spec, or "All texts match" / "No user-facing text changed".
-5. What was done well (one to three points).
-6. What you couldn't check (for example iOS-only code, tests you couldn't run).
+5. What you couldn't check (for example iOS-only code, tests you couldn't run).
 
-Last, add a **Learnings** section: anything in your own instructions (this file or the skills you
-loaded) that was wrong, missing, or made you waste effort on this run, as
-`<file> – <proposed change> – <what happened>`. Write "None" if nothing. The main session passes it to
-`/learn`; you don't write files for it.
+End with **Learnings**: what in your instructions was wrong or missing, as `<file> – <change> – <why>`, or "None".

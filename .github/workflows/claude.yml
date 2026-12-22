@@ -2,8 +2,7 @@ name: claude
 
 # On-demand only (never on every push), billed to Cata's Claude Pro plan via CLAUDE_CODE_OAUTH_TOKEN
 # (create it with `claude setup-token` and add it as a repository secret).
-#   "@claude review"  on a PR  -> code-review plugin, posts inline comments
-#   "@claude <ask>"   anywhere -> interactive help on the issue/PR
+#   "@claude <ask>" -> interactive help on the issue/PR. For a review, add the `re-review` label (pr-review.yml).
 # Only Cata can trigger it (solo repo): the action checks write access, and we also check the actor.
 # Never set allowed_non_write_users, allow_fork_prs or allowed_bots in this public repo: a 2026 flaw let
 # any "[bot]" actor through the write check (fixed in claude-code-action v1.0.94; @v1 tracks newer).
@@ -17,42 +16,15 @@ on:
     types: [submitted]
 
 jobs:
-  review:
-    if: >-
-      github.event_name == 'issue_comment' &&
-      github.event.issue.pull_request &&
-      startsWith(github.event.comment.body, '@claude review') &&
-      github.actor == 'Konolin' &&
-      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      pull-requests: read
-      issues: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 1
-      - uses: anthropics/claude-code-action@v1
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: "https://github.com/anthropics/claude-plugins-official.git"
-          plugins: "code-review@claude-plugins-official"
-          prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.issue.number }}"
-          claude_args: >-
-            --model sonnet --max-turns 30
-            --allowedTools "mcp__github_inline_comment__create_inline_comment"
-
   assist:
     if: >-
       (
-        (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude') && !startsWith(github.event.comment.body, '@claude review')) ||
+        (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
         (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
         (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude'))
       ) &&
       github.actor == 'Konolin' &&
+      (github.event.issue.user.login || github.event.pull_request.user.login) == 'Konolin' &&
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association || github.event.review.author_association)
     runs-on: ubuntu-latest
     timeout-minutes: 30

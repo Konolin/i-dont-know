@@ -50,7 +50,6 @@ for f in .claude/skills/*/SKILL.md; do
     target="$(dirname "$f")/$link"
     [ -e "$target" ] || problem "$f" link "links to $link, which doesn't exist"
   done < <(grep -oE '\]\([^)#:]+\)' "$f" | sed -E 's/^\]\((.*)\)$/\1/' | grep -vE '^(https?|mailto):|^\$\{' )
-  grep -qF "\`$name\`" CLAUDE.md || warn "$f" pointer "CLAUDE.md's Pointers section doesn't name \`$name\`"
 done
 
 # Agents
@@ -68,15 +67,15 @@ for f in .claude/agents/*.md; do
   while read -r s; do
     [ -f ".claude/skills/$s/SKILL.md" ] || problem "$f" skills "preloads skill '$s', which doesn't exist"
   done < <(awk 'NR > 1 && $0 == "---" { exit } /^skills:/ { on = 1; next } on && /^[ \t]+- / { sub(/^[ \t]+- /, ""); print; next } on { on = 0 }' "$f")
-  grep -qF "\`$name\`" CLAUDE.md || warn "$f" pointer "CLAUDE.md's Pointers section doesn't name \`$name\`"
 done
 
 # Settings must stay valid JSON, or Claude Code ignores the whole file.
-if command -v python3 >/dev/null 2>&1; then
+# jq first: on Windows "python3" can be the Microsoft Store stub, which exists but runs nothing.
+if command -v jq >/dev/null 2>&1; then
+  jq -e 'type == "object"' .claude/settings.json >/dev/null 2>&1 || problem .claude/settings.json json "not valid JSON"
+elif python3 -c 'import json' >/dev/null 2>&1; then
   python3 -c 'import json, sys; json.load(open(sys.argv[1]))' .claude/settings.json 2>/dev/null \
     || problem .claude/settings.json json "not valid JSON"
-elif command -v jq >/dev/null 2>&1; then
-  jq empty .claude/settings.json 2>/dev/null || problem .claude/settings.json json "not valid JSON"
 fi
 
 exit "$fail"

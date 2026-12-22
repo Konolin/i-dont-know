@@ -5,8 +5,8 @@ Compose Multiplatform as a set of small internal addons (leaving-home checklist,
 bowel tracker). No accounts, no sync, nothing leaves the device.
 
 - Principles: [docs/constitution.md](docs/constitution.md)
-- Decisions: [docs/decisions/adr/](docs/decisions/adr/)
+- Decisions: [docs/decisions/](docs/decisions/register.md)
 - Specs: [docs/specs/](docs/specs/)
 - Working with Claude Code in this repo: [CLAUDE.md](CLAUDE.md), [docs/claude-code-setup.md](docs/claude-code-setup.md)
 
-Status: project setup. The Gradle project is created next (week 1 of the plan).
+Status: setup done, no app code yet. Next: [000 T1](https://github.com/Konolin/i-dont-know/issues/11), the Gradle skeleton.

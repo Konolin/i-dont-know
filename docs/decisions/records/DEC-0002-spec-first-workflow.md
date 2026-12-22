@@ -22,7 +22,7 @@ specs that are tedious to review.
 1. **Keep the full workflow for everything** – most rigour; most cost; process outruns product.
 2. **Drop specs** – fastest; loses the written intent that keeps an AI implementer on track.
 3. **Keep specs for features, but build the walking skeleton (000 T1) first under a light process**
-   (plan mode, implement, one reviewer) and size specs to the feature.
+   (plan mode, implement, one reviewer: the standard tier of DEC-0004) and size specs to the feature.
 
 ## Decision and justification
 

@@ -1,6 +1,6 @@
 ## What and why
 
-Spec: docs/specs/NNN-…/spec.md · Task: # · Review tier: full | standard | light (CLAUDE.md workflow step 4)
+Spec: docs/specs/NNN-…/spec.md · Task: # · Review tier: full | standard | light (CLAUDE.md workflow step 3)
 
 ## Acceptance criteria covered
 
@@ -25,10 +25,10 @@ Spec: docs/specs/NNN-…/spec.md · Task: # · Review tier: full | standard | li
 - [ ] No new dependency, or an ADR is linked and `docs/decisions/register.md` updated
 - [ ] `/verify` passes (offline, architecture, input safety, code smells; Room schemas if entities changed)
 - [ ] No personal, health or financial data in logs, fixtures or screenshots
-- [ ] Reviewers for the tier were run: full = `acceptance-reviewer`, `privacy-reviewer`, `/code-review`, `/claude-security`; standard = `acceptance-reviewer`
+- [ ] Reviewers for the tier were run: full = `acceptance-reviewer`, `privacy-reviewer`, `/code-review`, `/claude-security`; standard = `acceptance-reviewer`, plus `test-writer` when there is behaviour to test
 - [ ] UI strings are in string resources
 - [ ] `architecture` skill's checklist walked
-- [ ] Opened as a draft; Claude marks it ready for review once the above is done (that starts the independent review)
+- [ ] Marked ready only once the above is done; that starts the independent review
 - [ ] Every independent-review comment fixed or answered with a reason (`/address-review`)
 
 ## Learnings

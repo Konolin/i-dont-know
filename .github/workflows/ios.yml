@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: ios-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
@@ -32,7 +32,9 @@ jobs:
           if [ ! -f gradlew ]; then echo "ios=false" >> "$GITHUB_OUTPUT"; echo "::notice::No Gradle project yet."; exit 0; fi
           if [ "${{ github.event_name }}" != "pull_request" ]; then echo "ios=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           base="${{ github.event.pull_request.base.sha }}"
-          if git diff --name-only "$base"...HEAD | grep -Eq '(src/common(Main|Test)/|src/ios[A-Za-z0-9]*/|^iosApp/|^maestro/|\.gradle\.kts$|^gradle/|^build-logic/|^\.github/workflows/ios\.yml$)'; then
+          files="$(git diff --no-renames --name-only "$base"...HEAD)"
+          # Skip only when every changed file is known not to affect iOS; anything unknown builds.
+          if grep -Evq '^(docs/|\.claude/|scripts/|androidApp/|\.github/(ISSUE_TEMPLATE/|dependabot\.yml$|zizmor\.yml$|workflows/(ci|security|claude|pr-review)\.yml$))|\.md$|/src/(android|jvm)[A-Za-z]*/' <<<"$files"; then
             echo "ios=true" >> "$GITHUB_OUTPUT"
           else
             echo "ios=false" >> "$GITHUB_OUTPUT"; echo "::notice::No shared or iOS changes; skipping iOS build."
@@ -40,7 +42,7 @@ jobs:
 
   ios:
     needs: changes
-    if: needs.changes.outputs.ios == 'true'
+    if: ${{ !cancelled() && needs.changes.outputs.ios != 'false' }}
     runs-on: macos-latest
     timeout-minutes: 75
     steps:
@@ -61,7 +63,8 @@ jobs:
         run: |
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -configuration Debug -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+            -configuration Debug -derivedDataPath build/ios \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build
 
       # Maestro E2E flows on an iOS simulator. Flows live in maestro/<addon-id>/*.yaml and use
       # takeScreenshot; screenshots and results are uploaded as the "ios-maestro" artifact.
@@ -82,16 +85,17 @@ jobs:
           udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
           d=json.load(sys.stdin)["devices"]
           print(next(x["udid"] for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
-          xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           app=$(find build/ios/Build/Products/Debug-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
           xcrun simctl install "$udid" "$app"
           echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
       - name: Run Maestro flows
         if: steps.flows.outputs.present == 'true'
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: '1'
         run: |
           mkdir -p build/maestro
-          maestro --device "$SIM_UDID" test maestro/ \
+          maestro --device "$SIM_UDID" test maestro/*/ \
             --format junit --output build/maestro/report.xml \
             --test-output-dir build/maestro
       - name: Upload Maestro screenshots and results

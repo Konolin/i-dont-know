@@ -5,7 +5,7 @@ today's AI can or can't be trusted to do; those are the first to re-check with a
 ([model-review.md](model-review.md)). "Claude" in *Decided by* means Claude decided at Cata's request;
 Cata can override any of those in review.
 
-Last updated: 2026-12-17.
+Last updated: 2026-12-22.
 
 ## Architecture and stack (ADRs)
 
@@ -15,20 +15,25 @@ Last updated: 2026-12-17.
 | [ADR-0002](adr/0002-public-github-repository.md) | Public GitHub repository | Accepted | Cata | no | Free private CI minutes cover macOS builds, or a secret leaks |
 | [ADR-0003](adr/0003-ios-on-ci-only.md) | iOS built and tested only on GitHub macOS runners | Accepted | Cata | no | Before the first App Store release (hands-on pass on a real Mac) |
 | [ADR-0004](adr/0004-room-kmp-database.md) | Room 3 (KMP), bundled SQLite driver, one database per addon | Accepted, amended 2026-12-17 | Cata; Room 3 by Claude | no | Room 4, or SQLDelight becomes clearly better on KMP |
-| [ADR-0005](adr/0005-koin-dependency-injection.md) | Koin for dependency injection | Accepted | Cata | no | Koin stops supporting the Kotlin version we need |
-| [ADR-0006](adr/0006-navigation-3.md) | Navigation 3 | Accepted | Cata | no | JetBrains' multiplatform artifact lags Google's by more than a release |
-| [ADR-0007](adr/0007-encryption-at-rest-and-app-lock.md) | OS encryption at rest, optional app lock (lock deferred past v1) | Accepted | Cata | no | Before v2 planning |
+| [ADR-0005](adr/0005-koin-dependency-injection.md) | Koin for dependency injection | Accepted, amended 2026-12-22 | Cata | no | Koin stops supporting the Kotlin version we need |
+| [ADR-0006](adr/0006-navigation-3.md) | Navigation 3 | Accepted, amended 2026-12-22 | Cata | no | JetBrains' multiplatform artifact lags Google's by more than a release |
+| [ADR-0007](adr/0007-encryption-at-rest-and-app-lock.md) | OS encryption at rest, optional app lock (lock deferred past v1) | Accepted, amended 2026-12-22 | Cata | no | Before v2 planning |
 | [ADR-0008](adr/0008-minimum-os-versions.md) | Minimum Android 10, iOS 17 | Accepted | Cata | no | Yearly, with store target-SDK rules |
 | [ADR-0009](adr/0009-english-only-string-resources.md) | English only for v1, all text in string resources | Accepted | Cata | no | A second language is wanted |
 | [ADR-0010](adr/0010-testing-framework.md) | kotlin.test, Turbine, coroutines-test, hand-written fakes | Accepted | Cata | yes: fakes are cheap because the AI writes them | Fakes become a maintenance burden |
-| [ADR-0011](adr/0011-fully-offline.md) | Fully offline, no data leaves the device | Accepted | Cata | no | Only through a new ADR (ADR-0017 sketches opt-in sharing) |
+| [ADR-0011](adr/0011-fully-offline.md) | Fully offline, no data leaves the device | Accepted; location line superseded by ADR-0018 | Cata | no | Only through a new ADR (ADR-0017 sketches opt-in sharing) |
 | [ADR-0012](adr/0012-no-sync-encrypted-export.md) | No sync; encrypted export/import files | Accepted | Cata | no | Opt-in sharing (ADR-0017) is planned |
 | [ADR-0013](adr/0013-local-crash-log.md) | Crash log on the device only | Accepted | Cata | no | Android vitals and user-sent logs prove too little |
 | [ADR-0014](adr/0014-small-libraries.md) | DataStore, Kermit, Coil 3 (local), own camera wrappers | Accepted | Cata | yes: own wrappers assume the AI writes and maintains platform code cheaply | First camera addon |
 | [ADR-0015](adr/0015-addon-layers-and-boundary-checks.md) | Layers inside an addon and grep-based boundary checks | Accepted 2026-12-17 | Claude | yes: rules are checked because the model drifts from prose | Konsist tests exist (ADR-0016) |
-| [ADR-0016](adr/0016-konsist-architecture-tests.md) | Konsist for architecture tests | Accepted 2026-12-17 (when Kotlin 2.5 is supported) | Claude | yes: same as ADR-0015 | T1 merges; Konsist 1.0 |
-| [ADR-0017](adr/0017-opt-in-sharing-later.md) | Opt-in sharing later; sync-ready data now (UUIDs, timestamps, soft delete) | Accepted (direction) | Cata | no | Any sharing feature is specified |
-| [ADR-0018](adr/0018-one-shot-device-location.md) | One-shot foreground location on a tap | Accepted | Claude | no | A map view or offline tiles are wanted |
+| [ADR-0016](adr/0016-konsist-architecture-tests.md) | Konsist for architecture tests | Accepted 2026-12-17 (adopt after 000 T6) | Claude | yes: same as ADR-0015 | T1 merges; Konsist 1.0 |
+| [ADR-0017](adr/0017-opt-in-sharing-later.md) | Opt-in sharing later; sync-ready data now (UUIDs, timestamps, recorded deletes) | Accepted (direction), amended 2026-12-22 | Cata | no | Any sharing feature is specified |
+| [ADR-0018](adr/0018-one-shot-device-location.md) | One-shot foreground location on a tap | Accepted, amended 2026-12-22 (Play location button) | Claude | no | A map view or offline tiles are wanted |
+| [ADR-0022](adr/0022-project-structure-and-build-tools.md) | `androidApp` + `composeApp` + `iosApp`, a test-only `jvm()` target, baseline libraries and versions | Accepted | Claude | no | First real build (000 T1); Kotlin supports newer Gradle or AGP |
+| [ADR-0023](adr/0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | Accepted | Claude; Cata can overrule before 001 T2 | no | A sharing feature is specified |
+
+Reserved for 000 T0: ADR-0019 export encryption, ADR-0020 addon contract v1. ADR-0021 stays unused (ADR-0022 covers it). The
+next free number is ADR-0024.
 
 ## Process, AI setup, tooling, release
 
@@ -39,17 +44,27 @@ Last updated: 2026-12-17.
 | [DEC-0003](records/DEC-0003-enforce-in-ci.md) | AI setup | Hard rules enforced in CI; `verify` skill; hooks are fail-closed tripwires | Accepted | Claude | yes | Project threads run repo hooks |
 | [DEC-0004](records/DEC-0004-review-tiers.md) | process | Review tiers: full chain only for risky areas | Accepted | Claude | yes | After 5 PRs, using `/usage` |
 | [DEC-0005](records/DEC-0005-independent-ci-review.md) | process | Independent CI review when a PR is marked ready | Accepted | Cata | yes | After 10 reviewed PRs |
-| [DEC-0006](records/DEC-0006-plugins.md) | AI setup | Plugins on, adopted into own files, or off | Accepted | Claude | yes | Plugin changes; new model |
+| [DEC-0006](records/DEC-0006-plugins.md) | AI setup | Plugins on, adopted into own files, or off | Accepted, updated 2026-12-22 | Claude | yes | Plugin changes; new model |
 | [DEC-0007](records/DEC-0007-learnings-in-prs.md) | AI setup | `/learn` notes go in PR bodies; `/retro` prunes as well as adds | Accepted, amended 2026-12-17 | Cata; amendment by Claude | yes | After the first `/retro` |
 | [DEC-0008](records/DEC-0008-work-tracking.md) | process | Specs are the source of truth; one GitHub issue per task | Accepted | Cata | no | A second contributor joins |
 | [DEC-0009](records/DEC-0009-decision-log.md) | process | This folder: every decision, with model review | Accepted | Cata; layout by Claude | no | ~100 rows |
-| [DEC-0010](records/DEC-0010-release-and-compliance.md) | release | Store declarations, privacy policy, signing only in a protected release environment | Accepted | Claude | no | Before the first submission; yearly store rule changes |
+| [DEC-0010](records/DEC-0010-release-and-compliance.md) | release | Store declarations, privacy policy, signing only in a protected release environment | Accepted, updated 2026-12-22 | Claude | no | Before the first submission; yearly store rule changes |
 
 ## Product (decided in specs)
 
 | Where | Decision | Decided by | Revisit when |
 | --- | --- | --- | --- |
-| Project memory, spec 000 | Header "iDontKnow"; bottom nav Settings / Home / Addons; no addons installed by default; removing asks whether to delete data; no app lock in v1 | Cata | v2 planning |
-| [Spec 000 → Decisions](../specs/000-addon-platform/spec.md#decisions) | Export passphrase (≥10 chars, no recovery); import as its own spec; no "export all"; Home in added order; kept data stays exportable | Claude | Second addon ships (export all) |
-| [Spec 001 → Decisions](../specs/001-bowel-tracker/spec.md#decisions) | Time-of-day boundaries; relative dates; location only when adding; no file for an empty export | Claude | After real use |
-| [Spec 002 → Decisions](../specs/002-import-data/spec.md#decisions) | Newer `updatedAt` wins per record; all-or-nothing import; 20 MB limit; import adds the addon; `importData` in the contract | Claude | First photo addon (size limit) |
+| [Spec 000 → Decisions](../specs/000-addon-platform/spec.md#decisions) (8) | Header "iDontKnow"; bottom nav Settings / Home / Addons; no addons installed by default; removing asks whether to delete data; no app lock in v1 | Cata | v2 planning |
+| [Spec 000 → Decisions](../specs/000-addon-platform/spec.md#decisions) | Export passphrase (≥15 characters, no recovery); content hidden in the app switcher; import as its own spec; no "export all"; Home in added order; kept data stays exportable | Claude | Second addon ships (export all) |
+| [Spec 001 → Decisions](../specs/001-bowel-tracker/spec.md#decisions) | Time-of-day boundaries; relative dates; location only when adding; Android system location button, built last | Claude | After real use |
+| [Spec 002 → Decisions](../specs/002-import-data/spec.md#decisions) | Newer `updatedAt` wins per record; a deleted entry comes back; all-or-nothing import; 20 MB limit; import adds the addon; `importData` added to the contract by this spec | Claude | First photo addon (size limit) |
+
+## Not decided yet
+
+Found in the December 2026 review. Nobody wrote these down, and some can't be changed later.
+
+| Question | Why it matters | Needed by |
+| --- | --- | --- |
+| Application id, iOS bundle id and who holds the signing keys | Permanent after the first release | first store upload (a placeholder is fine in 000 T1) |
+| Licence of this public repository | Without one, nobody else may reuse the code, which may be what Cata wants | any time |
+| Android first, or both platforms together | iOS needs a session on a real Mac and 99 USD a year | release planning |

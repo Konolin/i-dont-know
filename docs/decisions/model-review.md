@@ -29,8 +29,8 @@ Run it in a fresh session with the new model, on a branch named `decision-review
    a library used without an ADR). Add them to the register as `Proposed`.
 4. Write the findings to `docs/decisions/reviews/YYYY-MM.md` (date and Claude Code version in its first line): the table, the top three changes
    worth making, and what you would leave alone and why.
-5. Do not change accepted decisions in that PR. Propose each change as a new ADR or DEC record with
-   status `Proposed` that supersedes the old one; Cata accepts or rejects them.
+5. Correct facts and decisions Claude made at Cata's request with a dated amendment. A change to something Cata decided is
+   only proposed: a new record with status `Proposed`, which Cata accepts or rejects.
 6. Add a row to the log below.
 
 The constitution changes only by Cata, with an ADR, whatever the review finds.
@@ -40,3 +40,4 @@ The constitution changes only by Cata, with an ADR, whatever the review finds.
 | Date | Model generation | Report | Outcome |
 | --- | --- | --- | --- |
 | 2026-12-16 | default in Claude Code, Dec 2026 | Research audit of AI-built app practices (project files, `research/`) | Led to DEC-0002 amendment, DEC-0003, DEC-0004, DEC-0007 amendment, DEC-0010, ADR-0004 amendment |
+| 2026-12-22 | newer default in Claude Code, Dec 2026 | [reviews/2026-12.md](reviews/2026-12.md), extended to specs, plans, scripts and workflows | ADR-0022, ADR-0023; amendments to ADR-0005, 0006, 0007, 0017, 0018; corrections to DEC-0004, 0005, 0006, 0010; spec fixes |

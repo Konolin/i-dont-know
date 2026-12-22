@@ -16,7 +16,11 @@ require_json_parser() {
 json_get() {
   local json="$1" path="$2"
   if command -v jq >/dev/null 2>&1; then
-    jq -r ".${path} // empty" <<<"$json" 2>/dev/null
+    # A native jq.exe under Git Bash ends lines with CRLF, and the stray \r breaks every path match.
+    local v
+    v="$(jq -r ".${path} // empty" <<<"$json" 2>/dev/null)" || return 1
+    v="${v//$'\r\n'/$'\n'}"
+    printf '%s' "${v%$'\r'}"
   elif command -v python3 >/dev/null 2>&1; then
     python3 -c 'import json,sys
 d=json.loads(sys.argv[1])

@@ -61,6 +61,30 @@ expect allow "gh issue view"            protect-files.sh "$(bash_json 'gh issue 
 expect allow "read a workflow"          protect-files.sh "$(bash_json 'cat .github/workflows/ci.yml')"
 expect allow "git status"               protect-files.sh "$(bash_json 'git status')"
 
+expect allow "gh api read"              protect-files.sh "$(bash_json 'gh api repos/o/r/pulls/5/comments')"
+expect ask   "gh api -X POST"           protect-files.sh "$(bash_json 'gh api -X POST repos/o/r/issues/1/comments')"
+expect allow "gh pr ready"              protect-files.sh "$(bash_json 'gh pr ready 12')"
+expect allow "grep Kotlin .key"         protect-files.sh "$(bash_json 'grep -rn "it.key" core/storage')"
+expect deny  "cat a private key"        protect-files.sh "$(bash_json 'cat server.key')"
+expect deny  "secret via a variable"    protect-files.sh "$(bash_json 'F=.env; cat $F')"
+expect deny  "quoted key file"          protect-files.sh "$(bash_json 'cat "server.key"; ls')"
+expect deny  "key file piped"           protect-files.sh "$(bash_json 'cat my.release.key|base64')"
+expect deny  "sed script with |"        protect-files.sh "$(bash_json "sed -i 's/a|b/c/; s/d/e/' docs/constitution.md")"
+expect deny  "cd, then rm"              protect-files.sh "$(bash_json 'cd .github/workflows && rm ci.yml')"
+expect deny  "path in a variable"       protect-files.sh "$(bash_json 'F=docs/constitution.md; rm $F')"
+expect deny  "cp over two lines"        protect-files.sh "$(bash_json $'cp /tmp/x \\\n docs/constitution.md')"
+expect allow "grep a word like install" protect-files.sh "$(bash_json 'grep -rn installDebug .github/workflows/ci.yml')"
+expect ask   "gh api over two lines"    protect-files.sh "$(bash_json $'gh api repos/o/r/issues/1/comments \\\n -f body=hi')"
+expect ask   "gh api with & in the URL" protect-files.sh "$(bash_json 'gh api "repos/o/r/issues?a=1&b=2" -X DELETE')"
+expect ask   "gh api joined flags"      protect-files.sh "$(bash_json 'gh api -iXPOST repos/o/r/issues')"
+expect allow "gh api with --jq"         protect-files.sh "$(bash_json "gh api repos/o/r/issues --jq '.[].title'")"
+
+# --- native jq.exe on Windows ends lines with CRLF ------------------------------------------------
+crlf="$(mktemp -d)"; printf '#!/bin/bash\n"%s" "$@" | sed "s/\\$/\\r/"\n' "$(command -v jq)" > "$crlf/jq"; chmod +x "$crlf/jq"
+PATH="$crlf:$PATH" expect deny  "CRLF jq: constitution" protect-files.sh "$(edit_json "$root/docs/constitution.md")"
+PATH="$crlf:$PATH" expect allow "CRLF jq: git diff"     bash-allowlist.sh "$(bash_json 'git diff')" "git diff"
+rm -rf "$crlf"
+
 # --- bash-allowlist.sh ----------------------------------------------------------------------------
 allow=("git diff" "git log" "git branch")
 expect allow "allowed prefix"           bash-allowlist.sh "$(bash_json 'git diff main...HEAD')" "${allow[@]}"
@@ -86,11 +110,14 @@ CLAUDE_PROJECT_DIR="$tmp" expect block "commit without tests"    require-tests-o
 CLAUDE_PROJECT_DIR="$tmp" expect block "git -c commit"           require-tests-on-commit.sh "$(bash_json 'git -c user.name=x commit -m "add a"')"
 CLAUDE_PROJECT_DIR="$tmp" expect block "[no-tests] in a comment" require-tests-on-commit.sh "$(bash_json 'git commit -m "add a" # [no-tests]')"
 CLAUDE_PROJECT_DIR="$tmp" expect allow "[no-tests] in message"   require-tests-on-commit.sh "$(bash_json 'git commit -m "[no-tests] generated file"')"
+CLAUDE_PROJECT_DIR="$tmp" expect allow "[no-tests] in heredoc"   require-tests-on-commit.sh "$(bash_json $'git commit -m "$(cat <<\'EOF\'\nRename\n\n[no-tests] pure rename\nEOF\n)"')"
+CLAUDE_PROJECT_DIR="$tmp" expect block "heredoc without it"      require-tests-on-commit.sh "$(bash_json $'git commit -m "$(cat <<\'EOF\'\nRename\nEOF\n)"')"
+CLAUDE_PROJECT_DIR="$tmp" expect block "[no-tests] after heredoc" require-tests-on-commit.sh "$(bash_json $'git commit -m "$(cat <<\'EOF\'\nRename\nEOF\n)" # [no-tests]')"
 CLAUDE_PROJECT_DIR="$tmp" expect allow "not a commit"            require-tests-on-commit.sh "$(bash_json 'git status')"
 
 # --- check scripts on fixtures --------------------------------------------------------------------
 # check_hits <script> <rule> <path under a temp copy> <content>: the rule must fire on that file.
-fixture_root="$tmp/repo"; mkdir -p "$fixture_root/scripts"; cp "$root"/scripts/check-*.sh "$fixture_root/scripts/"
+fixture_root="$tmp/repo"; mkdir -p "$fixture_root/scripts"; cp "$root"/scripts/check-*.sh "$root"/scripts/*.awk "$fixture_root/scripts/"
 check_hits() {
   local script="$1" rule="$2" path="$3" content="$4"
   mkdir -p "$fixture_root/$(dirname "$path")"; printf '%s\n' "$content" > "$fixture_root/$path"
@@ -114,6 +141,48 @@ check_hits  check-input-safety.sh sql-concatenation "$A/data/R.kt" $'val q = "se
 check_hits  check-input-safety.sh sql-non-literal   "$A/data/S.kt" $'db.execSQL(QUERY_PREFIX + id)'
 check_clean check-input-safety.sh                   "$A/data/T.kt" $'@Query("SELECT * FROM entry WHERE id = :id")'
 
+check_hits  check-architecture.sh domain-purity     "$A/domain/B.kt" 'import androidx.room3.Entity'
+check_hits  check-architecture.sh ui-to-data        "$A/ui/B.kt" 'import androidx.room3.RoomDatabase'
+check_hits  check-architecture.sh no-destructive-migration "$A/data/C.kt" 'builder.fallbackToDestructiveMigration(true)'
+check_clean check-architecture.sh                   "$A/data/D.kt" $'/**\n * Never fallbackToDestructiveMigration here.\n */'
+check_hits  check-input-safety.sh sql-non-literal   "$A/data/E.kt" 'connection.executeSQL(sql)'
+check_hits  check-input-safety.sh sql-non-literal   "$A/data/F.kt" $'connection.execSQL(\n    sql,\n)'
+check_clean check-input-safety.sh                   "$A/data/G.kt" 'val q = RoomRawQuery(sql = "SELECT * FROM entry WHERE id = ?")'
+check_clean check-input-safety.sh                   "$A/data/H.kt" 'log.w { "Update failed: ${error::class.simpleName}" }'
+manifest() { printf '<manifest>\n<application %s>\n<activity android:name=".M" android:exported="true"/>\n%s\n</application>\n</manifest>' "$1" "$2"; }
+M=androidApp/src/main/AndroidManifest.xml
+check_clean check-input-safety.sh              "$M" "$(manifest 'android:allowBackup="false" android:dataExtractionRules="@xml/rules"' '')"
+check_hits  check-input-safety.sh no-backup    "$M" "$(manifest '' '')"
+check_hits  check-input-safety.sh no-backup    "$M" "$(manifest 'android:allowBackup="false"' '')"
+X=androidApp/src/main/res/xml/rules.xml
+check_hits  check-input-safety.sh no-backup    "$X" '<data-extraction-rules><cloud-backup/><device-transfer/></data-extraction-rules>'
+check_hits  check-input-safety.sh no-backup    "$X" '<data-extraction-rules><cloud-backup/><device-transfer/><cross-platform-transfer platform="ios"/></data-extraction-rules>'
+excludes="$(for x in root file database sharedpref external device_root device_file device_database device_sharedpref; do printf '<exclude domain="%s" path="."/>\n' "$x"; done)"
+check_clean check-input-safety.sh              "$X" "<data-extraction-rules>
+<cloud-backup>$excludes</cloud-backup>
+<device-transfer>$excludes</device-transfer>
+<cross-platform-transfer platform=\"ios\">$excludes</cross-platform-transfer>
+</data-extraction-rules>"
+check_clean check-input-safety.sh              androidApp/src/debug/AndroidManifest.xml '<manifest><application android:label="debug"/></manifest>'
+check_hits  check-input-safety.sh not-exported "$M" "$(manifest 'android:allowBackup="false" android:dataExtractionRules="@xml/rules"' '<receiver android:exported="true"/>')"
+check_hits  check-code-smells.sh swallowed-failure  "$A/data/I.kt" $'} catch (e: IOException) {\n    // ignore\n}'
+check_hits  check-code-smells.sh non-null-assertion "$A/data/J.kt" 'val a = b!!'
+check_hits  check-code-smells.sh non-null-assertion androidApp/src/main/kotlin/M.kt 'val a = b!!'
+mime=$'val m = "${mime("image/*")}"\n'
+check_hits  check-architecture.sh no-globalscope    "$A/data/L.kt" "${mime}GlobalScope.launch {}"
+check_hits  check-code-smells.sh non-null-assertion "$A/data/L.kt" "${mime}val a = b!!"
+check_hits  check-input-safety.sh sql-non-literal   "$A/data/L.kt" "${mime}db.execSQL(sql)"
+check_clean check-architecture.sh                   "$A/data/L.kt" $'val q = \'"\'\n/* GlobalScope */ val s = """a "b" ${c("""x""")}"""\n// GlobalScope'
+check_hits  check-architecture.sh no-globalscope    androidApp/src/main/kotlin/M.kt 'GlobalScope.launch {}'
+check_hits  check-input-safety.sh sql-non-literal   androidApp/src/main/kotlin/M.kt 'db.execSQL(sql)'
+check_hits  check-input-safety.sh sql-non-literal   "$A/data/M.kt" 'fun drop(sql: String) = db.execSQL(sql)'
+check_clean check-input-safety.sh                   "$A/data/M.kt" 'override fun execSQL(sql: String) = Unit'
+check_hits  check-input-safety.sh sql-interpolation "$A/data/N.kt" $'val q = """select *\n from entry\n where id = $id"""'
+check_hits  check-input-safety.sh sql-interpolation "$A/data/N.kt" $'val q = """\n  update entry\n set a = $id"""'
+check_hits  check-input-safety.sh sql-interpolation "$A/data/N.kt" 'val q = "delete from $table"'
+check_clean check-input-safety.sh                   "$A/data/O.kt" 'mediaRecorder.prepare(file)'
+check_clean check-code-smells.sh                    "$A/data/K.kt" 'val a = b ?: return // never b!! here'
+
 # check-offline.sh scans the whole tree, so give it its own copy with one offending file each time.
 offline_hits() {
   local label="$1" path="$2" content="$3" d="$tmp/offline"
@@ -124,7 +193,21 @@ offline_hits() {
 offline_hits "ktor import"            core/x/src/commonMain/A.kt  'import io.ktor.client.HttpClient'
 offline_hits "Foundation wildcard"    core/x/src/iosMain/A.kt     $'import platform.Foundation.*\nval s = NSURLSession.sharedSession'
 offline_hits "fully qualified URL"    core/x/src/androidMain/A.kt 'val t = java.net.URL("https://x").readText()'
-offline_hits "INTERNET permission"    composeApp/src/androidMain/AndroidManifest.xml '<uses-permission android:name="android.permission.INTERNET"/>'
+offline_hits "geocoder"               core/x/src/iosMain/A.kt     'val g = CLGeocoder()'
+offline_hits "load a web address"     core/x/src/iosMain/A.kt     $'import platform.Foundation.*\nval d = NSData.dataWithContentsOfURL(url)'
+offline_hits "dependency with exclude" core/x/build.gradle.kts    'implementation("com.squareup.okhttp3:okhttp:4.12.0") { exclude(group = "org.x") }'
+offline_hits "removed and declared"   androidApp/src/main/AndroidManifest.xml '<uses-permission android:name="a" tools:node="remove"/><uses-permission android:name="android.permission.INTERNET"/>'
+offline_hits "INTERNET permission"    androidApp/src/main/AndroidManifest.xml '<uses-permission android:name="android.permission.INTERNET"/>'
+d="$tmp/offline"; rm -rf "$d"; mkdir -p "$d/scripts" "$d/androidApp/src/main"; cp scripts/check-offline.sh "$d/scripts/"
+printf '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"\n  tools:node="remove"/>\n' > "$d/androidApp/src/main/AndroidManifest.xml"
+if (cd "$d" && ./scripts/check-offline.sh >/dev/null 2>&1); then ok; else bad "check-offline.sh should pass a permission removed with tools:node"; fi
+
+# A scanner that breaks must fail the check, not pass everything.
+echo '{ broken' > "$fixture_root/scripts/kotlin-code.awk"
+mkdir -p "$fixture_root/$A/data"; echo 'val a = 1' > "$fixture_root/$A/data/P.kt"
+for s in architecture code-smells input-safety; do
+  if (cd "$fixture_root" && "./scripts/check-$s.sh" "$A/data/P.kt" >/dev/null 2>&1); then bad "check-$s.sh should fail when awk breaks"; else ok; fi
+done
 
 echo "hook and check tests: $pass passed, $fail failed"
 [ $fail -eq 0 ]

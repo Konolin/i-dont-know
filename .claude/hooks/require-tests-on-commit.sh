@@ -12,7 +12,18 @@ cmd="$(json_or_block "$input" tool_input.command)" || exit 2
 # git's global options (-C dir, -c key=value, --no-pager, --git-dir=…) may come before "commit".
 grep -Eq '(^|[;&|(\n][[:space:]]*)git([[:space:]]+(-[cC][[:space:]]+[^[:space:]]+|--[a-z-]+(=[^[:space:]]+)?))*[[:space:]]+commit([[:space:]]|$)' <<<"$cmd" || exit 0
 # The escape hatch counts only inside the commit message, not in a shell comment or elsewhere.
-grep -Eq -- "(-m|--message)(=|[[:space:]]+)[\"']?[^\"']*\[no-tests\]" <<<"$cmd" && exit 0
+# Forms: -m "…", -m '…', -m word, and the heredoc Claude usually writes: -m "$(cat <<'EOF' … EOF)". For the heredoc only
+# the lines up to its closing tag are the message.
+flat="${cmd//$'\n'/ }"
+opt='[[:space:]](-[A-Za-z]*m|--message)(=|[[:space:]]+)'
+heredoc="$(awk '
+  tag != "" { if ($0 == tag) tag = ""; else print; next }
+  /[[:space:]](-[A-Za-z]*m|--message)[=[:space:]]+"\$\(cat <<-?/ {
+    tag = $0; sub(/.*<<-?[[:space:]]*/, "", tag); gsub(/[^A-Za-z0-9_]/, "", tag) }' <<<"$cmd")"
+grep -qF '[no-tests]' <<<"$heredoc" && exit 0
+if ! grep -Eq -- "$opt\"\\\$\(cat <<" <<<"$flat"; then
+  grep -Eq -- "$opt(\"([^\"\\\\]|\\\\.)*|'[^']*|[^\"'[:space:]]*)\[no-tests\]" <<<"$flat" && exit 0
+fi
 
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 staged="$(git diff --cached --name-only 2>/dev/null)"

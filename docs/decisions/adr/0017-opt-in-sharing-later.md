@@ -47,3 +47,8 @@ Option 2.
 
 None in v1: nothing leaves the device. To keep "delete" meaningful, a soft delete clears the row's
 user content and keeps only the id and timestamps, and `deleteAllData()` still removes rows physically.
+
+## Amendment 2026-12-22 (Claude, at Cata's request)
+
+The soft delete moved out of the entity tables: a delete removes the row and keeps its id and `deletedAt` in a `deleted_record`
+table ([ADR-0023](0023-deleted-records-in-their-own-table.md)). The direction and everything else here is unchanged.
