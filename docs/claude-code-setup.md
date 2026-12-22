@@ -7,9 +7,9 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 | Path | What |
 | --- | --- |
 | `CLAUDE.md` | Project memory: commands, module map, addon contract, hard rules, workflow |
-| `.claude/settings.json` | Sonnet default, permissions, hooks, plugins, `ENABLE_CODE_SECURITY_REVIEW=0` |
+| `.claude/settings.json` | Cheaper default model on the PC, permissions, hooks (fail closed), plugins, `ENABLE_CODE_SECURITY_REVIEW=0`. Not applied in claude.ai project threads (below) |
 | `.claude/rules/` | Path-scoped rules for `addons/`, `core/`, iOS and Gradle files |
-| `.claude/skills/` | `/spec`, `/plan-tasks`, `/adr`, `/new-addon`, `/retro` (typed only), `/learn`, `/address-review`, `pr-review` (CI only), `architecture`, `kmp-conventions`, `testing-kmp`, `ui-design` (reference) |
+| `.claude/skills/` | `/spec`, `/plan-tasks`, `/adr` (every decision type), `/verify` (runs the checks, also before each commit), `/new-addon`, `/retro` (typed only), `/learn`, `/address-review`, `pr-review` (CI only), `architecture`, `kmp-conventions`, `testing-kmp`, `ui-design` (reference) |
 | `.claude/agents/` | `spec-reviewer`, `architect`, `test-writer`, `acceptance-reviewer`, `privacy-reviewer` subagents (Sonnet) |
 | `.claude/hooks/` | 4 local gates, plus 2 helpers that subagents use (below) |
 | `.claude/claude-security-guidance.md` | GDPR rules for the security-guidance plugin |
@@ -17,23 +17,42 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 | `scripts/check-claude-setup.sh` | Checks skills, agents and `settings.json` still load; `/retro` runs it |
 | `scripts/check-offline.sh` | Fails if a network permission, library or API appears |
 | `scripts/check-architecture.sh` | Fails on module/layer import violations (ADR-0015); runs per file in the edit hook |
+| `scripts/check-input-safety.sh` | Fails on string-built SQL, unreviewed raw queries, WebView, deep links and exported components; runs per file in the edit hook |
+| `scripts/check-room-schemas.sh` | Fails if a committed Room schema JSON was edited, renamed or deleted |
+| `scripts/test-hooks.sh` | Tests the guard hooks and check scripts with known bypasses as fixtures; runs in CI |
+| `docs/decisions/` | Every decision with its reasons: register, ADRs, other records, the model-review procedure |
 | `.gitattributes`, `.editorconfig` | LF line endings, UTF-8, final newline; ktlint style for the IDE and the hook |
 | `scripts/scaffold-addon.sh` | Copies `addons/_template` to a new addon (used by `/new-addon`) |
-| `.github/workflows/` | `ci`, `ios`, `security`, `claude`, `pr-review` |
+| `.github/workflows/` | `ci` (offline, all check scripts, hook tests, build), `ios`, `security` (dependency review, CodeQL, zizmor), `claude`, `pr-review` |
 
 ### Learning loop
 
 The setup improves itself per feature, through the normal PR review:
 
 1. During a feature, `/learn` appends what worked, what didn't, Cata's corrections and the subagents'
-   **Learnings** to `.claude/learnings/NNN.md`. The folder is git-ignored: the notes stay on your
-   machine across the feature's task branches and never reach `main`. (Cloud sessions lose them when
-   the container goes away; run `/retro` from your PC.)
-2. In the feature's last task, `/retro NNN` decides per learning (apply / merge / drop / ask), makes
-   the smallest edits to skills, agents, rules or CLAUDE.md, puts a table under **Claude setup
-   changes** in that PR, and deletes the notes.
+   **Learnings** to a `## Learnings` section of the task's PR description, so they survive cloud
+   sessions (DEC-0007). Before a PR exists it keeps them in git-ignored `.claude/learnings/NNN.md`.
+2. In the feature's last task, `/retro NNN` collects those sections, decides per learning (apply /
+   merge / drop / ask), makes the smallest edits to skills, agents, rules or CLAUDE.md, removes rules
+   that never helped, and puts a table under **Claude setup changes** in that PR.
 3. You review those edits with the feature. Hooks still deny the constitution, workflows and Gradle
    wrapper and ask before hooks or `settings.json` change, so `/retro` lists those as questions.
+
+### Where rules are enforced
+
+Three layers, because no single one holds everywhere (DEC-0003):
+
+1. **CI required checks** – `ci.yml` runs every `scripts/check-*.sh` and `scripts/test-hooks.sh`. This is
+   the only layer that holds for every session, so it is the gate.
+2. **`/verify`** – Claude runs the same checks before each commit and shows the output. Skills load in
+   every kind of session.
+3. **Hooks** – fast local tripwires on the PC. They **don't run in claude.ai project threads**: there
+   Claude Code loads CLAUDE.md, rules, skills and agents, but not `.claude/settings.json` (hooks,
+   permissions, `env`). To have them in a thread, run it as a Remote Control session on the PC.
+
+Guard hooks fail closed: they block when jq/python3 is missing or the input can't be parsed, and
+`settings.json` sets `"onFailure": "block"` so a crash or timeout blocks too. They are still regex
+heuristics, not a sandbox.
 
 ### Hooks
 
@@ -52,7 +71,8 @@ patterns like `Bash(git diff*)`):
 | `bash-allowlist.sh` | reviewers, `test-writer` | Allows only commands starting with the given prefixes, with no `;`, `&&`, pipes or redirects |
 | `path-allowlist.sh` | `test-writer` | Allows edits only under test source sets, `core/testing/` and `maestro/` |
 
-Test each once by asking Claude to break the rule (edit a workflow, commit code without tests, …).
+`scripts/test-hooks.sh` tests each of them, including the bypasses found in the December 2026 audit;
+add a case whenever you find a new way around one.
 
 ### Code smells
 

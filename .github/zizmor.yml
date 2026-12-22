@@ -1,0 +1,8 @@
+# zizmor settings (security.yml). Actions are still pinned to version tags; until they are pinned to
+# full commit SHAs (Cata's to-do, issue #8), accept tag pins so the job reports the other findings
+# instead of failing on every `uses:`. Remove this block once everything is SHA-pinned.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        "*": ref-pin

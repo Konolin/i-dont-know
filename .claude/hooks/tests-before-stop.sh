@@ -2,7 +2,7 @@
 # Stop: if Kotlin files changed since the last green run, run the unit tests of the changed
 # Gradle modules only. On failure, exit 2 so Claude keeps working on the fix.
 set -uo pipefail
-source "$(dirname "$0")/lib.sh"
+source "${0%/*}/lib.sh" || exit 2
 
 input="$(cat)"
 # Avoid loops: if this Stop was already caused by this hook, let Claude stop.

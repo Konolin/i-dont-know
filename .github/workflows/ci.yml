@@ -19,7 +19,34 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - run: ./scripts/check-offline.sh
+
+  # Every check script and the hook tests (DEC-0003). Hooks don't run in claude.ai project threads, so
+  # this job is the gate that holds for every session. Make it a required status check.
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # check-room-schemas.sh compares with the base branch
+      - name: Hook and check-script tests
+        run: ./scripts/test-hooks.sh
+      - name: Claude setup still loads
+        run: ./scripts/check-claude-setup.sh
+      - name: Architecture rules
+        run: ./scripts/check-architecture.sh
+      - name: Input safety
+        run: ./scripts/check-input-safety.sh
+      - name: Code smells
+        run: ./scripts/check-code-smells.sh
+      - name: Room schemas are frozen
+        env:
+          BASE_REF: ${{ github.base_ref || 'main' }}
+        run: ./scripts/check-room-schemas.sh "origin/$BASE_REF"
 
   detect:
     runs-on: ubuntu-latest
@@ -28,6 +55,8 @@ jobs:
       gradle: ${{ steps.d.outputs.gradle }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - id: d
         run: |
           if [ -f gradlew ]; then echo "gradle=true" >> "$GITHUB_OUTPUT"
@@ -42,6 +71,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

@@ -9,6 +9,7 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
+          onFailure: block
           command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/bash-allowlist.sh "git diff" "git log" "git show" "git status" "./scripts/check-offline.sh" "./scripts/check-input-safety.sh"'
 ---
 

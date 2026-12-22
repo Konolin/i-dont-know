@@ -3,7 +3,7 @@ name: plan-tasks
 description: Turn an approved spec into plan.md and tasks.md, get the architect subagent to review the plan, and create GitHub Issues for the tasks. Use when Cata types /plan-tasks with a spec number.
 argument-hint: "<spec number, e.g. 003>"
 disable-model-invocation: true
-allowed-tools: Read, Glob, Grep, Edit(docs/specs/**), Bash(gh issue *), Bash(gh label *), Bash(gh api *)
+allowed-tools: Read, Glob, Grep, Edit(docs/specs/**), Bash(gh issue create *), Bash(gh issue view *), Bash(gh issue list *), Bash(gh label *)
 ---
 
 # /plan-tasks
@@ -13,7 +13,7 @@ Plan spec `$ARGUMENTS`.
 1. Open `docs/specs/$ARGUMENTS-*/spec.md`. If **Open questions** still has unanswered items, list them
    and stop: planning waits for Cata's answers.
 2. Gather context before designing. Read `CLAUDE.md`, the relevant `.claude/rules/` file, the ADRs in
-   `docs/adr/`, and the code in the modules you expect to touch: entry points, the addon contract,
+   `docs/decisions/adr/`, and the code in the modules you expect to touch: entry points, the addon contract,
    existing Room entities and migrations, fakes in `core/testing`, and one or two existing features of
    the same kind to copy patterns from. Write what you found in the plan's **Context** section as facts,
    each with its source (`path:line`, ADR number, spec AC), and list searches that found nothing
@@ -44,6 +44,7 @@ Plan spec `$ARGUMENTS`.
      `gh api -X POST repos/{owner}/{repo}/issues/<feature n>/sub_issues -F sub_issue_id=<task id>`.
    - Each "Blocked by" becomes a dependency:
      `gh api -X POST repos/{owner}/{repo}/issues/<task n>/dependencies/blocked_by -F issue_id=<blocking task id>`.
-   If a link call fails, write "Blocked by #n" in the issue body instead and carry on.
+   These `gh api` writes ask for approval each time (they can change anything in the repo). If a link
+   call fails, write "Blocked by #n" in the issue body instead and carry on.
 9. Write each issue number back into `tasks.md`, then show Cata which tasks can start now (nothing
    blocking them).
