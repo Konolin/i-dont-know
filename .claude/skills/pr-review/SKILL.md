@@ -28,7 +28,9 @@ if you have more, keep the most severe and list the rest in the summary in one l
 ## Steps
 
 1. `gh pr view $ARGUMENTS --json title,body,headRefName,baseRefName,files,commits` and
-   `gh pr diff $ARGUMENTS`. The repository is checked out at the PR's code.
+   `gh pr diff $ARGUMENTS`. The repository is checked out at the PR's code, except that
+   `.claude/` and `CLAUDE.md` are the base branch's versions: the action restores them so a PR can't change its own
+   reviewer. The PR's versions are in `.claude-pr/`.
 2. Find the task: a `NNN T<n>` or spec path in the body, the branch name, or the commit messages; the
    PR template's "Acceptance criteria covered" section lists the ACs. Read `docs/specs/NNN-*/spec.md`
    and the task in `tasks.md` (its ACs and "Done when"). If there is no spec (a setup or docs PR), say so
@@ -67,8 +69,9 @@ if you have more, keep the most severe and list the rest in the summary in one l
    AC>. Suggested fix: <concrete change>.` Only comment on what you can point to; if something depends
    on code you couldn't see (iOS code only CI builds, a convention plugin), say so in the summary
    instead of guessing. No praise, no style nits.
-6. Post one summary with `gh pr comment $ARGUMENTS --body "<text>"` (body inline, no command
-   substitution or heredoc). Shape:
+6. Post one summary with `gh pr comment $ARGUMENTS --body '<text>'`: the body inline in single quotes, so that
+   backticks stay text, with no apostrophes in it and the first heading right after the quote (no other line may start with `#`). No command substitution or heredoc: anything else is denied and the
+   summary is lost. Shape:
 
    ```
    ## Independent review

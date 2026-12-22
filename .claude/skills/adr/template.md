@@ -2,7 +2,9 @@
 
 - Status: Proposed | Accepted | Superseded by NNNN
 - Date: YYYY-MM-DD
-- Deciders: Cata
+- Decided by: Cata | Claude, at Cata's request
+- Model-sensitive: no | yes – <the assumption about AI capability this rests on>
+- Revisit when: <a concrete trigger>
 
 ## Context and problem
 

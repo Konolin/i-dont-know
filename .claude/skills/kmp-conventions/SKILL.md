@@ -10,10 +10,8 @@ Our decisions, not a tutorial. ADR numbers in brackets. Module layout, layers an
 
 ## Code people can read
 The code is read by a developer new to the project, not only by Claude. Optimise for them.
-- Small functions with one job; a name that says what it does in the user's terms. If a block needs a
-  comment to say *what* it does, extract a function with that name instead.
 - Comments explain *why*: a constraint, a spec rule (`// AC-4: reminders skip public holidays`), a
-  platform quirk, a decision with its ADR. Don't restate the code. No decorative separator comments.
+  platform quirk, a decision with its ADR.
 - KDoc on every public declaration in `core/*` (it's the API addons build on) and on each `Addon`
   implementation. Inside an addon, KDoc only where the name isn't enough.
 - `TODO(#123): reason` with an issue number; no bare TODOs or FIXMEs on `main`.
@@ -22,14 +20,8 @@ The code is read by a developer new to the project, not only by Claude. Optimise
   code and spec side by side.
 - Explicit types on public functions and properties (`core/*` uses Kotlin explicit API mode). Inside
   functions, let inference work.
-- Prefer immutable data (`val`, `List`, `data class` with `copy`) and expressions over flags. No `!!`
-  outside tests; handle the null or make the type non-null.
-- Keep the internals private: expose a function, not a mutable map or a `MutableStateFlow`.
-- Collections: use the standard operators (`map`, `filter`, `groupBy`, `associateBy`) for
-  transformations; a plain `for` loop is fine when it reads better. Don't stream the same list twice.
-- Smallest diff that fixes the root cause in one place. Unrelated cleanup goes in its own commit or PR
-  (Boy Scout rule, kept separate so the review stays readable).
-- Files: UTF-8, LF line endings, one trailing newline (`.gitattributes` and `.editorconfig` enforce it).
+- No `!!` outside tests; handle the null or make the type non-null.
+- Unrelated cleanup goes in its own PR.
 
 ## Source sets
 - Logic, ViewModels, repositories and UI live in `commonMain`. `androidMain` / `iosMain` only implement
@@ -42,9 +34,11 @@ The code is read by a developer new to the project, not only by Claude. Optimise
 ## Dependency injection – Koin [ADR-0005]
 - One Koin `module { }` per addon and per core service, exposed through the Addon contract.
 - Constructor injection only; no `KoinComponent`/`get()` inside classes except at the composition root
-  (`KoinComponent` outside `di/` and `composeApp` is checked by `scripts/check-architecture.sh`).
+  (`KoinComponent` outside `di/`, `composeApp` and `androidApp` is checked by `scripts/check-architecture.sh`).
 - `Dispatchers` are injected (a `DispatcherProvider`), never hard-coded, so tests can use `StandardTestDispatcher`.
-- `commonTest` has a test that verifies the whole graph (Koin `verify()`); keep it green.
+- Two bindings of the same type need a qualifier (`named(addon.id)`), and Koin starts with `allowOverride(false)`:
+  otherwise the last addon silently replaces the first one's binding.
+- A test in `composeApp`'s `jvmTest` verifies the whole graph (Koin `verify()` exists only on the JVM); keep it green.
 
 ## State, coroutines and Flow
 - ViewModels expose one `StateFlow<UiState>` (immutable data class) and accept events through functions.
@@ -54,8 +48,8 @@ The code is read by a developer new to the project, not only by Claude. Optimise
 
 ## Errors: no silent failures
 - Expected failures are values: a sealed `<Name>Error` per addon, returned as `Result`-like sealed types.
-- Exceptions only for programmer errors. Catch at the repository edge, log the type (Kermit) without
-  user content, map to `<Name>Error`.
+- Exceptions only for programmer errors. Catch at the repository edge, log the error's class name only
+  (never the `Throwable` or its message, which can quote user data), map to `<Name>Error`.
 - Every failure ends somewhere the user or the log can see it. Why: the data is the user's only copy,
   and a write that fails quietly looks exactly like one that worked.
   - Catch the narrowest type you can name (`SQLiteException`, `IOException`), never bare
@@ -76,9 +70,7 @@ Make invalid states impossible to build, so the rules live in one place a reader
   rest of the code takes `Rating`, never a raw `Double`.
 - Mutually exclusive states are a sealed interface (`Loading`, `Empty`, `Loaded(items)`, `Failed(error)`),
   not a data class with nullable fields and boolean flags that can contradict each other.
-- Domain models are immutable `data class`es; constructors with `init { require(…) }` only for
-  programmer errors, never for user input (that's a `<Name>Error`).
-- Don't add a type that only renames another without a rule; a wrapper must earn its place.
+- `init { require(…) }` only for programmer errors, never for user input (that's a `<Name>Error`).
 
 ## Storage – Room KMP [ADR-0004]
 - One Room database per addon: its own `@Database` class and file in the addon module, built with the
@@ -87,12 +79,14 @@ Make invalid states impossible to build, so the rules live in one place a reader
 - Every persisted entity is sync-ready [ADR-0017], so imports merge safely now and sharing stays possible later:
   - `id`: `Uuid` stored as text, generated in the app. Never `autoGenerate = true` **(checked)**.
   - `createdAt` and `updatedAt`: UTC epoch milliseconds from `kotlin.time.Clock` (injected, so tests fix
-    the time). Set `updatedAt` on every write. Convert to local time only in the UI.
+    the time). On every user write set `updatedAt = max(now, previous updatedAt + 1 ms)`, so a
+    phone clock set back can't make an edit look older than what it replaced. An import keeps the file's
+    timestamps. Convert to local time only in the UI.
   - `deletedAt`: nullable. A user delete sets it and clears the row's user content (a tombstone keeps only
     id and timestamps). DAO queries filter `deletedAt IS NULL`; export skips tombstones' content.
     `deleteAllData()` still removes every row physically.
 - Migrations: Room's own tooling is our Flyway; the exported schema JSON is the versioned history.
-  - Each addon module sets `room { schemaDirectory("$projectDir/schemas") }` and commits
+  - Each addon module sets `room3 { schemaDirectory("$projectDir/schemas") }` and commits
     `schemas/<Database>/<N>.json`. Never `exportSchema = false` **(checked)**.
   - Any entity change bumps the `@Database` version. A schema JSON merged to `main` is frozen: change it
     and existing installs fail Room's integrity check **(checked by `scripts/check-room-schemas.sh`)**.
@@ -104,15 +98,22 @@ Make invalid states impossible to build, so the rules live in one place a reader
     migration should crash in tests, not wipe a phone.
   - New columns get a default (or are nullable) so old rows migrate; backfill in the migration if not.
   - Every version step has a migration test in `jvmTest` (see `testing-kmp`).
+- Room 3 details that differ from Room 2 examples (from the docs; correct them on the first real build, #11):
+  - `Uuid` and `Instant` are stored through our own `@ColumnTypeConverter` functions in `core/storage` (text and
+    epoch milliseconds), so a Room upgrade with built-in support can't change a column's type.
+  - iOS needs `@ConstructedBy` with an `expect object … : RoomDatabaseConstructor<…>`, and the Room compiler is
+    added per target (`kspAndroid`, `kspJvm`, `kspIosArm64`, `kspIosSimulatorArm64`).
+  - Transactions: `db.withWriteTransaction { }`. Migrations and their test helper are `suspend`.
 - Settings (small key-values) use DataStore KMP through a `core` settings interface, not Room. [ADR-0014]
 
 ## Navigation 3 [ADR-0006]
-- The app owns the back stack as a `List<NavKey>`. Route keys are `@Serializable` data objects/classes
-  defined in the addon that owns the screen.
+- The shell's ViewModel owns the back stack as a `List<NavKey>`. Route keys are data objects/classes defined in
+  the addon that owns the screen. The stack isn't saved across process death, so keys needn't be `@Serializable`.
 - Addons contribute entry providers through the Addon contract; no addon navigates into another addon's routes.
 
 ## Serialization
-- `kotlinx.serialization` for routes and export files. Export formats are versioned (`formatVersion` field)
+- `kotlinx.serialization` for export files. The shared `Json` sets `exceptionsWithDebugInfo = false`, because
+  its error messages otherwise quote the input. Export formats are versioned (`formatVersion` field)
   and never change incompatibly without a migration.
 
 ## Input safety
@@ -146,12 +147,12 @@ Anything typed by the user, read from an imported file or handed over by the OS 
 - Accessibility: content descriptions on icons, 48dp touch targets, support font scaling.
 
 ## Logging [ADR-0014]
-- Kermit, writing to the on-device log only. Log ids, states and error types; never user content,
+- Kermit, writing to the on-device log only. Log ids, states and error class names; never a `Throwable`, its message, user content,
   health or financial values, or coordinates.
 
 ## Gradle
 - Versions only in `gradle/libs.versions.toml`. Convention plugins in `build-logic` set targets
-  (Android minSdk 29, iOS 17), detekt, ktlint and Kover. Module scripts stay a few lines long.
+  (`android` minSdk 29, `iosArm64` and `iosSimulatorArm64` iOS 17, and `jvm` for tests only, never shipped), detekt, ktlint and Kover. Module scripts stay a few lines long.
 - `core/*` modules turn on `explicitApi()`; detekt's `UndocumentedPublicClass` and
   `UndocumentedPublicFunction` run on `core/*` so the public API stays documented.
 - No networking libraries, ever [ADR-0011]. New libraries need an ADR.

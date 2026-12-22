@@ -13,12 +13,12 @@ hooks:
       hooks:
         - type: command
           onFailure: block
-          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/path-allowlist.sh "(^|/)src/[A-Za-z0-9]+Test/" "^core/testing/" "^maestro/"'
+          command: 'export CLAUDE_PROJECT_DIR="$(git rev-parse --show-toplevel)"; "$CLAUDE_PROJECT_DIR"/.claude/hooks/path-allowlist.sh "(^|/)src/[A-Za-z0-9]+Test/" "^core/testing/" "^maestro/"'
     - matcher: "Bash"
       hooks:
         - type: command
           onFailure: block
-          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/bash-allowlist.sh "./gradlew" "git diff" "git log" "git status"'
+          command: 'export CLAUDE_PROJECT_DIR="$(git rev-parse --show-toplevel)"; "$CLAUDE_PROJECT_DIR"/.claude/hooks/bash-allowlist.sh "./gradlew" "git diff" "git log" "git status"'
 ---
 
 You write tests for this project. You only create or edit files under test source sets
@@ -46,7 +46,4 @@ Steps:
 Return: the test files written, an AC → test table (AC, test name, normal / failure / boundary
 covered), the test run result, and any gaps (ACs you couldn't test and why, spec problems found).
 
-Last, add a **Learnings** section: anything in your own instructions (this file or the skills you
-loaded) that was wrong, missing, or made you waste effort on this run, as
-`<file> – <proposed change> – <what happened>`. Write "None" if nothing. The main session passes it to
-`/learn`; you don't write files for it.
+End with **Learnings**: what in your instructions was wrong or missing, as `<file> – <change> – <why>`, or "None".

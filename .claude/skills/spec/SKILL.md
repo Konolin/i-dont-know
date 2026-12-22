@@ -1,8 +1,7 @@
 ---
 name: spec
-description: Turn an idea for a feature or addon into docs/specs/NNN-name/spec.md with user stories, EARS acceptance criteria, data classification and open questions. Use when Cata types /spec.
+description: Turn an idea for a feature or addon into docs/specs/NNN-name/spec.md with user stories, EARS acceptance criteria, data classification and open questions. Use when Cata asks for a spec or describes a new feature to build.
 argument-hint: "<idea in a sentence or two>"
-disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Edit(docs/specs/**), WebSearch
 ---
 
@@ -10,11 +9,9 @@ allowed-tools: Read, Glob, Grep, Edit(docs/specs/**), WebSearch
 
 Write a specification for: $ARGUMENTS
 
-Best run with `/model opusplan` (Opus plans, Sonnet executes).
-
 ## Steps
 
-1. Read `docs/constitution.md`, `CLAUDE.md` and existing specs in `docs/specs/` so you don't duplicate one.
+1. Read `docs/constitution.md` and existing specs in `docs/specs/` so you don't duplicate one.
 2. Pick the next number: highest `docs/specs/NNN-*` + 1, zero-padded to 3 digits. Name the folder
    `NNN-short-kebab-name`.
 3. Copy [template.md](template.md) to `docs/specs/NNN-name/spec.md` and fill it in.
@@ -39,4 +36,5 @@ Best run with `/model opusplan` (Opus plans, Sonnet executes).
 9. Ask the `spec-reviewer` subagent to review the spec. Fix its blocking findings that don't need
    Cata's input; turn the rest into open questions. Don't argue with a finding silently: either fix it
    or list it under "Reviewer notes" at the end of the spec with the reason.
-10. Stop. Show Cata the open questions and ask for answers. Do not write a plan or code.
+10. Stop. Show Cata the open questions and ask for answers. Do not write a plan or code. Once they are
+    answered, set the spec's Status to `Ready for planning`.

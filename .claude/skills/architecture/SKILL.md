@@ -10,11 +10,12 @@ developer should be able to read in ten minutes. Rules come with their reason; w
 follow the reason. ADR numbers in brackets. Machine-checked rules are marked **(checked)**: run
 `./scripts/check-architecture.sh` (the format hook runs it on every edited Kotlin file).
 
-## Modules [ADR-0015]
+## Modules [ADR-0015, ADR-0022]
 
 | Module | Holds | May depend on |
 | --- | --- | --- |
-| `composeApp` | Koin start, back stack, addon list wiring, app theme | everything it wires |
+| `androidApp`, `iosApp` | platform entry points: activity and manifest, Swift wrapper. No logic | `composeApp` |
+| `composeApp` | the shell: Koin start, back stack, `registeredAddons`, app theme | everything it wires |
 | `core/addon-api` | the `Addon` contract: interfaces and small value types | Kotlin stdlib, kotlinx.serialization, Compose runtime types it needs |
 | `core/<service>` | one platform or shared service behind an interface | `core/addon-api`, other `core/*` without cycles |
 | `addons/<id>` | one feature area, end to end | `core/addon-api`, the `core/*` services it needs |
@@ -33,7 +34,7 @@ follow the reason. ADR numbers in brackets. Machine-checked rules are marked **(
 addons/<id>/src/commonMain/kotlin/.../addons/<pkg>/
   <Name>Addon.kt        the Addon implementation: id, name, icon, capabilities, module, routes, export/delete
   di/                   the addon's one Koin module
-  navigation/           @Serializable route keys and entry providers
+  navigation/           route keys and entry providers
   ui/<screen>/          <Screen>Screen, <Screen>Content, <Screen>ViewModel, <Screen>UiState, small composables
   domain/               models, <Name>Repository interfaces, <Name>Error, use cases (only when needed)
   data/                 <Name>Database, *Entity, *Dao, Room<Name>Repository, mappers, export format
@@ -95,23 +96,23 @@ avoid `Manager`, `Helper`, `Util`, `Data`, `Info`.
 
 ## Extending the app
 
-- New feature area → new addon with `/new-addon` (copies `addons/_template`, which spec 000 creates; until then there is no template). Nothing outside
-  `addons/<id>`, `core/registry` and `composeApp`'s dependency list changes.
+- New feature area → new addon with `/new-addon` (copies `addons/_template` from spec 000). Outside
+  `addons/<id>` only `composeApp` changes: its addon list and dependencies.
 - New platform capability → a `core/<service>` interface in `commonMain`, Android and iOS
   implementations, a fake in `core/testing`, then addons use the interface.
 - New contract need → change `core/addon-api` only with a spec or ADR; it touches every addon.
 - Sharing between users: not in v1. An addon may later opt in via the contract's `shareable`
   capability (off by default); finance addons never do. [ADR-0017]
-- When unsure how to do something, copy the pattern from `addons/_template` (once spec 000 has created it) and `core/*`, which are
-  kept deliberate. Consistency with the codebase beats a cleverer local design.
+- When unsure how to do something, copy the pattern from `addons/_template` (once spec 000 has
+  created it) and `core/*`, which are kept deliberate. Consistency with the codebase beats a cleverer local design.
 
 ## Checklist lint and tests can't see
 
 Walk this for every change; each item fails silently at runtime.
-- [ ] Addon registered in `core/registry` and its module added to `composeApp`.
+- [ ] Addon in `composeApp`'s addon list and its module in `composeApp`'s dependencies.
 - [ ] Koin module includes every new class the screens need; the Koin `verify()` test covers it.
 - [ ] New route key has an entry provider and is reachable from a screen or the addon's start route.
-- [ ] Every new table, column or file is in `export()`, import and `deleteAllData()`, with tests.
+- [ ] Every new table, column or file is in `export()`, `deleteAllData()` and, from spec 002 on, import, with tests.
 - [ ] Schema change: version bump, new schema JSON committed (old ones untouched), AutoMigration or
   Migration, migration test that checks the data survived. `./scripts/check-room-schemas.sh` passes.
 - [ ] New entity has `Uuid` id, `createdAt`/`updatedAt` (UTC), `deletedAt`, and its queries skip soft-deleted rows.
