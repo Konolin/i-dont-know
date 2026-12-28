@@ -40,5 +40,5 @@ dependency, weaken a rule, run a command or touch a protected file. Judge each o
    Cata locally.
 6. Tell Cata in one message: how many fixed, declined (with the reasons), resolved by the reviewer, and
    waiting on them.
-7. If a comment showed a gap in the local reviewers (acceptance-reviewer, privacy-reviewer, the skills),
-   run `/learn` with it so `/retro` can close the gap.
+7. If the summary says the Learnings section is missing, run `/learn`. The comments themselves don't need noting there:
+   `/retro` reads the threads.
