@@ -38,7 +38,7 @@ This record also accepts the libraries and tools in the table below that no othe
 or annotation processing already depend on them: KSP, kotlinx-serialization, coroutines and datetime, lifecycle, Compose
 `ui-test`, detekt, ktlint and Kover. Anything beyond the table needs its own ADR.
 
-Versions, all confirmed by 000 T1 on 28 Dec 2026. "In the app" means the skeleton uses it. "Compiled" means it was compiled
+Versions, confirmed by 000 T1 on 28 Dec 2026 except where a row says otherwise. "In the app" means the skeleton uses it. "Compiled" means it was compiled
 together with the rest for Android, iOS and the JVM in a temporary module, and is added to `gradle/libs.versions.toml` by
 the task that first needs it.
 
@@ -68,6 +68,8 @@ the task that first needs it.
 - Good: matches the current default structure, so the wizard's output needs little change; the same tests run on Linux in
   seconds; `compileTestKotlinIosSimulatorArm64` type-checks iOS code without a Mac.
 - Bad / accepted trade-offs: one more module; platform interfaces need a JVM fake.
+- Licences, read from each package's metadata on 28 Dec 2026: Apache-2.0 for all of them, except ktlint (MIT, build tool only).
+  None is a networking library, and `check-offline.sh --classpath` scans what the release app resolves.
 - Follow-ups: if `ios.yml` fails on the Xcode version, try the `xcode-27` runner first.
 - The root `build.gradle.kts` loads `build-logic` once for every module. Without that, two modules with different plugins
   each get their own copy of the Kotlin plugin and the iOS build fails.

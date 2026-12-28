@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- No permissions: the app never uses the network (ADR-0011).
          No backup either: allowBackup and fullBackupContent cover Android 10 and 11, dataExtractionRules 12 and later. -->
@@ -20,5 +21,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- A library that Compose brings adds this for profiling over adb. Only the launcher activity may be reachable
+             from outside. Lint calls it missing because the library is an indirect dependency. -->
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
     </application>
 </manifest>

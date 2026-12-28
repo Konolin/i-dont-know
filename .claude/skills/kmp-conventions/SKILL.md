@@ -154,7 +154,7 @@ Anything typed by the user, read from an imported file or handed over by the OS 
 
 ## Gradle
 - Versions only in `gradle/libs.versions.toml`. Convention plugins in `build-logic` set targets
-  (`android` minSdk 29, `iosArm64` and `iosSimulatorArm64` iOS 17, and `jvm` for tests only, never shipped), detekt, ktlint and Kover. Module scripts stay a few lines long.
+  (`android` minSdk 29, `iosArm64`, `iosSimulatorArm64`, and `jvm` for tests only, never shipped; iOS 17 is set in `iosApp`'s Xcode project), detekt, ktlint and Kover. Module scripts stay a few lines long.
 - `core/*` modules turn on `explicitApi()`; detekt's `UndocumentedPublicClass` and
   `UndocumentedPublicFunction` run on `core/*` so the public API stays documented.
 - No networking libraries, ever [ADR-0011]. New libraries need an ADR.

@@ -14,4 +14,4 @@ Licence: none for now. You may read the code here, but not reuse it (DEC-0011).
 Status: the app builds and shows an empty screen. Next: [000 T0](https://github.com/Konolin/i-dont-know/issues/10), the export encryption and addon contract decisions.
 
 Build it with JDK 21 and the Android SDK: `./gradlew :androidApp:installDebug` puts it on a connected phone,
-`./gradlew check` runs every test and check.
+`./gradlew check` runs the tests, detekt, ktlint and Android Lint.
