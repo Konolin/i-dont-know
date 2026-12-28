@@ -24,7 +24,7 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 | `docs/decisions/` | Every decision with its reasons: register, ADRs, other records, the model-review procedure |
 | `.gitattributes`, `.editorconfig` | LF line endings, UTF-8, final newline; ktlint style for the IDE and the hook |
 | `scripts/scaffold-addon.sh` | Copies `addons/_template` to a new addon (used by `/new-addon`) |
-| `.github/workflows/` | `ci` (offline, all check scripts, hook tests, build), `ios`, `security` (dependency review, CodeQL for the workflows, zizmor), `scorecard` (weekly OpenSSF check of the repo), `claude`, `pr-review` |
+| `.github/workflows/` | `ci` (offline, all check scripts, hook tests, build, and a report of breaks no test noticed), `ios`, `android-smoke` (Maestro flows on an Android emulator: weekly, on Android changes, and by hand before a release; not a required check), `security` (dependency review, CodeQL for the workflows, zizmor), `scorecard` (weekly OpenSSF check of the repo), `claude`, `pr-review` |
 
 ### Learning loop
 

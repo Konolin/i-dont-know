@@ -1,0 +1,90 @@
+name: android-smoke
+
+# Installs the app on an Android emulator and runs the Maestro flows (DEC-0013). It sees what the JVM tests can't: the
+# manifest, permissions and real files. Not a required check, because emulators can be flaky; look at a red run
+# before a release. Start it by hand (Actions -> android-smoke -> Run workflow) before every release.
+on:
+  pull_request:
+    paths:
+      - 'androidApp/**'
+      - '**/src/androidMain/**'
+      - 'maestro/**'
+      - 'gradle/libs.versions.toml'
+      - '.github/workflows/android-smoke.yml'
+  schedule:
+    - cron: '23 4 * * 1'   # weekly, Monday 04:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-smoke-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  android-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANDROID_AVD_HOME: ${{ github.workspace }}/build/avd
+      SYSTEM_IMAGE: system-images;android-34;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+      - name: Build the app
+        run: ./gradlew :androidApp:assembleDebug
+      - name: Install Maestro CLI
+        # The same pinned release as ios.yml; update both together.
+        env:
+          MAESTRO_VERSION: 2.14.0
+          MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+        run: |
+          zip="$RUNNER_TEMP/maestro.zip"
+          curl -fsSL -o "$zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $zip" | sha256sum -c -
+          unzip -q "$zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Start the emulator
+        run: |
+          # The runner has KVM, but only root may use it; without it the emulator is too slow to test on.
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          (yes || true) | "$tools/sdkmanager" --install emulator platform-tools "$SYSTEM_IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME" build/maestro
+          echo no | "$tools/avdmanager" create avd --name smoke --package "$SYSTEM_IMAGE" --device pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -camera-back none -camera-front none > build/maestro/emulator.log 2>&1 &
+          # shellcheck disable=SC2016 # the variables belong to the phone's shell
+          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell \
+            'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: Install the app and run the Maestro flows
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: '1'
+        run: |
+          adb="$ANDROID_HOME/platform-tools/adb"
+          for setting in window_animation_scale transition_animation_scale animator_duration_scale; do
+            "$adb" shell settings put global "$setting" 0
+          done
+          "$adb" install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
+          maestro test maestro/*/ --format junit --output build/maestro/report.xml --test-output-dir build/maestro
+      - name: Save the phone's log
+        if: failure()
+        run: '"$ANDROID_HOME/platform-tools/adb" logcat -d > build/maestro/logcat.txt || true'
+      - name: Upload screenshots and results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-maestro
+          path: build/maestro/
+          retention-days: 14

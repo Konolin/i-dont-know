@@ -94,6 +94,6 @@ Each user journey in the spec gets one, and so does each failure that could lose
 - Coverage (Kover, JVM only) is an alarm for untested code, never a goal: 60% of lines on `core/*` and addon domain code.
 - `iosSimulatorArm64Test` runs only in `ios.yml` on GitHub macOS runners. `compileTestKotlinIosSimulatorArm64`
   type-checks the same code on any machine: run it before pushing iOS code.
-- Maestro flows are `maestro/<addon-id>/<addon>_<journey>.yaml`. Add `takeScreenshot` at key steps: the uploaded
+- `android-smoke.yml` runs the Maestro flows on an Android emulator, `ios.yml` on an iOS simulator. Flows are `maestro/<addon-id>/<addon>_<journey>.yaml`. Add `takeScreenshot` at key steps: the uploaded
   screenshots are the only way to see the iOS UI without a Mac.
 - Roborazzi screenshot tests (Android/JVM) for each screen state, once screenshots are set up.
