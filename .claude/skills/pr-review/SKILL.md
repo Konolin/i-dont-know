@@ -27,7 +27,8 @@ if you have more, keep the most severe and list the rest in the summary in one l
 
 ## Follow-up
 
-If `.review-threads.json` exists in the repository root, you reviewed this PR before and the author has
+If `.review-threads.json` exists in the repository root (look with Glob, open it with Read; `cat`, `ls`, `python3`
+and `gh api` may be refused), you reviewed this PR before and the author has
 answered. Don't review it all again. The file holds the inline comments: yours have `author`
 `github-actions[bot]` and no `reply_to`; replies point to them through `reply_to`. For each of yours,
 read the reply and check it against the code as it is now (`gh pr diff`, the files). Agree when the fix
@@ -45,6 +46,11 @@ in an earlier follow-up, using the id of your comment, and stop:
 ```
 
 Write `agreed` lines exactly like that, with nothing after the word: the workflow resolves those threads.
+
+## Refused commands
+
+Send each allowed command by itself: a call with `cd`, a pipe, `;` or `&&` is refused as a whole. After a refusal, send
+the allowed command again alone, or use Read, Grep or Glob. Never stop before the summary is posted.
 
 ## Steps
 

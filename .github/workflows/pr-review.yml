@@ -72,20 +72,44 @@ jobs:
             cp "$comments" .review-threads.json
           fi
 
-      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+      - id: review
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         env:
           GH_TOKEN: ${{ github.token }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
           prompt: "/pr-review ${{ github.event.pull_request.number }}"
+          # The appended prompt is here, not only in the skill, because one refused `cd …; gh pr view …; cat …` made
+          # the reviewer give up without posting (#44, #47).
           # The repo's hooks answer "ask" to `gh pr comment`, and nobody can answer in CI, so the summary
           # would be denied. dontAsk: whatever isn't allowed below is denied (the action's default is auto).
           settings: '{"disableAllHooks": true}'
           claude_args: >-
             --model sonnet --max-turns 30 --permission-mode dontAsk
             --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(git log:*),Bash(git diff:*),Bash(git show:*),mcp__github_inline_comment__create_inline_comment"
+            --append-system-prompt "Bash runs only the allowed commands, one plain command per call: a call with cd, a pipe, a semicolon or a double ampersand is refused as a whole, even when it contains an allowed command. Read files, .review-threads.json included, with Read. After a refusal, send the allowed command again by itself. Never stop before the summary is posted with gh pr comment."
             --disallowedTools "Edit,Write,MultiEdit,NotebookEdit,WebFetch,WebSearch,Bash(git push:*),Bash(curl:*),Bash(wget:*),Bash(./gradlew:*),Bash(./scripts/*),Bash(ktlint:*)"
+
+      # The action reports success even when the reviewer was refused a command and posted nothing.
+      # tojson keeps each entry on one line, so PR text can't start a workflow command (`::…`).
+      - name: Check that the reviewer posted its summary
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SINCE: ${{ github.event.pull_request.updated_at }}
+          LOG: ${{ steps.review.outputs.execution_file }}
+        run: |
+          jq -r '(if type == "array" then .[] else . end) | select(.type == "result")
+            | (.permission_denials[]? | "refused: " + (tojson | .[:600])), "last words: " + (.result // "" | tojson | .[:1000])' "$LOG" || true
+          posted=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100&since=$SINCE" --jq '
+            [.[] | select(.user.login == "github-actions[bot]" and .created_at >= $ENV.SINCE
+              and (.body | startswith("## Independent review")))] | length')
+          if [ "$posted" = 0 ]; then
+            echo "::error::The reviewer posted no summary. The refused commands are listed above."
+            exit 1
+          fi
 
       # One review per label: take `re-review` off again so Cata can add it for the next run.
       - name: Remove the re-review label
