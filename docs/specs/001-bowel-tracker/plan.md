@@ -152,6 +152,17 @@ public interface LocationProvider {
   flows with `FakeLocationProvider` and a fixed `Clock` and `TimeZone`.
 - `jvmTest`: Room DAO tests (sort order and tie-break, delete leaves only id and time, `updatedAt` when the clock moves back, `exportable()`), export JSON
   shape, `deleteAllData()` leaves no file.
+- Flow tests (`jvmTest`, real Koin module, ViewModels and database file; location and the clock are faked):
+
+| Flow test | Steps, ending in what is checked | ACs | Task |
+| --- | --- | --- | --- |
+| `AddEntryFlowTest` | add an entry, restart: the list shows its date, time of day, rating and tag, and its detail the time and description | AC-1 to AC-3, AC-7 to AC-9, AC-12, AC-22 | T5 |
+| `AddEntryFlowTest`, refused | the database refuses the write: the form stays open with every value and the error; after a restart nothing was stored | AC-23 | T5 |
+| `EditEntryFlowTest` | the phone's time zone changes, edit the description, restart: the change is there and the time still shows in the entry's own zone | AC-7, AC-24, AC-25 | T5 |
+| `DeleteEntryFlowTest` | delete an entry, restart: it is gone from the list, and the file holds only its id and delete time | AC-40 | T7 |
+| `DeleteEntryFlowTest`, refused | the database refuses the delete: the entry is unchanged after a restart | AC-41 | T7 |
+| `BowelTrackerFlowTest`, in `composeApp` | in the real shell: add the addon, add an entry, export and decrypt: every field is there (no location until T6 adds one); remove with delete, add again: the list is empty | AC-42, AC-43 | T7, T6 |
+
 - Compose UI tests for list, detail, form states and dialogs; string keys asserted, not English text.
 - `core/location` Android logic tested on JVM where possible; iOS behaviour checked by a Maestro flow in `ios.yml`
   (`maestro/bowel-tracker/bowel_add_entry.yaml`) with location simulated.

@@ -20,7 +20,8 @@ The copying is done by a deterministic script; your job is filling in the specif
 4. Add the addon to `registeredAddons` in `composeApp` and add the module dependency there.
 5. If a spec number was given, fill in display name, description and entity fields from the spec. Add
    capabilities and routes only if this task's entry in `tasks.md` covers them; later tasks add the rest.
-6. Make sure `export()` and `deleteAllData()` cover every entity, and the test stubs name the spec's ACs.
+6. Make sure `export()` and `deleteAllData()` cover every entity, and the test stubs name the spec's ACs. Keep the template's
+   flow test and point it at this addon's first journey.
 7. Keep the template's layout (`ui/`, `domain/`, `data/`, `di/`, `navigation/`) and the naming from
    the `architecture` skill. Run `./scripts/check-architecture.sh`,
    `./gradlew :addons:<addon-id>:check` and `./gradlew :androidApp:assembleDebug`. Fix failures.

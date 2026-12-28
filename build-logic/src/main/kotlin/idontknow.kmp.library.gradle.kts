@@ -38,3 +38,5 @@ tasks.named("check") {
         tasks.withType<Detekt>().matching { it.name.endsWith("SourceSet") || it.name.endsWith("Jvm") },
     )
 }
+
+registerMutationTest()

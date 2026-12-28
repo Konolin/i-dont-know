@@ -26,3 +26,8 @@ kotlin.test in `commonTest`, Turbine for Flows, `runTest` with injected dispatch
 ## Privacy impact
 
 Test data is always generated and obviously fake.
+
+## Amendment (2026-12-28)
+
+The framework stays. DEC-0013 narrows what fakes are for: only phone features and the clock. Repositories, databases and
+Koin modules run for real in flow tests. ADR-0026 adds mutation testing.

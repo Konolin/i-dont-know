@@ -24,7 +24,7 @@ Plan spec `$ARGUMENTS`.
 4. Fill the **AC coverage** table: every AC from the spec maps to the plan section and the task that
    delivers it. An AC with no task is a gap; fix the plan, don't drop the AC.
 5. Write `tasks.md` from [tasks-template.md](tasks-template.md). Each task is one PR: small, independently
-   testable, naming the acceptance criteria it covers. Tests are part of each task, not a separate task.
+   testable, naming the acceptance criteria it covers. Tests are part of each task, not a separate task; the task that completes a journey names its flow test.
    Order tasks so no task needs a later one; an AC belongs to the first task that can fully deliver it.
    Each task lists **Blocked by**: the earlier tasks it needs (`none` if it can start now). Keep the
    graph as wide as the work allows, so independent tasks can run in parallel.

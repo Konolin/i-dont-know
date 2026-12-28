@@ -12,8 +12,9 @@ The app is fully offline: user data never leaves the device. Principles: `docs/c
 - `/verify` – picks and runs the checks below that fit your changes; use it before every commit
 - `./gradlew :<module>:jvmTest` – one module's tests, for iterating; `./gradlew check` – everything, before the PR
 - `./gradlew :androidApp:assembleDebug` – Android debug build
+- `./gradlew :<module>:mutationTest` – breaks domain code on purpose and lists the breaks no test noticed (a report)
 - `./gradlew :<module>:compileTestKotlinIosSimulatorArm64` – type-checks shared and iOS code without a Mac
-- `./scripts/check-*.sh` – offline, architecture, input safety, code smells, Room schemas, Claude setup;
+- `./scripts/check-*.sh` – offline, architecture, input safety, code smells, tests, Room schemas, Claude setup;
   `./scripts/test-hooks.sh` after editing a hook or script. Each says what it checks in its header.
 - iOS is linked and tested only by `.github/workflows/ios.yml` (no Mac). Don't run Xcode or simulator tasks locally.
 
@@ -56,6 +57,8 @@ gradle/libs.versions.toml  the only place versions live
   or send secrets.
 - Don't edit `.github/workflows/**`, the Gradle wrapper or `docs/constitution.md` unless Cata asks for that
   change. Workflow changes go in their own PR.
+- **Tests must be able to fail** (DEC-0013): each user journey gets a flow test from the screen to the database file; only phone
+  features and the clock are faked; no test is written to raise coverage. Levels and rules: the `testing-kmp` skill.
 - A rule that matters gets a check script that CI requires, not more prose (DEC-0003).
 - Minimum OS: Android 10 (minSdk 29), iOS 17.
 

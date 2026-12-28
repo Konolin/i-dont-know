@@ -15,7 +15,7 @@ New libraries, Addon contract changes and platform choices need an ADR before th
 | [0007](0007-encryption-at-rest-and-app-lock.md) | OS encryption at rest plus an optional app lock | Accepted (amended 2026-12-22) |
 | [0008](0008-minimum-os-versions.md) | Minimum OS: Android 10 and iOS 17 | Accepted |
 | [0009](0009-english-only-string-resources.md) | English only for v1, all text in string resources | Accepted |
-| [0010](0010-testing-framework.md) | kotlin.test + Turbine + kotlinx-coroutines-test, hand-written fakes | Accepted |
+| [0010](0010-testing-framework.md) | kotlin.test + Turbine + kotlinx-coroutines-test, hand-written fakes | Accepted (amended 2026-12-28) |
 | [0011](0011-fully-offline.md) | The app is fully offline: no data leaves the device | Accepted |
 | [0012](0012-no-sync-encrypted-export.md) | No sync; encrypted export/import files | Accepted |
 | [0013](0013-local-crash-log.md) | Crash reporting is a local on-device log only | Accepted |
@@ -30,5 +30,6 @@ New libraries, Addon contract changes and platform choices need an ADR before th
 | [0023](0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | Accepted |
 | [0024](0024-constitution-wording.md) | Constitution wording: GDPR term and what is enforced | Accepted |
 | [0025](0025-bundle-outfit-font.md) | Bundle the Outfit font | Accepted |
+| [0026](0026-mutation-testing-with-pit.md) | PIT for mutation testing of domain code | Accepted |
 
-0021 was planned for baseline libraries, which 0022 now covers, and stays unused. The next free number is 0026.
+0021 was planned for baseline libraries, which 0022 now covers, and stays unused. The next free number is 0027.

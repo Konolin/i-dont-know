@@ -20,7 +20,7 @@ Last updated: 2026-12-28.
 | [ADR-0007](adr/0007-encryption-at-rest-and-app-lock.md) | OS encryption at rest, optional app lock (lock deferred past v1) | Accepted, amended 2026-12-22 | Cata | no | Before v2 planning |
 | [ADR-0008](adr/0008-minimum-os-versions.md) | Minimum Android 10, iOS 17 | Accepted | Cata | no | Yearly, with store target-SDK rules |
 | [ADR-0009](adr/0009-english-only-string-resources.md) | English only for v1, all text in string resources | Accepted | Cata | no | A second language is wanted |
-| [ADR-0010](adr/0010-testing-framework.md) | kotlin.test, Turbine, coroutines-test, hand-written fakes | Accepted | Cata | yes: fakes are cheap because the AI writes them | Fakes become a maintenance burden |
+| [ADR-0010](adr/0010-testing-framework.md) | kotlin.test, Turbine, coroutines-test, hand-written fakes | Accepted, amended 2026-12-28 (DEC-0013 limits fakes to phone features) | Cata | yes: fakes are cheap because the AI writes them | Fakes become a maintenance burden |
 | [ADR-0011](adr/0011-fully-offline.md) | Fully offline, no data leaves the device | Accepted; location line superseded by ADR-0018 | Cata | no | Only through a new ADR (ADR-0017 sketches opt-in sharing) |
 | [ADR-0012](adr/0012-no-sync-encrypted-export.md) | No sync; encrypted export/import files | Accepted | Cata | no | Opt-in sharing (ADR-0017) is planned |
 | [ADR-0013](adr/0013-local-crash-log.md) | Crash log on the device only | Accepted | Cata | no | Android vitals and user-sent logs prove too little |
@@ -35,9 +35,10 @@ Last updated: 2026-12-28.
 | [ADR-0023](adr/0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | Accepted | Claude; confirmed by Cata 2026-12-28 | no | A sharing feature is specified |
 | [ADR-0024](adr/0024-constitution-wording.md) | Constitution wording: GDPR term and what is enforced | Accepted | Claude | no | A principle itself changes |
 | [ADR-0025](adr/0025-bundle-outfit-font.md) | Bundle the Outfit font (OFL 1.1) | Accepted | Claude; Cata chose the look that uses it | no | A second script or language is wanted |
+| [ADR-0026](adr/0026-mutation-testing-with-pit.md) | PIT for mutation testing of domain code, as a report | Accepted | Cata, from Claude's proposal | yes: AI-written tests need a check that they can fail | A mutation tool with multiplatform support appears |
 
 ADR-0021 stays unused (ADR-0022 covers it). The
-next free number is ADR-0026.
+next free number is ADR-0027.
 
 ## Process, AI setup, tooling, release
 
@@ -55,6 +56,7 @@ next free number is ADR-0026.
 | [DEC-0010](records/DEC-0010-release-and-compliance.md) | release | Store declarations, privacy policy, signing only in a protected release environment | Accepted, updated 2026-12-22 | Claude | no | Before the first submission; yearly store rule changes |
 | [DEC-0011](records/DEC-0011-no-licence-for-now.md) | product | No licence for now: readable, not reusable | Accepted | Cata | no | Someone asks to reuse the code; a second contributor joins |
 | [DEC-0012](records/DEC-0012-android-first.md) | release | Android is released first; iOS keeps building in CI | Accepted | Cata | no | Android is stable, or a Mac becomes available |
+| [DEC-0013](records/DEC-0013-testing-standard.md) | process | Flow tests on the real app, fakes only for phone features, tests must be able to fail | Accepted | Cata, from Claude's proposal | yes | Feature 001 ships; flow tests become slow or flaky |
 
 ## Product (decided in specs)
 

@@ -36,7 +36,7 @@ jobs:
           base="${{ github.event.pull_request.base.sha }}"
           files="$(git diff --no-renames --name-only "$base"...HEAD)"
           # Skip only when every changed file is known not to affect iOS; anything unknown builds.
-          if grep -Evq '^(docs/|\.claude/|scripts/|androidApp/|\.github/(ISSUE_TEMPLATE/|dependabot\.yml$|zizmor\.yml$|workflows/(ci|security|scorecard|claude|pr-review)\.yml$))|\.md$|/src/(android|jvm)[A-Za-z]*/' <<<"$files"; then
+          if grep -Evq '^(docs/|\.claude/|scripts/|androidApp/|\.github/(ISSUE_TEMPLATE/|dependabot\.yml$|zizmor\.yml$|workflows/(ci|security|scorecard|claude|pr-review|android-smoke)\.yml$))|\.md$|/src/(android|jvm)[A-Za-z]*/' <<<"$files"; then
             echo "ios=true" >> "$GITHUB_OUTPUT"
           else
             echo "ios=false" >> "$GITHUB_OUTPUT"; echo "::notice::No shared or iOS changes; skipping iOS build."
