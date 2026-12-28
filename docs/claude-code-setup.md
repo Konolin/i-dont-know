@@ -14,6 +14,7 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 | `.claude/hooks/` | 4 local gates, plus 2 helpers that subagents use (below) |
 | `.claude/claude-security-guidance.md` | GDPR rules for the security-guidance plugin |
 | `scripts/check-code-smells.sh` | Flags swallowed failures, `!!`, console logging and JVM-only APIs in `commonMain`; silence a deliberate line with `// smell-ok: <reason>`; runs per file in the edit hook |
+| `scripts/check-tests.sh` | Flags tests that can't fail (no check, only not-null), mocking libraries, real waiting and ignored tests without a reason (DEC-0013); silence a deliberate line with `// test-ok: <reason>`; runs per file in the edit hook |
 | `scripts/check-claude-setup.sh` | Checks skills, agents and `settings.json` still load; `/retro` runs it |
 | `scripts/check-offline.sh` | Fails if a network permission, library or API appears |
 | `scripts/check-architecture.sh` | Fails on module/layer import violations (ADR-0015); runs per file in the edit hook |
@@ -51,7 +52,7 @@ heuristics, not a sandbox.
 | Hook | When | Does |
 | --- | --- | --- |
 | `protect-files.sh` | before Edit/Write and Bash | Denies secrets, keystores, Gradle wrapper, workflows, constitution; asks for `libs.versions.toml`, `build-logic/`, the hooks and settings. For Bash it catches the obvious shell writes (`>`, `sed -i`, `cp`, `mv`, `rm`, `git checkout --`) to the denied files; best effort, not a sandbox |
-| `format-and-check.sh` | after Edit/Write of `.kt`/`.kts` | Flags hard-coded UI text in `src/*Main` (`Text("…")`, `contentDescription = "…"`; silence one line with `// i18n-ignore` and a reason) architecture-rule violations (`scripts/check-architecture.sh`), input-safety and code-smell hits (`scripts/check-input-safety.sh`, `scripts/check-code-smells.sh`), then `ktlint -F` the file; leftovers go back to Claude |
+| `format-and-check.sh` | after Edit/Write of `.kt`/`.kts` | Flags hard-coded UI text in `src/*Main` (`Text("…")`, `contentDescription = "…"`; silence one line with `// i18n-ignore` and a reason) architecture-rule violations (`scripts/check-architecture.sh`), input-safety and code-smell hits (`scripts/check-input-safety.sh`, `scripts/check-code-smells.sh`), tests that can't fail (`scripts/check-tests.sh`), then `ktlint -F` the file; leftovers go back to Claude |
 | `require-tests-on-commit.sh` | before `git commit` (also `git add … && git commit`, `-a`) | Denies commits changing `src/*Main` without `src/*Test`, unless the message has `[no-tests]` and a reason |
 | `tests-before-stop.sh` | when Claude finishes | Runs unit tests of changed modules only; on failure Claude keeps working |
 

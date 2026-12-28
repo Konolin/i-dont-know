@@ -16,9 +16,11 @@ check before a push.
    | --- | --- |
    | anything | `./scripts/check-offline.sh` |
    | `*.kt`, manifests, `res/xml/`, `Info.plist`, Swift | `./scripts/check-architecture.sh`, `./scripts/check-input-safety.sh`, `./scripts/check-code-smells.sh` (with the changed files as arguments) |
+   | test files (`src/*Test/`, `core/testing/`) | `./scripts/check-tests.sh` (with the changed files as arguments) |
    | Room entities, databases or `schemas/` | `./scripts/check-room-schemas.sh` |
    | `.claude/**`, `scripts/**` | `./scripts/check-claude-setup.sh` and `./scripts/test-hooks.sh` |
    | Kotlin or Gradle files, once `gradlew` exists | the changed modules' tests (`./gradlew :<module>:jvmTest`), then `./gradlew check` before the PR |
+   | `domain` code or its tests, once `gradlew` exists | `./gradlew :<module>:mutationTest`: add the missing case for each unnoticed break in the changed lines, or say why it doesn't matter |
    | `iosMain` code, once `gradlew` exists | `./gradlew :<module>:compileTestKotlinIosSimulatorArm64` type-checks it; say that only `ios.yml` runs it (no Mac, ADR-0003) |
 
 3. Report evidence, not a claim: for each step, the exact command and the last lines of its output

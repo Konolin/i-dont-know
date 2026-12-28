@@ -65,7 +65,7 @@ Facts found before planning, each with its source.
 | `core/security` | New: `ExportCipher` (passphrase-based encryption of export files) |
 | `core/ui` | New: app theme, shared top bar, the house and room components, bundled Outfit font |
 | `core/logging` | New: Kermit setup writing to the on-device log |
-| `core/testing` | New: `FakeAddon`, fakes for every core interface, `AddonContractTests` (shared suite every addon runs) |
+| `core/testing` | New: `FakeAddon`, fakes for the phone features, `AddonContractTests` (shared suite every addon runs), `runFlowTest` (starts and restarts real parts on a temporary directory; DEC-0013) |
 | `addons/_template` | New: minimal addon used by `/new-addon`; not in `registeredAddons` |
 
 ## Addon contract changes
@@ -212,9 +212,24 @@ The sketch hasn't been compiled: Google's Maven repository was blocked when it w
 
 ## Test strategy
 
-- `commonTest` unit tests: `AddedAddonsRepository` (order, restart, unknown ids), ViewModels for Home (floors, order, ticks), Today, quick add, rearranging, Addons,
-  Remove dialog, Export flow (passphrase rules, cancel, failure, cleanup) with `FakeAddon`, `FakeUserFileSaver`,
-  `FakeExportCipher`.
+- `commonTest` unit tests: ViewModels for Home (floors, order, ticks), Today, quick add, rearranging, Addons,
+  Remove dialog, Export flow (passphrase rules, cancel, failure, cleanup) with `FakeAddon` and `FakeUserFileSaver`;
+  `FakeExportCipher` only where encryption has to fail.
+- `jvmTest`: `AddedAddonsRepository` on a real DataStore file (order, restart, unknown ids, corrupt file).
+- Flow tests (`jvmTest`, real Koin modules, DataStore, database files and cipher; only the save dialog, the clock and other phone
+  features are faked):
+
+| Flow test | Steps, ending in what is checked | ACs | Task |
+| --- | --- | --- | --- |
+| `StartFlowTest` | the stored list is corrupt at start: Home says so, and an addon's database file written before is untouched | AC-44 | T4 |
+| `AddAddonFlowTest` | add two addons, restart: both rooms are on Home in the order they were added | AC-7, AC-14, AC-23 | T5 |
+| `RemoveAddonFlowTest` | with the template addon: save a record, remove and keep, add again: the record is back. Remove and delete: its database file is gone, and adding it again starts empty | AC-17 to AC-20 | T6 |
+| `RemoveAddonFlowTest`, refused | with a `FakeAddon` whose delete fails, since no real file refuses on every system: after a restart the addon is still added | AC-21 | T5 |
+| `ExportFlowTest` | save a record, export with a passphrase, decrypt the saved file: the record is in it, and no temporary file is left | AC-28 to AC-30, AC-42 | T10 |
+| `ExportFlowTest`, interrupted | the save is cancelled, the copy fails, or the app stops with a temporary file left: after a restart no temporary file is there and the record is. The chosen file itself is checked by hand on a phone (T10) | AC-31 to AC-33 | T10 |
+| `RearrangeFlowTest` | move a room, restart: the order is kept | AC-23, AC-59 | T13 |
+
+- Device smoke: `maestro/shell/` on the Android emulator and in `ios.yml` (T11).
 - `ExportCipher` tests on JVM and iOS: a fixed test vector (with a non-ASCII passphrase in both Unicode forms) that must
   give the same bytes on both, round trip, wrong passphrase fails, tampered header fails, truncated file fails.
 - Compose UI tests (`runComposeUiTest`) for AC-1 to AC-10, AC-51 to AC-65 and the dialogs.
@@ -226,7 +241,7 @@ The sketch hasn't been compiled: Google's Maven repository was blocked when it w
 - `AddonContractTests` run against `addons/_template` from T6, so AC-18, AC-20 and AC-26 are tested on a real Room
   database, not only on `FakeAddon`.
 - Compose UI tests come with Compose Multiplatform's `ui-test` artifact; Maestro already runs in `ios.yml` for any
-  `maestro/*/*.yaml` (ADR-0003), so no workflow change is needed. Smoke flow `maestro/shell/shell_tabs.yaml` in T11 opens the four
+  `maestro/*/*.yaml` (ADR-0003); `android-smoke.yml` runs the same flows on an Android emulator (DEC-0013). Smoke flow `maestro/shell/shell_tabs.yaml` in T11 opens the four
   tabs and the menu; no addon is registered yet, so the add and remove flow comes with the first addon (001 T2).
 
 ## Risks

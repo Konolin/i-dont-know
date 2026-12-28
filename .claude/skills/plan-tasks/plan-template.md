@@ -38,7 +38,16 @@ Android and iOS implementations behind which `core` interface. Permission flows.
 
 ## Test strategy
 
-Which ACs are covered by commonTest unit tests, Compose UI tests, Roborazzi screenshots, Maestro flows.
+Levels as in the `testing-kmp` skill; each AC once, at the lowest level that can catch its failure.
+
+- Logic, storage and screen states: <ACs per level>
+- Flow tests: one row per user journey, and per failure that could lose data
+
+| Flow test | Steps, ending in what is checked after a restart | ACs | Task |
+| --- | --- | --- | --- |
+
+- Device smoke (Maestro): <1 or 2 journeys that need the installed app>
+- Faked, and why: <phone features only>
 
 ## Risks
 

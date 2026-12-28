@@ -16,6 +16,7 @@
       "Bash(./scripts/check-input-safety.sh*)",
       "Bash(./scripts/check-claude-setup.sh*)",
       "Bash(./scripts/check-code-smells.sh*)",
+      "Bash(./scripts/check-tests.sh*)",
       "Bash(./scripts/scaffold-addon.sh *)",
       "Bash(git status*)",
       "Bash(git diff*)",

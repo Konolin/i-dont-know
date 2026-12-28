@@ -35,6 +35,8 @@ Steps:
    Ask of each test: would it fail if the behaviour broke (delete the key line in your head)? Does it
    check what the user observes rather than internals, so a refactor keeps it green? Rate a missing
    test by what it would have caught: data loss or a leak is `blocking`, a wrong screen is `should`.
+   Check that the flow tests the plan names for this task exist, run on a real database file, check after a
+   restart, and fake only phone features and the clock (`testing-kmp`). A fake of the project's own code in a flow test is a `should`.
 4. User-facing text: every new or changed string resource and UI text. Each must come from Compose
    resources, and where the spec's user-facing text table gives the wording, match it exactly
    (punctuation, placeholders). List only the ones that differ, quoting both.

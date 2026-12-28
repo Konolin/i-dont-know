@@ -183,6 +183,43 @@ check_hits  check-input-safety.sh sql-interpolation "$A/data/N.kt" 'val q = "del
 check_clean check-input-safety.sh                   "$A/data/O.kt" 'mediaRecorder.prepare(file)'
 check_clean check-code-smells.sh                    "$A/data/K.kt" 'val a = b ?: return // never b!! here'
 
+# check-tests.sh: tests that can't fail.
+T=addons/bowel/src/commonTest/kotlin/app/addons/bowel
+in_test() { printf 'class ATest {\n    @Test\n    fun `AC-1 it works (and "stays" so)`() =\n        runTest {\n            %s\n        }\n\n    private fun helper() = assertEquals(1, two())\n}' "$1"; }
+check_hits  check-tests.sh no-check                 "$T/A.kt" "$(in_test 'repository.save(entry)')"
+check_hits  check-tests.sh no-check                 "$T/A.kt" "$(in_test 'save() // assertEquals(a, b)')"
+check_hits  check-tests.sh no-check                 "$T/A.kt" "$(in_test 'show("assertEquals(a, b) }")')"
+check_hits  check-tests.sh no-check                 "$T/A.kt" $'class ATest {\n    @Test fun a() { save() }\n    @Test fun b() { assertEquals(1, two()) }\n}'
+check_hits  check-tests.sh no-check                 "$T/A.kt" $'class ATest {\n    @Test\n    fun a() = save()\n\n    @Test\n    fun b() = assertEquals(1, two())\n}'
+check_hits  check-tests.sh no-check                 core/testing/src/commonMain/kotlin/A.kt "$(in_test 'addon.export()')"
+check_hits  check-tests.sh weak-check               "$T/A.kt" "$(in_test 'assertNotNull(repository.find(id))')"
+check_hits  check-tests.sh weak-check               "$T/A.kt" "$(in_test 'assertTrue(true)')"
+check_hits  check-tests.sh same-value               "$T/A.kt" "$(in_test 'assertEquals(entry.note, entry.note)')"
+check_hits  check-tests.sh mocking-library          "$T/A.kt" 'import io.mockk.mockk'
+check_hits  check-tests.sh real-waiting             "$T/A.kt" "$(in_test 'Thread.sleep(500); assertEquals(a, b)')"
+check_hits  check-tests.sh real-waiting             "$T/A.kt" $'@Test\nfun a() = runBlocking { assertEquals(1, two()) }'
+check_hits  check-tests.sh ignored-without-reason   "$T/A.kt" $'@Ignore\n@Test\nfun a() = assertEquals(1, two())'
+check_clean check-tests.sh                          "$T/A.kt" $'@Ignore // needs the picker, #25\n@Test\nfun a() = assertEquals(1, two())'
+check_clean check-tests.sh                          "$T/A.kt" "$(in_test 'assertEquals(listOf(entry), repository.all())')"
+check_clean check-tests.sh                          "$T/A.kt" "$(in_test 'assertEquals("a", assertNotNull(repository.find(id)).note)')"
+check_clean check-tests.sh                          "$T/A.kt" "$(in_test 'onNodeWithText("Save").assertIsDisplayed()')"
+check_clean check-tests.sh                          "$T/A.kt" "$(in_test 'waitUntilExactlyOneExists(hasText("}"), 5_000)')"
+check_clean check-tests.sh                          "$T/A.kt" "$(in_test 'assertFailsWith<ExportException> { cipher.open(file) }')"
+check_clean check-tests.sh                          "$T/A.kt" $'@Test // test-ok: fails by crashing\nfun a() = migrate()'
+check_clean check-tests.sh                          "$T/A.kt" $'@Test\nfun a() =\n    // a restart must not lose it\n    runTest {\n        assertEquals(1, two())\n    }'
+check_clean check-tests.sh                          "$T/A.kt" $'@Test\nfun a() =\n    cases.map { run(it) }\n        .forEach { assertEquals(1, it) }'
+check_clean check-tests.sh                          "$T/A.kt" $'@Test\nfun a() {\n    val cut = """\n        { "entries": [\n    }}\n    """\n    assertEquals(1, parse(cut))\n}'
+check_clean check-tests.sh                          "$T/A.kt" $'@Test\nfun a() {\n    val c = \'}\'\n    val s = "a ${m["k"]} }"\n    assertEquals(1, parse(s + c))\n}'
+check_clean check-tests.sh                          "$T/A.kt" $'@Test\nfun a(\n) = runComposeUiTest {\n    setContent { App() }\n\n    waitUntil { shown() }\n}'
+check_hits  check-tests.sh no-check                 "$T/A.kt" "$(in_test 'save(expectedEntry())')"
+check_hits  check-tests.sh no-check                 "$T/A.kt" $'class A {\n    @Test\n    fun a() {\n        save(\'(\')\n    }\n\n    private fun b() = assertEquals(1, two())\n}'
+check_hits  check-tests.sh no-check                 "$T/A.kt" $'@Test\nfun a() {\n    save("""\n        assertEquals(1, 2)\n    """)\n}'
+check_hits  check-tests.sh no-check                 "$T/A.kt" $'class A {\n    @Test fun a() = save()\n    private fun b() = assertEquals(1, two())\n}'
+check_hits  check-tests.sh weak-check               "$T/A.kt" "$(in_test 'assertTrue(entry != null)')"
+check_hits  check-tests.sh ignored-without-reason   "$T/A.kt" $'@Test @Ignore\nfun a() = assertEquals(1, two())'
+check_clean check-tests.sh                          "$T/A.kt" $'/** Never @Ignore a test. */\n@Test\nfun a() = assertEquals(1, two())'
+check_clean check-tests.sh                          "$A/data/Q.kt" 'fun a() = runBlocking { save() }'
+
 # check-offline.sh scans the whole tree, so give it its own copy with one offending file each time.
 offline_hits() {
   local label="$1" path="$2" content="$3" d="$tmp/offline"
@@ -208,6 +245,9 @@ mkdir -p "$fixture_root/$A/data"; echo 'val a = 1' > "$fixture_root/$A/data/P.kt
 for s in architecture code-smells input-safety; do
   if (cd "$fixture_root" && "./scripts/check-$s.sh" "$A/data/P.kt" >/dev/null 2>&1); then bad "check-$s.sh should fail when awk breaks"; else ok; fi
 done
+
+mkdir -p "$fixture_root/$T"; echo 'val a = 1' > "$fixture_root/$T/P.kt"
+if (cd "$fixture_root" && ./scripts/check-tests.sh "$T/P.kt" >/dev/null 2>&1); then bad "check-tests.sh should fail when awk breaks"; else ok; fi
 
 echo "hook and check tests: $pass passed, $fail failed"
 [ $fail -eq 0 ]

@@ -20,10 +20,11 @@ Spec: docs/specs/NNN-…/spec.md · Task: # · Review tier: full | standard | li
 
 ## Checklist
 
-- [ ] Tests cover the acceptance criteria above (and export/delete if stored data changed)
+- [ ] Tests cover the acceptance criteria above (and export/delete if stored data changed), with a flow test for each journey or failure that could lose data
+- [ ] Each new test was seen to fail: unnoticed breaks from `mutationTest`, or what was broken by hand, are under Verification
 - [ ] Spec updated if behaviour changed
 - [ ] No new dependency, or an ADR is linked and `docs/decisions/register.md` updated
-- [ ] `/verify` passes (offline, architecture, input safety, code smells; Room schemas if entities changed)
+- [ ] `/verify` passes (offline, architecture, input safety, code smells, tests; Room schemas if entities changed)
 - [ ] No personal, health or financial data in logs, fixtures or screenshots
 - [ ] Reviewers for the tier were run: full = `acceptance-reviewer`, `privacy-reviewer`, `/code-review`, `/claude-security`; standard = `acceptance-reviewer`, plus `test-writer` when there is behaviour to test
 - [ ] UI strings are in string resources

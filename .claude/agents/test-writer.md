@@ -1,6 +1,6 @@
 ---
 name: test-writer
-description: Writes tests from a spec's EARS acceptance criteria in a fresh context, using kotlin.test, Turbine and hand-written fakes. Use when a task needs tests for new or changed behaviour, before or alongside the implementation.
+description: Writes tests from a spec's EARS acceptance criteria in a fresh context - logic, storage and flow tests that run the real app parts on a temporary database file. Use when a task needs tests for new or changed behaviour, before or alongside the implementation.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 skills:
@@ -37,13 +37,17 @@ Steps:
    for export/delete when the task touches stored data. For each AC cover the normal case, the
    failure case and its boundaries (empty, one, many, max length, time zone and DST changes for
    anything scheduled, rounding for money). Assert what the AC says the user observes, not internals.
-2. Use `kotlin.test` in `commonTest`, `runTest` with an injected test dispatcher, Turbine for Flows, and
-   fakes from `core/testing` (add a fake there if one is missing). No mocking libraries.
+   Write the flow tests the plan names for this task: act through the screen, then check after a restart.
+2. Pick the level from the `testing-kmp` skill: the lowest one that can catch the failure. Fake only phone features and
+   the clock, with the fakes in `core/testing` (add one there if it is missing). Everything else runs for real.
 3. Test data is generated and obviously fake. Never use realistic personal, health or financial data.
 4. Run the module's unit tests (`./gradlew :<module>:jvmTest`). If the
    implementation doesn't exist yet, it's fine that tests fail to compile or fail; say which and why.
+5. Prove the tests can fail. Run `./gradlew :<module>:mutationTest` for domain code and add the missing case for each
+   unnoticed break in the code under test, or say why it changes nothing for the user. You can't break other production
+   code yourself, so list for each flow test the line whose removal should make it fail; the caller tries it.
 
-Return: the test files written, an AC → test table (AC, test name, normal / failure / boundary
-covered), the test run result, and any gaps (ACs you couldn't test and why, spec problems found).
+Return: the test files written, an AC → test table (AC, test name, level, normal / failure / boundary
+covered), the test run result, the unnoticed breaks left with reasons, the line to break for each flow test, and any gaps (ACs you couldn't test and why, spec problems found).
 
 End with **Learnings**: what in your instructions was wrong or missing, as `<file> – <change> – <why>`, or "None".

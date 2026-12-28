@@ -48,4 +48,4 @@ None. Test-only dependency, never part of the app binary, makes no network calls
 ## Note 2026-12-22
 
 Konsist 0.18.1 and 1.0.0-beta.1 both parsed ordinary code in a Kotlin 2.5.0 build, although they embed the 2.4.21
-compiler; syntax new in 2.5 is untested. The condition is met once there is code worth checking, after 000 T6.
+compiler; syntax new in 2.5 is untested. (2026-12-28: the "every repository has a fake" example is dropped, DEC-0013.) The condition is met once there is code worth checking, after 000 T6.

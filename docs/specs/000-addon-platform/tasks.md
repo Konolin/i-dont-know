@@ -24,9 +24,10 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
     Koin starts with `allowOverride(false)`. The log's file writer comes in T3, under the protected directory.
 - [ ] T3: Storage core (#13) – covers AC-23, AC-36
   - Blocked by: T2
-  - Modules: `core/storage`, `core/logging` (file writer), `core/testing`, `composeApp` (prepares the protected directory at start)
+  - Modules: `core/storage`, `core/logging` (file writer), `core/testing`, `build-logic` (coverage floor), `composeApp` (prepares the protected directory at start)
   - Done when: `DeletedRecordEntity` and its DAO exist (ADR-0023); `AddedAddonsRepository` keeps order across restarts and tells a corrupt list from an
-    unavailable one; `ProtectedFiles` and `AddonDatabaseHolder`
+    unavailable one; `runFlowTest` in `core/testing` starts, stops and restarts real Koin modules and storage on a temporary directory (`testing-kmp` → Flow tests),
+    with a test that data written before a restart is read after it; `koverVerify` fails under 60% of lines in `core/*` and `domain` packages; `ProtectedFiles` and `AddonDatabaseHolder`
     (lazy open, `exists()`, `read`/`write`/`observe`, `closeAndDelete()`, reopen, two holders side by side) tested on JVM.
     In `ios.yml`: after two DataStore writes and a Room write, every file under the root reports complete protection
     and the root is excluded from backup (read through `NSURL` resource values).
@@ -36,16 +37,18 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
   - Done when: UI tests for AC-1 to AC-10, AC-44, AC-51 and AC-52 pass with `FakeAddon`, with labels and 48 dp targets (the Today, Add and
     menu buttons are in place and get their content in T12 and T13); a test shows that the room and
     the screens of a `FakeAddon` with a given `roomColor` get that colour's `primary` and `primaryContainer` (AC-50; the shell applies it, so
-    real addons need no test of their own); Koin `verify()` passes;
+    real addons need no test of their own); `StartFlowTest` (plan, Test strategy) and Koin `verify()` pass;
     app-switcher hiding checked by hand on an Android 13+ phone and noted in the PR, on iOS before the first release.
 - [ ] T5: Addons catalog, add and remove (#15) – covers AC-11 to AC-19, AC-21, AC-22, AC-24, AC-45
   - Blocked by: T4
   - Modules: `composeApp`
-  - Done when: tests for every AC listed, including delete failure and retry; unknown ids skipped.
+  - Done when: tests for every AC listed, including delete failure and retry; unknown ids skipped; `AddAddonFlowTest` and the refused
+    `RemoveAddonFlowTest` pass.
 - [ ] T6: Addon template (#16) – covers AC-20 (runs the contract suite on a real database)
-  - Blocked by: T4
-  - Modules: `addons/_template`
-  - Done when: the template compiles, passes `AddonContractTests` on Room, is not in `registeredAddons`, and
+  - Blocked by: T5
+  - Modules: `addons/_template`, `composeApp` (tests only)
+  - Done when: the template compiles, has one screen that saves and lists a record, passes `AddonContractTests` on Room and its own
+    flow test (save, restart, still listed); `RemoveAddonFlowTest` passes with it in `composeApp`; it is not in `registeredAddons`, and
     `/new-addon` can copy it.
 - [ ] T7: Export cipher (#17) – covers AC-42, AC-43
   - Blocked by: T2
@@ -62,10 +65,10 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
   - Done when: tests for every AC listed, including removed-with-keep addons and an `Unknown` one in the list;
     back from Export data shows Settings (AC-5, AC-6).
 - [ ] T10: Write, save and clean up the export (#20) – covers AC-28 to AC-33, AC-46, AC-47, AC-49
-  - Blocked by: T7, T8, T9
+  - Blocked by: T6, T7, T8, T9
   - Modules: `composeApp`, `core/storage`
   - Done when: tests for save, cancel, `export()` failure, write failure, copy failure, a save dialog that returns after
-    a process restart, too large, snackbar texts and cleanup at start. Checked by hand on an Android phone: saving a
+    a process restart, too large, snackbar texts and cleanup at start; `ExportFlowTest` passes with the real cipher and the template addon. Checked by hand on an Android phone: saving a
     short export over a longer file leaves only the new one.
 - [ ] T12: Today and quick add (#42) – covers AC-53 to AC-56, AC-62 to AC-65, AC-6 (back closes quick add)
   - Blocked by: T5
@@ -74,9 +77,9 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
 - [ ] T13: Menu, rearranging, privacy and about (#43) – covers AC-57 to AC-61, AC-65 (menu), AC-6 (back closes the menu and rearranging)
   - Blocked by: T5, T9
   - Modules: `composeApp`, `core/storage` (`AddedAddonsRepository.move`)
-  - Done when: tests for every AC listed, including a failed save while rearranging, an unregistered id in the stored list, and one, two and five rooms.
+  - Done when: tests for every AC listed, including a failed save while rearranging, an unregistered id in the stored list, and one, two and five rooms; `RearrangeFlowTest` passes.
 - [ ] T11: Accessibility check and shell smoke flow (#21) – covers AC-37
   - Blocked by: T6, T10, T12, T13
   - Modules: `composeApp`, `core/ui`, `maestro/shell/`
   - Done when: UI tests assert labels and 48 dp targets on every screen of this spec; a Maestro flow that
-    opens the four tabs and the menu runs in `ios.yml` (add and remove: 001 T2); `/retro 000` run and its **Claude setup changes** in the PR.
+    opens the four tabs and the menu runs in `ios.yml` and on the Android emulator (add and remove: 001 T2); `/retro 000` run and its **Claude setup changes** in the PR.

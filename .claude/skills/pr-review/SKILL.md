@@ -84,7 +84,8 @@ the allowed command again alone, or use Read, Grep or Glob. Never stop before th
    - **Silent failures**: a `catch`, `.catch { }`, `runCatching` or `?:` fallback that hides a failure
      from the user and the log, a broad catch that also eats `CancellationException`
      (`kmp-conventions` → Errors).
-   - **Tests**: each would fail if its behaviour broke, and checks what the user observes, not internals.
+   - **Tests**: each would fail if its behaviour broke, and checks what the user observes, not internals. A journey or a failure
+     that could lose data has a flow test on a real database file; only phone features and the clock are faked (DEC-0013).
    - **Readability**: names and comments a developer who didn't write it can follow; comments that
      still match the code; KDoc on `core` API; values with rules in their own type
      (`kmp-conventions` → Types); UI follows the `ui-design` skill (theme tokens, no hard-coded look).

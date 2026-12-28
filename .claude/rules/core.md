@@ -6,7 +6,7 @@ paths:
 
 - `core` is the API every addon builds on, so it is written for a reader: KDoc on every public
   declaration, explicit API mode, small interfaces named after what they do (`ReminderScheduler`, not
-  `NotificationManager`), and a fake for each in `core/testing`.
+  `NotificationManager`), and a fake in `core/testing` for each that wraps a phone feature.
 - `core/*` never depends on `addons/*`. `core/addon-api` contains interfaces and small value types only.
 - A change to `core/addon-api` is a contract change: it needs a spec or ADR and touches every addon.
   Ask before making one.
@@ -18,4 +18,5 @@ paths:
   data protection, excluded from iCloud / Android backup). Each addon owns its database; never add addon
   entities here. The one shared entity is `DeletedRecordEntity` (ADR-0023).
 - `core/logging`: Kermit writing to the on-device log only. Log ids and states, never user content.
-- `core/testing`: hand-written fakes for every core service, used by addon tests.
+- `core/testing`: hand-written fakes for every phone feature, the shared contract suite and the flow test helper. Storage has no
+  fake: tests use the real one on a temporary directory (DEC-0013).

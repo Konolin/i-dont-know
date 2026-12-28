@@ -87,7 +87,8 @@ in `data`, `fun Meal.toItemUi()` in `ui`).
 | Room | `<Noun>Entity`, `<Noun>Dao`, `<Name>Database` | `MealEntity` |
 | Use case | `<Verb><Noun>UseCase` with `operator fun invoke` | `LogMealUseCase` |
 | Errors | `<Name>Error` sealed interface | `MealsError.NotFound` |
-| Fakes | `Fake<Interface>` in `core/testing` or the test source set | `FakeMealRepository` |
+| Flow test | `<Journey>FlowTest` in `jvmTest` | `AddMealFlowTest` |
+| Fakes | `Fake<Interface>` in `core/testing` or the test source set | `FakeLocationProvider` |
 | String keys | `<addon>_<screen>_<what>` | `meals_list_empty` |
 
 Kotlin style: no `I` prefix on interfaces, no `Impl` suffix (name the implementation by what makes it
@@ -99,7 +100,7 @@ avoid `Manager`, `Helper`, `Util`, `Data`, `Info`.
 - New feature area → new addon with `/new-addon` (copies `addons/_template` from spec 000). Outside
   `addons/<id>` only `composeApp` changes: its addon list and dependencies.
 - New platform capability → a `core/<service>` interface in `commonMain`, Android and iOS
-  implementations, a fake in `core/testing`, then addons use the interface.
+  implementations, a fake in `core/testing` if it wraps a phone feature, then addons use the interface.
 - New contract need → change `core/addon-api` only with a spec or ADR; it touches every addon.
 - Sharing between users: not in v1. An addon may later opt in via the contract's `shareable`
   capability (off by default); finance addons never do. [ADR-0017]
@@ -110,7 +111,7 @@ avoid `Manager`, `Helper`, `Util`, `Data`, `Info`.
 
 Walk this for every change; each item fails silently at runtime.
 - [ ] Addon in `composeApp`'s addon list and its module in `composeApp`'s dependencies.
-- [ ] Koin module includes every new class the screens need; the Koin `verify()` test covers it.
+- [ ] Koin module includes every new class the screens need; the Koin `verify()` test covers it, and a flow test runs it.
 - [ ] New route key has an entry provider and is reachable from a screen or the addon's start route.
 - [ ] Every new table, column or file is in `export()`, `deleteAllData()` and, from spec 002 on, import, with tests.
 - [ ] Schema change: version bump, new schema JSON committed (old ones untouched), AutoMigration or

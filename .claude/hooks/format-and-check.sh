@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PostToolUse (Edit|Write|MultiEdit): flag hard-coded UI text, architecture-rule violations and code smells in the
+# PostToolUse (Edit|Write|MultiEdit): flag hard-coded UI text, architecture-rule violations, code smells and empty tests in the
 # edited Kotlin file, then ktlint-format it and report what is left.
 # Type errors come from the kotlin-lsp plugin, so there is no Gradle compile here (budget < 2 s).
 set -uo pipefail
@@ -54,6 +54,14 @@ smells="${CLAUDE_PROJECT_DIR:-.}/scripts/check-code-smells.sh"
 if [ -x "$smells" ] && ! out="$("$smells" "$file" 2>&1)"; then
   echo "$out" >&2
   echo "Fix these, or add '// smell-ok: <reason>' to a line that is deliberate." >&2
+  status=2
+fi
+
+# Tests that can't fail, mocking libraries, real waiting (testing-kmp → Tests not to write).
+tests="${CLAUDE_PROJECT_DIR:-.}/scripts/check-tests.sh"
+if [ -x "$tests" ] && ! out="$("$tests" "$file" 2>&1)"; then
+  echo "$out" >&2
+  echo "Fix these, or add '// test-ok: <reason>' to a line that is deliberate." >&2
   status=2
 fi
 

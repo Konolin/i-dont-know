@@ -16,6 +16,7 @@ paths:
   Queries bind every value (`@Query` with `:name`); never build SQL from strings (`kmp-conventions` → Input safety).
 - `import` of an export file verifies, then parses, then validates every field before one transactional write.
 - Implement `export()` and `deleteAllData()` for every table and file the addon owns, with tests.
+- Each user journey has a flow test from the screen to the database file (`testing-kmp` → Flow tests).
 - Classify each stored field in the spec (normal / personal / health / financial / location).
   Health and financial fields never appear in logs, notifications text or file names.
 - UI strings come from this module's Compose resources (`Res.string.*`).
