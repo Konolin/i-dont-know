@@ -5,7 +5,7 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
 - [ ] T0: ADRs before code (#10) – covers no AC (decision records)
   - Blocked by: none
   - Modules: `docs/decisions/adr`, `.claude/skills/architecture` (allowed dependencies of `core/addon-api`)
-  - Done when: ADR-0019 (export encryption) and ADR-0020 (addon contract v1) are written and Cata has accepted them. (ADR-0015, ADR-0016 and
+  - Done when: ADR-0019 (export encryption) and ADR-0020 (addon contract v1, including `roomColor`) are written and Cata has accepted them. (ADR-0015, ADR-0016 and
     ADR-0022 are already accepted.)
 - [ ] T1: Gradle project skeleton (#11) – covers AC-34, AC-35
   - Blocked by: none
@@ -32,7 +32,9 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
 - [ ] T4: Shell navigation and Home (#14) – covers AC-1 to AC-10, AC-44, AC-48, AC-50
   - Blocked by: T2, T3, and `docs/design/direction.md` (agreed with Cata)
   - Modules: `composeApp`, `core/ui`, `androidApp` and `iosApp` (app-switcher hiding)
-  - Done when: UI tests for AC-1 to AC-10 and AC-44 pass with `FakeAddon`, with labels and 48 dp targets; Koin `verify()` passes;
+  - Done when: UI tests for AC-1 to AC-10 and AC-44 pass with `FakeAddon`, with labels and 48 dp targets; a test shows that the Home card and
+    the screens of a `FakeAddon` with a given `roomColor` get that colour's `primary` and `primaryContainer` (AC-50; the shell applies it, so
+    real addons need no test of their own); Koin `verify()` passes;
     app-switcher hiding checked by hand on an Android 13+ phone and noted in the PR, on iOS before the first release.
 - [ ] T5: Addons catalog, add and remove (#15) – covers AC-11 to AC-19, AC-21, AC-22, AC-24, AC-45
   - Blocked by: T4

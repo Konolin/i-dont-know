@@ -57,7 +57,8 @@ and surface, and "on accent" on every accent are all at least 4.5:1, light and d
 
 ## Type
 
-One typeface: **Outfit** (SIL Open Font License 1.1, bundled as a Compose resource, weights 400, 500, 600, 700).
+One typeface: **Outfit** (SIL Open Font License 1.1, bundled as a Compose resource, weights 400, 500, 600, 700;
+[ADR-0025](../decisions/adr/0025-bundle-outfit-font.md)).
 
 | Style | Size / weight | Use |
 | --- | --- | --- |

@@ -102,8 +102,8 @@ public interface AddonData {
 
 The sketch hasn't been compiled: Google's Maven repository was blocked when it was written. T2 is its first build.
 
-- `RoomColor` is an enum of names only (`SLATE`, `TEAL`, `LILAC`, `AMBER`, `SAGE`, `CLAY`, `SKY`), so `core/addon-api`
-  stays free of UI types; `core/ui` maps a name to colours.
+- `RoomColor` is an enum of names only (`SLATE`, `TEAL`, `LILAC`, `AMBER`, `SAGE`, `CLAY`, `SKY`) in `core/addon-api`, so it
+  stays free of UI types; `roomColor` has no default because every addon picks one; `core/ui` maps a name to colours.
 - `Addon` and `AddonData` are separate because the description must exist before Koin starts, while export and delete
   need the addon's repository, which Koin builds.
 - `importData` is left out until spec 002 is planned; that plan adds it to `AddonData` and amends ADR-0020.
