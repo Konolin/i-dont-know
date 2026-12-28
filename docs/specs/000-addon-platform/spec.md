@@ -37,6 +37,7 @@ Home
 - AC-8: WHEN the user taps an addon card THE app SHALL open that addon's start screen.
 - AC-9: WHILE no addon is added THE Home screen SHALL show `home_empty` and a button `home_empty_action`.
 - AC-10: WHEN the user taps `home_empty_action` THE app SHALL show the Addons screen.
+- AC-50: THE app SHALL show an addon's Home card and every screen of that addon in the addon's room colour (`docs/design/direction.md`).
 
 Addons catalog
 - AC-11: THE Addons screen SHALL list every addon registered in the app, each with its icon, display name and short description (from the addon's own spec).

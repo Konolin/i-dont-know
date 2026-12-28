@@ -29,8 +29,8 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
     (lazy open, `exists()`, `read`/`write`/`observe`, `closeAndDelete()`, reopen, two holders side by side) tested on JVM.
     In `ios.yml`: after two DataStore writes and a Room write, every file under the root reports complete protection
     and the root is excluded from backup (read through `NSURL` resource values).
-- [ ] T4: Shell navigation and Home (#14) – covers AC-1 to AC-10, AC-44, AC-48
-  - Blocked by: T2, T3, and `docs/design/direction.md` (written with Cata, `ui-design` skill)
+- [ ] T4: Shell navigation and Home (#14) – covers AC-1 to AC-10, AC-44, AC-48, AC-50
+  - Blocked by: T2, T3, and `docs/design/direction.md` (agreed with Cata)
   - Modules: `composeApp`, `core/ui`, `androidApp` and `iosApp` (app-switcher hiding)
   - Done when: UI tests for AC-1 to AC-10 and AC-44 pass with `FakeAddon`, with labels and 48 dp targets; Koin `verify()` passes;
     app-switcher hiding checked by hand on an Android 13+ phone and noted in the PR, on iOS before the first release.

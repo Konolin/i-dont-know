@@ -39,7 +39,7 @@ Facts found before planning, each with its source.
 
 | AC | Plan section | Task |
 | --- | --- | --- |
-| AC-1 to AC-10, AC-44, AC-48 | Shell screens, Platform code | T4 |
+| AC-1 to AC-10, AC-44, AC-48, AC-50 | Shell screens, Platform code | T4 |
 | AC-11 to AC-19, AC-21, AC-22, AC-24, AC-45 | Shell screens, Export and delete | T5 |
 | AC-20 | Addon contract, Storage | T6 |
 | AC-23 | Storage | T3 |
@@ -78,6 +78,7 @@ public interface Addon {
     public val displayName: StringResource
     public val description: StringResource
     public val icon: DrawableResource
+    public val roomColor: RoomColor                // one of the named colours in docs/design/direction.md (AC-50)
     public val capabilities: List<AddonCapability> // label (shown in the catalog, AC-12) + rationale (shown by the feature that asks)
     public val shareable: Boolean get() = false    // ADR-0017; v1 always false
     public val koinModule: Module                  // binds AddonData with named(id.value)
@@ -101,6 +102,8 @@ public interface AddonData {
 
 The sketch hasn't been compiled: Google's Maven repository was blocked when it was written. T2 is its first build.
 
+- `RoomColor` is an enum of names only (`SLATE`, `TEAL`, `LILAC`, `AMBER`, `SAGE`, `CLAY`, `SKY`), so `core/addon-api`
+  stays free of UI types; `core/ui` maps a name to colours.
 - `Addon` and `AddonData` are separate because the description must exist before Koin starts, while export and delete
   need the addon's repository, which Koin builds.
 - `importData` is left out until spec 002 is planned; that plan adds it to `AddonData` and amends ADR-0020.
