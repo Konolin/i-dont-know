@@ -66,11 +66,11 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
   - Done when: tests for save, cancel, `export()` failure, write failure, copy failure, a save dialog that returns after
     a process restart, too large, snackbar texts and cleanup at start. Checked by hand on an Android phone: saving a
     short export over a longer file leaves only the new one.
-- [ ] T12: Today and quick add – covers AC-53 to AC-56, AC-62 to AC-65, AC-6 (back closes quick add)
+- [ ] T12: Today and quick add (#42) – covers AC-53 to AC-56, AC-62 to AC-65, AC-6 (back closes quick add)
   - Blocked by: T5
   - Modules: `composeApp`, `core/ui`
   - Done when: tests with `FakeAddon` for every AC listed, including unknown status, a change of date and no quick action.
-- [ ] T13: Menu, rearranging, privacy and about – covers AC-57 to AC-61, AC-65 (menu), AC-6 (back closes the menu and rearranging)
+- [ ] T13: Menu, rearranging, privacy and about (#43) – covers AC-57 to AC-61, AC-65 (menu), AC-6 (back closes the menu and rearranging)
   - Blocked by: T5, T9
   - Modules: `composeApp`, `core/storage` (`AddedAddonsRepository.move`)
   - Done when: tests for every AC listed, including a failed save while rearranging and one, two and five rooms.
