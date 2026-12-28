@@ -41,5 +41,5 @@ None.
 
 - Koin's compiler plugin isn't used yet. Kotlin 2.5.0 needs its beta, 1.3.0-Beta1; the stable 1.2.4 doesn't compile on it
   ([README](https://github.com/InsertKoinIO/koin-compiler-plugin#compatibility)). A beta that rewrites the app's code isn't
-  worth it for a check that `verify()` already does. Look again when 1.3.0 is stable.
+  worth it for a check that the `verify()` test will do (000 T4). Look again when 1.3.0 is stable.
 - There is no global Koin: `startShell()` returns the app's own instance, so a flow test can start the app twice.

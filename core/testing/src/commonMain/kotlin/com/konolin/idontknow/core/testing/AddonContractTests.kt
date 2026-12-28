@@ -19,6 +19,7 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -76,6 +77,7 @@ public abstract class AddonContractTests {
         contractTest {
             assertEquals(Exportable.NOTHING, data.exportable())
             assertEquals(TodayStatus.NotYet, data.today())
+            exportedJson()
             assertEquals(emptySet(), files())
 
             assertEquals(DeleteResult.Deleted, data.deleteAllData())
@@ -121,11 +123,14 @@ public abstract class AddonContractTests {
         contractTest {
             deleteRecord(addRecord(NOW))
             addRecord(NOW)
+            assertNotEquals(emptySet(), files(), "files() must see the addon's files, or this test proves nothing")
 
             assertEquals(DeleteResult.Deleted, data.deleteAllData())
             assertEquals(emptySet(), files())
             assertEquals(DeleteResult.Deleted, data.deleteAllData())
             assertEquals(Exportable.NOTHING, data.exportable())
+            assertEquals(TodayStatus.NotYet, data.today())
+            exportedJson()
             assertEquals(emptySet(), files())
         }
 

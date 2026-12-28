@@ -10,6 +10,11 @@ import co.touchlab.kermit.Severity
 internal class ErrorNameWriter(
     private val target: LogWriter,
 ) : LogWriter() {
+    override fun isLoggable(
+        tag: String,
+        severity: Severity,
+    ): Boolean = target.isLoggable(tag, severity)
+
     override fun log(
         severity: Severity,
         message: String,
