@@ -5,7 +5,7 @@ description: How screens in this app should look and read so the UI doesn't feel
 
 # UI design
 
-Adapted from the `frontend-design` plugin for a Compose Multiplatform app. The aim: a private,
+Adapted from the `frontend-design` plugin for a Compose Multiplatform app; where the two disagree, this file wins. The aim: a private,
 offline toolkit that feels made on purpose for this person, not the default Material 3 sample app.
 Structure (Screen/Content split, UiState, naming) is in the `architecture` skill; this file is the look
 and the words.
