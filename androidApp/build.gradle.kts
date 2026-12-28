@@ -1,0 +1,18 @@
+plugins {
+    id("idontknow.android.application")
+}
+
+android {
+    namespace = "com.konolin.idontknow"
+
+    defaultConfig {
+        applicationId = "com.konolin.idontknow"
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+}
+
+dependencies {
+    implementation(projects.composeApp)
+    implementation(libs.androidx.activity.compose)
+}

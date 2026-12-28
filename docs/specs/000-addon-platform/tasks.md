@@ -7,7 +7,7 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
   - Modules: `docs/decisions/adr`, `.claude/skills/architecture` (allowed dependencies of `core/addon-api`)
   - Done when: ADR-0019 (export encryption) and ADR-0020 (addon contract v1) are written and Cata has accepted them. (ADR-0015, ADR-0016 and
     ADR-0022 are already accepted.)
-- [ ] T1: Gradle project skeleton (#11) – covers AC-34, AC-35
+- [x] T1: Gradle project skeleton (#11) – covers AC-34, AC-35
   - Blocked by: none
   - Modules: `build-logic`, `gradle/libs.versions.toml`, `androidApp`, `composeApp`, `iosApp`
   - Done when: the app builds on Android and in `ios.yml` and shows an empty screen; `./gradlew check`,

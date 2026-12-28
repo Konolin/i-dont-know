@@ -1,0 +1,49 @@
+# The only place versions live. Kotlin, Compose, AGP, KSP and detekt move together (ADR-0022): check Kotlin's
+# compatibility table before raising Gradle or AGP.
+[versions]
+# Compose 1.13 needs the 37.1 APIs to compile. This is not targetSdk, which changes how Android treats the app.
+android-compileSdk = "37"
+android-compileSdkMinor = "1"
+android-minSdk = "29"
+android-targetSdk = "37"
+java = "21"
+
+agp = "9.4.1"
+kotlin = "2.5.0"
+ksp = "2.3.16"
+compose = "1.13.0"
+composeMaterial3 = "1.13.0"
+room = "3.0.3"
+sqlite = "2.7.1"
+coroutines = "1.11.0"
+activityCompose = "1.13.1"
+
+detekt = "2.0.0-alpha.8"
+ktlint = "1.8.0"
+ktlintGradle = "15.0.1"
+kover = "0.9.11"
+
+[libraries]
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "composeMaterial3" }
+compose-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose" }
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
+compose-uiTest = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
+coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room" }
+room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }
+sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+
+# Gradle plugins as libraries, for the convention plugins in build-logic.
+gradle-android = { module = "com.android.tools.build:gradle", version.ref = "agp" }
+gradle-compose = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose" }
+gradle-composeCompiler = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
+gradle-detekt = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
+gradle-kotlin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+gradle-kover = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", version.ref = "kover" }
+gradle-ksp = { module = "com.google.devtools.ksp:symbol-processing-gradle-plugin", version.ref = "ksp" }
+gradle-ktlint = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "ktlintGradle" }
+gradle-room = { module = "androidx.room3:room3-gradle-plugin", version.ref = "room" }

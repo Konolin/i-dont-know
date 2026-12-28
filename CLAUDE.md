@@ -4,8 +4,8 @@ A Kotlin Multiplatform app (Android + iOS, Compose Multiplatform UI) built as a 
 internal addons: leaving-home checklist, meal tracking, accounting, bowel tracker. Solo project by Cata.
 The app is fully offline: user data never leaves the device. Principles: `docs/constitution.md`.
 
-> Status: no Gradle project yet; task 000 T1 creates it. Commands and the module map are the target
-> layout; correct this file when the real one differs.
+> Status: the app builds and shows an empty screen (000 T1). `core/` and `addons/` don't exist yet; the module map is
+> the target layout; correct this file when the real one differs.
 
 ## Commands
 

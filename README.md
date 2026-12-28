@@ -9,4 +9,7 @@ bowel tracker). No accounts, no sync, nothing leaves the device.
 - Specs: [docs/specs/](docs/specs/)
 - Working with Claude Code in this repo: [CLAUDE.md](CLAUDE.md), [docs/claude-code-setup.md](docs/claude-code-setup.md)
 
-Status: setup done, no app code yet. Next: [000 T1](https://github.com/Konolin/i-dont-know/issues/11), the Gradle skeleton.
+Status: the app builds and shows an empty screen. Next: [000 T2](https://github.com/Konolin/i-dont-know/issues/12), the addon contract.
+
+Build it with JDK 21 and the Android SDK: `./gradlew :androidApp:installDebug` puts it on a connected phone,
+`./gradlew check` runs every test and check.

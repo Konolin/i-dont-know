@@ -87,8 +87,8 @@ Make invalid states impossible to build, so the rules live in one place a reader
     columns stay non-null and queries need no filter. Exports leave `deleted_record` out; restoring a record removes its row.
     `deleteAllData()` still removes every row physically.
 - Migrations: Room's own tooling is our Flyway; the exported schema JSON is the versioned history.
-  - Each addon module sets `room3 { schemaDirectory("$projectDir/schemas") }` and commits
-    `schemas/<Database>/<N>.json`. Never `exportSchema = false` **(checked)**.
+  - Each addon module applies the `idontknow.room` plugin, which exports the schema, and commits
+    `schemas/<Database class with package>/<N>.json`. Never `exportSchema = false` **(checked)**.
   - Any entity change bumps the `@Database` version. A schema JSON merged to `main` is frozen: change it
     and existing installs fail Room's integrity check **(checked by `scripts/check-room-schemas.sh`)**.
   - Prefer `@AutoMigration(from, to)`; add an `AutoMigrationSpec` with `@RenameColumn`, `@DeleteColumn`,
@@ -99,11 +99,12 @@ Make invalid states impossible to build, so the rules live in one place a reader
     migration should crash in tests, not wipe a phone.
   - New columns get a default (or are nullable) so old rows migrate; backfill in the migration if not.
   - Every version step has a migration test in `jvmTest` (see `testing-kmp`).
-- Room 3 details that differ from Room 2 examples (from the docs; correct them on the first real build, #11):
+- Room 3 details that differ from Room 2 examples (compiled for all targets in 000 T1):
   - `Uuid` and `Instant` are stored through our own `@ColumnTypeConverter` functions in `core/storage` (text and
     epoch milliseconds), so a Room upgrade with built-in support can't change a column's type.
   - iOS needs `@ConstructedBy` with an `expect object … : RoomDatabaseConstructor<…>`, and the Room compiler is
-    added per target (`kspAndroid`, `kspJvm`, `kspIosArm64`, `kspIosSimulatorArm64`).
+    added per target (`kspAndroid`, `kspJvm`, `kspIosArm64`, `kspIosSimulatorArm64`). The `idontknow.room` plugin does that
+    and sets `schemaDirectory`; add the runtime and driver libraries in the module.
   - Transactions: `db.withWriteTransaction { }`. Migrations and their test helper are `suspend`.
 - Settings (small key-values) use DataStore KMP through a `core` settings interface, not Room. [ADR-0014]
 
