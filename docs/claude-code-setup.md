@@ -14,7 +14,7 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 | `.claude/hooks/` | 4 local gates, plus 2 helpers that subagents use (below) |
 | `.claude/claude-security-guidance.md` | GDPR rules for the security-guidance plugin |
 | `scripts/check-code-smells.sh` | Flags swallowed failures, `!!`, console logging and JVM-only APIs in `commonMain`; silence a deliberate line with `// smell-ok: <reason>`; runs per file in the edit hook |
-| `scripts/check-claude-setup.sh` | Checks skills, agents and `settings.json` still load; `/retro` runs it |
+| `scripts/check-claude-setup.sh` | Checks skills, agents and `settings.json` still load |
 | `scripts/check-offline.sh` | Fails if a network permission, library or API appears |
 | `scripts/check-architecture.sh` | Fails on module/layer import violations (ADR-0015); runs per file in the edit hook |
 | `scripts/check-input-safety.sh` | Fails on string-built SQL, unreviewed raw queries, WebView, deep links and exported components; runs per file in the edit hook |
@@ -27,8 +27,11 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 
 ### Learning loop
 
-`/learn` adds a **Learnings** section to each task's PR description; the feature's last task runs `/retro NNN`,
-which turns those into small setup edits (removing as well as adding) that Cata reviews in that PR (DEC-0007).
+Every PR description ends with a **Learnings** section written by `/learn` ("None" is fine; the CI reviewer says when it
+is missing). A claude.ai scheduled task runs `/retro` every Sunday morning. With at least 3 merged PRs it hasn't read, it
+turns their learnings and review threads into small setup edits, removing as well as adding, in one `Retro: …` PR for Cata
+to merge, and labels what it read `retro-done`. Nothing worth changing means no PR (DEC-0007). `/retro now` runs it
+at any time. To turn it off, pause or delete the scheduled task "Weekly retro" in claude.ai.
 
 ### Where rules are enforced
 

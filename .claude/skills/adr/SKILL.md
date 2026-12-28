@@ -19,6 +19,8 @@ Record the decision: $ARGUMENTS
 3. If the decision is about a library: confirm with a web search that it publishes artifacts for Android
    **and** the iOS targets, check its licence, last release date, and that it makes no network calls
    (or that its network part can be left out). Note the version you checked and the date.
+   Then compile a small sketch of its use for JVM and iOS in a throwaway project and say in the record what ran:
+   only the build showed that Compose refuses a `compileSdk` below 37.1 (#39).
 4. Keep it under one page. At least two options, including "do nothing" where it makes sense. Say who
    decided, whether it is **model-sensitive** (rests on what today's AI can or can't do, and which
    assumption), and a concrete **revisit when** trigger (`docs/decisions/README.md`).

@@ -84,8 +84,10 @@ kotlinx-coroutines-test, hand-written fakes · detekt + ktlint · Kover.
    `gh api -X POST repos/{owner}/{repo}/pulls/<n>/ccr/ready_for_review`.
    If the `ios` job is cancelled or times out once because GitHub has no free Mac, go on without it and say so in the PR
    (Cata's rule of 2026-12-28, until Cata ends it). A build or test that fails there still gets fixed.
-   Answer every comment with `/address-review`; Cata merges.
-5. Behaviour changed → update the spec in the same PR. End of task → `/learn`. Last task of a feature → `/retro NNN`.
+   Answer every comment with `/address-review`. Tell Cata it can be merged only when the review has finished and every
+   comment is answered (#45 was merged too early and had to be redone); Cata merges.
+5. Behaviour changed → update the spec, and the ACs and "Done when" of the tasks it affects, in the same PR.
+6. Every PR, also without a task: `/learn` before marking it ready. `/retro` runs weekly by itself (DEC-0007).
 
 ## Where you are running
 
