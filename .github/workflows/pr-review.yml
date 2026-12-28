@@ -101,7 +101,7 @@ jobs:
           jq -r '(if type == "array" then .[] else . end) | select(.type == "result")
             | (.permission_denials[]? | "refused: " + (tojson | .[:600])), "last words: " + (.result // "" | tojson | .[:1000])' "$LOG" || true
           posted=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100&since=$SINCE" --jq '
-            [.[] | select(.user.login == "github-actions[bot]" and .created_at >= "'"$SINCE"'"
+            [.[] | select(.user.login == "github-actions[bot]" and .created_at >= $ENV.SINCE
               and (.body | startswith("## Independent review")))] | length')
           if [ "$posted" = 0 ]; then
             echo "::error::The reviewer posted no summary. The refused commands are listed above."
