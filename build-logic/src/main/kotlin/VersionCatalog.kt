@@ -14,3 +14,6 @@ internal fun Project.catalogVersion(alias: String): String = catalog.findVersion
 
 internal fun Project.catalogLibrary(alias: String): Provider<MinimalExternalModuleDependency> =
     catalog.findLibrary(alias).get()
+
+internal fun Project.catalogBundle(alias: String): List<MinimalExternalModuleDependency> =
+    catalog.findBundle(alias).get().get()

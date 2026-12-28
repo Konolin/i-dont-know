@@ -12,4 +12,9 @@ dependencies {
     implementation(libs.gradle.ksp)
     implementation(libs.gradle.ktlint)
     implementation(libs.gradle.room)
+
+    // Every module's plugin classpath gets these too, because it comes from this project.
+    constraints {
+        libs.bundles.patchedBuildTools.get().forEach { implementation(it) }
+    }
 }
