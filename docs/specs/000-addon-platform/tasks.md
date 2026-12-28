@@ -2,7 +2,7 @@
 
 Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
 
-- [ ] T0: ADRs before code (#10) – covers no AC (decision records)
+- [x] T0: ADRs before code (#10) – covers no AC (decision records)
   - Blocked by: none
   - Modules: `docs/decisions/adr`, `.claude/skills/architecture` (allowed dependencies of `core/addon-api`)
   - Done when: ADR-0019 (export encryption) and ADR-0020 (addon contract v1, including `roomColor`, `roomName`, `roomArt`, `quickAction` and `today()`) are written and Cata has accepted them. (ADR-0015, ADR-0016 and

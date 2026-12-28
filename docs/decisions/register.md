@@ -29,12 +29,14 @@ Last updated: 2026-12-28.
 | [ADR-0016](adr/0016-konsist-architecture-tests.md) | Konsist for architecture tests | Accepted 2026-12-17 (adopt after 000 T6) | Claude | yes: same as ADR-0015 | T1 merges; Konsist 1.0 |
 | [ADR-0017](adr/0017-opt-in-sharing-later.md) | Opt-in sharing later; sync-ready data now (UUIDs, timestamps, recorded deletes) | Accepted (direction), amended 2026-12-22 | Cata | no | Any sharing feature is specified |
 | [ADR-0018](adr/0018-one-shot-device-location.md) | One-shot foreground location on a tap | Accepted, amended 2026-12-22 (Play location button) | Claude | no | A map view or offline tiles are wanted |
+| [ADR-0019](adr/0019-export-file-encryption.md) | Export files: PBKDF2 and AES-GCM through `dev.whyoleg.cryptography` | Accepted | Claude; accepted by Cata 2026-12-28 | no | Library stale for a year; OWASP raises its number; exports over 20 MB |
+| [ADR-0020](adr/0020-addon-contract-v1.md) | Addon contract v1: `Addon` and `AddonData` | Accepted | Claude; accepted by Cata 2026-12-28 | no | Spec 002 is planned; first addon with reminders or photos |
 | [ADR-0022](adr/0022-project-structure-and-build-tools.md) | `androidApp` + `composeApp` + `iosApp`, a test-only `jvm()` target, baseline libraries and versions | Accepted | Claude | no | Kotlin supports newer Gradle or AGP |
 | [ADR-0023](adr/0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | Accepted | Claude; confirmed by Cata 2026-12-28 | no | A sharing feature is specified |
 | [ADR-0024](adr/0024-constitution-wording.md) | Constitution wording: GDPR term and what is enforced | Accepted | Claude | no | A principle itself changes |
 | [ADR-0025](adr/0025-bundle-outfit-font.md) | Bundle the Outfit font (OFL 1.1) | Accepted | Claude; Cata chose the look that uses it | no | A second script or language is wanted |
 
-Reserved for 000 T0: ADR-0019 export encryption, ADR-0020 addon contract v1. ADR-0021 stays unused (ADR-0022 covers it). The
+ADR-0021 stays unused (ADR-0022 covers it). The
 next free number is ADR-0026.
 
 ## Process, AI setup, tooling, release
@@ -58,7 +60,7 @@ next free number is ADR-0026.
 
 | Where | Decision | Decided by | Revisit when |
 | --- | --- | --- | --- |
-| [Spec 000 → Decisions](../specs/000-addon-platform/spec.md#decisions) (8) | Header "iDontKnow"; bottom nav Settings / Home / Addons; no addons installed by default; removing asks whether to delete data; no app lock in v1 | Cata | v2 planning |
+| [Spec 000 → Decisions](../specs/000-addon-platform/spec.md#decisions) (8, 9) | Header "iDontKnow"; no addons installed by default; removing asks whether to delete data; no app lock in v1; Home as a house, burger menu, bottom bar Home / Today / Add / Addons / Settings | Cata | v2 planning |
 | [Spec 000 → Decisions](../specs/000-addon-platform/spec.md#decisions) | Export passphrase (≥15 characters, no recovery); content hidden in the app switcher; import as its own spec; no "export all"; Home in added order; kept data stays exportable | Claude | Second addon ships (export all) |
 | [Spec 001 → Decisions](../specs/001-bowel-tracker/spec.md#decisions) | Time-of-day boundaries; relative dates; location only when adding; Android system location button, built last | Claude | After real use |
 | [Spec 002 → Decisions](../specs/002-import-data/spec.md#decisions) | Newer `updatedAt` wins per record; a deleted entry comes back; all-or-nothing import; 20 MB limit; import adds the addon; `importData` added to the contract by this spec | Claude | First photo addon (size limit) |
