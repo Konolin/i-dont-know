@@ -22,9 +22,9 @@ everything before writing, and either imports all of it or nothing.
 ## Acceptance criteria (EARS)
 
 Starting an import
-- AC-1: THE Settings screen SHALL show a second entry, `settings_import`, below `settings_export`.
+- AC-1: THE Settings screen SHALL show a second entry, `settings_import`, below `settings_export`, and the menu SHALL show `menu_restore` below `menu_backup` (spec 000 AC-60); both do what AC-2 says.
 - AC-2: WHEN the user taps `settings_import` THE app SHALL open the system file picker (Android `ACTION_OPEN_DOCUMENT`, iOS document picker in import mode), showing files of every type.
-- AC-3: IF the user cancels the file picker THEN THE app SHALL return to Settings and change nothing.
+- AC-3: IF the user cancels the file picker THEN THE app SHALL return to the screen it was on and change nothing.
 - AC-4: THE app SHALL accept files only through the system file picker, and SHALL NOT register to open files from other apps.
 
 Checking the file before decryption
@@ -55,7 +55,7 @@ Merging
 - AC-32: THE app SHALL count as skipped every valid record it does not write.
 - AC-17: IF writing fails THEN THE app SHALL roll back the whole transaction and show `import_failed`.
 - AC-18: WHEN the import succeeds THE app SHALL show `import_done` with the number of entries added, updated and skipped.
-- AC-19: WHEN the records are committed and the addon is not added THE app SHALL add it (spec 000 AC-14) so its card appears on Home; IF adding it fails THEN THE app SHALL still show `import_done` (the data is saved and can be reached by adding the addon by hand).
+- AC-19: WHEN the records are committed and the addon is not added THE app SHALL add it (spec 000 AC-14) so its room appears on Home; IF adding it fails THEN THE app SHALL still show `import_done` (the data is saved and can be reached by adding the addon by hand).
 - AC-20: WHEN the same file is imported twice in a row THE second import SHALL add and update nothing and report every entry as skipped.
 
 Bowel tracker validation (the first addon to support import)
@@ -90,6 +90,7 @@ classification (spec 001 for the bowel tracker), and are covered by its export a
 | Key | Text | Used by |
 | --- | --- | --- |
 | `settings_import` | Import data | AC-1 |
+| `menu_restore` | Restore from a file | AC-1 |
 | `import_too_large` | This file is too large to be an export from this app. | AC-5 |
 | `import_not_an_export` | This file isn't an iDontKnow export, or it was made by a newer version of the app. | AC-6 |
 | `import_unknown_addon` | This export is for an addon this version of the app doesn't have. | AC-7 |

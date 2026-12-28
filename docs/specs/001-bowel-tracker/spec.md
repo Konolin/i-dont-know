@@ -53,7 +53,7 @@ Entry form (add and edit)
 - AC-19: THE entry form SHALL let the user pick at most one tag from `bowel_tag_home`, `bowel_tag_work` and `bowel_tag_friends_home`, or no tag.
 - AC-20: THE entry form SHALL let the user type a description of at most 500 Unicode code points and show `bowel_description_count`.
 - AC-21: IF typed or pasted text would make the description longer than 500 code points THEN THE app SHALL drop the part of the new text that doesn't fit and keep the text already there.
-- AC-22: WHEN the user taps `bowel_save` with a rating and a time that is not in the future THE app SHALL store the entry with the time zone the form opened with (AC-12) and return to the entry list, which shows it.
+- AC-22: WHEN the user taps `bowel_save` with a rating and a time that is not in the future THE app SHALL store the entry with the time zone the form opened with (AC-12) and return to the screen the form was opened from: the entry list, which shows it, or the screen quick add was opened on (spec 000 AC-63).
 - AC-23: IF storing the entry fails THEN THE app SHALL keep the form open with all values and show `bowel_save_failed`.
 - AC-24: WHEN the user taps `bowel_edit` THE app SHALL open the entry form titled `bowel_form_edit_title`, filled with that entry's values.
 - AC-25: WHEN the user saves an edited entry THE app SHALL update that entry, set its `updatedAt` to now, or to 1 ms after its previous `updatedAt` if that is later, and keep its stored time zone.
@@ -84,6 +84,8 @@ Addon contract
 - AC-43: THE addon's `deleteAllData()` SHALL physically remove every entry, every record of a deleted one, and its database file (spec 000 AC-19 to AC-21).
 - AC-44: THE addon SHALL declare the location capability with the text `bowel_capability_location` (spec 000 AC-12).
 - AC-45: IF an entry's stored time zone id is not known to the device THEN THE app SHALL show that entry in the device's current time zone.
+- AC-52: THE addon SHALL offer the quick action `bowel_add`, which opens the entry form as in AC-12 (spec 000 AC-62, AC-63).
+- AC-53: THE addon SHALL report something done today when an entry's time falls on today's date in the device's time zone, with the latest such time, and SHALL NOT create its database file to answer (spec 000 AC-53 to AC-55).
 - AC-46: THE app SHALL give every control in this addon a screen-reader label and a touch target of at least 48 × 48 dp.
 
 ## Data classification
@@ -111,6 +113,7 @@ The time zone is stored so the time of day (AC-3) doesn't change when the user l
 | Key | Text | Used by |
 | --- | --- | --- |
 | `bowel_name` | Bowel tracker | spec 000 AC-7, AC-11 |
+| `bowel_room` | Bathroom | spec 000 AC-7 |
 | `bowel_description` | Log when, how it went, and optionally where. | spec 000 AC-11 |
 | `bowel_list_title` | Bowel tracker | AC-1 (top bar) |
 | `bowel_list_empty` | No entries yet. Log your first one with the button below. | AC-5 |

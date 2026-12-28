@@ -29,10 +29,10 @@ Facts found before planning, each with its source.
 
 | AC | Plan section | Task |
 | --- | --- | --- |
-| AC-42, AC-43 | Export and delete | T2 |
+| AC-42, AC-43, AC-53 | Export and delete | T2 |
 | AC-3, AC-14, AC-21, AC-45 | Storage (domain rules) | T3 |
 | AC-1, AC-2, AC-4 to AC-11, AC-47, AC-50, AC-51 | Screens | T4 |
-| AC-12, AC-13, AC-15 to AC-26, AC-49 | Screens | T5 |
+| AC-12, AC-13, AC-15 to AC-26, AC-49, AC-52 | Screens | T5 |
 | AC-39 to AC-41 | Export and delete | T7 |
 | AC-46 | Screens | T7 |
 | AC-27 to AC-38, AC-44, AC-48 | Platform code | T6 |
@@ -49,7 +49,8 @@ Facts found before planning, each with its source.
 
 ## Addon contract changes
 
-None. Uses the contract from spec 000 as is.
+None. Uses the contract from spec 000 as is: `roomName` `bowel_room`, `roomColor` teal, `quickAction` = `bowel_add` opening
+the form route (AC-52), and `today()` from the newest entry dated today in the device's time zone (AC-53).
 
 ## Storage
 
@@ -96,6 +97,7 @@ stars (0–10). `TimeOfDay` and the list date label are computed in `domain` fro
 - `deleteAllData()`: `AddonDatabaseHolder.closeAndDelete()`; idempotent; the next use reopens an empty database
   (tested: delete all, then add an entry).
 - Import is spec 002; nothing here reads export files.
+- `today()`: `NotYet` when the database file doesn't exist, else the latest entry time within today's local date.
 - `exportable()`: `Nothing` when the database file doesn't exist, else `SELECT EXISTS(SELECT 1 FROM bowel_entry)`.
 - Entry delete (AC-40): one transaction that deletes the row and inserts its id into `deleted_record`.
 

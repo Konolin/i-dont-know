@@ -39,7 +39,9 @@ Facts found before planning, each with its source.
 
 | AC | Plan section | Task |
 | --- | --- | --- |
-| AC-1 to AC-10, AC-44, AC-48, AC-50 | Shell screens, Platform code | T4 |
+| AC-1 to AC-10, AC-44, AC-48, AC-50 to AC-52 | Shell screens, Platform code | T4 |
+| AC-53 to AC-56, AC-62 to AC-65 | Addon contract changes, Shell screens | T12 |
+| AC-57 to AC-61 | Shell screens | T13 |
 | AC-11 to AC-19, AC-21, AC-22, AC-24, AC-45 | Shell screens, Export and delete | T5 |
 | AC-20 | Addon contract, Storage | T6 |
 | AC-23 | Storage | T3 |
@@ -61,7 +63,7 @@ Facts found before planning, each with its source.
 | `core/addon-api` | New: `Addon` contract and value types |
 | `core/storage` | New: `ProtectedFiles`, `AddonDatabaseHolder` (Room factory), `AddedAddonsRepository` (DataStore), `UserFileSaver` |
 | `core/security` | New: `ExportCipher` (passphrase-based encryption of export files) |
-| `core/ui` | New: app theme, shared top bar and card components |
+| `core/ui` | New: app theme, shared top bar, the house and room components, bundled Outfit font |
 | `core/logging` | New: Kermit setup writing to the on-device log |
 | `core/testing` | New: `FakeAddon`, fakes for every core interface, `AddonContractTests` (shared suite every addon runs) |
 | `addons/_template` | New: minimal addon used by `/new-addon`; not in `registeredAddons` |
@@ -78,6 +80,9 @@ public interface Addon {
     public val displayName: StringResource
     public val description: StringResource
     public val icon: DrawableResource
+    public val roomName: StringResource            // e.g. "Bathroom" (AC-7)
+    public val roomArt: DrawableResource           // the room's one illustration (AC-7)
+    public val quickAction: QuickAction? get() = null  // label + NavKey for quick add (AC-62, AC-63)
     public val roomColor: RoomColor                // one of the named colours in docs/design/direction.md (AC-50)
     public val capabilities: List<AddonCapability> // label (shown in the catalog, AC-12) + rationale (shown by the feature that asks)
     public val shareable: Boolean get() = false    // ADR-0017; v1 always false
@@ -97,6 +102,7 @@ public interface AddonData {
     public suspend fun exportable(): Exportable      // Yes | Nothing | Unknown (AC-26, AC-46)
     public suspend fun export(): ExportResult        // Success(plaintext versioned JSON bytes) | Failure(type); the shell encrypts
     public suspend fun deleteAllData(): DeleteResult // Deleted | Failure(type); idempotent (AC-20)
+    public suspend fun today(): TodayStatus          // Done(latest: Instant) | NotYet | Unknown (AC-53 to AC-55)
 }
 ```
 
@@ -104,6 +110,10 @@ The sketch hasn't been compiled: Google's Maven repository was blocked when it w
 
 - `RoomColor` is an enum of names only (`SLATE`, `TEAL`, `LILAC`, `AMBER`, `SAGE`, `CLAY`, `SKY`) in `core/addon-api`, so it
   stays free of UI types; `roomColor` has no default because every addon picks one; `core/ui` maps a name to colours.
+- `today()` returns only whether and when, so Home and Today can't show a value (AC-53). "Today" is the device's local
+  date. Like `exportable()`, it answers `NotYet` without opening a database that doesn't exist. The shell asks each added
+  addon when Home or Today is shown and on return to the foreground; it needs no observed query.
+- `quickAction.route` is one of the addon's own routes, pushed on top of the current screen (AC-63).
 - `Addon` and `AddonData` are separate because the description must exist before Koin starts, while export and delete
   need the addon's repository, which Koin builds.
 - `importData` is left out until spec 002 is planned; that plan adds it to `AddonData` and amends ADR-0020.
@@ -123,7 +133,7 @@ The sketch hasn't been compiled: Google's Maven repository was blocked when it w
   needs a hook to cancel them (noted in ADR-0020).
 - `AddonContractTests` in `core/testing` is a shared suite each addon runs against itself: export covers every record,
   a deleted record is in neither the export nor `exportable()` and its id is in `deleted_record`, `exportable()` creates no file, `deleteAllData()` idempotent and leaves no file, and the
-  same repository instance works after a delete, on an empty database.
+  same repository instance works after a delete, on an empty database, and `today()` creates no file.
 
 ## Storage
 
@@ -176,13 +186,18 @@ The sketch hasn't been compiled: Google's Maven repository was blocked when it w
 
 ## Shell screens
 
-- `composeApp` owns `AppShell` (top bar, bottom bar, back stack), `HomeScreen`, `AddonsScreen` with
-  `RemoveAddonDialog`, `SettingsScreen`, `ExportScreen` with `ExportPassphraseDialog`; each with
-  `<Screen>ViewModel` and `<Screen>UiState` per the `architecture` skill.
+- `composeApp` owns `AppShell` (top bar, bottom bar, menu drawer, quick add sheet, back stack), `HomeScreen` (the
+  house), `TodayScreen`, `AddonsScreen` with `RemoveAddonDialog`, `SettingsScreen`, `ExportScreen` with
+  `ExportPassphraseDialog`, `RearrangeScreen`, `PrivacyScreen`, `AboutScreen`; each with
+  `<Screen>ViewModel` and `<Screen>UiState` per the `architecture` skill (screens that only show text need neither).
 - The back stack is a list of keys in a shell ViewModel. It survives rotation and isn't restored after process death
   (out of scope in the spec), so route keys need no serializers.
-- Route keys: `HomeRoute`, `AddonsRoute`, `SettingsRoute`, `ExportRoute`. Bottom bar items switch the root of the
-  back stack above Home, so back from a tab shows Home; addon screens and `ExportRoute` push on top and hide the bar (AC-5, AC-6).
+- Route keys: `HomeRoute` (optional floor, AC-58), `TodayRoute`, `AddonsRoute`, `SettingsRoute`, `ExportRoute`,
+  `PrivacyRoute`, `AboutRoute`. Bottom bar items switch the root of the back stack above Home, so back from a tab shows
+  Home; addon screens, `ExportRoute`, `PrivacyRoute` and `AboutRoute` push on top and hide the bar (AC-5, AC-6).
+  Rearranging is a mode of Home, not a route; while it is on, the shell hides the bottom bar (AC-59).
+- The house is a scrolling column of floor rows, two rooms each, with the roof above; no custom canvas layout. The
+  room order is the stored list of added ids, so rearranging only rewrites that list (`AddedAddonsRepository.move`).
 - Labels and 48 dp targets are added with each screen (T4 to T9); T11 checks them all with UI tests (AC-37).
 
 ## Platform code
@@ -197,12 +212,12 @@ The sketch hasn't been compiled: Google's Maven repository was blocked when it w
 
 ## Test strategy
 
-- `commonTest` unit tests: `AddedAddonsRepository` (order, restart, unknown ids), ViewModels for Home, Addons,
+- `commonTest` unit tests: `AddedAddonsRepository` (order, restart, unknown ids), ViewModels for Home (floors, order, ticks), Today, quick add, rearranging, Addons,
   Remove dialog, Export flow (passphrase rules, cancel, failure, cleanup) with `FakeAddon`, `FakeUserFileSaver`,
   `FakeExportCipher`.
 - `ExportCipher` tests on JVM and iOS: a fixed test vector (with a non-ASCII passphrase in both Unicode forms) that must
   give the same bytes on both, round trip, wrong passphrase fails, tampered header fails, truncated file fails.
-- Compose UI tests (`runComposeUiTest`) for AC-1 to AC-10 and the dialogs.
+- Compose UI tests (`runComposeUiTest`) for AC-1 to AC-10, AC-51 to AC-65 and the dialogs.
 - Koin `verify()` test in `composeApp`'s `jvmTest` (it exists only on the JVM).
 - Every multiplatform module (`composeApp`, `core/*`, `addons/*`) has a `jvm()` target used only for tests, so Room, Compose UI and migration tests run on Linux without an
   emulator or Robolectric. The Android save dialog is checked by hand on a phone (T10).
@@ -211,8 +226,8 @@ The sketch hasn't been compiled: Google's Maven repository was blocked when it w
 - `AddonContractTests` run against `addons/_template` from T6, so AC-18, AC-20 and AC-26 are tested on a real Room
   database, not only on `FakeAddon`.
 - Compose UI tests come with Compose Multiplatform's `ui-test` artifact; Maestro already runs in `ios.yml` for any
-  `maestro/*/*.yaml` (ADR-0003), so no workflow change is needed. Smoke flow `maestro/shell/shell_tabs.yaml` in T11 opens the three
-  tabs; no addon is registered yet, so the add and remove flow comes with the first addon (001 T2).
+  `maestro/*/*.yaml` (ADR-0003), so no workflow change is needed. Smoke flow `maestro/shell/shell_tabs.yaml` in T11 opens the four
+  tabs and the menu; no addon is registered yet, so the add and remove flow comes with the first addon (001 T2).
 
 ## Risks
 
