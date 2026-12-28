@@ -73,7 +73,7 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
 - [ ] T13: Menu, rearranging, privacy and about (#43) – covers AC-57 to AC-61, AC-65 (menu), AC-6 (back closes the menu and rearranging)
   - Blocked by: T5, T9
   - Modules: `composeApp`, `core/storage` (`AddedAddonsRepository.move`)
-  - Done when: tests for every AC listed, including a failed save while rearranging and one, two and five rooms.
+  - Done when: tests for every AC listed, including a failed save while rearranging, an unregistered id in the stored list, and one, two and five rooms.
 - [ ] T11: Accessibility check and shell smoke flow (#21) – covers AC-37
   - Blocked by: T6, T10, T12, T13
   - Modules: `composeApp`, `core/ui`, `maestro/shell/`

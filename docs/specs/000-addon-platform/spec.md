@@ -45,14 +45,14 @@ Home
 - AC-50: THE app SHALL show an addon's room and every screen of that addon in the addon's room colour (`docs/design/direction.md`).
 
 Today
-- AC-54: THE Today screen SHALL list every added addon, one row each with the addon's icon and display name: under `today_done` those that report something done today, each with `today_done_at` and the time of the latest one, then under `today_todo` the rest, each in room order. "Today" is the current date in the device's time zone. A heading with no addon under it is not shown.
+- AC-54: THE Today screen SHALL list every added addon, one row each with the addon's icon and display name: under `today_done` those that report something done today, each with `today_done_at` and the time of the latest one, then under `today_todo` the rest. Both groups are in room order. "Today" is the current date in the device's time zone. A heading with no addon under it is not shown.
 - AC-55: IF an addon can't tell whether something was done today THEN THE app SHALL list it under `today_todo` with `today_unknown`, and show no tick for it.
 - AC-56: WHEN the user taps a row on the Today screen THE app SHALL open that addon's start screen. WHILE no addon is added THE screen SHALL show `home_empty` and `home_empty_action`.
 
 Menu and rearranging
 - AC-57: WHEN the user taps `menu_open` THE app SHALL show a side menu with `menu_house`, one row per floor listing its room names, ground floor first and numbered upwards from 1, then `menu_rearrange` (only when two or more addons are added), `menu_backup`, `menu_privacy` and `menu_about`. `menu_close`, a tap outside it or back SHALL close it.
 - AC-58: WHEN the user taps a floor in the menu THE app SHALL show Home scrolled to that floor.
-- AC-59: WHEN the user taps `menu_rearrange` THE app SHALL show the rooms as a list in room order, each with `rearrange_earlier` and `rearrange_later` buttons (disabled where the room can't move further) and a `rearrange_done` button, under a top bar titled `menu_rearrange`, without the bottom bar. Each move SHALL be saved at once; IF saving fails THEN THE app SHALL keep the stored order and show `addons_change_failed`.
+- AC-59: WHEN the user taps `menu_rearrange` THE app SHALL show the rooms as a list in room order, each with `rearrange_earlier` and `rearrange_later` buttons (disabled where the room can't move further) and a `rearrange_done` button, under a top bar titled `menu_rearrange`, without the bottom bar. A move swaps the room with the next visible one in that direction; ids the app no longer registers (AC-24) keep their place in the stored list. Each move SHALL be saved at once; IF saving fails THEN THE app SHALL keep the stored order and show `addons_change_failed`.
 - AC-60: WHEN the user taps `menu_backup` THE app SHALL show the Export data screen (spec 002 adds `menu_restore` below it).
 - AC-61: WHEN the user taps `menu_privacy` THE app SHALL show the Privacy screen with `privacy_text`; WHEN the user taps `menu_about` THE app SHALL show the About screen with `app_title`, `about_version` and `about_font_licence`, which opens the font's licence text on a screen titled `about_licence_title`. These three screens show a back button and no bottom bar (AC-5); their titles are `menu_privacy`, `menu_about` and `about_licence_title`.
 
@@ -116,6 +116,7 @@ When something can't be read or saved
 | Field | Class | Stored where | Export | Delete |
 | --- | --- | --- | --- | --- |
 | Added addon ids, in room order | normal | DataStore (`core/storage`) | no (app setting, not user content) | entry removed on `remove_keep` or `remove_delete`; all cleared on uninstall |
+| That an addon was used today, and the time of the latest (AC-53, AC-54) | same as the addon's data (health for the bowel tracker) | not stored or logged; asked from the addon and kept in memory while shown on Home and Today; hidden in the app switcher (AC-48) | no | nothing to delete |
 | On-device log (`core/logging`) | normal: ids, states and error class names, never user content | app-private file under the protected directory (AC-36) | no | on uninstall |
 | Export passphrase | secret | memory only, during the export | never | discarded when the dialog closes |
 | Temporary export file | same as the exported addon's data; encrypted before it is written | app-private storage with complete file protection | is the export | deleted after save, cancel, failure (AC-30 to AC-32) or at next start (AC-33) |
@@ -168,7 +169,7 @@ that addon's classification and is covered by its `deleteAllData()`.
 | `addons_add` | Add | AC-13 |
 | `addons_added` | Added | AC-15 |
 | `addons_remove` | Remove | AC-15 |
-| `addons_change_failed` | Couldn't save the change. Check there's free space and try again. | AC-45 |
+| `addons_change_failed` | Couldn't save the change. Check there's free space and try again. | AC-45, AC-59 |
 | `remove_dialog_title` | Remove %1$s? | AC-16 |
 | `remove_dialog_body` | Keep its data to get it back if you add it again, or delete everything it stored. Deleting can't be undone. | AC-16 |
 | `remove_keep` | Keep data | AC-16 |
@@ -242,7 +243,8 @@ Cata's request, except numbers 8 and 9. Numbers 10 to 13 are from 28 Dec 2026. C
 10. **Floors fill themselves**, two rooms each, so there is no "Add a floor" and no empty floors to manage.
 11. **Rearranging uses buttons, not dragging**: it works with a screen reader and needs far less code.
 12. **Today and the tick show only that something was done and when**, never a rating, amount or note, because Home and
-    Today are the screens someone else is most likely to see.
+    Today are the screens someone else is most likely to see. That the tick itself is visible there is accepted: it is in
+    the design Cata agreed (`docs/design/direction.md`, principle 2).
 13. **Saving from quick add returns you to where you were**, not to the addon's list: it is the quick way in.
 
 ## Reviewer notes
