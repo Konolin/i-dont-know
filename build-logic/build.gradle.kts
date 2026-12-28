@@ -13,7 +13,7 @@ dependencies {
     implementation(libs.gradle.ktlint)
     implementation(libs.gradle.room)
 
-    // Every module's plugin classpath gets these too, because it comes from this project.
+    // These also reach every module's plugin classpath, because that classpath includes this project.
     constraints {
         libs.bundles.patchedBuildTools.get().forEach { implementation(it) }
     }

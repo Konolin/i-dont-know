@@ -21,6 +21,8 @@ paths:
   `idontknow.kmp.library` wires the real tasks. After a detekt or Kotlin upgrade, plant a violation in `commonMain` and
   see `check` fail.
 - A plugin a module needs goes on `build-logic`'s classpath and into a convention plugin, without a version in the module.
-- A Dependabot alert on `settings.gradle.kts` is about any resolved classpath, mostly build tools. Check
-  `:androidApp:dependencies --configuration releaseRuntimeClasspath` first. A tool's library is raised with a `patched-*` entry
-  in the catalog (`patchedBuildTools` bundle), never by adding it as a dependency.
+- A Dependabot alert on `settings.gradle.kts` can be about any resolved classpath, mostly build tools. First see whether
+  the library ships: `:androidApp:dependencies --configuration releaseRuntimeClasspath`, and `:composeApp:dependencies`
+  for iOS. If only a tool uses it, raise it with a `patched-*` entry in the catalog's `patchedBuildTools` bundle, never
+  as a dependency. The bundle reaches the plugin classpath, Android Lint, detekt and KSP; for another tool, extend the
+  filter in `idontknow.quality`.
