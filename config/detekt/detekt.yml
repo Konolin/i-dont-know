@@ -1,5 +1,8 @@
 # Only the differences from detekt's defaults.
 naming:
   FunctionNaming:
-    # Composables are PascalCase.
-    ignoreAnnotated: ['Composable']
+    # Composables are PascalCase. Tests are sentences; detekt skips test source sets, but not the suites in core/testing.
+    ignoreAnnotated: ['Composable', 'Test']
+complexity:
+  TooManyFunctions:
+    ignoreAnnotatedFunctions: ['Test']

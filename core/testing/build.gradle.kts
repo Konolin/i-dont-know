@@ -1,0 +1,27 @@
+// Fakes and shared suites for tests. Other modules may use it only in their test source sets, so it never ships.
+plugins {
+    id("idontknow.core")
+    id("idontknow.compose")
+}
+
+kotlin {
+    android {
+        namespace = "com.konolin.idontknow.core.testing"
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            api(projects.core.addonApi)
+            api(libs.coroutines.test)
+            api(libs.kotlin.test)
+            implementation(libs.datetime)
+        }
+        // Outside a test source set nothing picks the test framework, so the shared suites name it.
+        androidMain.dependencies { api(libs.kotlin.testJunit) }
+        jvmMain.dependencies { api(libs.kotlin.testJunit) }
+    }
+}
+
+compose.resources {
+    packageOfResClass = "com.konolin.idontknow.core.testing.resources"
+}

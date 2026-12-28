@@ -1,0 +1,24 @@
+package com.konolin.idontknow
+
+import com.konolin.idontknow.core.addonapi.Addon
+import com.konolin.idontknow.core.logging.loggingModule
+import org.koin.core.KoinApplication
+import org.koin.dsl.koinApplication
+
+/** Every addon in this version of the app, in catalog order. A new addon is one line here and its module dependency. */
+val registeredAddons: List<Addon> = emptyList()
+
+/**
+ * Builds everything the app needs, once per process and before the first screen. The caller keeps the result; there is
+ * no global Koin, so a test can start the app twice.
+ *
+ * Every addon in [addons] is loaded, added by the user or not (ADR-0020). Overrides are off: two bindings with the same
+ * name stop the app here, instead of one addon quietly using another's data.
+ */
+fun startShell(addons: List<Addon> = registeredAddons): KoinApplication =
+    koinApplication {
+        allowOverride(false)
+        // No writer yet: the log file comes with the protected directory (000 T3).
+        modules(loggingModule(writers = emptyList()))
+        modules(addons.map { it.koinModule })
+    }

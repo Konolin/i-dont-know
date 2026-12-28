@@ -4,8 +4,8 @@ A Kotlin Multiplatform app (Android + iOS, Compose Multiplatform UI) built as a 
 internal addons: leaving-home checklist, meal tracking, accounting, bowel tracker. Solo project by Cata.
 The app is fully offline: user data never leaves the device. Principles: `docs/constitution.md`.
 
-> Status: the app builds and shows an empty screen (000 T1). `core/` and `addons/` don't exist yet; the module map is
-> the target layout; correct this file when the real one differs.
+> Status: the app builds and shows an empty screen. `core/addon-api`, `core/logging` and `core/testing` exist (000 T2); the
+> rest of the module map is the target layout; correct this file when the real one differs.
 
 ## Commands
 
@@ -36,8 +36,8 @@ gradle/libs.versions.toml  the only place versions live
   `core/*` never depends on `addons/*`.
 - Business logic lives in `commonMain`; platform code sits behind interfaces injected by Koin.
 - Layers, naming and the "lint can't see this" checklist: the `architecture` skill.
-- The addon contract is `core/addon-api` (until it exists: `docs/specs/000-addon-platform/plan.md`). Every
-  addon has one Koin module, its own routes, its own Room database, and tested export, import and delete.
+- The addon contract is `core/addon-api`. Every addon has one Koin module, its own routes, its own Room
+  database, and tested export, import and delete.
 
 ## Hard rules
 

@@ -15,7 +15,8 @@ paths:
 - Kotlin, Compose Multiplatform, AGP and detekt versions are coupled: upgrade them together on one branch. Check
   Kotlin's compatibility table before bumping Gradle or AGP; the newest release is often outside it. For Kotlin
   2.5.0 the newest supported pair is Gradle 9.8.1 with AGP 9.4.1 (ADR-0022).
-- Modules apply `idontknow.kmp.library` (shared code), `idontknow.compose` (plus UI), `idontknow.room` (plus a database) or
+- Modules apply `idontknow.kmp.library` (shared code), `idontknow.core` (the same for `core/*`, with explicit API mode and
+  required KDoc), `idontknow.compose` (plus UI), `idontknow.room` (plus a database) or
   `idontknow.android.application`; each brings `idontknow.quality`.
 - detekt doesn't hook into `check` on a multiplatform module: its `detekt` task finds no sources and passes.
   `idontknow.kmp.library` wires the real tasks. After a detekt or Kotlin upgrade, plant a violation in `commonMain` and

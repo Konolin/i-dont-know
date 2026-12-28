@@ -22,3 +22,6 @@ dependencyResolutionManagement {
 
 include(":androidApp")
 include(":composeApp")
+include(":core:addon-api")
+include(":core:logging")
+include(":core:testing")

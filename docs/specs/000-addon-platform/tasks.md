@@ -18,7 +18,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
     Compose UI test and one Room test pass in `jvmTest`; a deliberate detekt violation in `commonMain` makes `check` fail
     (then removed); `compileTestKotlinIosSimulatorArm64` runs on Linux; `check-offline.sh --classpath` resolves the
     release configuration. Where the Room 3 or Navigation 3 snippets in the skills are wrong, this PR corrects them.
-- [ ] T2: Addon contract, logging and test fakes (#12) – covers no AC directly (foundation)
+- [x] T2: Addon contract, logging and test fakes (#12) – covers no AC directly (foundation)
   - Blocked by: T0, T1
   - Modules: `core/addon-api`, `core/logging`, `core/testing` (`FakeAddon`, `AddonContractTests`), `composeApp` (Koin start)
   - Done when: the contract from ADR-0020 compiles with KDoc on every public declaration; `FakeAddon` can set every member, including

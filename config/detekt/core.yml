@@ -1,0 +1,10 @@
+# On top of detekt.yml, for core/* only: addons read this API, so every public declaration has KDoc.
+comments:
+  UndocumentedPublicClass:
+    active: true
+  UndocumentedPublicFunction:
+    active: true
+    # A test's name says it all.
+    ignoreAnnotated: ['Test']
+  UndocumentedPublicProperty:
+    active: true

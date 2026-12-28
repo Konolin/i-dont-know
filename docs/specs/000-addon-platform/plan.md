@@ -106,7 +106,8 @@ public interface AddonData {
 }
 ```
 
-The sketch compiled for JVM and iOS in a throwaway project on 2026-12-28 (ADR-0020).
+The sketch compiled for JVM and iOS in a throwaway project on 2026-12-28 (ADR-0020). `core/addon-api` is the contract now
+(T2). It adds `AddonDataFailure`, the two kinds of failure for the log: `STORAGE` and `ENCODING`.
 
 - `RoomColor` is an enum of names only (`SLATE`, `TEAL`, `LILAC`, `AMBER`, `SAGE`, `CLAY`, `SKY`) in `core/addon-api`, so it
   stays free of UI types; `roomColor` has no default because every addon picks one; `core/ui` maps a name to colours.

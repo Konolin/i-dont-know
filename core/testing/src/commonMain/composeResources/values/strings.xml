@@ -1,0 +1,20 @@
+<!-- Texts of FakeAddon. Obviously made up, and used only in tests. -->
+<resources>
+    <string name="fake_name_1">Fake addon 1</string>
+    <string name="fake_room_1">Fake room 1</string>
+    <string name="fake_name_2">Fake addon 2</string>
+    <string name="fake_room_2">Fake room 2</string>
+    <string name="fake_name_3">Fake addon 3</string>
+    <string name="fake_room_3">Fake room 3</string>
+    <string name="fake_name_4">Fake addon 4</string>
+    <string name="fake_room_4">Fake room 4</string>
+    <string name="fake_name_5">Fake addon 5</string>
+    <string name="fake_room_5">Fake room 5</string>
+    <string name="fake_description">Stands in for an addon in tests.</string>
+    <string name="fake_capability">May use a fake sensor.</string>
+    <string name="fake_rationale">Needed to test the reason for a permission.</string>
+    <string name="fake_quick_action">Add a fake record</string>
+    <string name="fake_open_detail">Open fake detail</string>
+    <string name="fake_detail">Fake detail</string>
+    <string name="fake_back">Leave fake screen</string>
+</resources>

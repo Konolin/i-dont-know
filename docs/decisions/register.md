@@ -15,7 +15,7 @@ Last updated: 2026-12-28.
 | [ADR-0002](adr/0002-public-github-repository.md) | Public GitHub repository | Accepted | Cata | no | Free private CI minutes cover macOS builds, or a secret leaks |
 | [ADR-0003](adr/0003-ios-on-ci-only.md) | iOS built and tested only on GitHub macOS runners; skipped until release 1 (DEC-0014) | Accepted, amended 2026-12-28 | Cata | no | Before the first App Store release (hands-on pass on a real Mac) |
 | [ADR-0004](adr/0004-room-kmp-database.md) | Room 3 (KMP), bundled SQLite driver, one database per addon | Accepted, amended 2026-12-17 | Cata; Room 3 by Claude | no | Room 4, or SQLDelight becomes clearly better on KMP |
-| [ADR-0005](adr/0005-koin-dependency-injection.md) | Koin for dependency injection | Accepted, amended 2026-12-22 | Cata | no | Koin stops supporting the Kotlin version we need |
+| [ADR-0005](adr/0005-koin-dependency-injection.md) | Koin for dependency injection | Accepted, amended 2026-12-28 | Cata | no | Koin stops supporting the Kotlin version we need |
 | [ADR-0006](adr/0006-navigation-3.md) | Navigation 3 | Accepted, amended 2026-12-22 | Cata | no | JetBrains' multiplatform artifact lags Google's by more than a release |
 | [ADR-0007](adr/0007-encryption-at-rest-and-app-lock.md) | OS encryption at rest, optional app lock (lock deferred past v1) | Accepted, amended 2026-12-22 | Cata | no | Before v2 planning |
 | [ADR-0008](adr/0008-minimum-os-versions.md) | Minimum Android 10, iOS 17 | Accepted | Cata | no | Yearly, with store target-SDK rules |
