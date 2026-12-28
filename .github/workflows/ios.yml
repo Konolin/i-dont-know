@@ -1,8 +1,10 @@
 name: ios
 
 # There is no local Mac (ADR-0003): this is the only iOS signal, so it is a required check.
-# It runs on every PR; the macOS job is skipped (reported as success) when no shared or iOS code changed,
-# so a required check never waits on a path filter.
+# PAUSED ON PRs since 2026-12-28 (ADR-0003, amendment): the macOS queue was too slow. The `ios` job skips itself on a
+# pull request, which GitHub reports as success, so the required check stays green. It still runs on every push to
+# main and by hand (workflow_dispatch) on any branch. To resume: delete the `event_name` line from the `ios` job's `if`.
+# Once resumed, a PR that changes no shared or iOS code is skipped the same way (the `changes` job).
 on:
   pull_request:
   push:
@@ -42,7 +44,10 @@ jobs:
 
   ios:
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.ios != 'false' }}
+    if: >-
+      !cancelled() &&
+      github.event_name != 'pull_request' &&
+      needs.changes.outputs.ios != 'false'
     runs-on: macos-latest
     timeout-minutes: 75
     steps:

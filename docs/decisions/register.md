@@ -13,7 +13,7 @@ Last updated: 2026-12-28.
 | --- | --- | --- | --- | --- | --- |
 | [ADR-0001](adr/0001-compose-multiplatform-ui.md) | Compose Multiplatform for all UI | Accepted | Cata | no | Compose Multiplatform iOS regresses, or a native look becomes a requirement |
 | [ADR-0002](adr/0002-public-github-repository.md) | Public GitHub repository | Accepted | Cata | no | Free private CI minutes cover macOS builds, or a secret leaks |
-| [ADR-0003](adr/0003-ios-on-ci-only.md) | iOS built and tested only on GitHub macOS runners | Accepted | Cata | no | Before the first App Store release (hands-on pass on a real Mac) |
+| [ADR-0003](adr/0003-ios-on-ci-only.md) | iOS built and tested only on GitHub macOS runners; paused on PRs | Accepted, amended 2026-12-28 | Cata | no | PR pause: when the iOS release is planned. Otherwise before the first App Store release (hands-on pass on a real Mac) |
 | [ADR-0004](adr/0004-room-kmp-database.md) | Room 3 (KMP), bundled SQLite driver, one database per addon | Accepted, amended 2026-12-17 | Cata; Room 3 by Claude | no | Room 4, or SQLDelight becomes clearly better on KMP |
 | [ADR-0005](adr/0005-koin-dependency-injection.md) | Koin for dependency injection | Accepted, amended 2026-12-22 | Cata | no | Koin stops supporting the Kotlin version we need |
 | [ADR-0006](adr/0006-navigation-3.md) | Navigation 3 | Accepted, amended 2026-12-22 | Cata | no | JetBrains' multiplatform artifact lags Google's by more than a release |
@@ -29,12 +29,14 @@ Last updated: 2026-12-28.
 | [ADR-0016](adr/0016-konsist-architecture-tests.md) | Konsist for architecture tests | Accepted 2026-12-17 (adopt after 000 T6) | Claude | yes: same as ADR-0015 | T1 merges; Konsist 1.0 |
 | [ADR-0017](adr/0017-opt-in-sharing-later.md) | Opt-in sharing later; sync-ready data now (UUIDs, timestamps, recorded deletes) | Accepted (direction), amended 2026-12-22 | Cata | no | Any sharing feature is specified |
 | [ADR-0018](adr/0018-one-shot-device-location.md) | One-shot foreground location on a tap | Accepted, amended 2026-12-22 (Play location button) | Claude | no | A map view or offline tiles are wanted |
+| [ADR-0019](adr/0019-export-file-encryption.md) | Export files: PBKDF2 and AES-GCM through `dev.whyoleg.cryptography` | Accepted | Claude; accepted by Cata 2026-12-28 | no | Library stale for a year; OWASP raises its number; exports over 20 MB |
+| [ADR-0020](adr/0020-addon-contract-v1.md) | Addon contract v1: `Addon` and `AddonData` | Accepted | Claude; accepted by Cata 2026-12-28 | no | Spec 002 is planned; first addon with reminders or photos |
 | [ADR-0022](adr/0022-project-structure-and-build-tools.md) | `androidApp` + `composeApp` + `iosApp`, a test-only `jvm()` target, baseline libraries and versions | Accepted | Claude | no | Kotlin supports newer Gradle or AGP |
 | [ADR-0023](adr/0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | Accepted | Claude; confirmed by Cata 2026-12-28 | no | A sharing feature is specified |
 | [ADR-0024](adr/0024-constitution-wording.md) | Constitution wording: GDPR term and what is enforced | Accepted | Claude | no | A principle itself changes |
 | [ADR-0025](adr/0025-bundle-outfit-font.md) | Bundle the Outfit font (OFL 1.1) | Accepted | Claude; Cata chose the look that uses it | no | A second script or language is wanted |
 
-Reserved for 000 T0: ADR-0019 export encryption, ADR-0020 addon contract v1. ADR-0021 stays unused (ADR-0022 covers it). The
+ADR-0021 stays unused (ADR-0022 covers it). The
 next free number is ADR-0026.
 
 ## Process, AI setup, tooling, release
@@ -47,7 +49,7 @@ next free number is ADR-0026.
 | [DEC-0004](records/DEC-0004-review-tiers.md) | process | Review tiers: full chain only for risky areas | Accepted | Claude | yes | After 5 PRs, using `/usage` |
 | [DEC-0005](records/DEC-0005-independent-ci-review.md) | process | Independent CI review when a PR is marked ready | Accepted | Cata | yes | After 10 reviewed PRs |
 | [DEC-0006](records/DEC-0006-plugins.md) | AI setup | Plugins on, adopted into own files, or off | Accepted, updated 2026-12-28 | Claude; update by Cata | yes | Plugin changes; new model |
-| [DEC-0007](records/DEC-0007-learnings-in-prs.md) | AI setup | `/learn` notes go in PR bodies; `/retro` prunes as well as adds | Accepted, amended 2026-12-17 | Cata; amendment by Claude | yes | After the first `/retro` |
+| [DEC-0007](records/DEC-0007-learnings-in-prs.md) | AI setup | `/learn` notes go in every PR body; `/retro` runs weekly over all merged PRs and prunes as well as adds | Accepted, amended 2026-12-28 | Cata; amendments by Claude | yes | After four weekly runs |
 | [DEC-0008](records/DEC-0008-work-tracking.md) | process | Specs are the source of truth; one GitHub issue per task | Accepted | Cata | no | A second contributor joins |
 | [DEC-0009](records/DEC-0009-decision-log.md) | process | This folder: every decision, with model review | Accepted | Cata; layout by Claude | no | ~100 rows |
 | [DEC-0010](records/DEC-0010-release-and-compliance.md) | release | Store declarations, privacy policy, signing only in a protected release environment | Accepted, updated 2026-12-22 | Claude | no | Before the first submission; yearly store rule changes |
@@ -58,7 +60,7 @@ next free number is ADR-0026.
 
 | Where | Decision | Decided by | Revisit when |
 | --- | --- | --- | --- |
-| [Spec 000 → Decisions](../specs/000-addon-platform/spec.md#decisions) (8) | Header "iDontKnow"; bottom nav Settings / Home / Addons; no addons installed by default; removing asks whether to delete data; no app lock in v1 | Cata | v2 planning |
+| [Spec 000 → Decisions](../specs/000-addon-platform/spec.md#decisions) (8, 9) | Header "iDontKnow"; no addons installed by default; removing asks whether to delete data; no app lock in v1; Home as a house, burger menu, bottom bar Home / Today / Add / Addons / Settings | Cata | v2 planning |
 | [Spec 000 → Decisions](../specs/000-addon-platform/spec.md#decisions) | Export passphrase (≥15 characters, no recovery); content hidden in the app switcher; import as its own spec; no "export all"; Home in added order; kept data stays exportable | Claude | Second addon ships (export all) |
 | [Spec 001 → Decisions](../specs/001-bowel-tracker/spec.md#decisions) | Time-of-day boundaries; relative dates; location only when adding; Android system location button, built last | Claude | After real use |
 | [Spec 002 → Decisions](../specs/002-import-data/spec.md#decisions) | Newer `updatedAt` wins per record; a deleted entry comes back; all-or-nothing import; 20 MB limit; import adds the addon; `importData` added to the contract by this spec | Claude | First photo addon (size limit) |

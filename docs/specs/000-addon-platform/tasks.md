@@ -2,7 +2,7 @@
 
 Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
 
-- [ ] T0: ADRs before code (#10) – covers no AC (decision records)
+- [x] T0: ADRs before code (#10) – covers no AC (decision records)
   - Blocked by: none
   - Modules: `docs/decisions/adr`, `.claude/skills/architecture` (allowed dependencies of `core/addon-api`)
   - Done when: ADR-0019 (export encryption) and ADR-0020 (addon contract v1, including `roomColor`, `roomName`, `roomArt`, `quickAction` and `today()`) are written and Cata has accepted them. (ADR-0015, ADR-0016 and
@@ -79,4 +79,4 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
   - Blocked by: T6, T10, T12, T13
   - Modules: `composeApp`, `core/ui`, `maestro/shell/`
   - Done when: UI tests assert labels and 48 dp targets on every screen of this spec; a Maestro flow that
-    opens the four tabs and the menu runs in `ios.yml` (add and remove: 001 T2); `/retro 000` run and its **Claude setup changes** in the PR.
+    opens the four tabs and the menu runs in `ios.yml` (add and remove: 001 T2).

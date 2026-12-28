@@ -90,6 +90,8 @@ the allowed command again alone, or use Read, Grep or Glob. Never stop before th
      (`kmp-conventions` → Types); UI follows the `ui-design` skill (theme tokens, no hard-coded look).
    - **Setup changes**: if the diff edits `CLAUDE.md`, skills, agents, hooks or `settings.json`, check
      they don't weaken a hard rule or a guard, and say in the summary that Cata should read them.
+   - **Learnings**: the PR body has a `## Learnings` section (`None` is fine). If it is missing, say so in the summary;
+     it isn't a finding.
    Skip what CI already enforces (ktlint, detekt formatting, `check-offline.sh` passing) unless the
    diff works around it.
 5. Post each finding as an inline comment with `mcp__github_inline_comment__create_inline_comment` on
