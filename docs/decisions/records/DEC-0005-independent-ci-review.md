@@ -23,7 +23,7 @@ Cata wanted a reviewer that doesn't share the author's context. A 2026 flaw in c
 ## Decision and justification
 
 Option 3, with: `pull_request` only (never `pull_request_target`), only Cata's own branches and
-actions, read-only contents, comment-only tools, the action at v1.0.94 or later (it uses `@v1`; pinning by commit SHA is on issue #8).
+actions, read-only contents, comment-only tools, the action at v1.0.94 or later (pinned by commit SHA since 2026-12-28; Dependabot proposes updates).
 
 ## Consequences
 

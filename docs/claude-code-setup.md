@@ -23,7 +23,7 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 | `docs/decisions/` | Every decision with its reasons: register, ADRs, other records, the model-review procedure |
 | `.gitattributes`, `.editorconfig` | LF line endings, UTF-8, final newline; ktlint style for the IDE and the hook |
 | `scripts/scaffold-addon.sh` | Copies `addons/_template` to a new addon (used by `/new-addon`) |
-| `.github/workflows/` | `ci` (offline, all check scripts, hook tests, build), `ios`, `security` (dependency review, CodeQL for the workflows, zizmor), `claude`, `pr-review` |
+| `.github/workflows/` | `ci` (offline, all check scripts, hook tests, build), `ios`, `security` (dependency review, CodeQL for the workflows, zizmor), `scorecard` (weekly OpenSSF check of the repo), `claude`, `pr-review` |
 
 ### Learning loop
 
@@ -71,9 +71,10 @@ add a case whenever you find a new way around one.
 1. Claude Code (logged in with Claude Pro).
 2. **Git for Windows** (Claude Code runs hooks with Git Bash on Windows).
 3. **jq** – the hooks read their input with it (`winget install jqlang.jq`); python3 also works as a fallback.
-4. **ktlint** CLI for the format hook (`winget install pinterest.ktlint` or the release jar). Without it the
-   hook skips formatting and CI still runs ktlint.
-5. JDK 21 and Android Studio (or IntelliJ IDEA) with the Kotlin Multiplatform plugin.
+4. Optional: the **ktlint** CLI for the format hook, from its [releases](https://github.com/pinterest/ktlint/releases)
+   (it isn't in winget). Without it the hook skips formatting and CI still runs ktlint.
+5. JDK 21 and the Android SDK. Cata uses VS Code with the SDK command-line tools; Android Studio with the Kotlin
+   Multiplatform plugin also works and adds previews and a debugger.
 6. Plugins: settings.json enables the plugins marked **on** in the table below, from the official
    marketplace; accept the prompt on first start, or run `/plugin install <name>@claude-plugins-official`.
    `kotlin-lsp` also needs JetBrains' `kotlin-lsp` binary; `claude-security` needs `python3`.
