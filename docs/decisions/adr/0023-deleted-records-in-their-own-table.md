@@ -2,7 +2,7 @@
 
 - Status: Accepted (amends the soft-delete part of ADR-0017)
 - Date: 2026-12-22
-- Decided by: Claude, at Cata's request (delegated review). ADR-0017 is Cata's, so Cata can overrule this before 001 T2
+- Decided by: Claude, at Cata's request (delegated review). Confirmed by Cata on 2026-12-28, because it changes Cata's ADR-0017
 - Model-sensitive: no
 - Revisit when: a sharing feature is specified
 

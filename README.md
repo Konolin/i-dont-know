@@ -9,4 +9,6 @@ bowel tracker). No accounts, no sync, nothing leaves the device.
 - Specs: [docs/specs/](docs/specs/)
 - Working with Claude Code in this repo: [CLAUDE.md](CLAUDE.md), [docs/claude-code-setup.md](docs/claude-code-setup.md)
 
+Licence: none for now. You may read the code here, but not reuse it (DEC-0011).
+
 Status: setup done, no app code yet. Next: [000 T1](https://github.com/Konolin/i-dont-know/issues/11), the Gradle skeleton.
