@@ -92,7 +92,7 @@ Each user journey in the spec gets one, and so does each failure that could lose
 
 - `./gradlew :<module>:jvmTest` locally and in `ci.yml`. Compose UI tests use `androidx.compose.ui.test.v2.runComposeUiTest { }`.
 - Coverage (Kover, JVM only) is an alarm for untested code, never a goal: 60% of lines on `core/*` and addon domain code.
-- `iosSimulatorArm64Test` runs only in `ios.yml` on GitHub macOS runners (after the merge while that job is paused on PRs, ADR-0003). `compileTestKotlinIosSimulatorArm64`
+- iOS tests and flows are skipped until release 1 is fully developed (DEC-0014). `iosSimulatorArm64Test` runs only in `ios.yml` on GitHub macOS runners. `compileTestKotlinIosSimulatorArm64`
   type-checks the same code on any machine: run it before pushing iOS code.
 - `android-smoke.yml` runs the Maestro flows on an Android emulator, `ios.yml` on an iOS simulator. Flows are `maestro/<addon-id>/<addon>_<journey>.yaml`. Add `takeScreenshot` at key steps: the uploaded
   screenshots are the only way to see the iOS UI without a Mac.

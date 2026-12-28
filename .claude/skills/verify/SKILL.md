@@ -21,7 +21,7 @@ check before a push.
    | `.claude/**`, `scripts/**` | `./scripts/check-claude-setup.sh` and `./scripts/test-hooks.sh` |
    | Kotlin or Gradle files, once `gradlew` exists | the changed modules' tests (`./gradlew :<module>:jvmTest`), then `./gradlew check` before the PR |
    | `domain` code or its tests, once `gradlew` exists | `./gradlew :<module>:mutationTest`: add the missing case for each unnoticed break in the changed lines, or say why it doesn't matter |
-   | `iosMain` code, once `gradlew` exists | `./gradlew :<module>:compileTestKotlinIosSimulatorArm64` type-checks it; say that only `ios.yml` runs it (no Mac, ADR-0003) |
+   | `iosMain` code, once `gradlew` exists | `./gradlew :<module>:compileTestKotlinIosSimulatorArm64` type-checks it; nothing runs it until release 1 is developed (DEC-0014) |
 
 3. Report evidence, not a claim: for each step, the exact command and the last lines of its output
    (pass line or the failures). Never write "all tests pass" without the output that shows it.
