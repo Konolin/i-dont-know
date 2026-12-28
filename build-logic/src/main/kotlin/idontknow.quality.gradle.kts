@@ -23,3 +23,12 @@ ktlint {
         exclude { it.file.invariantSeparatorsPath.contains("/build/") }
     }
 }
+
+// Tools that run on their own classpath don't see build-logic's constraints. App configurations are left alone.
+configurations
+    .matching { it.name == "androidLintTool" || it.name == "detekt" || it.name.matches(Regex("ksp.*ProcessorClasspath")) }
+    .configureEach {
+        catalogBundle("patchedBuildTools").forEach { patched ->
+            dependencyConstraints.add(project.dependencies.constraints.create(patched))
+        }
+    }

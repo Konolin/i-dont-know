@@ -23,6 +23,15 @@ ktlint = "1.8.0"
 ktlintGradle = "15.0.1"
 kover = "0.9.11"
 
+# Patched versions of libraries our build tools bring in (see the patched-* entries below).
+bouncycastle = "1.85"
+commonsLang3 = "3.18.0"
+freemarker = "2.3.35"
+guava = "33.7.2-jre"
+httpclient = "4.5.14"
+jdom2 = "2.0.6.1"
+jose4j = "0.9.6"
+
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
@@ -47,3 +56,28 @@ gradle-kover = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", version.r
 gradle-ksp = { module = "com.google.devtools.ksp:symbol-processing-gradle-plugin", version.ref = "ksp" }
 gradle-ktlint = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "ktlintGradle" }
 gradle-room = { module = "androidx.room3:room3-gradle-plugin", version.ref = "room" }
+
+# Not dependencies of ours: minimum versions for libraries that AGP, Android Lint, Kover, KSP and detekt bring in with
+# known security holes. None ships in the app. Drop an entry once the tool itself asks for that version or newer.
+patched-bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
+patched-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
+patched-bcutil = { module = "org.bouncycastle:bcutil-jdk18on", version.ref = "bouncycastle" }
+patched-commonsLang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commonsLang3" }
+patched-freemarker = { module = "org.freemarker:freemarker", version.ref = "freemarker" }
+patched-guava = { module = "com.google.guava:guava", version.ref = "guava" }
+patched-httpclient = { module = "org.apache.httpcomponents:httpclient", version.ref = "httpclient" }
+patched-jdom2 = { module = "org.jdom:jdom2", version.ref = "jdom2" }
+patched-jose4j = { module = "org.bitbucket.b_c:jose4j", version.ref = "jose4j" }
+
+[bundles]
+patchedBuildTools = [
+    "patched-bcpkix",
+    "patched-bcprov",
+    "patched-bcutil",
+    "patched-commonsLang3",
+    "patched-freemarker",
+    "patched-guava",
+    "patched-httpclient",
+    "patched-jdom2",
+    "patched-jose4j",
+]

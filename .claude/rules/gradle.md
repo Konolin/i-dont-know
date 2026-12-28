@@ -23,3 +23,8 @@ paths:
 - Maven Central often answers 429 in cloud threads. Put `https://maven-central.storage-download.googleapis.com/maven2`
   first through an init script in `~/.gradle/init.d/`; never change the repositories in the repo for it.
 - A plugin a module needs goes on `build-logic`'s classpath and into a convention plugin, without a version in the module.
+- A Dependabot alert on `settings.gradle.kts` can be about any resolved classpath, mostly build tools. First see whether
+  the library ships: `:androidApp:dependencies --configuration releaseRuntimeClasspath`, and `:composeApp:dependencies`
+  for iOS. If only a tool uses it, raise it with a `patched-*` entry in the catalog's `patchedBuildTools` bundle, never
+  as a dependency. The bundle reaches the plugin classpath, Android Lint, detekt and KSP; for another tool, extend the
+  filter in `idontknow.quality`.
