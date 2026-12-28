@@ -5,7 +5,7 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
 - [ ] T0: ADRs before code (#10) – covers no AC (decision records)
   - Blocked by: none
   - Modules: `docs/decisions/adr`, `.claude/skills/architecture` (allowed dependencies of `core/addon-api`)
-  - Done when: ADR-0019 (export encryption) and ADR-0020 (addon contract v1, including `roomColor`) are written and Cata has accepted them. (ADR-0015, ADR-0016 and
+  - Done when: ADR-0019 (export encryption) and ADR-0020 (addon contract v1, including `roomColor`, `roomName`, `roomArt`, `quickAction` and `today()`) are written and Cata has accepted them. (ADR-0015, ADR-0016 and
     ADR-0022 are already accepted.)
 - [ ] T1: Gradle project skeleton (#11) – covers AC-34, AC-35
   - Blocked by: none
@@ -19,7 +19,8 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
 - [ ] T2: Addon contract, logging and test fakes (#12) – covers no AC directly (foundation)
   - Blocked by: T0, T1
   - Modules: `core/addon-api`, `core/logging`, `core/testing` (`FakeAddon`, `AddonContractTests`), `composeApp` (Koin start)
-  - Done when: the contract from ADR-0020 compiles with KDoc on every public declaration; `FakeAddon` passes `AddonContractTests`;
+  - Done when: the contract from ADR-0020 compiles with KDoc on every public declaration; `FakeAddon` can set every member, including
+    `quickAction` and each `today()` result, and passes `AddonContractTests`;
     Koin starts with `allowOverride(false)`. The log's file writer comes in T3, under the protected directory.
 - [ ] T3: Storage core (#13) – covers AC-23, AC-36
   - Blocked by: T2
