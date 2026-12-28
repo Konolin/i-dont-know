@@ -93,7 +93,8 @@ off there too; each adds its skills to every thread's context.
 | `kotlin-lsp`, `security-guidance` | on | Type errors while editing; GDPR guidance (`.claude/claude-security-guidance.md`) |
 | `claude-security` | on | `/claude-security` → scan changes, on full-tier tasks only (heavy). Once the app has code, `/claude-security:threat-model` |
 | `code-review`, `commit-commands` | off | `/code-review` is built into Claude Code; commits need no plugin. |
-| `hookify`, `frontend-design`, `pr-review-toolkit`, `skill-creator`, `plugin-dev` | off | Useful ideas are already in our scripts and skills |
+| `frontend-design`, `skill-creator` | on for the account | Cata's choice (28 Dec 2026), at claude.ai, not in `settings.json`. For this app's screens the `ui-design` skill wins where the two disagree |
+| `hookify`, `pr-review-toolkit`, `plugin-dev` | off | Useful ideas are already in our scripts and skills |
 | `ralph-loop` | off | Fights the Stop hook and can burn a day's Pro limit unattended |
 
 ## One-time GitHub settings

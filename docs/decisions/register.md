@@ -45,7 +45,7 @@ next free number is ADR-0025.
 | [DEC-0003](records/DEC-0003-enforce-in-ci.md) | AI setup | Hard rules enforced in CI; `verify` skill; hooks are fail-closed tripwires | Accepted | Claude | yes | Project threads run repo hooks |
 | [DEC-0004](records/DEC-0004-review-tiers.md) | process | Review tiers: full chain only for risky areas | Accepted | Claude | yes | After 5 PRs, using `/usage` |
 | [DEC-0005](records/DEC-0005-independent-ci-review.md) | process | Independent CI review when a PR is marked ready | Accepted | Cata | yes | After 10 reviewed PRs |
-| [DEC-0006](records/DEC-0006-plugins.md) | AI setup | Plugins on, adopted into own files, or off | Accepted, updated 2026-12-22 | Claude | yes | Plugin changes; new model |
+| [DEC-0006](records/DEC-0006-plugins.md) | AI setup | Plugins on, adopted into own files, or off | Accepted, updated 2026-12-28 | Claude; update by Cata | yes | Plugin changes; new model |
 | [DEC-0007](records/DEC-0007-learnings-in-prs.md) | AI setup | `/learn` notes go in PR bodies; `/retro` prunes as well as adds | Accepted, amended 2026-12-17 | Cata; amendment by Claude | yes | After the first `/retro` |
 | [DEC-0008](records/DEC-0008-work-tracking.md) | process | Specs are the source of truth; one GitHub issue per task | Accepted | Cata | no | A second contributor joins |
 | [DEC-0009](records/DEC-0009-decision-log.md) | process | This folder: every decision, with model review | Accepted | Cata; layout by Claude | no | ~100 rows |
