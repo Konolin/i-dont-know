@@ -87,13 +87,17 @@ jobs:
         run: ./gradlew check --continue
       # A report, not a gate (ADR-0026): the breaks in domain code that no test noticed, on the run's summary page.
       - name: Breaks no test noticed
-        continue-on-error: true
         run: |
-          ./gradlew mutationTest --continue
+          failed=''
+          ./gradlew mutationTest --continue || failed='mutationTest failed, so this list may be incomplete. See the log.'
+          reports=$(find . -path '*/build/reports/mutation/survivors.txt' | sort)
           {
             echo '## Breaks in domain code that no test noticed'
-            find . -path '*/build/reports/mutation/survivors.txt' | sort | while read -r report; do
-              echo "**$(cut -d/ -f2- <<<"${report%/build/*}")**"
+            if [ -n "$failed" ]; then echo "::warning::$failed" >&2; echo "$failed"; fi
+            if [ -z "$reports" ]; then echo 'No report: no domain code was checked.'; fi
+            for report in $reports; do
+              module=${report%/build/*}
+              echo "**${module#./}**"
               echo '```'; cat "$report"; echo '```'
             done
           } >> "$GITHUB_STEP_SUMMARY"
