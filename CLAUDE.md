@@ -16,8 +16,9 @@ The app is fully offline: user data never leaves the device. Principles: `docs/c
 - `./gradlew :<module>:compileTestKotlinIosSimulatorArm64` – type-checks shared and iOS code without a Mac
 - `./scripts/check-*.sh` – offline, architecture, input safety, code smells, tests, Room schemas, Claude setup;
   `./scripts/test-hooks.sh` after editing a hook or script. Each says what it checks in its header.
-- **iOS is skipped until Cata says release 1 is fully developed (DEC-0014):** write no iOS code, wait for no iOS build, test or
-  check. Keep shared code portable, and add skipped work to `docs/specs/ios-later.md`. Don't run Xcode or simulator tasks locally.
+- **iOS is skipped until Cata says release 1 is fully developed (DEC-0014):** write no iOS code except the
+  smallest `actual` that keeps an `expect` compiling, and wait for no iOS build, test or check. Keep shared code portable, and
+  add skipped work to `docs/specs/ios-later.md`. Don't run Xcode or simulator tasks locally.
 
 ## Module map
 
