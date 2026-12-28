@@ -9,12 +9,14 @@
 
 The app is a set of small private tools (addons) on one shared core. Before any addon is useful, the app
 needs a shell: a way to see which addons exist, add the ones the user wants, open them, remove them,
-and move their data off the phone. Every addon ships inside the app (no downloads, no third-party
+and move their data off the phone. The shell looks like the user's own house: every added addon is a room
+(`docs/design/direction.md`). Every addon ships inside the app (no downloads, no third-party
 addons), and the user starts with none, so the shell decides what the app looks like on first launch.
 
 ## User stories
 
-- As a user, I want to see the addons I use on one screen so that I can open any of them in one tap.
+- As a user, I want to see the addons I use as rooms of one house so that I can open any of them in one tap.
+- As a user, I want to add something or see what I've done today from anywhere in the shell, so that logging stays quick.
 - As a user, I want to browse every addon the app offers and add only the ones I want, so that the app
   shows nothing I don't use.
 - As a user, I want to remove an addon and choose whether its data is kept or erased, so that I can
@@ -25,34 +27,55 @@ addons), and the user starts with none, so the shell decides what the app looks 
 ## Acceptance criteria (EARS)
 
 Shell and navigation
-- AC-1: THE app SHALL show a top bar with the title `app_title` on the Home, Addons and Settings screens.
-- AC-2: THE app SHALL show a bottom navigation bar with three items in this order: `nav_settings`, `nav_home`, `nav_addons`.
+- AC-1: THE app SHALL show a top bar on the Home, Today, Addons and Settings screens, titled `app_title` (`today_title` on Today), with a `menu_open` button (AC-57).
+- AC-2: THE app SHALL show a bottom navigation bar with, in this order, `nav_home`, `nav_today`, a raised `nav_add` button, `nav_addons` and `nav_settings`.
 - AC-3: WHEN the app starts THE app SHALL show the Home screen with the `nav_home` item selected.
-- AC-4: WHEN the user taps a bottom navigation item THE app SHALL show that item's screen and mark the item selected.
-- AC-5: WHILE an addon's screen or the Export data screen is open THE app SHALL hide the bottom navigation bar and show a top bar with that screen's title and a back button.
-- AC-6: WHEN the user taps the back button or uses system back THE app SHALL return to the previous screen; from an addon's start screen that is Home, and from the Export data screen that is Settings. From Settings or Addons, system back SHALL show Home; from Home it SHALL leave the app.
+- AC-4: WHEN the user taps `nav_home`, `nav_today`, `nav_addons` or `nav_settings` THE app SHALL show that item's screen and mark the item selected. `nav_add` opens quick add (AC-62) and is never selected.
+- AC-5: WHILE an addon's screen or the Export data, Privacy or About screen is open THE app SHALL hide the bottom navigation bar and show a top bar with that screen's title and a back button.
+- AC-6: WHEN the user taps the back button or uses system back THE app SHALL return to the previous screen (from an addon's screen, Export data, Privacy or About, the screen it was opened from). From Today, Addons or Settings, system back SHALL show Home; from Home it SHALL leave the app. WHILE the menu, quick add or rearranging is open, back SHALL only close it.
 
 Home
-- AC-7: THE Home screen SHALL show one card per added addon, with the addon's icon and display name, in the order the addons were added.
-- AC-8: WHEN the user taps an addon card THE app SHALL open that addon's start screen.
-- AC-9: WHILE no addon is added THE Home screen SHALL show `home_empty` and a button `home_empty_action`.
+- AC-7: THE Home screen SHALL show a house with one room per added addon, filled two to a floor from the ground floor up, left to right, in the room order: the order the addons were added until the user rearranges them (AC-59). Each room shows the addon's display name, room name and room illustration.
+- AC-51: WHILE at least one addon is added and at least one registered addon is not THE Home screen SHALL show one empty room `home_add_room` in the next free place, on a new floor if needed; tapping it shows the Addons screen.
+- AC-52: WHILE the house is taller than the screen THE Home screen SHALL scroll, and SHALL open at the ground floor, unless a floor was picked in the menu (AC-58).
+- AC-53: WHILE an added addon reports something done today THE app SHALL show a tick on its room, announced as `home_done_today`, and SHALL NOT show any value, rating or amount on Home. It SHALL ask the addons again each time Home or Today is shown and when the app returns to the foreground. A screen left open over midnight updates at the next of these.
+- AC-8: WHEN the user taps an addon's room THE app SHALL open that addon's start screen.
+- AC-9: WHILE no addon is added THE Home screen SHALL show the roof over an empty floor, `home_empty` and a button `home_empty_action`.
 - AC-10: WHEN the user taps `home_empty_action` THE app SHALL show the Addons screen.
-- AC-50: THE app SHALL show an addon's Home card and every screen of that addon in the addon's room colour (`docs/design/direction.md`).
+- AC-50: THE app SHALL show an addon's room and every screen of that addon in the addon's room colour (`docs/design/direction.md`).
+
+Today
+- AC-54: THE Today screen SHALL list every added addon, one row each with the addon's icon and display name: under `today_done` those that report something done today, each with `today_done_at` and the time of the latest one, then under `today_todo` the rest, each in room order. "Today" is the current date in the device's time zone. A heading with no addon under it is not shown.
+- AC-55: IF an addon can't tell whether something was done today THEN THE app SHALL list it under `today_todo` with `today_unknown`, and show no tick for it.
+- AC-56: WHEN the user taps a row on the Today screen THE app SHALL open that addon's start screen. WHILE no addon is added THE screen SHALL show `home_empty` and `home_empty_action`.
+
+Menu and rearranging
+- AC-57: WHEN the user taps `menu_open` THE app SHALL show a side menu with `menu_house`, one row per floor listing its room names, ground floor first and numbered upwards from 1, then `menu_rearrange` (only when two or more addons are added), `menu_backup`, `menu_privacy` and `menu_about`. `menu_close`, a tap outside it or back SHALL close it.
+- AC-58: WHEN the user taps a floor in the menu THE app SHALL show Home scrolled to that floor.
+- AC-59: WHEN the user taps `menu_rearrange` THE app SHALL show the rooms as a list in room order, each with `rearrange_earlier` and `rearrange_later` buttons (disabled where the room can't move further) and a `rearrange_done` button, under a top bar titled `menu_rearrange`, without the bottom bar. Each move SHALL be saved at once; IF saving fails THEN THE app SHALL keep the stored order and show `addons_change_failed`.
+- AC-60: WHEN the user taps `menu_backup` THE app SHALL show the Export data screen (spec 002 adds `menu_restore` below it).
+- AC-61: WHEN the user taps `menu_privacy` THE app SHALL show the Privacy screen with `privacy_text`; WHEN the user taps `menu_about` THE app SHALL show the About screen with `app_title`, `about_version` and `about_font_licence`, which opens the font's licence text on a screen titled `about_licence_title`. These three screens show a back button and no bottom bar (AC-5); their titles are `menu_privacy`, `menu_about` and `about_licence_title`.
+
+Quick add
+- AC-62: WHEN the user taps `nav_add` THE app SHALL show a sheet titled `quick_add_title` with one button per added addon that declares a quick action, in room order, showing the action's label and the addon's name.
+- AC-63: WHEN the user taps a quick-add button THE app SHALL open that action's screen; back from it, or saving what was added, returns to the screen the sheet was opened on.
+- AC-64: IF no added addon declares a quick action THEN THE sheet SHALL show `quick_add_empty` and `home_empty_action`.
+- AC-65: IF the list of added addons can't be read (AC-44) THEN the Today screen, quick add and the menu's floors SHALL show `home_load_failed` with `home_retry` instead of their content, and `menu_rearrange` SHALL NOT be shown.
 
 Addons catalog
 - AC-11: THE Addons screen SHALL list every addon registered in the app, each with its icon, display name and short description (from the addon's own spec).
 - AC-12: THE Addons screen SHALL show, under each addon, the capability texts the addon declares, or `addons_no_permissions` if it declares none.
 - AC-13: WHILE an addon is not added THE Addons screen SHALL show an `addons_add` button for it.
-- AC-14: WHEN the user taps `addons_add` THE app SHALL mark the addon added and show its card on Home, without asking for any permission.
+- AC-14: WHEN the user taps `addons_add` THE app SHALL mark the addon added and give it a room on Home, last in the room order, without asking for any permission.
 - AC-15: WHILE an addon is added THE Addons screen SHALL show `addons_added` and an `addons_remove` button for it.
 - AC-16: WHEN the user taps `addons_remove` THE app SHALL show a dialog with `remove_dialog_title`, `remove_dialog_body` and the buttons `remove_keep`, `remove_delete` and `remove_cancel`.
-- AC-17: WHEN the user picks `remove_keep` THE app SHALL remove the addon's card from Home and leave its stored data unchanged.
+- AC-17: WHEN the user picks `remove_keep` THE app SHALL remove the addon's room from Home and leave its stored data unchanged.
 - AC-18: WHEN the user adds an addon that was removed with `remove_keep` THE addon SHALL show the data it had before removal.
-- AC-19: WHEN the user picks `remove_delete` THE app SHALL first call the addon's `deleteAllData()`, and only after it succeeds mark the addon not added and remove its card from Home.
+- AC-19: WHEN the user picks `remove_delete` THE app SHALL first call the addon's `deleteAllData()`, and only after it succeeds mark the addon not added and remove its room from Home.
 - AC-20: THE addon's `deleteAllData()` SHALL remove every row and file the addon owns, including its database file, and calling it again after a partial failure SHALL finish the job.
 - AC-21: IF `deleteAllData()` fails THEN THE app SHALL keep the addon added and show `remove_delete_failed`.
 - AC-22: WHEN the user picks `remove_cancel` THE app SHALL close the dialog and change nothing.
-- AC-23: THE app SHALL remember which addons are added, and their order, across app restarts and device reboots.
+- AC-23: THE app SHALL remember which addons are added, and their room order, across app restarts and device reboots.
 - AC-24: IF the stored list names an addon id that the app no longer registers THEN THE app SHALL skip it on Home and the Addons screen and leave its stored data untouched.
 
 Settings and export
@@ -70,7 +93,7 @@ Privacy and accessibility
 - AC-34: THE app SHALL NOT declare the network permission or include network code, as checked by `scripts/check-offline.sh`.
 - AC-35: THE Android app SHALL set `allowBackup="false"` and data extraction rules that exclude every domain in all three sections: `cloud-backup`, `device-transfer` and `cross-platform-transfer`.
 - AC-36: THE iOS app SHALL keep every file it stores under one app-private directory that has complete file protection and is excluded from backup (`isExcludedFromBackup`), both set before any file is created in it.
-- AC-37: THE app SHALL give every card, button and navigation item in this spec a screen-reader label and a touch target of at least 48 × 48 dp.
+- AC-37: THE app SHALL give every room, card, button and navigation item in this spec a screen-reader label and a touch target of at least 48 × 48 dp.
 
 Export passphrase
 - AC-38: WHEN the user picks an addon on the Export data screen THE app SHALL show the dialog `export_passphrase_title` with `export_passphrase_warning`, two password fields `export_passphrase` and `export_passphrase_repeat`, and the buttons `export_continue` and `remove_cancel`.
@@ -92,7 +115,7 @@ When something can't be read or saved
 
 | Field | Class | Stored where | Export | Delete |
 | --- | --- | --- | --- | --- |
-| Added addon ids, in the order added | normal | DataStore (`core/storage`) | no (app setting, not user content) | entry removed on `remove_keep` or `remove_delete`; all cleared on uninstall |
+| Added addon ids, in room order | normal | DataStore (`core/storage`) | no (app setting, not user content) | entry removed on `remove_keep` or `remove_delete`; all cleared on uninstall |
 | On-device log (`core/logging`) | normal: ids, states and error class names, never user content | app-private file under the protected directory (AC-36) | no | on uninstall |
 | Export passphrase | secret | memory only, during the export | never | discarded when the dialog closes |
 | Temporary export file | same as the exported addon's data; encrypted before it is written | app-private storage with complete file protection | is the export | deleted after save, cancel, failure (AC-30 to AC-32) or at next start (AC-33) |
@@ -105,6 +128,33 @@ that addon's classification and is covered by its `deleteAllData()`.
 | Key | Text | Used by |
 | --- | --- | --- |
 | `app_title` | iDontKnow | AC-1 |
+| `menu_open` | Open menu | AC-1 (screen-reader label) |
+| `nav_today` | Today | AC-2 |
+| `nav_add` | Add | AC-2 |
+| `home_add_room` | Add room | AC-51 |
+| `home_done_today` | Done today | AC-53 (screen-reader label) |
+| `today_title` | Today | AC-1 |
+| `today_done` | Done today | AC-54 |
+| `today_todo` | Not yet today | AC-54 |
+| `today_done_at` | At %1$s | AC-54 |
+| `today_unknown` | Couldn't check. Open it to see. | AC-55 |
+| `menu_house` | Your house | AC-57 |
+| `menu_floor_ground` | Ground floor | AC-57 |
+| `menu_floor` | Floor %1$d | AC-57 |
+| `menu_rearrange` | Rearrange rooms | AC-57, AC-59 |
+| `menu_backup` | Back up to a file | AC-57, AC-60 |
+| `menu_privacy` | Privacy | AC-57, AC-61 |
+| `menu_about` | About | AC-57, AC-61 |
+| `menu_close` | Close menu | AC-57 (screen-reader label) |
+| `rearrange_earlier` | Move %1$s earlier | AC-59 (screen-reader label) |
+| `rearrange_later` | Move %1$s later | AC-59 (screen-reader label) |
+| `rearrange_done` | Done | AC-59 |
+| `privacy_text` | Everything stays on this phone. The app can't use the internet. Backups are files you save yourself, locked with your passphrase. | AC-61 |
+| `about_version` | Version %1$s | AC-61 |
+| `about_licence_title` | Font licence | AC-61 |
+| `about_font_licence` | Font: Outfit (SIL Open Font License) | AC-61 |
+| `quick_add_title` | Quick add | AC-62 |
+| `quick_add_empty` | None of your addons has a quick add yet. | AC-64 |
 | `nav_settings` | Settings | AC-2 |
 | `nav_home` | Home | AC-2 |
 | `nav_addons` | Addons | AC-2 |
@@ -151,7 +201,8 @@ permission.
 
 - Downloading addons. Every addon ships in the app binary (constitution 4); downloads may come later
   and would need an ADR.
-- Reordering or favouriting cards on Home.
+- Dragging rooms, choosing a room's floor, naming rooms or floors, and adding an empty floor: floors appear as rooms fill.
+- Calendar and patterns views, a zoomed-out view of the whole house, and choosing what the bottom bar or quick add holds.
 - Settings other than Export data and Import data (spec 002).
 - Import of export files: spec 002 (Decision 2).
 - Exporting all addons at once (Decision 3).
@@ -163,7 +214,7 @@ permission.
 ## Open questions
 
 None. The first five decisions below were made on 7 Dec 2026, the rest on 22 Dec 2026 (model review), by Claude at
-Cata's request, except number 8. Cata can override any of them.
+Cata's request, except numbers 8 and 9. Numbers 10 to 13 are from 28 Dec 2026. Cata can override any of them.
 
 ## Decisions
 
@@ -176,7 +227,7 @@ Cata's request, except number 8. Cata can override any of them.
    their own review. This spec makes the file importable: format version and addon id in the header (AC-43).
 3. **No "export all at once" in v1.** There is one addon; one file per addon is enough. Revisit when a
    second addon ships.
-4. **Home order: the order addons were added** (AC-7). Predictable, and needs no reordering UI.
+4. **Home order: the order addons were added** (AC-7), until the user rearranges the rooms (AC-59, added 28 Dec 2026).
 5. **Kept data of a removed addon:** it appears on the Export data screen (AC-26), so a backup is always
    possible. Deleting it means adding the addon again and removing it with `remove_delete`: one extra
    step for a rare case, instead of a second delete path to build and test.
@@ -184,8 +235,15 @@ Cata's request, except number 8. Cata can override any of them.
    it can guess forever, offline. 15 is NIST's current minimum for a password used alone.
 7. **Hide content in the app switcher even without an app lock** (AC-48). The lock is out of scope for v1, but health
    notes shouldn't be readable in the list of recent apps.
-8. **Decided by Cata, December 2026:** the header says "iDontKnow"; the bottom bar is Settings, Home, Addons; no addon is
-   added by default; removing one asks whether to delete its data; no app lock in v1.
+8. **Decided by Cata, December 2026:** the header says "iDontKnow"; no addon is added by default; removing one asks
+   whether to delete its data; no app lock in v1. The bottom bar was Settings, Home, Addons until number 9.
+9. **Decided by Cata, 28 Dec 2026:** Home is a house with a room per addon, there is a burger menu, and the bottom bar
+   is Home, Today, Add, Addons, Settings (the "G2" mockups). The details below are by Claude at Cata's request:
+10. **Floors fill themselves**, two rooms each, so there is no "Add a floor" and no empty floors to manage.
+11. **Rearranging uses buttons, not dragging**: it works with a screen reader and needs far less code.
+12. **Today and the tick show only that something was done and when**, never a rating, amount or note, because Home and
+    Today are the screens someone else is most likely to see.
+13. **Saving from quick add returns you to where you were**, not to the addon's list: it is the quick way in.
 
 ## Reviewer notes
 

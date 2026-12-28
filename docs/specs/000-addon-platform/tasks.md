@@ -29,10 +29,11 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
     (lazy open, `exists()`, `read`/`write`/`observe`, `closeAndDelete()`, reopen, two holders side by side) tested on JVM.
     In `ios.yml`: after two DataStore writes and a Room write, every file under the root reports complete protection
     and the root is excluded from backup (read through `NSURL` resource values).
-- [ ] T4: Shell navigation and Home (#14) – covers AC-1 to AC-10, AC-44, AC-48, AC-50
+- [ ] T4: Shell navigation and Home (#14) – covers AC-1 to AC-10, AC-44, AC-48, AC-50 to AC-52
   - Blocked by: T2, T3, and `docs/design/direction.md` (agreed with Cata)
   - Modules: `composeApp`, `core/ui`, `androidApp` and `iosApp` (app-switcher hiding)
-  - Done when: UI tests for AC-1 to AC-10 and AC-44 pass with `FakeAddon`, with labels and 48 dp targets; a test shows that the Home card and
+  - Done when: UI tests for AC-1 to AC-10, AC-44, AC-51 and AC-52 pass with `FakeAddon`, with labels and 48 dp targets (the Today, Add and
+    menu buttons are in place and get their content in T12 and T13); a test shows that the room and
     the screens of a `FakeAddon` with a given `roomColor` get that colour's `primary` and `primaryContainer` (AC-50; the shell applies it, so
     real addons need no test of their own); Koin `verify()` passes;
     app-switcher hiding checked by hand on an Android 13+ phone and noted in the PR, on iOS before the first release.
@@ -65,8 +66,16 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
   - Done when: tests for save, cancel, `export()` failure, write failure, copy failure, a save dialog that returns after
     a process restart, too large, snackbar texts and cleanup at start. Checked by hand on an Android phone: saving a
     short export over a longer file leaves only the new one.
+- [ ] T12: Today and quick add – covers AC-53 to AC-56, AC-62 to AC-65, AC-6 (back closes quick add)
+  - Blocked by: T5
+  - Modules: `composeApp`, `core/ui`
+  - Done when: tests with `FakeAddon` for every AC listed, including unknown status, a change of date and no quick action.
+- [ ] T13: Menu, rearranging, privacy and about – covers AC-57 to AC-61, AC-65 (menu), AC-6 (back closes the menu and rearranging)
+  - Blocked by: T5, T9
+  - Modules: `composeApp`, `core/storage` (`AddedAddonsRepository.move`)
+  - Done when: tests for every AC listed, including a failed save while rearranging and one, two and five rooms.
 - [ ] T11: Accessibility check and shell smoke flow (#21) – covers AC-37
-  - Blocked by: T6, T10
+  - Blocked by: T6, T10, T12, T13
   - Modules: `composeApp`, `core/ui`, `maestro/shell/`
   - Done when: UI tests assert labels and 48 dp targets on every screen of this spec; a Maestro flow that
-    opens the three tabs runs in `ios.yml` (add and remove: 001 T2); `/retro 000` run and its **Claude setup changes** in the PR.
+    opens the four tabs and the menu runs in `ios.yml` (add and remove: 001 T2); `/retro 000` run and its **Claude setup changes** in the PR.

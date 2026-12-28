@@ -77,13 +77,8 @@ Sizes are `sp` and must survive 200% font scale: rooms grow downwards and the ho
 - Roof: a slate mansard with two dormer windows. Floors are drawn as bands under it; an empty place is a dashed
   room.
 
-## Shown in the mockups, not yet specified
+## Shown in the mockups, not specified
 
-These need a spec change before anyone builds them. Where a mockup and a spec differ, the spec wins.
-
-| Idea | Today's spec |
-| --- | --- |
-| Home drawn as a house with floors, rearranging rooms | 000 AC-7: one card per added addon, in the order added |
-| Burger menu (floors, back up, restore, privacy) | no such menu |
-| Bottom bar: Home, Today, Add, Addons, Settings | 000 AC-2: Settings, Home, Addons |
-| Today list, quick add, calendar and patterns tabs, whole-house view | not specified |
+The house, the menu, the bottom bar, Today and quick add are in [spec 000](../specs/000-addon-platform/spec.md).
+These are not, so nobody builds them: calendar and patterns tabs, the zoomed-out whole-house view, adding empty or
+named floors, and choosing what the bottom bar or quick add holds. Where a mockup and a spec differ, the spec wins.

@@ -8,11 +8,11 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #22
   - Done when: interfaces and `LocationButton` with KDoc, Android and iOS implementations, fake; unit tests for state mapping, timeout
     and cancel, provider choice and a fix without accuracy; the location button library builds and shows on Android;
     `check-offline.sh` and `check-input-safety.sh` pass.
-- [ ] T2: Bowel tracker addon and storage (#24) – covers AC-42, AC-43 (and the data layer for T3 to T7)
+- [ ] T2: Bowel tracker addon and storage (#24) – covers AC-42, AC-43, AC-53 (and the data layer for T3 to T7)
   - Blocked by: 000 T5, 000 T6
   - Modules: `addons/bowel-tracker` (`/new-addon bowel-tracker 001`), `composeApp`, `maestro/bowel-tracker/`
   - Done when: entity, DAO, repository, schema JSON v1 committed; DAO tests (sort and tie-break, delete leaves only id and time,
-    `exportable()`, clock moved back); `export()` JSON matches the plan's sample; delete all, then add again works;
+    `exportable()`, `today()`, clock moved back); `export()` JSON matches the plan's sample; delete all, then add again works;
     `AddonContractTests` pass; the addon appears in the catalog with no capabilities yet; a Maestro flow that adds and
     removes it runs in `ios.yml`.
 - [ ] T3: Domain rules and picker spike (#25) – covers AC-3, AC-14, AC-21, AC-45
@@ -24,7 +24,7 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #22
   - Blocked by: T3
   - Modules: `addons/bowel-tracker` (`ui/list`, `ui/detail`)
   - Done when: UI and ViewModel tests for every AC listed, using seeded entries; labels and 48 dp targets in place.
-- [ ] T5: Entry form, add and edit (#27) – covers AC-12, AC-13, AC-15 to AC-26, AC-49
+- [ ] T5: Entry form, add and edit (#27) – covers AC-12, AC-13, AC-15 to AC-26, AC-49, AC-52
   - Blocked by: T4
   - Modules: `addons/bowel-tracker` (`ui/form`)
   - Done when: tests for every AC listed, including future time, unchanged time, save failure and the discard dialog.
