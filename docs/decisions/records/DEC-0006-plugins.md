@@ -21,3 +21,8 @@ limit; `ralph-loop` is off because it would fight the Stop hook and burn the bud
 
 Options considered: install everything useful (each plugin adds its skills to every session's context); none (loses
 `kotlin-lsp` and the security scan); a few, with reasons. The third.
+
+## Update 2026-12-28
+
+- Cata keeps `frontend-design` and `skill-creator` on for the account. The cost is their skill text in every thread. For
+  this app's screens the repo's `ui-design` skill wins where it disagrees with `frontend-design`.
