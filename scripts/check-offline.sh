@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Fails if the app could gain network access (ADR-0011, ADR-0014).
 #   ./scripts/check-offline.sh               scan sources, manifests, Gradle files
-#   ./scripts/check-offline.sh --classpath   also resolve the app's runtime classpath with Gradle
+#   ./scripts/check-offline.sh --classpath   also resolve the app's runtime classpath with Gradle, and check the merged
+#                                            release manifest, also for components a library exports
 # Merged manifests under */build/ are checked when they exist (CI runs this after assembleDebug).
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -23,7 +24,17 @@ while IFS= read -r m; do
   fi
 done < <(find . -name AndroidManifest.xml -not -path '*/build/*' -not -path './.git/*' -not -path './.claude/*' 2>/dev/null)
 
-# 2. Merged manifests (include permissions pulled in by libraries).
+# 2. Merged manifests (include permissions pulled in by libraries). The release one is what ships. It also goes
+# through check-input-safety.sh, which otherwise reads only our own manifests: a library can add a component that other
+# apps can open.
+if [ "${1:-}" = "--classpath" ] && [ -x ./gradlew ]; then
+  merged=androidApp/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml
+  if ! out="$(./gradlew -q :androidApp:processReleaseMainManifest 2>&1)" || [ ! -f "$merged" ]; then
+    report "No merged release manifest at $merged; did a new Android Gradle Plugin move it?" "$(tail -5 <<<"$out")"
+  elif ! hits="$(./scripts/check-input-safety.sh "$merged")"; then
+    report "Unsafe entry in the merged release manifest. If a library brings it, remove it in androidApp's manifest with tools:node=\"remove\"" "$hits"
+  fi
+fi
 while IFS= read -r m; do
   if hits="$(grep -nE "$FORBIDDEN_PERMS" "$m")"; then report "Network permission in merged manifest $m" "$hits"; fi
 done < <(find . -path '*/build/intermediates/merged_manifest*' -name AndroidManifest.xml 2>/dev/null)
