@@ -15,7 +15,7 @@ What is in the repo, what you need to install once, and the one-time GitHub sett
 | `.claude/claude-security-guidance.md` | GDPR rules for the security-guidance plugin |
 | `scripts/check-code-smells.sh` | Flags swallowed failures, `!!`, console logging and JVM-only APIs in `commonMain`; silence a deliberate line with `// smell-ok: <reason>`; runs per file in the edit hook |
 | `scripts/check-claude-setup.sh` | Checks skills, agents and `settings.json` still load |
-| `scripts/check-offline.sh` | Fails if a network permission, library or API appears |
+| `scripts/check-offline.sh` | Fails if a network permission, library or API appears; with `--classpath` (CI) also if a library adds a component that other apps can open |
 | `scripts/check-architecture.sh` | Fails on module/layer import violations (ADR-0015); runs per file in the edit hook |
 | `scripts/check-input-safety.sh` | Fails on string-built SQL, unreviewed raw queries, WebView, deep links and exported components; runs per file in the edit hook |
 | `scripts/check-room-schemas.sh` | Fails if a committed Room schema JSON was edited, renamed or deleted |

@@ -202,6 +202,24 @@ d="$tmp/offline"; rm -rf "$d"; mkdir -p "$d/scripts" "$d/androidApp/src/main"; c
 printf '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"\n  tools:node="remove"/>\n' > "$d/androidApp/src/main/AndroidManifest.xml"
 if (cd "$d" && ./scripts/check-offline.sh >/dev/null 2>&1); then ok; else bad "check-offline.sh should pass a permission removed with tools:node"; fi
 
+# --classpath also checks the merged release manifest. A fake gradlew writes it, as the Android plugin would.
+merged_check() { # $1 = component a library adds, $2 = folder the manifest lands in
+  local d="$tmp/merged"
+  rm -rf "$d"; mkdir -p "$d/scripts"; cp "$root"/scripts/check-*.sh "$root"/scripts/*.awk "$d/scripts/"
+  manifest 'android:allowBackup="false"' "$1" > "$d/library.xml"
+  printf '#!/bin/sh\ncase "$*" in *Manifest*) mkdir -p "%s" && cp library.xml "%s/AndroidManifest.xml" ;; esac\n' "$2" "$2" > "$d/gradlew"
+  chmod +x "$d/gradlew"
+  (cd "$d" && ./scripts/check-offline.sh --classpath 2>&1)
+}
+R=androidApp/build/intermediates/merged_manifest/release/processReleaseMainManifest
+if merged_check '<receiver android:exported="false"/>' "$R" >/dev/null; then ok; else bad "check-offline.sh --classpath should pass a clean merged manifest"; fi
+for c in receiver service provider activity; do
+  out="$(merged_check "<$c android:exported=\"true\"/>" "$R")" && out=""   # it must also exit with an error
+  if grep -q '\[not-exported\]' <<<"$out"; then ok; else bad "check-offline.sh --classpath should report a library's exported $c"; fi
+done
+out="$(merged_check '' somewhere/else)" && out=""
+if grep -q 'No merged release manifest' <<<"$out"; then ok; else bad "check-offline.sh --classpath should fail without a merged manifest"; fi
+
 # A scanner that breaks must fail the check, not pass everything.
 echo '{ broken' > "$fixture_root/scripts/kotlin-code.awk"
 mkdir -p "$fixture_root/$A/data"; echo 'val a = 1' > "$fixture_root/$A/data/P.kt"

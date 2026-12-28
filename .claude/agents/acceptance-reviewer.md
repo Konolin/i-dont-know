@@ -42,9 +42,7 @@ Steps:
 6. Spec drift: if the code behaves differently from the spec on purpose, the spec must change in the
    same branch (constitution rule 5). Flag behaviour changes without a spec change.
 7. Done-when items: export/delete updated for new stored data, migration and migration test for a
-   schema change, task checkbox in `tasks.md`. If a dependency changed and a merged release manifest exists
-   (`androidApp/build/intermediates/merged_manifests/release/`), read it: a library can add an exported
-   component or permission that the source checks don't see.
+   schema change, task checkbox in `tasks.md`.
 8. Structure and readability: run `./scripts/check-architecture.sh` and walk the `architecture`
    skill's "Checklist lint and tests can't see" against the changed lines. Check the new code reads
    well for a developer who didn't write it: names from the naming table, comments that say why,
