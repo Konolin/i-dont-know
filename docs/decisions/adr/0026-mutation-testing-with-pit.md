@@ -31,7 +31,7 @@ PIT has no iOS version; that rule is for app dependencies, and this is a build t
 - Bad / accepted trade-offs: some breaks are meaningless in Kotlin (generated null checks, data class getters), so a person or
   Claude judges the list; `iosMain` and `androidMain` code isn't covered.
 - Don't point `-Pmutate` at code that deletes files: a broken path could delete something outside the test's directory.
-- Follow-ups: CI shows the list on each PR (own PR, right after this one).
+- Follow-ups: none. `ci.yml` shows the list on each run's summary page.
 
 ## Privacy impact
 

@@ -31,8 +31,7 @@ database together, nothing automated ran on Android, and the only quality number
 
 ## Decision and justification
 
-Option 3. The `testing-kmp` skill holds the levels, what may be faked and the tests not to write. Enforced by the checks below; the PR right after
-this one adds `check-tests.sh` and the emulator run (`android-smoke.yml`) to CI:
+Option 3. The `testing-kmp` skill holds the levels, what may be faked and the tests not to write. Enforced in CI by:
 
 - `scripts/check-tests.sh`: tests with no real check, mocking libraries, real waiting, ignored tests without a reason;
 - `./gradlew mutationTest` (ADR-0026): lists the breaks in domain code that no test noticed. A report without a pass mark,

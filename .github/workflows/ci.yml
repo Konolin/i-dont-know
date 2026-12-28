@@ -43,6 +43,8 @@ jobs:
         run: ./scripts/check-input-safety.sh
       - name: Code smells
         run: ./scripts/check-code-smells.sh
+      - name: Tests can fail
+        run: ./scripts/check-tests.sh
       - name: Room schemas are frozen
         env:
           BASE_REF: ${{ github.base_ref || 'main' }}
@@ -83,6 +85,18 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Check (tests, detekt, ktlint, lint, coverage)
         run: ./gradlew check --continue
+      # A report, not a gate (ADR-0026): the breaks in domain code that no test noticed, on the run's summary page.
+      - name: Breaks no test noticed
+        continue-on-error: true
+        run: |
+          ./gradlew mutationTest --continue
+          {
+            echo '## Breaks in domain code that no test noticed'
+            find . -path '*/build/reports/mutation/survivors.txt' | sort | while read -r report; do
+              echo "**$(cut -d/ -f2- <<<"${report%/build/*}")**"
+              echo '```'; cat "$report"; echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Build Android debug
         run: ./gradlew assembleDebug
       - name: Offline check incl. merged manifest and runtime classpath
