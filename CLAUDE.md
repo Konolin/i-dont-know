@@ -82,6 +82,8 @@ kotlinx-coroutines-test, hand-written fakes · detekt + ktlint · Kover.
 4. Open the PR so that the independent CI review (`pr-review.yml`) starts once the local reviewers pass.
    Draft first; mark it ready when CI is green: `gh pr ready <n>` on the PC, in a claude.ai project thread
    `gh api -X POST repos/{owner}/{repo}/pulls/<n>/ccr/ready_for_review`.
+   If the `ios` job is cancelled or times out once because GitHub has no free Mac, go on without it and say so in the PR
+   (Cata, 2026-12-28; holds while the app is this early). A build or test that fails there still gets fixed.
    Answer every comment with `/address-review`; Cata merges.
 5. Behaviour changed → update the spec in the same PR. End of task → `/learn`. Last task of a feature → `/retro NNN`.
 
