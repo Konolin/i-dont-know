@@ -65,7 +65,7 @@ gradle/libs.versions.toml  the only place versions live
 ## Stack (decided; ADRs in `docs/decisions/adr/`)
 
 Kotlin 2.5 · Compose Multiplatform · Room 3 KMP (`androidx.room3`, bundled SQLite driver) · Koin · Navigation 3 ·
-kotlinx.serialization · coroutines/Flow · DataStore KMP · Kermit (local log only) · Coil 3 (local images only) ·
+kotlinx.serialization · coroutines/Flow · DataStore KMP · Kermit (local log only) · `dev.whyoleg.cryptography` (export files, `core/security` only) · Coil 3 (local images only) ·
 own camera wrappers over CameraX / AVFoundation in `core/media` · kotlin.test + Turbine +
 kotlinx-coroutines-test, hand-written fakes · detekt + ktlint · Kover.
 

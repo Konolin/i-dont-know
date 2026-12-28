@@ -106,7 +106,7 @@ public interface AddonData {
 }
 ```
 
-The sketch hasn't been compiled: Google's Maven repository was blocked when it was written. T2 is its first build.
+The sketch compiled for JVM and iOS in a throwaway project on 2026-12-28 (ADR-0020).
 
 - `RoomColor` is an enum of names only (`SLATE`, `TEAL`, `LILAC`, `AMBER`, `SAGE`, `CLAY`, `SKY`) in `core/addon-api`, so it
   stays free of UI types; `roomColor` has no default because every addon picks one; `core/ui` maps a name to colours.
@@ -120,8 +120,7 @@ The sketch hasn't been compiled: Google's Maven repository was blocked when it w
 - Addon screens draw their own top bar with `core/ui`'s `AddonTopBar(title, onBack)`. The shell draws bars only on its
   own screens and hides the bottom bar (AC-5).
 - Dependencies of `core/addon-api`: Koin core (`Module`), Navigation 3 (`NavKey`, `EntryProviderScope`) and
-  Compose resources (`StringResource`, `DrawableResource`). The `architecture` skill's table currently allows only
-  stdlib, serialization and Compose runtime types; ADR-0020 justifies the additions and T0 updates that row.
+  Compose resources (`StringResource`, `DrawableResource`). ADR-0020 justifies them.
 - Loading: every registered addon's Koin module is loaded at app start, added or not, so a removed-with-keep
   addon can still answer `exportable()` and `export()` (AC-26). Databases open lazily on first use, and
   `exportable()` returns `Nothing` without opening the database when its file doesn't exist, so an addon that was never

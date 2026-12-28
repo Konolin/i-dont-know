@@ -16,7 +16,7 @@ follow the reason. ADR numbers in brackets. Machine-checked rules are marked **(
 | --- | --- | --- |
 | `androidApp`, `iosApp` | platform entry points: activity and manifest, Swift wrapper. No logic | `composeApp` |
 | `composeApp` | the shell: Koin start, back stack, `registeredAddons`, app theme | everything it wires |
-| `core/addon-api` | the `Addon` contract: interfaces and small value types | Kotlin stdlib, kotlinx.serialization, Compose runtime types it needs |
+| `core/addon-api` | the `Addon` contract: interfaces and small value types | Kotlin stdlib, Compose runtime and resources, Navigation 3, Koin core [ADR-0020] |
 | `core/<service>` | one platform or shared service behind an interface | `core/addon-api`, other `core/*` without cycles |
 | `addons/<id>` | one feature area, end to end | `core/addon-api`, the `core/*` services it needs |
 
