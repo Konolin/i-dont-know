@@ -4,6 +4,8 @@ name: pr-review
 # Runs once, when a PR is marked ready for review (or opened as non-draft). Another run only when Cata
 # adds the `re-review` label; the label is removed afterwards. Billed to Cata's Claude Pro plan via
 # CLAUDE_CODE_OAUTH_TOKEN, so it never runs on every push.
+# Follow-up: when `re-review` is added and the reviewer's threads are still open, it only judges the
+# author's answers, and the `resolve` job closes the threads it agreed with.
 #
 # Security (public repo):
 # - `pull_request`, never `pull_request_target`: fork PRs get no secrets, and we also skip them below.
@@ -11,6 +13,8 @@ name: pr-review
 #   is the actor who marked it ready or added the label. No bots, no Dependabot.
 # - Contents read-only; the only write is PR comments. It posts as github-actions[bot] through
 #   GITHUB_TOKEN, so it doesn't get the Claude app's broader token. No other secret.
+# - Resolving a thread needs `contents: write`. Only the `resolve` job has it: it runs no model, checks
+#   out nothing and closes only threads the reviewer itself opened and marked `agreed`.
 # - PR title, body and branch names are never interpolated into `run:` or `prompt:`; the reviewer reads
 #   them itself and treats them as data. Claude gets read and comment tools only: no Edit, Write,
 #   push, network or web tools.
@@ -50,6 +54,22 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      # On a re-run, hand the reviewer the inline threads and replies. It has no tool that could fetch them.
+      - name: Collect earlier review threads
+        if: github.event.action == 'labeled'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          rm -f .review-threads.json
+          gh api "repos/$REPO/pulls/$PR/comments?per_page=100" \
+            --jq '[.[] | {id, reply_to: .in_reply_to_id, author: .user.login, path, line, body}]' > comments.json
+          if jq -e 'any(.[]; .author == "github-actions[bot]" and .reply_to == null)' comments.json > /dev/null; then
+            mv comments.json .review-threads.json
+          fi
+          rm -f comments.json
+
       - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         env:
           GH_TOKEN: ${{ github.token }}
@@ -73,3 +93,47 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
         run: gh api -X DELETE "repos/$REPO/issues/$PR/labels/re-review" || true
+
+  resolve:
+    needs: review
+    if: github.event.action == 'labeled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # resolveReviewThread is refused with pull-requests: write alone
+      pull-requests: write
+    steps:
+      - name: Resolve the threads the reviewer agreed with
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          NAME: ${{ github.event.repository.name }}
+          PR: ${{ github.event.pull_request.number }}
+          SINCE: ${{ github.event.pull_request.updated_at }}
+        run: |
+          # Only the reviewer's own follow-up from this run counts.
+          agreed=$(gh api "repos/$OWNER/$NAME/issues/$PR/comments?per_page=100&since=$SINCE" --jq '
+            [.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("## Independent review: follow-up")))]
+            | last | .body // ""' | sed -nE 's/^- ([0-9]+): agreed[[:space:]]*$/\1/p')
+          if [ -z "$agreed" ]; then echo "Nothing to resolve."; exit 0; fi
+          threads=$(gh api graphql -f owner="$OWNER" -f name="$NAME" -F pr="$PR" -f query='
+            query($owner: String!, $name: String!, $pr: Int!) {
+              repository(owner: $owner, name: $name) {
+                pullRequest(number: $pr) {
+                  reviewThreads(first: 100) {
+                    nodes { id isResolved comments(first: 1) { nodes { databaseId author { login } } } }
+                  }
+                }
+              }
+            }')
+          for comment in $agreed; do
+            thread=$(jq -r --argjson c "$comment" '
+              .data.repository.pullRequest.reviewThreads.nodes[]
+              | select((.isResolved | not)
+                  and .comments.nodes[0].databaseId == $c
+                  and .comments.nodes[0].author.login == "github-actions")
+              | .id' <<< "$threads")
+            [ -n "$thread" ] || continue
+            gh api graphql -f id="$thread" -f query='
+              mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { isResolved } } }'
+          done

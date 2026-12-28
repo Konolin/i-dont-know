@@ -28,3 +28,10 @@ actions, read-only contents, comment-only tools, the action at v1.0.94 or later 
 ## Consequences
 
 - Follow-ups: Cata adds the secret (issue #8).
+
+## Amendment 2026-12-28: the reviewer closes its threads
+
+Cata wants a thread resolved once it is addressed and the reviewer agrees. After answering, the author
+adds `re-review`; the reviewer judges only the answers, and a separate `resolve` job (no model, no
+checkout) resolves the threads it marked `agreed`. That job needs `contents: write`, which GitHub asks
+for to resolve a thread. Cost: a second, shorter model run on PRs that had findings.
