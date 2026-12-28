@@ -40,3 +40,8 @@ first, DEC-0012). How it is done was decided by Claude.
   type-checks `iosMain` changes before the PR (`compileTestKotlinIosSimulatorArm64`, no Mac needed).
 - Resume by deleting the `event_name` line from the job's `if` in `ios.yml`, at the latest when the iOS release is
   planned.
+
+## Amendment, 2026-12-28 (later that day): skipped until release 1
+
+Decided by Cata: iOS is skipped until release 1 is fully developed. DEC-0014 replaces the pause above: `ios.yml` runs only
+when started by hand, and an iOS failure needs no fix until then.

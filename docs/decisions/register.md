@@ -13,7 +13,7 @@ Last updated: 2026-12-28.
 | --- | --- | --- | --- | --- | --- |
 | [ADR-0001](adr/0001-compose-multiplatform-ui.md) | Compose Multiplatform for all UI | Accepted | Cata | no | Compose Multiplatform iOS regresses, or a native look becomes a requirement |
 | [ADR-0002](adr/0002-public-github-repository.md) | Public GitHub repository | Accepted | Cata | no | Free private CI minutes cover macOS builds, or a secret leaks |
-| [ADR-0003](adr/0003-ios-on-ci-only.md) | iOS built and tested only on GitHub macOS runners; paused on PRs | Accepted, amended 2026-12-28 | Cata | no | PR pause: when the iOS release is planned. Otherwise before the first App Store release (hands-on pass on a real Mac) |
+| [ADR-0003](adr/0003-ios-on-ci-only.md) | iOS built and tested only on GitHub macOS runners; skipped until release 1 (DEC-0014) | Accepted, amended 2026-12-28 | Cata | no | Before the first App Store release (hands-on pass on a real Mac) |
 | [ADR-0004](adr/0004-room-kmp-database.md) | Room 3 (KMP), bundled SQLite driver, one database per addon | Accepted, amended 2026-12-17 | Cata; Room 3 by Claude | no | Room 4, or SQLDelight becomes clearly better on KMP |
 | [ADR-0005](adr/0005-koin-dependency-injection.md) | Koin for dependency injection | Accepted, amended 2026-12-22 | Cata | no | Koin stops supporting the Kotlin version we need |
 | [ADR-0006](adr/0006-navigation-3.md) | Navigation 3 | Accepted, amended 2026-12-22 | Cata | no | JetBrains' multiplatform artifact lags Google's by more than a release |
@@ -55,8 +55,9 @@ next free number is ADR-0027.
 | [DEC-0009](records/DEC-0009-decision-log.md) | process | This folder: every decision, with model review | Accepted | Cata; layout by Claude | no | ~100 rows |
 | [DEC-0010](records/DEC-0010-release-and-compliance.md) | release | Store declarations, privacy policy, signing only in a protected release environment | Accepted, updated 2026-12-22 | Claude | no | Before the first submission; yearly store rule changes |
 | [DEC-0011](records/DEC-0011-no-licence-for-now.md) | product | No licence for now: readable, not reusable | Accepted | Cata | no | Someone asks to reuse the code; a second contributor joins |
-| [DEC-0012](records/DEC-0012-android-first.md) | release | Android is released first; iOS keeps building in CI | Accepted | Cata | no | Android is stable, or a Mac becomes available |
+| [DEC-0012](records/DEC-0012-android-first.md) | release | Android is released first; iOS follows | Accepted, amended 2026-12-28 (DEC-0014) | Cata | no | Android is stable, or a Mac becomes available |
 | [DEC-0013](records/DEC-0013-testing-standard.md) | process | Flow tests on the real app, fakes only for phone features, tests must be able to fail | Accepted | Cata, from Claude's proposal | yes | Feature 001 ships; flow tests become slow or flaky |
+| [DEC-0014](records/DEC-0014-ios-skipped-until-release-1.md) | release | iOS is skipped until release 1 is fully developed; shared code stays portable | Accepted | Cata; how by Claude | no | Cata says release 1 is fully developed |
 
 ## Product (decided in specs)
 

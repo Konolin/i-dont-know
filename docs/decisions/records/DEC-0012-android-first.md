@@ -22,6 +22,11 @@ keep costs down.
 Option 1. iOS stays in scope: `ios.yml` keeps building and testing it on every PR that touches shared code
 (since 2026-12-28 only after the merge, on `main`: ADR-0003, amendment).
 
+## Amendment, 2026-12-28
+
+Cata: iOS is skipped until release 1 is fully developed, so `ios.yml` no longer builds it along the way (DEC-0014).
+It stays in scope for after that.
+
 ## Consequences
 
 - Good: a cheaper and earlier first release.

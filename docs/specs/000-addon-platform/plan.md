@@ -48,7 +48,7 @@ Facts found before planning, each with its source.
 | AC-25 to AC-27, AC-38 to AC-41 | Shell screens, Export and delete | T9 |
 | AC-28 to AC-33, AC-46, AC-47, AC-49 | Export and delete, Platform code | T10 |
 | AC-34, AC-35 | Platform code | T1 |
-| AC-36 | Storage | T3 |
+| AC-36 | Storage | after release 1 ([ios-later.md](../ios-later.md)) |
 | AC-37 | Shell screens | T11 |
 | AC-42, AC-43 | Export and delete | T7 |
 

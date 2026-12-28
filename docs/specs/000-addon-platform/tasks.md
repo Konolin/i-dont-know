@@ -2,6 +2,8 @@
 
 Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
 
+iOS parts wait until release 1 is fully developed and are listed in [ios-later.md](../ios-later.md) (DEC-0014).
+
 - [x] T0: ADRs before code (#10) – covers no AC (decision records)
   - Blocked by: none
   - Modules: `docs/decisions/adr`, `.claude/skills/architecture` (allowed dependencies of `core/addon-api`)
@@ -22,23 +24,21 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
   - Done when: the contract from ADR-0020 compiles with KDoc on every public declaration; `FakeAddon` can set every member, including
     `quickAction` and each `today()` result, and passes `AddonContractTests`, which cover `today()` (it creates no file);
     Koin starts with `allowOverride(false)`. The log's file writer comes in T3, under the protected directory.
-- [ ] T3: Storage core (#13) – covers AC-23, AC-36
+- [ ] T3: Storage core (#13) – covers AC-23 (AC-36 is iOS only and waits)
   - Blocked by: T2
   - Modules: `core/storage`, `core/logging` (file writer), `core/testing`, `build-logic` (coverage floor), `composeApp` (prepares the protected directory at start)
   - Done when: `DeletedRecordEntity` and its DAO exist (ADR-0023); `AddedAddonsRepository` keeps order across restarts and tells a corrupt list from an
     unavailable one; `runFlowTest` in `core/testing` starts, stops and restarts real Koin modules and storage on a temporary directory (`testing-kmp` → Flow tests),
     with a test that data written before a restart is read after it; `koverVerify` fails under 60% of lines in `core/*` and `domain` packages; `ProtectedFiles` and `AddonDatabaseHolder`
     (lazy open, `exists()`, `read`/`write`/`observe`, `closeAndDelete()`, reopen, two holders side by side) tested on JVM.
-    In `ios.yml`: after two DataStore writes and a Room write, every file under the root reports complete protection
-    and the root is excluded from backup (read through `NSURL` resource values).
 - [ ] T4: Shell navigation and Home (#14) – covers AC-1 to AC-10, AC-44, AC-48, AC-50 to AC-52
   - Blocked by: T2, T3, and `docs/design/direction.md` (agreed with Cata)
-  - Modules: `composeApp`, `core/ui`, `androidApp` and `iosApp` (app-switcher hiding)
+  - Modules: `composeApp`, `core/ui`, `androidApp` (app-switcher hiding)
   - Done when: UI tests for AC-1 to AC-10, AC-44, AC-51 and AC-52 pass with `FakeAddon`, with labels and 48 dp targets (the Today, Add and
     menu buttons are in place and get their content in T12 and T13); a test shows that the room and
     the screens of a `FakeAddon` with a given `roomColor` get that colour's `primary` and `primaryContainer` (AC-50; the shell applies it, so
     real addons need no test of their own); `StartFlowTest` (plan, Test strategy) and Koin `verify()` pass;
-    app-switcher hiding checked by hand on an Android 13+ phone and noted in the PR, on iOS before the first release.
+    app-switcher hiding checked by hand on an Android 13+ phone and noted in the PR.
 - [ ] T5: Addons catalog, add and remove (#15) – covers AC-11 to AC-19, AC-21, AC-22, AC-24, AC-45
   - Blocked by: T4
   - Modules: `composeApp`
@@ -53,12 +53,12 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
 - [ ] T7: Export cipher (#17) – covers AC-42, AC-43
   - Blocked by: T2
   - Modules: `core/security`, `core/testing` (`FakeExportCipher`)
-  - Done when: the file format in the plan is implemented; fixed test vector, round trip, wrong passphrase, tampered header and truncated file tests pass on JVM and iOS.
+  - Done when: the file format in the plan is implemented; fixed test vector, round trip, wrong passphrase, tampered header and truncated file tests pass on JVM.
 - [ ] T8: User file saver (#18) – covers no AC directly (used by T10)
   - Blocked by: T3
-  - Modules: `core/storage` (`UserFileSaver` + Android and iOS implementations), `androidApp` (activity result wiring), `core/testing`
-  - Done when: both implementations compile and the fake covers picked, cancelled and failed. No screen opens the
-    dialog yet: T10 checks it by hand on an Android phone, 001 T7 in a Maestro step on iOS.
+  - Modules: `core/storage` (`UserFileSaver` + Android implementation), `androidApp` (activity result wiring), `core/testing`
+  - Done when: the Android implementation compiles and the fake covers picked, cancelled and failed. No screen opens the
+    dialog yet: T10 checks it by hand on an Android phone.
 - [ ] T9: Settings, export list and passphrase dialog (#19) – covers AC-25 to AC-27, AC-38 to AC-41
   - Blocked by: T5
   - Modules: `composeApp`
@@ -82,4 +82,4 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
   - Blocked by: T6, T10, T12, T13
   - Modules: `composeApp`, `core/ui`, `maestro/shell/`
   - Done when: UI tests assert labels and 48 dp targets on every screen of this spec; a Maestro flow that
-    opens the four tabs and the menu runs in `ios.yml` and on the Android emulator (add and remove: 001 T2).
+    opens the four tabs and the menu runs on the Android emulator (add and remove: 001 T2).

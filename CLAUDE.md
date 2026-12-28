@@ -16,7 +16,8 @@ The app is fully offline: user data never leaves the device. Principles: `docs/c
 - `./gradlew :<module>:compileTestKotlinIosSimulatorArm64` – type-checks shared and iOS code without a Mac
 - `./scripts/check-*.sh` – offline, architecture, input safety, code smells, tests, Room schemas, Claude setup;
   `./scripts/test-hooks.sh` after editing a hook or script. Each says what it checks in its header.
-- iOS is linked and tested only by `.github/workflows/ios.yml` (no Mac). Don't run Xcode or simulator tasks locally.
+- **iOS is skipped until Cata says release 1 is fully developed (DEC-0014):** write no iOS code, wait for no iOS build, test or
+  check. Keep shared code portable, and add skipped work to `docs/specs/ios-later.md`. Don't run Xcode or simulator tasks locally.
 
 ## Module map
 
@@ -85,8 +86,7 @@ kotlinx-coroutines-test, hand-written fakes · detekt + ktlint · Kover.
 4. Open the PR so that the independent CI review (`pr-review.yml`) starts once the local reviewers pass.
    Draft first; mark it ready when CI is green: `gh pr ready <n>` on the PC, in a claude.ai project thread
    `gh api -X POST repos/{owner}/{repo}/pulls/<n>/ccr/ready_for_review`.
-   The `ios` job is paused on PRs (Cata, 2026-12-28, until Cata ends it; ADR-0003): it shows as skipped, so don't wait
-   for it. It runs on `main` after the merge; a build or test that fails there still gets fixed, in its own PR.
+   The `ios` job shows as skipped; ignore it (DEC-0014).
    Answer every comment with `/address-review`. Tell Cata it can be merged only when the review has finished and every
    comment is answered (#45 was merged too early and had to be redone); Cata merges.
 5. Behaviour changed → update the spec, and the ACs and "Done when" of the tasks it affects, in the same PR.
