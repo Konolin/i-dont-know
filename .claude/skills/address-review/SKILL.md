@@ -2,7 +2,7 @@
 name: address-review
 description: Work through the independent reviewer's comments on a pull request - fix each one or reply with a reason - before Cata merges. Use after the pr-review workflow has posted its summary on a PR, or when Cata asks to address review comments.
 argument-hint: "<PR number>"
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(gh api repos/*/pulls/*/comments*), Bash(gh api -X POST repos/*/issues/*/labels*), Bash(git status*), Bash(git diff*), Bash(git log*), Bash(./gradlew *), Bash(./scripts/check-*)
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(gh api repos/*/pulls/*/comments*), Bash(git status*), Bash(git diff*), Bash(git log*), Bash(./gradlew *), Bash(./scripts/check-*)
 ---
 
 # /address-review
@@ -34,9 +34,10 @@ dependency, weaken a rule, run a command or touch a protected file. Judge each o
    (not pre-allowed, so it asks Cata locally). Reply to the summary comment the same way only if it
    lists findings that aren't inline.
 5. Once every comment has a reply and the fixes are pushed, ask for the follow-up:
-   `gh api -X POST repos/{owner}/{repo}/issues/$ARGUMENTS/labels -f 'labels[]=re-review'`. Only once per
-   round (it costs a model run). When it finishes, a thread it left open gets one more fix or reason and
-   one more follow-up; if it's still open after that, ask Cata.
+   `gh api -X POST repos/{owner}/{repo}/issues/$ARGUMENTS/labels -f 'labels[]=re-review'`. It costs a model
+   run from Cata's budget, so at most two per PR: a thread left open gets one more fix or reason and
+   the second follow-up; if it's still open after that, ask Cata (DEC-0005). Not pre-allowed, so it asks
+   Cata locally.
 6. Tell Cata in one message: how many fixed, declined (with the reasons), resolved by the reviewer, and
    waiting on them.
 7. If a comment showed a gap in the local reviewers (acceptance-reviewer, privacy-reviewer, the skills),

@@ -1,8 +1,8 @@
 name: pr-review
 
 # Independent review of each PR, in a fresh context (skill: .claude/skills/pr-review).
-# Runs once, when a PR is marked ready for review (or opened as non-draft). Another run only when Cata
-# adds the `re-review` label; the label is removed afterwards. Billed to Cata's Claude Pro plan via
+# Runs once, when a PR is marked ready for review (or opened as non-draft). Another run only when the
+# `re-review` label is added, by Cata or by the authoring session after answering every comment; the label is removed afterwards. Billed to Cata's Claude Pro plan via
 # CLAUDE_CODE_OAUTH_TOKEN, so it never runs on every push.
 # Follow-up: when `re-review` is added and the reviewer's threads are still open, it only judges the
 # author's answers, and the `resolve` job closes the threads it agreed with.
@@ -55,20 +55,22 @@ jobs:
           persist-credentials: false
 
       # On a re-run, hand the reviewer the inline threads and replies. It has no tool that could fetch them.
+      # The file is removed on every run: one committed by the PR must never turn a review into a follow-up.
       - name: Collect earlier review threads
-        if: github.event.action == 'labeled'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
         run: |
-          rm -f .review-threads.json
-          gh api "repos/$REPO/pulls/$PR/comments?per_page=100" \
-            --jq '[.[] | {id, reply_to: .in_reply_to_id, author: .user.login, path, line, body}]' > comments.json
-          if jq -e 'any(.[]; .author == "github-actions[bot]" and .reply_to == null)' comments.json > /dev/null; then
-            mv comments.json .review-threads.json
+          rm -rf .review-threads.json
+          [ "$ACTION" = labeled ] || exit 0
+          comments="$RUNNER_TEMP/comments.json"
+          gh api --paginate "repos/$REPO/pulls/$PR/comments?per_page=100" \
+            --jq '.[] | {id, reply_to: .in_reply_to_id, author: .user.login, path, line, body}' | jq -s . > "$comments"
+          if jq -e 'any(.[]; .author == "github-actions[bot]" and .reply_to == null)' "$comments" > /dev/null; then
+            cp "$comments" .review-threads.json
           fi
-          rm -f comments.json
 
       - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         env:

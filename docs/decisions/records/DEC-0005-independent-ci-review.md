@@ -35,3 +35,7 @@ Cata wants a thread resolved once it is addressed and the reviewer agrees. After
 adds `re-review`; the reviewer judges only the answers, and a separate `resolve` job (no model, no
 checkout) resolves the threads it marked `agreed`. That job needs `contents: write`, which GitHub asks
 for to resolve a thread. Cost: a second, shorter model run on PRs that had findings.
+
+This changes who may add the label: the authoring session may, without asking, once every comment is
+answered, at most twice per PR. While the reviewer has threads on a PR, the label runs a follow-up, not
+a second full review.

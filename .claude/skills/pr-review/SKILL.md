@@ -108,8 +108,8 @@ Write `agreed` lines exactly like that, with nothing after the word: the workflo
    **Findings:** N high, N medium, N low (inline). <Any beyond the 10 inline, one line each.>
    **Not checked:** <what you couldn't see>.
 
-   Author: fix each comment or reply with a reason, then resolve the thread. Another review runs only
-   if Cata adds the `re-review` label.
+   Author: fix each comment or reply with a reason, then add the `re-review` label so the replies are
+   checked. Threads the reviewer agrees with are resolved.
    ```
 
 Then stop. Don't post anything else.
