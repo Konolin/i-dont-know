@@ -49,8 +49,8 @@ Write `agreed` lines exactly like that, with nothing after the word: the workflo
 
 ## Refused commands
 
-Only the tools in `allowed-tools` work, one plain command per call: no pipes, `;`, `&&` or scripts. If a call is
-refused, do the same with Read, Grep or Glob. Never stop before the summary is posted: without it the job fails.
+Send each allowed command by itself: a call with `cd`, a pipe, `;` or `&&` is refused as a whole. After a refusal, send
+the allowed command again alone, or use Read, Grep or Glob. Never stop before the summary is posted.
 
 ## Steps
 
