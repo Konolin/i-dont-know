@@ -5,7 +5,7 @@ today's AI can or can't be trusted to do; those are the first to re-check with a
 ([model-review.md](model-review.md)). "Claude" in *Decided by* means Claude decided at Cata's request;
 Cata can override any of those in review.
 
-Last updated: 2026-12-22.
+Last updated: 2026-12-28.
 
 ## Architecture and stack (ADRs)
 
@@ -30,10 +30,11 @@ Last updated: 2026-12-22.
 | [ADR-0017](adr/0017-opt-in-sharing-later.md) | Opt-in sharing later; sync-ready data now (UUIDs, timestamps, recorded deletes) | Accepted (direction), amended 2026-12-22 | Cata | no | Any sharing feature is specified |
 | [ADR-0018](adr/0018-one-shot-device-location.md) | One-shot foreground location on a tap | Accepted, amended 2026-12-22 (Play location button) | Claude | no | A map view or offline tiles are wanted |
 | [ADR-0022](adr/0022-project-structure-and-build-tools.md) | `androidApp` + `composeApp` + `iosApp`, a test-only `jvm()` target, baseline libraries and versions | Accepted | Claude | no | First real build (000 T1); Kotlin supports newer Gradle or AGP |
-| [ADR-0023](adr/0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | Accepted | Claude; Cata can overrule before 001 T2 | no | A sharing feature is specified |
+| [ADR-0023](adr/0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | Accepted | Claude; confirmed by Cata 2026-12-28 | no | A sharing feature is specified |
+| [ADR-0024](adr/0024-constitution-wording.md) | Constitution wording: GDPR term and what is enforced | Accepted | Claude | no | A principle itself changes |
 
 Reserved for 000 T0: ADR-0019 export encryption, ADR-0020 addon contract v1. ADR-0021 stays unused (ADR-0022 covers it). The
-next free number is ADR-0024.
+next free number is ADR-0025.
 
 ## Process, AI setup, tooling, release
 
@@ -49,6 +50,8 @@ next free number is ADR-0024.
 | [DEC-0008](records/DEC-0008-work-tracking.md) | process | Specs are the source of truth; one GitHub issue per task | Accepted | Cata | no | A second contributor joins |
 | [DEC-0009](records/DEC-0009-decision-log.md) | process | This folder: every decision, with model review | Accepted | Cata; layout by Claude | no | ~100 rows |
 | [DEC-0010](records/DEC-0010-release-and-compliance.md) | release | Store declarations, privacy policy, signing only in a protected release environment | Accepted, updated 2026-12-22 | Claude | no | Before the first submission; yearly store rule changes |
+| [DEC-0011](records/DEC-0011-no-licence-for-now.md) | product | No licence for now: readable, not reusable | Accepted | Cata | no | Someone asks to reuse the code; a second contributor joins |
+| [DEC-0012](records/DEC-0012-android-first.md) | release | Android is released first; iOS keeps building in CI | Accepted | Cata | no | Android is stable, or a Mac becomes available |
 
 ## Product (decided in specs)
 
@@ -65,6 +68,4 @@ Found in the December 2026 review. Nobody wrote these down, and some can't be ch
 
 | Question | Why it matters | Needed by |
 | --- | --- | --- |
-| Application id, iOS bundle id and who holds the signing keys | Permanent after the first release | first store upload (a placeholder is fine in 000 T1) |
-| Licence of this public repository | Without one, nobody else may reuse the code, which may be what Cata wants | any time |
-| Android first, or both platforms together | iOS needs a session on a real Mac and 99 USD a year | release planning |
+| Who holds the signing keys (the app and bundle id is `com.konolin.idontknow`, chosen by Cata 2026-12-28) | Both are permanent after the first release | first store upload |
