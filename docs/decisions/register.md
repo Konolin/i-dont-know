@@ -32,9 +32,10 @@ Last updated: 2026-12-28.
 | [ADR-0022](adr/0022-project-structure-and-build-tools.md) | `androidApp` + `composeApp` + `iosApp`, a test-only `jvm()` target, baseline libraries and versions | Accepted | Claude | no | First real build (000 T1); Kotlin supports newer Gradle or AGP |
 | [ADR-0023](adr/0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | Accepted | Claude; confirmed by Cata 2026-12-28 | no | A sharing feature is specified |
 | [ADR-0024](adr/0024-constitution-wording.md) | Constitution wording: GDPR term and what is enforced | Accepted | Claude | no | A principle itself changes |
+| [ADR-0025](adr/0025-bundle-outfit-font.md) | Bundle the Outfit font (OFL 1.1) | Accepted | Claude; Cata chose the look that uses it | no | A second script or language is wanted |
 
 Reserved for 000 T0: ADR-0019 export encryption, ADR-0020 addon contract v1. ADR-0021 stays unused (ADR-0022 covers it). The
-next free number is ADR-0025.
+next free number is ADR-0026.
 
 ## Process, AI setup, tooling, release
 
