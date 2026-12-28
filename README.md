@@ -11,4 +11,7 @@ bowel tracker). No accounts, no sync, nothing leaves the device.
 
 Licence: none for now. You may read the code here, but not reuse it (DEC-0011).
 
-Status: setup done, no app code yet. Next: [000 T1](https://github.com/Konolin/i-dont-know/issues/11), the Gradle skeleton.
+Status: the app builds and shows an empty screen. Next: [000 T0](https://github.com/Konolin/i-dont-know/issues/10), the export encryption and addon contract decisions.
+
+Build it with JDK 21 and the Android SDK: `./gradlew :androidApp:installDebug` puts it on a connected phone,
+`./gradlew check` runs the tests, detekt, ktlint and Android Lint.

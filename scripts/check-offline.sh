@@ -52,7 +52,7 @@ fi
 
 # 5. Resolved runtime classpath (catches transitive dependencies).
 if [ "${1:-}" = "--classpath" ] && [ -x ./gradlew ]; then
-  # The release variant is what ships. TODO(#11): confirm the configuration name on the first real build.
+  # The release variant is what ships.
   if deps="$(./gradlew -q :androidApp:dependencies --configuration releaseRuntimeClasspath 2>&1)"; then
     if hits="$(grep -E "$FORBIDDEN_DEPS" <<<"$deps")"; then report "Forbidden library on the runtime classpath" "$hits"; fi
   else

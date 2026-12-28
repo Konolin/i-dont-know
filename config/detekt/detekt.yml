@@ -1,0 +1,5 @@
+# Only the differences from detekt's defaults.
+naming:
+  FunctionNaming:
+    # Composables are PascalCase.
+    ignoreAnnotated: ['Composable']
