@@ -1,6 +1,6 @@
 # 0003 – iOS is built and tested only on GitHub macOS runners
 
-- Status: Accepted
+- Status: Accepted, amended 2026-12-28
 - Date: 2026-12-06
 - Deciders: Cata
 
@@ -27,3 +27,16 @@ iOS is built and tested only by `ios.yml` on `macos-latest`. It runs on every PR
 ## Privacy impact
 
 None.
+
+## Amendment, 2026-12-28: paused on pull requests
+
+Decided by Cata: PRs waited too long for a free GitHub Mac, and iOS isn't important at this stage (Android is released
+first, DEC-0012). How it is done was decided by Claude.
+
+- The `ios` job skips itself on pull requests. GitHub counts a skipped job as passed, so `ios` stays in the ruleset's
+  required checks and nothing in the repository settings changes.
+- It still runs on every push to `main`, and by hand on any branch (Actions → ios → Run workflow).
+- Accepted trade-off: an iOS build or test failure shows up after the merge, not before. `/verify` still
+  type-checks `iosMain` changes before the PR (`compileTestKotlinIosSimulatorArm64`, no Mac needed).
+- Resume by deleting the `event_name` line from the job's `if` in `ios.yml`, at the latest when the iOS release is
+  planned.

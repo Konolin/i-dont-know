@@ -20,4 +20,6 @@ paths:
 - detekt doesn't hook into `check` on a multiplatform module: its `detekt` task finds no sources and passes.
   `idontknow.kmp.library` wires the real tasks. After a detekt or Kotlin upgrade, plant a violation in `commonMain` and
   see `check` fail.
+- Maven Central often answers 429 in cloud threads. Put `https://maven-central.storage-download.googleapis.com/maven2`
+  first through an init script in `~/.gradle/init.d/`; never change the repositories in the repo for it.
 - A plugin a module needs goes on `build-logic`'s classpath and into a convention plugin, without a version in the module.

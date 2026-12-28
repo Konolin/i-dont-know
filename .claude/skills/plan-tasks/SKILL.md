@@ -28,7 +28,6 @@ Plan spec `$ARGUMENTS`.
    Order tasks so no task needs a later one; an AC belongs to the first task that can fully deliver it.
    Each task lists **Blocked by**: the earlier tasks it needs (`none` if it can start now). Keep the
    graph as wide as the work allows, so independent tasks can run in parallel.
-   The last task's "Done when" includes `/retro NNN`.
 6. Ask the `architect` subagent to review `plan.md` and `tasks.md`. Apply its blocking findings; list the rest at
    the end of the plan.
 7. Show Cata the plan summary, the task list and any ADRs needed. After Cata confirms, create Issues:

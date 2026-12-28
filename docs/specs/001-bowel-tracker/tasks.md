@@ -38,9 +38,7 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #22
   - Blocked by: T1, T7
   - Modules: `addons/bowel-tracker`, `iosApp` (`Info.plist` usage string), `maestro/bowel-tracker/`
   - Done when: the location capability is declared; tests for granted, approximate, denied, blocked, off, timeout
-    and cancel, app sent to the background; labels and 48 dp targets on the new controls; no position logged; `BowelTrackerFlowTest` also exports an
-    entry with a location; the
-    add-entry Maestro flow saves an entry with a simulated location in `ios.yml`; `/retro 001` run
-    and its **Claude setup changes** in the PR.
+    and cancel, app sent to the background; labels and 48 dp targets on the new controls; no position logged; `BowelTrackerFlowTest`
+    also exports an entry with a location; the add-entry Maestro flow saves an entry with a simulated location in `ios.yml`.
 
 T6 comes last: it depends on an alpha library, and the addon is useful without it.

@@ -16,7 +16,7 @@ Spec: docs/specs/NNN-…/spec.md · Task: # · Review tier: full | standard | li
 
 ## Claude setup changes
 
-<Only in a feature's last PR: the table from `/retro`. Otherwise delete this section.>
+<Only in a `/retro` PR: its table. Otherwise delete this section.>
 
 ## Checklist
 
@@ -29,9 +29,10 @@ Spec: docs/specs/NNN-…/spec.md · Task: # · Review tier: full | standard | li
 - [ ] Reviewers for the tier were run: full = `acceptance-reviewer`, `privacy-reviewer`, `/code-review`, `/claude-security`; standard = `acceptance-reviewer`, plus `test-writer` when there is behaviour to test
 - [ ] UI strings are in string resources
 - [ ] `architecture` skill's checklist walked
+- [ ] `/learn` run: the Learnings section below is filled in, or says "None"
 - [ ] Marked ready only once the above is done; that starts the independent review
 - [ ] Every independent-review comment fixed or answered with a reason (`/address-review`)
 
 ## Learnings
 
-<Added by `/learn` at the end of the task; `/retro` collects them. Delete if none.>
+<Written by `/learn`; `/retro` collects them. Write "None" if there are none; never delete this section.>

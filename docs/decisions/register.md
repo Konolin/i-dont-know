@@ -13,7 +13,7 @@ Last updated: 2026-12-28.
 | --- | --- | --- | --- | --- | --- |
 | [ADR-0001](adr/0001-compose-multiplatform-ui.md) | Compose Multiplatform for all UI | Accepted | Cata | no | Compose Multiplatform iOS regresses, or a native look becomes a requirement |
 | [ADR-0002](adr/0002-public-github-repository.md) | Public GitHub repository | Accepted | Cata | no | Free private CI minutes cover macOS builds, or a secret leaks |
-| [ADR-0003](adr/0003-ios-on-ci-only.md) | iOS built and tested only on GitHub macOS runners | Accepted | Cata | no | Before the first App Store release (hands-on pass on a real Mac) |
+| [ADR-0003](adr/0003-ios-on-ci-only.md) | iOS built and tested only on GitHub macOS runners; paused on PRs | Accepted, amended 2026-12-28 | Cata | no | PR pause: when the iOS release is planned. Otherwise before the first App Store release (hands-on pass on a real Mac) |
 | [ADR-0004](adr/0004-room-kmp-database.md) | Room 3 (KMP), bundled SQLite driver, one database per addon | Accepted, amended 2026-12-17 | Cata; Room 3 by Claude | no | Room 4, or SQLDelight becomes clearly better on KMP |
 | [ADR-0005](adr/0005-koin-dependency-injection.md) | Koin for dependency injection | Accepted, amended 2026-12-22 | Cata | no | Koin stops supporting the Kotlin version we need |
 | [ADR-0006](adr/0006-navigation-3.md) | Navigation 3 | Accepted, amended 2026-12-22 | Cata | no | JetBrains' multiplatform artifact lags Google's by more than a release |
@@ -50,7 +50,7 @@ next free number is ADR-0027.
 | [DEC-0004](records/DEC-0004-review-tiers.md) | process | Review tiers: full chain only for risky areas | Accepted | Claude | yes | After 5 PRs, using `/usage` |
 | [DEC-0005](records/DEC-0005-independent-ci-review.md) | process | Independent CI review when a PR is marked ready | Accepted | Cata | yes | After 10 reviewed PRs |
 | [DEC-0006](records/DEC-0006-plugins.md) | AI setup | Plugins on, adopted into own files, or off | Accepted, updated 2026-12-28 | Claude; update by Cata | yes | Plugin changes; new model |
-| [DEC-0007](records/DEC-0007-learnings-in-prs.md) | AI setup | `/learn` notes go in PR bodies; `/retro` prunes as well as adds | Accepted, amended 2026-12-17 | Cata; amendment by Claude | yes | After the first `/retro` |
+| [DEC-0007](records/DEC-0007-learnings-in-prs.md) | AI setup | `/learn` notes go in every PR body; `/retro` runs weekly over all merged PRs and prunes as well as adds | Accepted, amended 2026-12-28 | Cata; amendments by Claude | yes | After four weekly runs |
 | [DEC-0008](records/DEC-0008-work-tracking.md) | process | Specs are the source of truth; one GitHub issue per task | Accepted | Cata | no | A second contributor joins |
 | [DEC-0009](records/DEC-0009-decision-log.md) | process | This folder: every decision, with model review | Accepted | Cata; layout by Claude | no | ~100 rows |
 | [DEC-0010](records/DEC-0010-release-and-compliance.md) | release | Store declarations, privacy policy, signing only in a protected release environment | Accepted, updated 2026-12-22 | Claude | no | Before the first submission; yearly store rule changes |

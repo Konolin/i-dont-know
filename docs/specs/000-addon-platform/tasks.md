@@ -82,4 +82,4 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Feature issue: #9
   - Blocked by: T6, T10, T12, T13
   - Modules: `composeApp`, `core/ui`, `maestro/shell/`
   - Done when: UI tests assert labels and 48 dp targets on every screen of this spec; a Maestro flow that
-    opens the four tabs and the menu runs in `ios.yml` and on the Android emulator (add and remove: 001 T2); `/retro 000` run and its **Claude setup changes** in the PR.
+    opens the four tabs and the menu runs in `ios.yml` and on the Android emulator (add and remove: 001 T2).
