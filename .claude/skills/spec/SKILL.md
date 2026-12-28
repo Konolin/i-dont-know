@@ -22,7 +22,8 @@ Write a specification for: $ARGUMENTS
    - Unwanted: `IF <condition> THEN THE <system> SHALL <response>`
    - Optional: `WHERE <feature is included> THE <system> SHALL <response>`
    Number them `AC-1`, `AC-2`, … so tests can name them.
-5. Data classification: list every field the feature stores, its class (normal / personal / health /
+5. Data classification: list every field the feature stores, and every fact it
+   derives and shows outside its own screens ("done today"), its class (normal / personal / health /
    financial / location / photo) and how export and delete cover it.
 6. Privacy check: confirm nothing leaves the device. If the idea seems to need the network, sync or a
    cloud service, write that as an open question instead of designing it.
