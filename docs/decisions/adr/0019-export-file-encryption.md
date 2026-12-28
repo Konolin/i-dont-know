@@ -1,8 +1,8 @@
 # 0019 – Export file encryption
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-28
-- Decided by: Claude, at Cata's request (waiting for Cata to accept)
+- Decided by: Claude, at Cata's request; accepted by Cata 2026-12-28
 - Model-sensitive: no
 - Revisit when: the library has no release for a year or breaks with a Kotlin upgrade; OWASP raises its PBKDF2 number;
   the first photo addon needs exports over 20 MB

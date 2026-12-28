@@ -1,8 +1,8 @@
 # 0020 – Addon contract v1
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-28
-- Decided by: Claude, at Cata's request (waiting for Cata to accept)
+- Decided by: Claude, at Cata's request; accepted by Cata 2026-12-28
 - Model-sensitive: no
 - Revisit when: spec 002 is planned (adds `importData`); the first addon with reminders or photos; a second addon needs
   something the contract can't express
