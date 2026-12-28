@@ -19,7 +19,8 @@ keep costs down.
 
 ## Decision and justification
 
-Option 1. iOS stays in scope: `ios.yml` keeps building and testing it on every PR that touches shared code.
+Option 1. iOS stays in scope: `ios.yml` keeps building and testing it on every PR that touches shared code
+(since 2026-12-28 only after the merge, on `main`: ADR-0003, amendment).
 
 ## Consequences
 
