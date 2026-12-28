@@ -26,25 +26,31 @@ class RoomSmokeTest {
             val path = directory.resolve("smoke.db").absolutePathString()
             val saved = SmokeEntity(id = Uuid.random().toString(), text = "Test entry 1")
             try {
-                open(path).run {
-                    dao().insert(saved)
-                    close()
-                }
+                withDatabase(path) { insert(saved) }
 
-                val reopened = open(path)
-                assertEquals(listOf(saved), reopened.dao().all())
-                reopened.close()
+                withDatabase(path) { assertEquals(listOf(saved), all()) }
             } finally {
                 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
                 directory.deleteRecursively()
             }
         }
 
-    private fun open(path: String): SmokeDatabase =
-        Room
-            .databaseBuilder<SmokeDatabase>(path)
-            .setDriver(BundledSQLiteDriver())
-            .build()
+    /** Always closes the database, because a RoomDatabase isn't `Closeable` and Windows can't delete an open file. */
+    private suspend fun withDatabase(
+        path: String,
+        block: suspend SmokeDao.() -> Unit,
+    ) {
+        val database =
+            Room
+                .databaseBuilder<SmokeDatabase>(path)
+                .setDriver(BundledSQLiteDriver())
+                .build()
+        try {
+            database.dao().block()
+        } finally {
+            database.close()
+        }
+    }
 }
 
 @Entity(tableName = "smoke")
