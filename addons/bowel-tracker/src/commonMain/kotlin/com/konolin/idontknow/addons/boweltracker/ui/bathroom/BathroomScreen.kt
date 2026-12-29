@@ -90,27 +90,40 @@ internal fun BathroomContent(
         topBar = { AddonTopBar(stringResource(Res.string.bowel_name), onBack, subtitle = state.lastSeen()) },
         containerColor = MaterialTheme.colorScheme.primaryContainer,
     ) { padding ->
-        // The card takes the height that it needs, and the drawing gets the rest, so no words are cut off.
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                val byWidth = min(maxWidth, BathroomWidth) / BathroomWidth
-                val fitting = minOf(byWidth, maxHeight / BathroomHeight)
-                val scrolls = hasLargeText() || fitting < SMALLEST_SCALE
+        BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
+            val byWidth = min(maxWidth, BathroomWidth) / BathroomWidth
+            // Large text, or a screen too low for the room: the card scrolls along, so that nothing is cut off.
+            if (hasLargeText() || maxHeight / BathroomHeight < SMALLEST_SCALE) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Bottom,
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .then(if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier),
-                ) { Furnished(state, if (scrolls) byWidth else fitting, onAdd) }
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                ) {
+                    Furnished(state, byWidth, onAdd)
+                    Floor(state, onList)
+                }
+            } else {
+                Column(Modifier.fillMaxSize()) {
+                    // The card takes the height that it needs, and the drawing gets the rest.
+                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+                        Furnished(state, minOf(byWidth, maxHeight / BathroomHeight), onAdd)
+                    }
+                    Floor(state, onList)
+                }
             }
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.fillMaxWidth().floorBoards(bathroomColors),
-            ) { LatestEntry(state, onList) }
         }
     }
+}
+
+/** The floor in front of the room, with the card on it. */
+@Composable
+private fun Floor(
+    state: BathroomUiState,
+    onList: () -> Unit,
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.fillMaxWidth().floorBoards(bathroomColors),
+    ) { LatestEntry(state, onList) }
 }
 
 /** "Last seen today, 08:12" (AC-56), or nothing while that isn't known. */

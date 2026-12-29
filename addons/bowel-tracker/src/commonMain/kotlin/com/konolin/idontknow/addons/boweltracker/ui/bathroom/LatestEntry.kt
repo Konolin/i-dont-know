@@ -26,6 +26,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_value
 import com.konolin.idontknow.addons.boweltracker.ui.EntrySummary
 import com.konolin.idontknow.addons.boweltracker.ui.asNumber
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.RollTile
+import com.konolin.idontknow.addons.boweltracker.ui.hasLargeText
 import com.konolin.idontknow.addons.boweltracker.ui.label
 import com.konolin.idontknow.addons.boweltracker.ui.text
 import com.konolin.idontknow.core.ui.spacing
@@ -43,30 +44,53 @@ internal fun LatestEntry(
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.padding(MaterialTheme.spacing.screen).widthIn(max = 420.dp).fillMaxWidth(),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-            modifier = Modifier.heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 8.dp),
-        ) {
-            val latest = (state as? BathroomUiState.Loaded)?.latest
-            Column(Modifier.weight(1f)) {
-                when {
-                    latest != null -> EntryWords(latest)
-                    state is BathroomUiState.Loaded -> Text(stringResource(Res.string.bowel_list_empty))
-                    state == BathroomUiState.Failed -> Text(stringResource(Res.string.bowel_load_failed))
-                }
+        val inside = Modifier.heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 8.dp)
+        // With large text the words stand above the roll and the button, which would squeeze them.
+        if (hasLargeText()) {
+            Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small), modifier = inside) {
+                Words(state)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium, Alignment.End),
+                    modifier = Modifier.fillMaxWidth(),
+                ) { RollAndAllEntries(state) }
             }
-            if (latest != null) {
-                val rating = stringResource(Res.string.bowel_rating_value, latest.rating.asNumber())
-                RollTile(latest.rating, Modifier.semantics { contentDescription = rating }, width = 56.dp)
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+                modifier = inside,
+            ) {
+                Column(Modifier.weight(1f)) { Words(state) }
+                RollAndAllEntries(state)
             }
-            Text(
-                stringResource(Res.string.bowel_all_entries),
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.labelLarge,
-            )
         }
     }
+}
+
+/** The latest entry in words, or why there is none to show. */
+@Composable
+private fun Words(state: BathroomUiState) {
+    val latest = (state as? BathroomUiState.Loaded)?.latest
+    when {
+        latest != null -> EntryWords(latest)
+        state is BathroomUiState.Loaded -> Text(stringResource(Res.string.bowel_list_empty))
+        state == BathroomUiState.Failed -> Text(stringResource(Res.string.bowel_load_failed))
+    }
+}
+
+@Composable
+private fun RollAndAllEntries(state: BathroomUiState) {
+    val latest = (state as? BathroomUiState.Loaded)?.latest
+    if (latest != null) {
+        val rating = stringResource(Res.string.bowel_rating_value, latest.rating.asNumber())
+        RollTile(latest.rating, Modifier.semantics { contentDescription = rating }, width = 56.dp)
+    }
+    Text(
+        stringResource(Res.string.bowel_all_entries),
+        color = MaterialTheme.colorScheme.primary,
+        style = MaterialTheme.typography.labelLarge,
+    )
 }
 
 @Composable
