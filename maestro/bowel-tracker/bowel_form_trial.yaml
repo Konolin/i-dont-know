@@ -11,7 +11,7 @@ appId: com.konolin.idontknow
 - assertVisible: Added
 - tapOn: Home
 - tapOn: .*Bathroom.*
-- tapOn: Add entry
+- tapOn: Pull to add entry
 - assertVisible: Not rated
 - takeScreenshot: bowel_trial_start
 

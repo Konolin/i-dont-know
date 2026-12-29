@@ -28,6 +28,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_rating
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_none
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_value
+import com.konolin.idontknow.addons.boweltracker.ui.asNumber
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 

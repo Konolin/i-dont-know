@@ -1,0 +1,247 @@
+package com.konolin.idontknow.addons.boweltracker.ui.detail
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.konolin.idontknow.addons.boweltracker.domain.TimeOfDay
+import com.konolin.idontknow.addons.boweltracker.resources.Res
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_delete
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_description
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_kind
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_location
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_location_label
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_no_description
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_no_kind
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_no_location
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_no_tag
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_rating
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_when
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_edit
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_load_failed
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_name
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_not_medical_advice
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_value
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tag_label
+import com.konolin.idontknow.addons.boweltracker.ui.asHoursAndMinutes
+import com.konolin.idontknow.addons.boweltracker.ui.asNumber
+import com.konolin.idontknow.addons.boweltracker.ui.drawing.TornEdgeHeight
+import com.konolin.idontknow.addons.boweltracker.ui.drawing.WallScreen
+import com.konolin.idontknow.addons.boweltracker.ui.drawing.bathroomColors
+import com.konolin.idontknow.addons.boweltracker.ui.drawing.tearLine
+import com.konolin.idontknow.addons.boweltracker.ui.drawing.tornEdge
+import com.konolin.idontknow.addons.boweltracker.ui.hasLargeText
+import com.konolin.idontknow.addons.boweltracker.ui.label
+import com.konolin.idontknow.addons.boweltracker.ui.text
+import com.konolin.idontknow.core.ui.spacing
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+import kotlin.uuid.Uuid
+
+private val SheetShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+
+@Composable
+internal fun EntryDetailScreen(
+    id: Uuid,
+    onBack: () -> Unit,
+    viewModel: EntryDetailViewModel = koinViewModel { parametersOf(id) },
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val isGone = state == EntryDetailUiState.Gone
+    LaunchedEffect(isGone) { if (isGone) onBack() }
+    EntryDetailContent(state, onBack)
+}
+
+/** One entry on a sheet of paper that was torn off the strip. */
+@Composable
+internal fun EntryDetailContent(
+    state: EntryDetailUiState,
+    onBack: () -> Unit,
+) {
+    when (state) {
+        is EntryDetailUiState.Loaded -> {
+            val time = state.time.asHoursAndMinutes()
+            val timeOfDay = stringResource(TimeOfDay.of(state.time).label).lowercase()
+            WallScreen(state.date.text(), onBack, stringResource(Res.string.bowel_detail_when, time, timeOfDay)) {
+                LoadedEntry(state)
+            }
+        }
+
+        EntryDetailUiState.Failed -> {
+            WallScreen(stringResource(Res.string.bowel_name), onBack) {
+                Sheet { Text(stringResource(Res.string.bowel_load_failed), color = bathroomColors.inkOnPaper) }
+            }
+        }
+
+        EntryDetailUiState.Loading, EntryDetailUiState.Gone -> {
+            WallScreen(title = "", onBack) {}
+        }
+    }
+}
+
+@Composable
+private fun LoadedEntry(entry: EntryDetailUiState.Loaded) {
+    Sheet(below = {
+        Actions(onEdit = null, onDelete = null) // 001 T5 and T7
+        NotMedicalAdvice()
+    }) {
+        DetailDrawing(entry)
+        val noKind = stringResource(Res.string.bowel_detail_no_kind)
+        Detail(
+            stringResource(Res.string.bowel_detail_rating),
+            stringResource(Res.string.bowel_rating_value, entry.rating.asNumber()),
+        )
+        Detail(stringResource(Res.string.bowel_detail_kind), entry.kinds.text().ifEmpty { noKind })
+        Detail(
+            stringResource(Res.string.bowel_tag_label),
+            entry.place?.text() ?: stringResource(Res.string.bowel_detail_no_tag),
+        )
+        Detail(
+            stringResource(Res.string.bowel_detail_location_label),
+            entry.accuracyMeters?.let { stringResource(Res.string.bowel_detail_location, it) }
+                ?: stringResource(Res.string.bowel_detail_no_location),
+        )
+        val noDescription = stringResource(Res.string.bowel_detail_no_description)
+        Detail(
+            stringResource(Res.string.bowel_detail_description),
+            entry.description.value.ifEmpty { noDescription },
+            isLast = true,
+        )
+    }
+}
+
+/** The paper with [content] on it, and what stands below it. */
+@Composable
+private fun Sheet(
+    below: @Composable () -> Unit = {},
+    content: @Composable () -> Unit,
+) {
+    val colors = bathroomColors
+    Column(
+        Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(MaterialTheme.spacing.screen)
+            .widthIn(max = 440.dp),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(colors.paper, SheetShape)
+                .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
+        ) { content() }
+        Spacer(Modifier.fillMaxWidth().height(TornEdgeHeight).tornEdge(colors.paper))
+        below()
+    }
+}
+
+/** One line of the sheet: what it is, and the [value] of this entry. */
+@Composable
+private fun Detail(
+    label: String,
+    value: String,
+    isLast: Boolean = false,
+) {
+    val colors = bathroomColors
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .then(if (isLast) Modifier else Modifier.tearLine(colors.tearLine, width = 1.5.dp))
+                .heightIn(min = 44.dp)
+                .padding(vertical = 4.dp)
+                .semantics(mergeDescendants = true) {},
+    ) {
+        Text(label, color = colors.mutedOnPaper)
+        Text(
+            value,
+            color = colors.inkOnPaper,
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun Actions(
+    onEdit: (() -> Unit)?,
+    onDelete: (() -> Unit)?,
+) {
+    val edit: @Composable (Modifier) -> Unit = { modifier ->
+        Action(stringResource(Res.string.bowel_edit), MaterialTheme.colorScheme.primary, onEdit, modifier)
+    }
+    val delete: @Composable (Modifier) -> Unit = { modifier ->
+        Action(stringResource(Res.string.bowel_delete), MaterialTheme.colorScheme.error, onDelete, modifier)
+    }
+    val gap = Arrangement.spacedBy(10.dp)
+    if (hasLargeText()) {
+        Column(verticalArrangement = gap, modifier = Modifier.padding(top = 10.dp)) {
+            edit(Modifier.fillMaxWidth())
+            delete(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(horizontalArrangement = gap, modifier = Modifier.padding(top = 10.dp)) {
+            edit(Modifier.weight(1f))
+            delete(Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun Action(
+    text: String,
+    color: Color,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val surface = MaterialTheme.colorScheme.surfaceContainer
+    Button(
+        onClick = { onClick?.invoke() },
+        enabled = onClick != null,
+        shape = MaterialTheme.shapes.large,
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = surface,
+                contentColor = color,
+                disabledContainerColor = surface,
+            ),
+        modifier = modifier.heightIn(min = 56.dp),
+    ) { Text(text) }
+}
+
+@Composable
+private fun NotMedicalAdvice() =
+    Text(
+        stringResource(Res.string.bowel_not_medical_advice),
+        color = MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+    )
