@@ -127,7 +127,7 @@ Proof
 - AC-76: WHEN the user taps the small picture of a proof, in a check or a summary, THE app SHALL show it full screen with its day and time and `leaving_proof_delete`, which asks `leaving_proof_delete_title` with `leaving_delete` and `leaving_cancel` before it deletes it; several of one item can be swiped through. Deleting a proof leaves the tick.
 - AC-77: IF the camera can't be started THEN THE app SHALL return to the check and show `leaving_camera_not_started`. IF a photo or clip can't be stored THEN THE app SHALL leave the item as it was, keep no part of the file and show `leaving_camera_failed`.
 - AC-78: THE app SHALL delete each proof 7 days after it was taken, or after the number of days in `leaving_set_proof_keep`. It SHALL do so within 24 hours after that time without being opened, through a daily alarm, and IF the phone was off or Android had stopped the app THEN the next time it runs. It SHALL never show a proof whose time is over.
-- AC-79: THE app SHALL keep proof only in its own private storage, never in the phone's gallery, never in the export (AC-117), and SHALL offer no way to share it.
+- AC-79: THE app SHALL keep proof only in its own private storage, never in the phone's gallery, never in the export (AC-117), and SHALL offer no way to share it. Like the database, it is in no backup and no transfer to another phone (spec 000 AC-35).
 - AC-80: WHEN the addon is opened THE app SHALL delete every photo or clip file that no check knows of.
 
 Reminders
@@ -175,7 +175,7 @@ The addon in the app
 - AC-116: THE app SHALL NOT log names, rooms, notes, pictures, file names, leaving times or what was ticked.
 
 Export, import and delete
-- AC-117: THE addon's `export()` SHALL write the lists, their things, the remembered setups (AC-13), Yours, the reminders, the settings and all checks that are not open, each reminder without its day-to-day state (AC-90), with every field marked "yes" under Data classification and a top-level `formatVersion` of 1. It SHALL leave out photos and clips.
+- AC-117: THE addon's `export()` SHALL write the lists, their things, the remembered setups (AC-13), Yours, the reminders, the settings and all checks that are not open, each reminder without its day-to-day state (AC-90), with every field marked "yes" under Data classification and a top-level `formatVersion` of 1. It SHALL leave out photos and clips. (That last sentence waits for open question 1.)
 - AC-118: WHEN the user picks this addon on the Export data screen THE app SHALL show `leaving_export_note` in the passphrase dialog, above `export_passphrase_warning` (spec 000 AC-38).
 - AC-119: WHILE there is nothing but the starter lists and things of AC-8, unchanged, THE addon SHALL NOT be exportable (spec 000 AC-26).
 - AC-120: THE addon's `deleteAllData()` SHALL cancel every reminder and notification, and remove every row, every photo and clip, the remembered setups, the settings, every record of something deleted, and the database file (spec 000 AC-19 to AC-21).
