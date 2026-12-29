@@ -33,5 +33,8 @@ New libraries, Addon contract changes and platform choices need an ADR before th
 | [0026](0026-mutation-testing-with-pit.md) | PIT for mutation testing of domain code | Accepted |
 | [0027](0027-shared-problem-report.md) | The user can share the problem report unencrypted | Accepted |
 | [0028](0028-temporary-photos-not-exported.md) | Photos and clips that delete themselves may stay out of the export | Accepted |
+| [0029](0029-reminders-alarms-and-notifications.md) | Reminders with Android's alarms and notifications, in `core/notifications` | Proposed |
+| [0030](0030-camera-and-proof-files.md) | Proof with CameraX in `core/media`, stored as private files | Proposed |
+| [0031](0031-background-addons-and-export-note.md) | Addons with reminders, and a note in the export dialog | Proposed |
 
-0021 was planned for baseline libraries, which 0022 now covers, and stays unused. The next free number is 0029.
+0021 was planned for baseline libraries, which 0022 now covers, and stays unused. The next free number is 0032.

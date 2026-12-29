@@ -38,9 +38,12 @@ Last updated: 2026-12-29.
 | [ADR-0026](adr/0026-mutation-testing-with-pit.md) | PIT for mutation testing of domain code, as a report | Accepted | Cata, from Claude's proposal | yes: AI-written tests need a check that they can fail | A mutation tool with multiplatform support appears |
 | [ADR-0027](adr/0027-shared-problem-report.md) | The user can share the problem report unencrypted | Accepted | Cata, from Claude's proposal | no | A report holds something the user entered; opt-in sharing is planned |
 | [ADR-0028](adr/0028-temporary-photos-not-exported.md) | Photos and clips that delete themselves may stay out of the export | Accepted | Cata, from Claude's proposal | no | An addon keeps photos for good; users ask to take proof to a new phone |
+| [ADR-0029](adr/0029-reminders-alarms-and-notifications.md) | Reminders with Android's alarms and notifications, in `core/notifications` | Proposed | Claude | no | A ringing alarm is wanted |
+| [ADR-0030](adr/0030-camera-and-proof-files.md) | Proof with CameraX in `core/media`, stored as private files | Proposed | Claude | no | Clips need sound or more length |
+| [ADR-0031](adr/0031-background-addons-and-export-note.md) | Optional `BackgroundAddon` interface and an export note in the contract | Proposed | Claude | no | A second addon needs more |
 
 ADR-0021 stays unused (ADR-0022 covers it). The
-next free number is ADR-0029.
+next free number is ADR-0032.
 
 ## Process, AI setup, tooling, release
 
