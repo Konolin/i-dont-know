@@ -10,7 +10,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
 import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
 import com.konolin.idontknow.addons.boweltracker.domain.ObserveShownDuckUseCase
 import com.konolin.idontknow.addons.boweltracker.domain.PlaceRepository
-import com.konolin.idontknow.addons.boweltracker.ui.bathroom.RoomViewModel
+import com.konolin.idontknow.addons.boweltracker.ui.bathroom.BathroomViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.detail.EntryDetailViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.form.EntryFormViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.list.EntryListViewModel
@@ -48,7 +48,7 @@ internal fun bowelTrackerModule(id: AddonId): Module =
         }
 
         viewModel {
-            RoomViewModel(
+            BathroomViewModel(
                 repository = get(),
                 observeShownDuck = get(),
                 clock = get(),

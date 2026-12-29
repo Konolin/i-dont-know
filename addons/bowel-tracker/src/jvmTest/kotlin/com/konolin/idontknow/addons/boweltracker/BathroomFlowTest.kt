@@ -46,7 +46,7 @@ import kotlin.time.Duration.Companion.days
 
 /** The room, on entries that are really stored. It is Monday 7 Dec 2026, 10:00 UTC. */
 @OptIn(ExperimentalTestApi::class)
-class RoomFlowTest {
+class BathroomFlowTest {
     private val addon = BowelTrackerAddon()
 
     @Test
@@ -113,8 +113,9 @@ class RoomFlowTest {
                 waitForIdle()
                 onNode(hasText(getString(Res.string.bowel_save)) and hasClickAction()).performClick()
 
-                shown(Res.string.bowel_line_easy)
+                // The form's duck says the same line, so the form has to be gone first.
                 waitUntilExactlyOneExists(hasText("Last seen today, 10:00"), timeoutMillis = 5_000)
+                shown(Res.string.bowel_line_easy)
             }
 
             // A new visit greets again.
@@ -136,6 +137,7 @@ class RoomFlowTest {
 
             launchApp {
                 shown(Res.string.bowel_load_failed)
+                shown(Res.string.bowel_duck_classic_hello)
                 onNodeWithText(getString(Res.string.bowel_list_empty)).assertDoesNotExist()
                 onNodeWithText(getString(Res.string.bowel_last_seen_never)).assertDoesNotExist()
             }

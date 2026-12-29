@@ -20,23 +20,23 @@ import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
-sealed interface RoomUiState {
+sealed interface BathroomUiState {
     /** Only until the entries are read. */
-    data object Loading : RoomUiState
+    data object Loading : BathroomUiState
 
     /** The entries can't be read now (AC-50). */
-    data object Failed : RoomUiState
+    data object Failed : BathroomUiState
 
     data class Loaded(
         /** The entry with the latest entry time, or none while there is no entry. */
         val latest: EntrySummary?,
         val duck: Duck,
         val line: DuckLine,
-    ) : RoomUiState
+    ) : BathroomUiState
 }
 
 /** The room of one visit: it lives until the room is left, also while a screen is open on top of it. */
-class RoomViewModel(
+class BathroomViewModel(
     repository: BowelEntryRepository,
     observeShownDuck: ObserveShownDuckUseCase,
     private val clock: Clock,
@@ -46,26 +46,26 @@ class RoomViewModel(
     private var seen: Set<Uuid>? = null
     private var saved: Uuid? = null
 
-    val state: StateFlow<RoomUiState> =
+    val state: StateFlow<BathroomUiState> =
         combine(repository.entries, observeShownDuck()) { entries, duck ->
             when (entries) {
-                is Outcome.Failure -> RoomUiState.Failed
+                is Outcome.Failure -> BathroomUiState.Failed
                 is Outcome.Success -> loaded(entries.value, duck)
             }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), RoomUiState.Loading)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), BathroomUiState.Loading)
 
     /** [entries] are newest first. */
     private fun loaded(
         entries: List<BowelEntry>,
         duck: Duck,
-    ): RoomUiState.Loaded {
+    ): BathroomUiState.Loaded {
         seen?.let { known ->
             entries.filterNot { it.id in known }.maxByOrNull { it.createdAt }?.let { saved = it.id }
         }
         seen = seen.orEmpty() + entries.map { it.id }
         // The duck talks about the entry just saved until that entry is deleted (AC-59).
         val justSaved = entries.find { it.id == saved }
-        return RoomUiState.Loaded(
+        return BathroomUiState.Loaded(
             latest = entries.firstOrNull()?.summary(clock.now(), currentTimeZone()),
             duck = duck,
             line = justSaved?.let { kindLine(it.kinds.sorted()) } ?: DuckLine.Hello,

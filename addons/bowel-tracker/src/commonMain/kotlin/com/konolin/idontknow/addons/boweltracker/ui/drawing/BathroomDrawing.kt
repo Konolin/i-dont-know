@@ -6,6 +6,7 @@ package com.konolin.idontknow.addons.boweltracker.ui.drawing
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -19,8 +20,8 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
 
 // The room is 390 wide and 640 high: the mockup without its top bar.
-internal val RoomWidth = 390.dp
-internal val RoomHeight = 640.dp
+internal val BathroomWidth = 390.dp
+internal val BathroomHeight = 640.dp
 
 /** Where the tiles and the floor begin, from the top of the room. */
 private const val TILES_TOP = 244f
@@ -31,13 +32,14 @@ private const val BEYOND = 1000f
 
 private const val TILE = 46f
 private const val FIRST_COLUMN = 23f
+private const val FIRST_GAP = 12f
 
 /**
  * The room at [scale] of the mockup: the tiles, the floor, the mirror, the towel, the toilet and the spare rolls. The
  * painted wall above the tiles is whatever this is drawn on.
  */
 @Composable
-internal fun Room(
+internal fun BathroomDrawing(
     scale: Float,
     modifier: Modifier = Modifier,
 ) {
@@ -54,6 +56,16 @@ internal fun Room(
         }
     }
 }
+
+/** The floor behind what stands below the room, so that it goes on. */
+internal fun Modifier.floorBoards(colors: BathroomColors) =
+    drawBehind {
+        drawRect(colors.floor)
+        listOf(FIRST_GAP, FIRST_GAP + TILE).forEach { gap ->
+            val y = gap.dp.toPx()
+            drawLine(colors.floorGap, Offset(0f, y), Offset(size.width, y), 2.dp.toPx())
+        }
+    }
 
 private fun DrawScope.drawWallAndFloor(colors: BathroomColors) {
     box(colors.tile, Offset(-BEYOND, TILES_TOP), Size(2 * BEYOND, FLOOR_TOP - TILES_TOP))

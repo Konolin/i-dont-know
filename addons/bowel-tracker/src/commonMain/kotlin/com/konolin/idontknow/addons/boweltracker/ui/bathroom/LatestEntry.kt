@@ -34,7 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 /** The card on the floor of the room: the latest entry, and the way to all of them (AC-57). */
 @Composable
 internal fun LatestEntry(
-    state: RoomUiState,
+    state: BathroomUiState,
     onList: () -> Unit,
 ) {
     Surface(
@@ -48,12 +48,12 @@ internal fun LatestEntry(
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
             modifier = Modifier.heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            val latest = (state as? RoomUiState.Loaded)?.latest
+            val latest = (state as? BathroomUiState.Loaded)?.latest
             Column(Modifier.weight(1f)) {
                 when {
                     latest != null -> EntryWords(latest)
-                    state is RoomUiState.Loaded -> Text(stringResource(Res.string.bowel_list_empty))
-                    state == RoomUiState.Failed -> Text(stringResource(Res.string.bowel_load_failed))
+                    state is BathroomUiState.Loaded -> Text(stringResource(Res.string.bowel_list_empty))
+                    state == BathroomUiState.Failed -> Text(stringResource(Res.string.bowel_load_failed))
                 }
             }
             if (latest != null) {
