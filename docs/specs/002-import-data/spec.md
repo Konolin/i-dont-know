@@ -60,8 +60,11 @@ Merging
 
 Bowel tracker validation (the first addon to support import)
 - AC-21: THE bowel tracker's import SHALL reject a record whose id is not a valid UUID.
-- AC-33: THE bowel tracker's import SHALL reject a record whose `ratingHalfStars` is missing or outside 0–10.
+- AC-33: THE bowel tracker's import SHALL reject a record whose `ratingHalfPoints` is missing or outside 0–10.
 - AC-34: THE bowel tracker's import SHALL reject a record whose tag is not `HOME`, `WORK`, `FRIENDS_HOME` or null.
+- AC-46: THE bowel tracker's import SHALL reject a record whose `kinds` is missing, holds a value that is not one of the eight kinds of spec 001 AC-62, or holds the same one twice.
+- AC-47: THE bowel tracker's import SHALL reject a file whose `chosenDuck` is missing, or is neither null nor an object with a valid UUID, one of the 24 ducks of spec 001 (Text of the ducks, written as in AC-42) and times within AC-22 and AC-38.
+- AC-48: WHEN the import writes the records and the file has a chosen duck THE import SHALL store it, in the same transaction, if no duck is chosen on this phone or if the file's `updatedAt` is later. The file's id and times replace those on the phone; the old id isn't recorded as deleted, because a choice is replaced and never deleted. It is not counted in `import_done`.
 - AC-35: THE bowel tracker's import SHALL reject a record whose description is longer than 500 code points.
 - AC-36: THE bowel tracker's import SHALL reject a record that has only some of latitude, longitude and accuracy, or where latitude is outside −90 to 90, longitude outside −180 to 180, accuracy negative, or any of them NaN or infinite.
 - AC-37: THE bowel tracker's import SHALL reject a record whose time zone id is empty or longer than 64 characters.

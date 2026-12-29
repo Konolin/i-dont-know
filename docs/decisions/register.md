@@ -65,7 +65,8 @@ next free number is ADR-0027.
 | --- | --- | --- | --- |
 | [Spec 000 → Decisions](../specs/000-addon-platform/spec.md#decisions) (8, 9) | Header "iDontKnow"; no addons installed by default; removing asks whether to delete data; no app lock in v1; Home as a house, burger menu, bottom bar Home / Today / Add / Addons / Settings | Cata | v2 planning |
 | [Spec 000 → Decisions](../specs/000-addon-platform/spec.md#decisions) | Export passphrase (≥15 characters, no recovery); content hidden in the app switcher; import as its own spec; no "export all"; Home in added order; kept data stays exportable | Claude | Second addon ships (export all) |
-| [Spec 001 → Decisions](../specs/001-bowel-tracker/spec.md#decisions) | Time-of-day boundaries; relative dates; location only when adding; Android system location button, built last | Claude | After real use |
+| [Spec 001 → Decisions](../specs/001-bowel-tracker/spec.md#decisions) (6) | The bowel tracker is a drawn bathroom: a duck on the toilet, pull the paper to add, a toilet roll as the rating, kinds, trophies, and ducks to unlock and choose from | Cata, from mockups | Statistics are specified |
+| [Spec 001 → Decisions](../specs/001-bowel-tracker/spec.md#decisions) | The lines, the exact kinds, trophies and ducks, and what unlocks them; trophies are worked out, not stored; time-of-day boundaries; relative dates; location only when adding; Android system location button, built last | Claude | After real use |
 | [Spec 002 → Decisions](../specs/002-import-data/spec.md#decisions) | Newer `updatedAt` wins per record; a deleted entry comes back; all-or-nothing import; 20 MB limit; import adds the addon; `importData` added to the contract by this spec | Claude | First photo addon (size limit) |
 
 ## Not decided yet
