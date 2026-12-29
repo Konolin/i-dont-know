@@ -20,7 +20,7 @@ Spec 005 builds the screen that shares the log, so one of the two had to change.
 
 ## Decision
 
-Option 1. The report leaves only when the user taps share, after it was shown to them in full. It never holds what the user entered.
+Option 1. The report is shown in full, and leaves only when the user taps share and confirms a warning. It never holds what the user entered.
 Constitution 1 now names it next to the export file. Exports of addon data stay encrypted (ADR-0012), and ADR-0013 stays: no
 crash SDK, and the app sends nothing by itself.
 
@@ -32,5 +32,5 @@ crash SDK, and the app sends nothing by itself.
 
 ## Privacy impact
 
-A report can show that an addon is used and when something in it failed, which for the bowel tracker is health data. So the
-screen says so before sharing, and deleting an addon's data deletes the log too (spec 005 AC-24).
+A report can show that an addon is used and when something in it failed, which for the bowel tracker is health data. So a
+warning says so before every share (spec 005 AC-27), and deleting an addon's data deletes the log too (spec 005 AC-24).

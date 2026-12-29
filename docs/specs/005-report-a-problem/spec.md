@@ -30,8 +30,9 @@ Report screen
 - AC-6: IF the log can't be read THEN THE app SHALL show the four first lines and `problem_load_failed` with the button `home_retry`, and `problem_share` SHALL still work.
 - AC-23: WHILE the log is being read THE app SHALL show the four first lines and disable `problem_share`.
 - AC-7: WHILE the screen is open THE app SHALL NOT change the shown report, except when the log has been read (AC-23), also after `home_retry`.
-- AC-8: WHEN the user taps `problem_share` THE app SHALL open Android's share sheet with exactly the shown report as plain text. `problem_empty` and `problem_load_failed` are not part of it.
-- AC-9: THE app SHALL share the report only through that tap, SHALL NOT write it to a file, and SHALL NOT suggest an app or a recipient.
+- AC-27: WHEN the user taps `problem_share` THE app SHALL show a dialog with `problem_warning_title`, `problem_warning` and the buttons `problem_warning_share` and `remove_cancel`, every time. `remove_cancel`, a tap outside it or back SHALL close it and share nothing.
+- AC-8: WHEN the user taps `problem_warning_share` THE app SHALL close the dialog and open Android's share sheet with exactly the shown report as plain text. `problem_empty` and `problem_load_failed` are not part of it.
+- AC-9: THE app SHALL share the report only through that button, SHALL NOT write it to a file, and SHALL NOT suggest an app or a recipient.
 - AC-10: THE report SHALL be in English whatever the app's language is.
 
 After a crash
@@ -73,15 +74,18 @@ export file. The app itself still has no network access.
 | Key | Text | Used by |
 | --- | --- | --- |
 | `problem_title` | Report a problem | AC-1, AC-2 |
-| `problem_explanation` | This report helps find out what went wrong. It has errors with their times, your app and Android versions and your phone model, but nothing you entered. It can show which addons you use and when. Nothing is sent until you share it. | AC-2 |
-| `problem_share` | Share report | AC-2, AC-8 |
+| `problem_explanation` | This report helps find out what went wrong. It has errors with their times, your app and Android versions and your phone model, but nothing you entered. Nothing is sent until you share it. | AC-2 |
+| `problem_share` | Share report | AC-2, AC-27 |
+| `problem_warning_title` | Share this report? | AC-27 |
+| `problem_warning` | It isn't locked with a passphrase, and it can show which addons you use and when. Send it only to someone you trust, and don't post it publicly. | AC-27 |
+| `problem_warning_share` | Share | AC-27 |
 | `problem_empty` | No problems noted so far. | AC-5 |
 | `problem_load_failed` | Couldn't load the error details. | AC-6 |
 | `problem_crashed` | The app closed because of an error last time. | AC-11 |
 | `problem_open` | See report | AC-11 |
 | `privacy_text` (spec 000, changed) | Everything stays on this phone unless you share it. The app can't use the internet. Backups are files you save yourself, locked with your passphrase. Problem reports leave only when you share one. | spec 000 AC-61 |
 
-`home_retry` is spec 000's. The lines of the report itself (AC-3, AC-4) are fixed technical English, not string resources (AC-10).
+`home_retry` and `remove_cancel` are spec 000's. The lines of the report itself (AC-3, AC-4) are fixed technical English, not string resources (AC-10).
 
 ## Permissions and platform services
 
@@ -101,11 +105,12 @@ on Android 10 AC-17 does nothing.
 
 ## Open questions
 
-None. Cata answered all four on 29 Dec 2026, each as proposed.
+None. Cata answered all four on 29 Dec 2026, each as proposed, and added the warning before sharing (AC-27).
 
 ## Decisions
 
-1. **The report leaves the phone unencrypted** (AC-8), after the user has read it and tapped share. It holds nothing the user
+1. **The report leaves the phone unencrypted** (AC-8), after a warning that the user confirms (AC-27). Cata, 29 Dec 2026:
+   the warning is enough protection. It holds nothing the user
    entered, and a passphrase would only get in the way of whoever helps (ADR-0027, constitution 1).
 2. **Reports go privately to Cata**, who tells testers where; the app names no address. GitHub issues are public, and a report can
    show when someone used the bowel tracker, so the bug form asks for the first four lines and the error, not the whole report.
