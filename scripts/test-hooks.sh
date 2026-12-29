@@ -166,6 +166,9 @@ check_clean check-input-safety.sh              "$X" "<data-extraction-rules>
 check_clean check-input-safety.sh              androidApp/src/debug/AndroidManifest.xml '<manifest><application android:label="debug"/></manifest>'
 check_hits  check-input-safety.sh not-exported "$M" "$(manifest 'android:allowBackup="false" android:dataExtractionRules="@xml/rules"' '<receiver android:exported="true"/>')"
 check_hits  check-code-smells.sh swallowed-failure  "$A/data/I.kt" $'} catch (e: IOException) {\n    // ignore\n}'
+check_hits  check-code-smells.sh swallowed-failure  "$A/data/I.kt" $'} catch (e: Exception) {\n    log.e(e)\n}'
+check_clean check-code-smells.sh                    "$A/data/I.kt" $'} catch (e: Exception) {\n    // smell-ok: a reason\n    log.e(e)\n}'
+check_hits  check-code-smells.sh non-null-assertion "$A/data/J.kt" $'val a = b!!\n// smell-ok: a reason'
 check_hits  check-code-smells.sh non-null-assertion "$A/data/J.kt" 'val a = b!!'
 check_hits  check-code-smells.sh non-null-assertion androidApp/src/main/kotlin/M.kt 'val a = b!!'
 check_hits  check-code-smells.sh global-logger      "$A/data/J.kt" 'Logger.e(error) { "save failed" }'

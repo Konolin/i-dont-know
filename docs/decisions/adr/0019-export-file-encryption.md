@@ -55,9 +55,9 @@ Fixed test vector, which JVM and iOS must both decrypt (hex unless quoted):
   `cryptography` produced the same bytes, and a changed header, a cut-off file and a wrong key all failed.
 - Bad / accepted trade-offs: PBKDF2 is easier to attack with graphics cards than Argon2id, which is why the passphrase
   needs 15 characters. The passphrase becomes a `String`, which can't be wiped from memory; it is only dropped.
-- Not checked yet: the iOS code was type-checked, not run. 000 T7 runs the vector on iOS in CI. Android's own PBKDF2 and the
+- Not checked yet: the iOS code was type-checked, not run. The vector runs on iOS with release 1 (DEC-0014). Android's own PBKDF2 and the
   time it takes are checked on a phone in 000 T10, before the first release.
-- Follow-ups: 000 T7 adds the four artifacts to `libs.versions.toml`.
+- Follow-ups: 000 T7 adds the first two artifacts to `libs.versions.toml`; the two for iOS wait for release 1 (DEC-0014).
 
 ## Privacy impact
 

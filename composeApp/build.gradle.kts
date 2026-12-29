@@ -21,6 +21,7 @@ kotlin {
             api(projects.core.addonApi)
             api(projects.core.storage)
             api(projects.core.logging)
+            implementation(projects.core.security)
             implementation(projects.core.ui)
             implementation(libs.koin.composeViewmodel)
             implementation(libs.lifecycle.runtimeCompose)

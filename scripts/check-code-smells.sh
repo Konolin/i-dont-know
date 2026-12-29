@@ -2,6 +2,7 @@
 # Code smells in production Kotlin that compile and pass tests but break a project rule quietly
 # (`kmp-conventions` → Errors, Source sets, Logging). Unlike check-architecture.sh these can have
 # false positives, so a line can be silenced with a trailing "// smell-ok: <reason>".
+# After a "{" ktlint moves such a comment to the next line, so there it counts too.
 #   ./scripts/check-code-smells.sh                 check every .kt file under addons/, core/, composeApp/, androidApp/
 #   ./scripts/check-code-smells.sh <file.kt>...    check only these files (used by the format hook)
 # Output: one "path:line: [rule] message" per hit. Exit 1 if any.
@@ -24,6 +25,7 @@ grep_rule() {
   local f="$1" rule="$2" msg="$3" re="$4" n line   # searches $code, the file without its comments
   while IFS=: read -r n line; do
     case "$line" in *"// smell-ok"*) continue ;; esac
+    [[ "$line" =~ \{[[:space:]]*$ ]] && sed -n "$((n + 1))p" <<<"$code" | grep -qE '^[[:space:]]*// smell-ok' && continue
     hit "$f" "$n" "$rule" "$msg"
   done < <(grep -nE "$re" <<<"$code")
 }
