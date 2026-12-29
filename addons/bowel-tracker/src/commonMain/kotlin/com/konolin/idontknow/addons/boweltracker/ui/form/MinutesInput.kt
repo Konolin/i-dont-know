@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.konolin.idontknow.addons.boweltracker.domain.Duck
+import com.konolin.idontknow.addons.boweltracker.domain.MOST_DUCKS_IN_QUEUE
 import com.konolin.idontknow.addons.boweltracker.domain.Minutes
 import com.konolin.idontknow.addons.boweltracker.domain.queueLength
 import com.konolin.idontknow.addons.boweltracker.resources.Res
@@ -44,7 +45,6 @@ private val DoorWidth = 34.dp
 private val DoorHeight = 40.dp
 private val DoorGap = 6.dp
 private val WaitingDuck = 25.dp
-private const val LONGEST_QUEUE = 11
 
 /** How long the user sat, with the buttons that change it, and the ducks that had to wait (AC-83, AC-85). */
 @Composable
@@ -91,7 +91,7 @@ private fun Queue(ducks: Int) {
             .clearAndSetSemantics { contentDescription = label },
     ) {
         // Smaller where the longest queue wouldn't fit.
-        val duck = min(WaitingDuck, (maxWidth - DoorWidth - DoorGap) / LONGEST_QUEUE)
+        val duck = min(WaitingDuck, (maxWidth - DoorWidth - DoorGap) / MOST_DUCKS_IN_QUEUE)
         Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.align(Alignment.BottomStart)) {
             Image(
                 painterResource(Res.drawable.bowel_door),

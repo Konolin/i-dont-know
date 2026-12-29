@@ -2,7 +2,7 @@ package com.konolin.idontknow.addons.boweltracker.domain
 
 private const val WITHOUT_KINDS = 8
 private const val MINUTES_PER_DUCK = 3
-private const val MOST_DUCKS = 11
+const val MOST_DUCKS_IN_QUEUE = 11
 
 /** What each kind usually takes, in minutes (AC-86). */
 private val EntryKind.usualMinutes: Int
@@ -50,5 +50,5 @@ fun queueLength(minutes: Minutes?): Int =
     if (minutes == null) {
         0
     } else {
-        ((minutes.value + 1) / MINUTES_PER_DUCK).coerceIn(1, MOST_DUCKS)
+        ((minutes.value + 1) / MINUTES_PER_DUCK).coerceIn(1, MOST_DUCKS_IN_QUEUE)
     }
