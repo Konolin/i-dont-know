@@ -61,7 +61,9 @@ public class DialogFileSaver(
 
     /** The save that waits for the user. */
     private var waiting: Channel<PickedPlace?>? = null
-    private val lost = Channel<PickedPlace>(Channel.CONFLATED)
+
+    /** Keeps every one: each may have an empty file to delete. */
+    private val lost = Channel<PickedPlace>(Channel.UNLIMITED)
 
     override val lostSaves: Flow<Unit> =
         lost.receiveAsFlow().map { place ->

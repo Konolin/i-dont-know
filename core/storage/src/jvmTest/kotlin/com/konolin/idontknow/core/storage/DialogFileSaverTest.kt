@@ -228,6 +228,25 @@ class DialogFileSaverTest {
         }
 
     @Test
+    fun `of two places picked for no save neither keeps an empty file`() =
+        saverTest { saver ->
+            val second = root / "picked-2"
+            write(target, "")
+            write(second, "")
+
+            dialog.pick(saver, FakePickedPlace(target))
+            dialog.pick(saver, FakePickedPlace(second))
+
+            saver.lostSaves.test {
+                awaitItem()
+                awaitItem()
+                assertFalse(FileSystem.SYSTEM.exists(target))
+                assertFalse(FileSystem.SYSTEM.exists(second))
+                cancel()
+            }
+        }
+
+    @Test
     fun `a dialog closed after a restart is nothing to report`() =
         saverTest { saver ->
             dialog.cancel(saver)
