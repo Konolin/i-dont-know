@@ -4,4 +4,5 @@ package com.konolin.idontknow.shell
 class BarActions(
     val selectTab: (Tab) -> Unit,
     val openQuickAdd: () -> Unit,
+    val openMenu: () -> Unit,
 )

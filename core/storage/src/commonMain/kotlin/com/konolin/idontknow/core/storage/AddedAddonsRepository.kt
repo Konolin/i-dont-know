@@ -39,6 +39,15 @@ public enum class SaveResult {
     FAILED,
 }
 
+/** Which way an addon goes in the room order. */
+public enum class MoveDirection {
+    /** Towards the first room, on the ground floor. */
+    EARLIER,
+
+    /** Towards the last room, on the highest floor. */
+    LATER,
+}
+
 /**
  * Remembers which addons the user added, in room order, across restarts (spec 000 AC-23). It keeps ids as they are and
  * knows nothing about which addons exist; the shell compares them with `registeredAddons`.
@@ -85,6 +94,23 @@ public class AddedAddonsRepository(
     public suspend fun remove(addon: AddonId): SaveResult =
         change { stored -> if (stored is StoredList.Ids) StoredList.Ids(stored.ids - addon.value) else stored }
 
+    /**
+     * Swaps [addon] with the next one of [shown] in that [direction], and changes nothing if there is none. The ids
+     * that aren't in [shown] keep their place, so an addon that this version doesn't have doesn't move (AC-59).
+     */
+    public suspend fun move(
+        addon: AddonId,
+        direction: MoveDirection,
+        shown: Collection<AddonId>,
+    ): SaveResult =
+        change { stored ->
+            if (stored is StoredList.Ids) {
+                StoredList.Ids(stored.ids.withMoved(addon.value, direction, shown.map { it.value }))
+            } else {
+                stored
+            }
+        }
+
     private suspend fun change(edit: (StoredList) -> StoredList): SaveResult =
         try {
             store.updateData(edit)
@@ -93,4 +119,26 @@ public class AddedAddonsRepository(
             log.e(error) { "added addons: save failed" }
             SaveResult.FAILED
         }
+}
+
+private fun List<String>.withMoved(
+    id: String,
+    direction: MoveDirection,
+    shown: Collection<String>,
+): List<String> {
+    val from = indexOf(id)
+    val places =
+        when (direction) {
+            MoveDirection.EARLIER -> from - 1 downTo 0
+            MoveDirection.LATER -> from + 1..lastIndex
+        }
+    val to = places.firstOrNull { this[it] in shown }
+    if (from < 0 || to == null) return this
+    return mapIndexed { place, other ->
+        when (place) {
+            from -> this[to]
+            to -> id
+            else -> other
+        }
+    }
 }

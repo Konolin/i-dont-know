@@ -28,8 +28,11 @@ public fun ComposeUiTest.assertTapTargetsAreAccessible() {
     targets.forEach { target ->
         assertTrue(target.label().isNotBlank(), "What can be tapped at ${target.boundsInRoot} has no label")
     }
-    // A tap anywhere beside a sheet closes it. That fills the window, behind everything else in it.
-    val buttons = targets.filter { it.boundsInRoot != window.boundsInRoot }
+    // A tap beside a sheet or a menu closes it. What takes that tap covers all there is on the screen, so nothing under
+    // it can be tapped.
+    val screen = onAllNodes(!isRoot()).fetchSemanticsNodes().filter { it.window().id == window.id }
+    val scrim = targets.indexOfLast { cover -> screen.all { cover.covers(it) } }
+    val buttons = targets.drop(scrim + 1)
     buttons.forEachIndexed { index, target ->
         buttons.drop(index + 1).forEach { other ->
             val shared = target.touchBoundsInRoot.intersect(other.touchBoundsInRoot)
@@ -40,6 +43,9 @@ public fun ComposeUiTest.assertTapTargetsAreAccessible() {
         }
     }
 }
+
+private fun SemanticsNode.covers(other: SemanticsNode): Boolean =
+    boundsInRoot.intersect(other.boundsInRoot) == other.boundsInRoot
 
 private fun SemanticsNode.window(): SemanticsNode = generateSequence(this) { it.parent }.last()
 

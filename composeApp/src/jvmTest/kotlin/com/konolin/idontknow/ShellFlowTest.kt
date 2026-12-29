@@ -1,5 +1,7 @@
 package com.konolin.idontknow
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
@@ -7,6 +9,7 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.waitUntilExactlyOneExists
+import androidx.compose.ui.unit.Density
 import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.storage.AddedAddonsRepository
 import com.konolin.idontknow.core.testing.FlowTest
@@ -15,13 +18,25 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.koin.core.Koin
 
-/** Runs [test] on the whole app with these [addons] instead of the registered ones, and with real storage. */
+/** What the tests say is installed. */
+const val APP_VERSION = "1.2.3"
+
+/**
+ * Runs [test] on the whole app with these [addons] instead of the registered ones, and with real storage. Text is
+ * [fontScale] times its usual size.
+ */
 fun runShellTest(
     vararg addons: Addon,
+    fontScale: Float = 1f,
     test: FlowTest.() -> Unit,
 ) = runFlowTest(
     start = { files -> startShell(files, addons.toList()) },
-    screen = { shell -> App(shell) },
+    screen = { shell ->
+        val density = LocalDensity.current.density
+        CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
+            App(shell, version = APP_VERSION)
+        }
+    },
     test = test,
 )
 

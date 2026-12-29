@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -22,6 +24,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,7 +67,10 @@ private sealed interface Place {
     data object Empty : Place
 }
 
-/** A house with a room for each of [addons], in order, from the ground floor up (AC-7), ticked if in [doneToday]. */
+/**
+ * A house with a room for each of [addons], in order, from the ground floor up (AC-7), ticked if in [doneToday]. It
+ * scrolls to [floorToShow] once, and then calls [onFloorShown].
+ */
 @Composable
 fun House(
     addons: List<Addon>,
@@ -71,13 +78,15 @@ fun House(
     hasFreeRoom: Boolean,
     onOpen: (Addon) -> Unit,
     onAddRoom: () -> Unit,
+    floorToShow: Int?,
+    onFloorShown: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth()) {
         Roof()
-        floors(addons, hasFreeRoom).asReversed().forEach { floor ->
-            Floor {
-                floor.forEach { place ->
+        floors(addons, hasFreeRoom).withIndex().reversed().forEach { (number, places) ->
+            Floor(Modifier.scrolledTo(isWanted = number == floorToShow, onFloorShown)) {
+                places.forEach { place ->
                     val inRow = Modifier.weight(1f).fillMaxHeight().heightIn(min = 132.dp)
                     when (place) {
                         is Place.Room -> {
@@ -115,8 +124,29 @@ private fun floors(
 }
 
 @Composable
-private fun Floor(places: @Composable RowScope.() -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+private fun Modifier.scrolledTo(
+    isWanted: Boolean,
+    onShown: () -> Unit,
+): Modifier {
+    val place = remember { BringIntoViewRequester() }
+    LaunchedEffect(isWanted) {
+        if (!isWanted) return@LaunchedEffect
+        try {
+            place.bringIntoView()
+        } finally {
+            // Also when the user scrolls away meanwhile, or Home would jump back later.
+            onShown()
+        }
+    }
+    return bringIntoViewRequester(place)
+}
+
+@Composable
+private fun Floor(
+    modifier: Modifier = Modifier,
+    places: @Composable RowScope.() -> Unit,
+) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier) {
         Column {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),

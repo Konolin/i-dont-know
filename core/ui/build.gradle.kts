@@ -18,6 +18,6 @@ kotlin {
 
 compose.resources {
     packageOfResClass = "com.konolin.idontknow.core.ui.resources"
-    // So the tests of the whole app can look up the back button.
+    // So the tests of the whole app can look up the back button and the font's licence.
     publicResClass = true
 }

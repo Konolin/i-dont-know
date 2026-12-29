@@ -12,11 +12,14 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,6 +29,9 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.konolin.idontknow.about.AboutScreen
+import com.konolin.idontknow.about.FontLicenceScreen
+import com.konolin.idontknow.about.PrivacyScreen
 import com.konolin.idontknow.catalog.AddonsScreen
 import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.addonapi.AddonNavigator
@@ -33,9 +39,13 @@ import com.konolin.idontknow.core.ui.AppTheme
 import com.konolin.idontknow.export.ExportOutcomeSnackbar
 import com.konolin.idontknow.export.ExportScreen
 import com.konolin.idontknow.home.HomeScreen
+import com.konolin.idontknow.menu.MenuActions
+import com.konolin.idontknow.menu.MenuDrawer
 import com.konolin.idontknow.quickadd.QuickAddSheet
+import com.konolin.idontknow.rearrange.RearrangeScreen
 import com.konolin.idontknow.settings.SettingsScreen
 import com.konolin.idontknow.today.TodayScreen
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
 private const val FADE_MILLIS = 200
@@ -44,27 +54,41 @@ private const val FADE_MILLIS = 200
 @Composable
 fun AppShell(
     addons: List<Addon>,
+    version: String,
     shell: ShellViewModel = koinViewModel(),
 ) {
     val backStack by shell.backStack.collectAsStateWithLifecycle()
     val isQuickAddOpen by shell.isQuickAddOpen.collectAsStateWithLifecycle()
-    val entries = remember(addons, shell) { shellEntries(addons, shell) }
+    val menu = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    val bars =
+        remember(shell, menu) {
+            BarActions(
+                selectTab = shell::selectTab,
+                openQuickAdd = shell::openQuickAdd,
+                openMenu = { scope.launch { menu.open() } },
+            )
+        }
+    val menuActions = remember(shell, menu) { shell.menuActions(closeMenu = { scope.launch { menu.close() } }) }
+    val entries = remember(addons, version, shell, bars) { shellEntries(addons, version, shell, bars) }
     val fade = fadeIn(tween(FADE_MILLIS)) togetherWith fadeOut(tween(FADE_MILLIS))
     Box {
-        NavDisplay(
-            backStack = backStack,
-            onBack = shell::back,
-            entryDecorators =
-                listOf(
-                    rememberSaveableStateHolderNavEntryDecorator(),
-                    // Each open screen has its own ViewModels, and closing the screen ends them.
-                    rememberViewModelStoreNavEntryDecorator(),
-                ),
-            transitionSpec = { fade },
-            popTransitionSpec = { fade },
-            predictivePopTransitionSpec = { fade },
-            entryProvider = entries,
-        )
+        MenuDrawer(menu, menuActions) {
+            NavDisplay(
+                backStack = backStack,
+                onBack = shell::back,
+                entryDecorators =
+                    listOf(
+                        rememberSaveableStateHolderNavEntryDecorator(),
+                        // Each open screen has its own ViewModels, and closing the screen ends them.
+                        rememberViewModelStoreNavEntryDecorator(),
+                    ),
+                transitionSpec = { fade },
+                popTransitionSpec = { fade },
+                predictivePopTransitionSpec = { fade },
+                entryProvider = entries,
+            )
+        }
         if (isQuickAddOpen) {
             QuickAddSheet(
                 onOpen = { shell.open(AddonRoute(it.addon.id, it.action.route)) },
@@ -82,12 +106,34 @@ fun AppShell(
     }
 }
 
+private fun ShellViewModel.menuActions(closeMenu: () -> Unit): MenuActions {
+    val open = { route: NavKey ->
+        closeMenu()
+        open(route)
+    }
+    return MenuActions(
+        close = closeMenu,
+        showFloor = {
+            closeMenu()
+            showFloor(it)
+        },
+        rearrange = {
+            closeMenu()
+            rearrange()
+        },
+        openBackup = { open(ExportRoute) },
+        openPrivacy = { open(PrivacyRoute) },
+        openAbout = { open(AboutRoute) },
+    )
+}
+
 private fun shellEntries(
     addons: List<Addon>,
+    version: String,
     shell: ShellViewModel,
+    bars: BarActions,
 ): (NavKey) -> NavEntry<NavKey> {
     val addonEntries = addons.associate { it.id to it.screens(shell) }
-    val bars = BarActions(selectTab = shell::selectTab, openQuickAdd = shell::openQuickAdd)
     val openAddon = { addon: Addon -> shell.open(AddonRoute(addon.id, addon.startRoute)) }
     val browseAddons = { shell.selectTab(Tab.ADDONS) }
     return entryProvider(
@@ -96,11 +142,20 @@ private fun shellEntries(
             addonEntries.getValue(addonRoute.addon)(addonRoute)
         },
     ) {
-        entry<HomeRoute> { HomeScreen(openAddon, browseAddons, bars) }
+        entry<HomeRoute> {
+            val floorToShow by shell.floorToShow.collectAsStateWithLifecycle()
+            HomeScreen(openAddon, browseAddons, bars, floorToShow, shell::floorShown)
+        }
         entry<TodayRoute> { TodayScreen(openAddon, browseAddons, bars) }
         entry<AddonsRoute> { AddonsScreen(bars) }
         entry<SettingsRoute> { SettingsScreen(onOpenExport = { shell.open(ExportRoute) }, bars) }
         entry<ExportRoute> { ExportScreen(onBack = shell::back) }
+        entry<RearrangeRoute> { RearrangeScreen(onDone = shell::back) }
+        entry<PrivacyRoute> { PrivacyScreen(onBack = shell::back) }
+        entry<AboutRoute> {
+            AboutScreen(version, onOpenFontLicence = { shell.open(FontLicenceRoute) }, onBack = shell::back)
+        }
+        entry<FontLicenceRoute> { FontLicenceScreen(onBack = shell::back) }
     }
 }
 

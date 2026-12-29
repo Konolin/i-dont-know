@@ -65,13 +65,49 @@ class AddedAddonsRepositoryTest {
     }
 
     @Test
+    fun `AC-59 a move swaps an addon with the next shown one and the ids between them stay`() {
+        val shown = listOf("meals", "accounting", "bowel-tracker").map(::AddonId)
+        write("""["meals","later-1","later-2","accounting","bowel-tracker"]""")
+
+        startApp { addons ->
+            assertEquals(SaveResult.SAVED, addons.move(AddonId("accounting"), MoveDirection.EARLIER, shown))
+            assertEquals(
+                AddedAddons.Loaded(listOf("accounting", "later-1", "later-2", "meals", "bowel-tracker")),
+                addons.addons.first(),
+            )
+
+            addons.move(AddonId("meals"), MoveDirection.LATER, shown)
+            assertEquals(
+                AddedAddons.Loaded(listOf("accounting", "later-1", "later-2", "bowel-tracker", "meals")),
+                addons.addons.first(),
+            )
+        }
+    }
+
+    @Test
+    fun `AC-59 a move without a shown addon in that direction changes nothing`() {
+        val shown = listOf("meals", "accounting", "not-added").map(::AddonId)
+        val stored = listOf("later-1", "meals", "accounting", "later-2")
+        write("""["later-1","meals","accounting","later-2"]""")
+
+        startApp { addons ->
+            addons.move(AddonId("meals"), MoveDirection.EARLIER, shown)
+            addons.move(AddonId("accounting"), MoveDirection.LATER, shown)
+            addons.move(AddonId("not-added"), MoveDirection.LATER, shown)
+
+            assertEquals(AddedAddons.Loaded(stored), addons.addons.first())
+        }
+    }
+
+    @Test
     fun `AC-44 a damaged list is reported as corrupt until an addon is added again`() {
         listOf("""["meals",""", "", "null", """{"ids":["meals"]}""", "\u0000\u0000").forEach { damaged ->
             write(damaged)
             startApp { addons ->
                 assertEquals(AddedAddons.Corrupt, addons.addons.first(), "content: $damaged")
                 addons.remove(AddonId("meals"))
-                assertEquals(AddedAddons.Corrupt, addons.addons.first(), "after a remove: $damaged")
+                addons.move(AddonId("meals"), MoveDirection.LATER, shown = listOf(AddonId("accounting")))
+                assertEquals(AddedAddons.Corrupt, addons.addons.first(), "after a change: $damaged")
             }
         }
 

@@ -202,10 +202,13 @@ The sketch compiled for JVM and iOS in a throwaway project on 2026-12-28 (ADR-00
 - `roomArt` is drawn in the room's accent colour, so one file fits light and dark; transparency makes lighter parts.
 - The back stack is a list of keys in a shell ViewModel. It survives rotation and isn't restored after process death
   (out of scope in the spec), so route keys need no serializers.
-- Route keys: `HomeRoute` (optional floor, AC-58), `TodayRoute`, `AddonsRoute`, `SettingsRoute`, `ExportRoute`,
-  `PrivacyRoute`, `AboutRoute`. Bottom bar items switch the root of the back stack above Home, so back from a tab shows
-  Home; addon screens, `ExportRoute`, `PrivacyRoute` and `AboutRoute` push on top and hide the bar (AC-5, AC-6).
-  Rearranging is a mode of Home, not a route; while it is on, the shell hides the bottom bar (AC-59).
+- Route keys: `HomeRoute`, `TodayRoute`, `AddonsRoute`, `SettingsRoute`, `ExportRoute`, `RearrangeRoute`, `PrivacyRoute`,
+  `AboutRoute`, `FontLicenceRoute`. The floor picked in the menu (AC-58) isn't part of `HomeRoute`: `ShellViewModel.floorToShow` holds
+  it until Home has scrolled there, so the same floor can be picked twice. Bottom bar items switch the root of the back stack above Home, so back from a tab shows
+  Home; every other screen is pushed on top and hides the bar (AC-5, AC-6). `RearrangeRoute` replaces whatever is above
+  Home, so closing it always shows the new order (AC-59).
+- The menu is Material's `ModalNavigationDrawer` around the back stack. Its content is only composed while it is open, because a
+  closed drawer stays in the tree beside the screen, where a screen reader would find it.
 - The house is a scrolling column of floor rows, two rooms each, with the roof above; no custom canvas layout. The
   room order is the stored list of added ids, so rearranging only rewrites that list (`AddedAddonsRepository.move`).
 - Labels and 48 dp targets are added with each screen (T4 to T9); T11 checks them all with UI tests (AC-37).

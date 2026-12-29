@@ -38,6 +38,8 @@ fun HomeScreen(
     onOpen: (Addon) -> Unit,
     onBrowseAddons: () -> Unit,
     bars: BarActions,
+    floorToShow: Int?,
+    onFloorShown: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -46,7 +48,15 @@ fun HomeScreen(
         onPauseOrDispose {}
     }
     TabScaffold(Tab.HOME, bars) { padding ->
-        HomeContent(state, onOpen, onBrowseAddons, viewModel::loadAgain, Modifier.padding(padding))
+        HomeContent(
+            state = state,
+            onOpen = onOpen,
+            onBrowseAddons = onBrowseAddons,
+            onRetry = viewModel::loadAgain,
+            modifier = Modifier.padding(padding),
+            floorToShow = floorToShow,
+            onFloorShown = onFloorShown,
+        )
     }
 }
 
@@ -57,6 +67,8 @@ fun HomeContent(
     onBrowseAddons: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    floorToShow: Int? = null,
+    onFloorShown: () -> Unit = {},
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         Column(
@@ -79,7 +91,15 @@ fun HomeContent(
                 }
 
                 is HomeUiState.Loaded -> {
-                    House(state.addons, state.doneToday, state.hasFreeRoom, onOpen, onBrowseAddons)
+                    House(
+                        addons = state.addons,
+                        doneToday = state.doneToday,
+                        hasFreeRoom = state.hasFreeRoom,
+                        onOpen = onOpen,
+                        onAddRoom = onBrowseAddons,
+                        floorToShow = floorToShow,
+                        onFloorShown = onFloorShown,
+                    )
                     if (state.wasReset) {
                         Text(
                             stringResource(Res.string.home_list_reset),

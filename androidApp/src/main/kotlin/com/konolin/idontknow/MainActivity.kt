@@ -38,7 +38,8 @@ class MainActivity : ComponentActivity() {
         // AC-48: the list of recent apps shows no content. Before Android 13 only FLAG_SECURE could do that, and it
         // would also stop the user's own screenshots.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
-        setContent { App(shell) }
+        val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+        setContent { App(shell, version) }
     }
 
     override fun onStart() {

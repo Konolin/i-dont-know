@@ -84,7 +84,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Blocked by: T5
   - Modules: `composeApp`, `core/ui`
   - Done when: tests with `FakeAddon` for every AC listed, including unknown status, a change of date and no quick action.
-- [ ] T13: Menu, rearranging, privacy and about (#43) – covers AC-57 to AC-61, AC-65 (menu), AC-6 (back closes the menu and rearranging)
+- [x] T13: Menu, rearranging, privacy and about (#43) – covers AC-57 to AC-61, AC-65 (menu), AC-6 (back closes the menu and rearranging)
   - Blocked by: T5, T9
   - Modules: `composeApp`, `core/storage` (`AddedAddonsRepository.move`)
   - Done when: tests for every AC listed, including a failed save while rearranging, an unregistered id in the stored list, and one, two and five rooms; `RearrangeFlowTest` passes.

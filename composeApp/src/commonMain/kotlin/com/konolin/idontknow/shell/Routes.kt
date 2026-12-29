@@ -26,6 +26,14 @@ data object SettingsRoute : NavKey
 
 data object ExportRoute : NavKey
 
+data object RearrangeRoute : NavKey
+
+data object PrivacyRoute : NavKey
+
+data object AboutRoute : NavKey
+
+data object FontLicenceRoute : NavKey
+
 /**
  * A screen of an addon. Naming the addon lets the shell show it in the addon's colour, and means that [route] is only
  * looked up in that addon: no addon can open another one's screens.

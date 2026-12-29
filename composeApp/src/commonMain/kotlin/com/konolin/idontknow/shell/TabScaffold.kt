@@ -61,8 +61,7 @@ fun TabScaffold(
     Scaffold(
         topBar = {
             TopBar(stringResource(tab.title)) {
-                // TODO(#43): open the menu.
-                BarButton(Res.drawable.ic_menu, label = stringResource(Res.string.menu_open), onClick = {})
+                BarButton(Res.drawable.ic_menu, label = stringResource(Res.string.menu_open), onClick = bars.openMenu)
             }
         },
         bottomBar = { BottomBar(tab, bars) },
