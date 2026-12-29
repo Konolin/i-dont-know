@@ -18,6 +18,7 @@ kotlin {
             implementation(libs.datetime)
             implementation(libs.koin.composeViewmodel)
             implementation(libs.lifecycle.runtimeCompose)
+            implementation(libs.navigationevent.compose)
             implementation(libs.serialization.json)
         }
         jvmTest.dependencies {

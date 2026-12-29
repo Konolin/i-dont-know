@@ -37,7 +37,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `addons/bowel-tracker` (`ui/list`, `ui/detail`, `ui/drawing`)
   - Done when: UI and ViewModel tests for every AC listed, using seeded entries; both screens compared side by side with `entries` and `detail`, light and
     dark; labels and 48 dp targets in place. The rows for the minutes, the pay and what came out come with T11 and T18.
-- [ ] T5: Entry form, add and edit (#27) – covers AC-6, AC-12, AC-13, AC-15 to AC-26, AC-49, AC-52, AC-62, AC-70 to AC-72, AC-91
+- [x] T5: Entry form, add and edit (#27) – covers AC-6, AC-12, AC-13, AC-15 to AC-26, AC-49, AC-52, AC-62, AC-70 to AC-72, AC-91
   - Blocked by: T4
   - Modules: `addons/bowel-tracker` (`ui/form`, `ui/drawing`, `domain/`)
   - Done when: tests for every AC listed, including future time, unchanged time, save failure, two quick taps on save, the discard dialog, and a line of

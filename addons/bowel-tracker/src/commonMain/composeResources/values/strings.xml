@@ -128,4 +128,21 @@
     <string name="bowel_line_false_alarm_round_two">Nothing, again. Bold strategy.</string>
     <string name="bowel_line_many">That's not a kind, that's a saga.</string>
     <string name="bowel_line_all">You just pressed all of them.</string>
+
+    <string name="bowel_form_add_title">New entry</string>
+    <string name="bowel_form_edit_title">Edit entry</string>
+    <string name="bowel_time_label">Time</string>
+    <string name="bowel_time_value">%1$s, %2$s</string>
+    <string name="bowel_time_in_future">The time can't be in the future.</string>
+    <string name="bowel_rating_hint">Pull the paper down to use it up</string>
+    <string name="bowel_rating_less">Half a point less</string>
+    <string name="bowel_rating_more">Half a point more</string>
+    <string name="bowel_kind_label">What kind? Pick any</string>
+    <string name="bowel_description_hint">Notes (optional). The duck can't read.</string>
+    <string name="bowel_description_count">%1$d / 500</string>
+    <string name="bowel_save">Flush and save</string>
+    <string name="bowel_save_failed">Couldn't save the entry. Try again.</string>
+    <string name="bowel_discard_title">Discard your changes?</string>
+    <string name="bowel_discard">Discard</string>
+    <string name="bowel_keep_editing">Keep editing</string>
 </resources>
