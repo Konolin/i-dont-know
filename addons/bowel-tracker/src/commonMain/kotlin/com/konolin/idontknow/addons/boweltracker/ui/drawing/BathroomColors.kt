@@ -30,6 +30,8 @@ internal class BathroomColors(
     val fullRoll: Color,
     /** What paper hangs from. */
     val holder: Color,
+    val floor: Color,
+    val mirrorGlass: Color,
 ) {
     /** The dashes between two sheets. */
     val tearLine = Color(0xFFBCD0D1)
@@ -42,6 +44,13 @@ internal class BathroomColors(
     val tube = Color(0xFFB58A64)
     val tubeHole = Color(0xFF6E4A2F)
     val duckEye = Color(0xFF24303A)
+
+    /** Between the floor boards. */
+    val floorGap = Color(0xFFB99775)
+
+    /** The light on the top of the mirror. */
+    val mirrorShine = Color(0xFFDCE7EB)
+    val towel = Color(0xFFC4604E)
 }
 
 private val light =
@@ -56,6 +65,8 @@ private val light =
         rollRing = Color(0xFF8FAFB1),
         fullRoll = Color(0xFFBAD5D6),
         holder = Color(0xFF6D7C86),
+        floor = Color(0xFFC7A785),
+        mirrorGlass = Color(0xFFB9CDD6),
     )
 
 private val dark =
@@ -70,6 +81,8 @@ private val dark =
         rollRing = Color(0xFF6E9295),
         fullRoll = Color(0xFF2C5558),
         holder = Color(0xFF6D7C86),
+        floor = Color(0xFF7A6149),
+        mirrorGlass = Color(0xFF3F5568),
     )
 
 internal val bathroomColors: BathroomColors

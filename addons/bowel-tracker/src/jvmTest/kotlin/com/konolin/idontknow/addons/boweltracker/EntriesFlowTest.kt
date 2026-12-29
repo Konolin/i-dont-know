@@ -79,6 +79,7 @@ class EntriesFlowTest {
             }
 
             launchApp {
+                openList()
                 val newest = row("Today").assertTextContains("3.5 of 5").assertTextContains("Night, Work")
                 val older = row("Fri 4 Dec").assertTextContains("5 of 5").assertTextContains("Easy, Long")
                 val oldest = row("2 Nov 2025").assertTextContains("2.5 of 5")
@@ -92,6 +93,7 @@ class EntriesFlowTest {
         runFlow {
             launchApp { koin ->
                 koin.add(everything())
+                openList()
                 row("Today")
                 onNode(hasText("Test note", substring = true)).assertDoesNotExist()
                 onNode(hasText("±", substring = true)).assertDoesNotExist()
@@ -102,6 +104,7 @@ class EntriesFlowTest {
     fun `AC-5 and AC-50 no entries and entries that can't be read are told apart`() =
         runFlow {
             launchApp { koin ->
+                openList()
                 waitUntilShown(Res.string.bowel_list_empty)
                 assertTapTargetsAreAccessible()
                 koin.add(draft(6))
@@ -110,6 +113,7 @@ class EntriesFlowTest {
             changeDatabase(addon.id, "UPDATE bowel_entry SET tag = 'MOON'")
 
             launchApp {
+                openList()
                 waitUntilShown(Res.string.bowel_load_failed)
                 onNodeWithText(getString(Res.string.bowel_list_empty)).assertDoesNotExist()
             }
@@ -120,6 +124,7 @@ class EntriesFlowTest {
         runFlow {
             launchApp { koin ->
                 koin.add(everything())
+                openList()
                 row("Today").performClick()
 
                 waitUntilShown(Res.string.bowel_line_easy_long)
@@ -144,6 +149,7 @@ class EntriesFlowTest {
         runFlow {
             launchApp { koin ->
                 koin.add(draft(6))
+                openList()
                 row("Today").performClick()
 
                 waitUntilShown(Res.string.bowel_line_none)
@@ -172,6 +178,7 @@ class EntriesFlowTest {
             }
 
             launchApp {
+                openList()
                 row("Fri 4 Dec").assertTextContains("Night, Test gym").performClick()
                 waitForLine(Res.string.bowel_detail_rating, "2.5 of 5")
                 assertLine(Res.string.bowel_detail_kind, "Quick")
@@ -194,6 +201,7 @@ class EntriesFlowTest {
             launchApp { koin -> koin.add(draft(6)) }
 
             launchApp {
+                openList()
                 row("Yesterday").assertTextContains("Night").performClick()
                 waitUntilExactlyOneExists(hasText("01:00, night"), timeoutMillis = 5_000)
                 onNode(isHeading()).assertTextContains("Yesterday")

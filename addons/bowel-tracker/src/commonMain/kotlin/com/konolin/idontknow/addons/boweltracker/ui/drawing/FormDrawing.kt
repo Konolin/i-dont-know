@@ -32,7 +32,7 @@ internal fun Toilet(
     }
 }
 
-private fun DrawScope.drawToilet(colors: BathroomColors) {
+internal fun DrawScope.drawToilet(colors: BathroomColors) {
     box(colors.paper, Offset(8f, 0f), Size(50f, 106f), radius = 10f)
     box(colors.holder, Offset(20f, 16f), Size(26f, 8f), radius = 4f)
     box(colors.rollSide, Offset(58f, 14f), Size(12f, 74f), radius = 6f)
