@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -21,9 +22,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.konolin.idontknow.core.addonapi.RoomColor
+import com.konolin.idontknow.core.addonapi.TodayStatus
 import com.konolin.idontknow.core.testing.FakeAddon
 import com.konolin.idontknow.core.testing.FakeClock
 import com.konolin.idontknow.core.testing.assertTapTargetsAreAccessible
@@ -32,6 +36,7 @@ import com.konolin.idontknow.home.HomeUiState
 import com.konolin.idontknow.resources.Res
 import com.konolin.idontknow.resources.day_monday
 import com.konolin.idontknow.resources.home_add_room
+import com.konolin.idontknow.resources.home_done_today
 import com.konolin.idontknow.resources.home_empty
 import com.konolin.idontknow.resources.home_empty_action
 import com.konolin.idontknow.resources.home_evening
@@ -42,6 +47,9 @@ import com.konolin.idontknow.resources.menu_floor
 import com.konolin.idontknow.resources.menu_rearrange
 import com.konolin.idontknow.resources.nav_addons
 import com.konolin.idontknow.resources.rearrange_done
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.toInstant
 import okio.FileSystem
 import okio.SYSTEM
 import org.jetbrains.compose.resources.getString
@@ -118,6 +126,36 @@ class HomeTest {
                 assertAddonsScreen()
             }
         }
+
+    @Test
+    fun `AC-53 a tick in a small room moves down before it cuts the name in two`() {
+        val longName = FakeAddon(displayName = Res.string.menu_rearrange)
+        longName.data.todayAnswer = TodayStatus.Done(Instant.parse("2026-12-28T08:00:00Z"))
+        listOf(1f, 2f).forEach { fontScale ->
+            runShellTest(longName, fontScale = fontScale) {
+                launchApp { koin ->
+                    koin.addToHouse(longName)
+                    val tick = hasContentDescription(getString(Res.string.home_done_today))
+                    waitUntilExactlyOneExists(tick, timeoutMillis = 5_000)
+                    val name = onNodeWithText(getString(longName.displayName), useUnmergedTree = true).getBoundsInRoot()
+
+                    assertEquals(
+                        fontScale == 1f,
+                        onNode(tick, useUnmergedTree = true).getBoundsInRoot().top < name.bottom,
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `AC-53 a tick doesn't make the room higher`() {
+        addons[0].data.todayAnswer = TodayStatus.Done(Instant.parse("2026-12-28T08:00:00Z"))
+        shellWithRooms(1) {
+            waitUntilExactlyOneExists(hasContentDescription(getString(Res.string.home_done_today)), 5_000)
+            assertEquals(150.dp, room(1).height)
+        }
+    }
 
     @Test
     fun `AC-24 an added addon that this version doesn't have gets no room`() =
@@ -245,6 +283,31 @@ class HomeTest {
             }
         } finally {
             TimeZone.setDefault(zone)
+        }
+    }
+
+    @Test
+    fun `AC-66 every day and every part of the day has its own words`() {
+        val clock = FakeClock(Instant.DISTANT_PAST)
+        runShellTest(addons[0], clock = clock) {
+            launchApp {
+                // 28 December 2026 is a Monday.
+                mapOf(
+                    "2026-12-28T08:00" to "Monday morning",
+                    "2026-12-29T13:00" to "Tuesday afternoon",
+                    "2026-12-30T18:00" to "Wednesday evening",
+                    "2026-12-31T23:00" to "Thursday night",
+                    "2027-01-01T08:00" to "Friday morning",
+                    "2027-01-02T08:00" to "Saturday morning",
+                    "2027-01-03T08:00" to "Sunday morning",
+                ).forEach { (time, words) ->
+                    leaveApp()
+                    clock.time = LocalDateTime.parse(time).toInstant(TimeZoneContext.System.currentTimeZone())
+                    returnToApp()
+
+                    onNodeWithText(words).assertIsDisplayed()
+                }
+            }
         }
     }
 

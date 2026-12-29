@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,10 +27,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.addonapi.RoomColor
@@ -67,11 +68,15 @@ internal fun Room(
             modifier = modifier.semantics { role = Role.Button },
         ) {
             Column {
-                Row(Modifier.padding(start = MaterialTheme.spacing.medium, top = MaterialTheme.spacing.small)) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(addon.displayName), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(addon.roomName), style = MaterialTheme.typography.bodyMedium)
-                    }
+                Header(
+                    Modifier.padding(
+                        start = MaterialTheme.spacing.medium,
+                        top = MaterialTheme.spacing.small,
+                        end = MaterialTheme.spacing.small,
+                    ),
+                ) {
+                    Text(stringResource(addon.displayName), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(addon.roomName), style = MaterialTheme.typography.bodyMedium)
                     if (isDoneToday) DoneTick()
                 }
                 Spacer(Modifier.weight(1f))
@@ -93,6 +98,35 @@ internal fun Room(
     }
 }
 
+/**
+ * The name of an addon, the name of its room under it, and perhaps a tick at the right end. The tick is beside the
+ * first name, unless a word of that name would be cut in two there; then it is beside the second one.
+ */
+@Composable
+private fun Header(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Layout(content, modifier.fillMaxWidth()) { parts, constraints ->
+        val (nameText, roomText) = parts
+        val width = constraints.maxWidth
+        val upTo = { space: Int -> Constraints(maxWidth = space.coerceAtLeast(0)) }
+        // Asked for first, because it is also laid out to find the height of the floor, where nothing has a width yet.
+        val tickWidth = parts.getOrNull(2)?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
+        val tick = parts.getOrNull(2)?.measure(Constraints.fixedWidth(tickWidth))
+        val besideTick = width - tickWidth
+        val isTickOnTop = nameText.minIntrinsicWidth(Constraints.Infinity) <= besideTick
+        val name = nameText.measure(upTo(if (isTickOnTop) besideTick else width))
+        val room = roomText.measure(upTo(if (isTickOnTop) width else besideTick))
+        val tickTop = if (isTickOnTop) 0 else name.height
+        layout(width, height = maxOf(name.height + room.height, tickTop + (tick?.height ?: 0))) {
+            name.placeRelative(0, 0)
+            room.placeRelative(0, name.height)
+            tick?.placeRelative(besideTick, tickTop)
+        }
+    }
+}
+
 /** Says only that something was done, never what or how much: other people may see the house (AC-53). */
 @Composable
 private fun DoneTick() {
@@ -101,7 +135,7 @@ private fun DoneTick() {
         Surface(
             color = MaterialTheme.colorScheme.primary,
             shape = CircleShape,
-            modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small),
+            modifier = Modifier.padding(start = MaterialTheme.spacing.tiny),
         ) {
             Icon(
                 painterResource(Res.drawable.ic_done),

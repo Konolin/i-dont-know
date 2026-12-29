@@ -66,7 +66,8 @@ and surface, and "on accent" on every accent are all at least 4.5:1, light and d
 - **Walls:** warm beige, 6 dp around the rooms and 18 dp between floors. No lines between floors.
 - **Rooms:** 150 dp high, more if the text needs it. The two rooms of a floor differ in width: small and large on the ground
   floor (42 : 58), large and small above it (62 : 38). With text larger than normal they are equal, so that names fit.
-- **In a room:** name and room name at the top left, the tick at the top right in the house's slate, a wooden floor along the
+- **In a room:** name and room name at the top left, the tick at the top right in the house's slate (beside the room name where the
+  name needs the width), a wooden floor along the
   bottom, and furniture standing on it.
 - **A free place** is a dashed outline on a lighter wall. Without any addon the ground floor is one such place.
 - **Ground:** grass as wide as the screen with a bush at each side. It touches the bottom bar, whose Add button reaches over it.

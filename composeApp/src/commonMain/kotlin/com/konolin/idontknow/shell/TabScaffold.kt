@@ -1,5 +1,6 @@
 package com.konolin.idontknow.shell
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -112,7 +113,7 @@ private fun BottomBar(
             ) {
                 val (before, after) = Tab.entries.partition { it <= Tab.TODAY }
                 before.forEach { TabItem(it, isSelected = it == selected, onClick = { bars.selectTab(it) }) }
-                AddLabel(Modifier.weight(1f))
+                AddLabel(bars.openQuickAdd, Modifier.weight(1f))
                 after.forEach { TabItem(it, isSelected = it == selected, onClick = { bars.selectTab(it) }) }
             }
         }
@@ -144,13 +145,24 @@ private fun AddButton(
     }
 }
 
-/** The word under the Add button, in line with the other labels. The button says it to a screen reader. */
+/**
+ * The word under the Add button, in line with the other labels. A tap on it does the same. A screen reader only finds
+ * the button, which says the same word.
+ */
 @Composable
-private fun AddLabel(modifier: Modifier = Modifier) {
+private fun AddLabel(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.tiny),
-        modifier = modifier.padding(vertical = MaterialTheme.spacing.small).clearAndSetSemantics {},
+        modifier =
+            modifier
+                .clearAndSetSemantics {}
+                // The button shows the tap.
+                .clickable(interactionSource = null, indication = null, onClick = onClick)
+                .padding(vertical = MaterialTheme.spacing.small),
     ) {
         Spacer(Modifier.height(ICON_HEIGHT))
         BarLabel(stringResource(Res.string.nav_add), MaterialTheme.colorScheme.onSurface)
