@@ -117,7 +117,7 @@ When something can't be read or saved
 | --- | --- | --- | --- | --- |
 | Added addon ids, in room order | normal | DataStore (`core/storage`) | no (app setting, not user content) | entry removed on `remove_keep` or `remove_delete`; all cleared on uninstall |
 | That an addon was used today, and the time of the latest (AC-53, AC-54) | same as the addon's data (health for the bowel tracker) | not stored or logged; asked from the addon and kept in memory while shown on Home and Today; hidden in the app switcher (AC-48) | no | nothing to delete |
-| On-device log (`core/logging`) | normal: ids, states and error class names, never user content | app-private file under the protected directory (AC-36) | no | on uninstall |
+| On-device log (`core/logging`) | normal: ids, states, error class names and the places in the code where a crash happened, never user content | app-private file under the protected directory (AC-36) | no | on uninstall |
 | Export passphrase | secret | memory only, during the export | never | discarded when the dialog closes |
 | Temporary export file | same as the exported addon's data; encrypted before it is written | app-private storage with complete file protection | is the export | deleted after save, cancel, failure (AC-30 to AC-32) or at next start (AC-33) |
 

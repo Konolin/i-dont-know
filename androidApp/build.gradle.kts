@@ -15,4 +15,5 @@ android {
 dependencies {
     implementation(projects.composeApp)
     implementation(libs.androidx.activity.compose)
+    testImplementation(libs.kotlin.testJunit)
 }

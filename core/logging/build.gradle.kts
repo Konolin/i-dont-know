@@ -11,6 +11,7 @@ kotlin {
         commonMain.dependencies {
             api(libs.kermit)
             api(libs.koin.core)
+            api(libs.okio)
         }
     }
 }

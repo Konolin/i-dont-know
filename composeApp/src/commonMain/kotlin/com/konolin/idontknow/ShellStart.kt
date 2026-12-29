@@ -1,7 +1,11 @@
 package com.konolin.idontknow
 
 import com.konolin.idontknow.core.addonapi.Addon
+import com.konolin.idontknow.core.logging.FileLogWriter
 import com.konolin.idontknow.core.logging.loggingModule
+import com.konolin.idontknow.core.storage.ProtectedFiles
+import com.konolin.idontknow.core.storage.storageModule
+import okio.IOException
 import org.koin.core.KoinApplication
 import org.koin.dsl.koinApplication
 
@@ -12,13 +16,23 @@ val registeredAddons: List<Addon> = emptyList()
  * Builds everything the app needs, once per process and before the first screen. The caller keeps the result; there is
  * no global Koin, so a test can start the app twice.
  *
+ * [files] is where everything is stored.
+ *
  * Every addon in [addons] is loaded, added by the user or not (ADR-0020). Overrides are off: two bindings with the same
  * name stop the app here, instead of one addon quietly using another's data.
  */
-fun startShell(addons: List<Addon> = registeredAddons): KoinApplication =
-    koinApplication {
+fun startShell(
+    files: ProtectedFiles,
+    addons: List<Addon> = registeredAddons,
+): KoinApplication {
+    try {
+        files.prepare()
+    } catch (_: IOException) {
+        // smell-ok: the log is in there too. Every write tries again and tells the user if it fails.
+    }
+    return koinApplication {
         allowOverride(false)
-        // No writer yet: the log file comes with the protected directory (000 T3).
-        modules(loggingModule(writers = emptyList()))
+        modules(loggingModule(listOf(FileLogWriter(files.logs))), storageModule(files))
         modules(addons.map { it.koinModule })
     }
+}

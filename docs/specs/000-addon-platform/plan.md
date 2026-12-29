@@ -147,17 +147,20 @@ The sketch compiled for JVM and iOS in a throwaway project on 2026-12-28 (ADR-00
   through it.
 - While an iPhone is locked, reads and writes under that directory fail and work again after unlock (ADR-0007). They
   are errors, never empty data: `AddedAddonsRepository` returns `Loaded`, `Corrupt` or `Unavailable` (AC-44).
-- `AddedAddonsRepository` (in `core/storage`) keeps the ordered list of added addon ids in DataStore under one
-  key, as a serialized `List<String>` (AC-23). It stores raw ids only; `composeApp` filters them against
+- `AddedAddonsRepository` (in `core/storage`) keeps the ordered list of added addon ids in one DataStore file, a JSON
+  array of texts (AC-23). Our own serializer reads damaged content as the value "damaged" instead of throwing, because DataStore would
+  then refuse every later write too. It stores raw ids only; `composeApp` filters them against
   `registeredAddons` when reading (AC-24), so a later app version
   that re-registers an id finds it again.
 - `AddonDatabaseHolder<T : RoomDatabase>` (in `core/storage`): built from an addon id and a `RoomDatabase.Builder`
   factory; sets the bundled SQLite driver and the path `databases/<addon id>.db` through `ProtectedFiles`. Opens
-  lazily, and `closeAndDelete()` closes the database, deletes its files and lets the next access reopen an empty
+  lazily, and `closeAndDelete()` closes the database, deletes its files and lets the next write create an empty
   one. Each addon's `deleteAllData()` calls it, so the sequence lives in one place.
   - The holder is the only thing that keeps a database reference. Repositories take the holder, never a DAO or
-    database (a cached one is closed after a delete), and call `holder.read { db -> … }` / `holder.write { db -> … }`.
-    Observed queries go through `holder.observe { db -> flow }`, which restarts after a delete.
+    database (a cached one is closed after a delete), and call `holder.read(empty) { db -> … }` / `holder.write { db -> … }`.
+    Observed queries go through `holder.observe(empty) { db -> flow }`, which restarts after a delete.
+  - Only `write` creates the file. `read` and `observe` answer `empty` while there is none, so an addon that was never
+    used, or a screen that is still listening after a delete, can't bring a file back.
   - `closeAndDelete()` waits for running calls, then removes the database file and every sibling with that name
     prefix (`-wal`, `-shm`, `.lck`). `exists()` says whether the file is there without creating it.
   - Holders are bound with `single(named("<addon id>"))`: Koin ignores type arguments, so two unnamed holders would

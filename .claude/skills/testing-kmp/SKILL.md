@@ -33,15 +33,18 @@ Screens with many states (location denied, blocked, off) also get UI tests of th
 
 ## Flow tests
 
-Each user journey in the spec gets one, and so does each failure that could lose data. Use the helper in `core/testing`
-(000 T3 creates it): it opens the real Koin modules on a temporary directory and can start the app again on the same files.
+Each user journey in the spec gets one, and so does each failure that could lose data. Use `runFlowTest` in
+`core/testing`: each `launchApp { }` starts the real Koin modules on the same temporary directory, and ends like a stopped process.
 
 - Act through the screen (tap, type), then check what the user sees **after a restart**. That proves the data was stored.
 - To make storage fail, let SQLite refuse the write, no fake needed:
   `CREATE TRIGGER refuse BEFORE INSERT ON entry BEGIN SELECT RAISE(ABORT, 'refused'); END`.
-- ViewModels need a main dispatcher on the JVM: `Dispatchers.setMain(UnconfinedTestDispatcher())` before, `resetMain()` after.
+- ViewModels need a main dispatcher on the JVM. `runFlowTest` sets one; other tests of a ViewModel call
+  `Dispatchers.setMain(UnconfinedTestDispatcher())` before and `resetMain()` after.
 - Room works on real threads, so virtual time doesn't wait for it: use `waitUntilExactlyOneExists(hasText(…))`.
-- Close the database before deleting its directory; Windows can't delete an open file.
+- To make a small file unreadable or unwritable, put a directory in its place (`AddedAddonsRepositoryTest`).
+- `runFlowTest` closes every database before it deletes the directory; other storage tests call `ProtectedFiles.close()`,
+  because Windows can't delete an open file.
 
 ## Prove that the test can fail
 

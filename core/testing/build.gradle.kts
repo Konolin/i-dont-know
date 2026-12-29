@@ -18,7 +18,12 @@ kotlin {
         }
         // Outside a test source set nothing picks the test framework, so the shared suites name it.
         androidMain.dependencies { api(libs.kotlin.testJunit) }
-        jvmMain.dependencies { api(libs.kotlin.testJunit) }
+        jvmMain.dependencies {
+            api(libs.compose.uiTest)
+            api(libs.kotlin.testJunit)
+            api(projects.core.storage)
+            implementation(libs.lifecycle.viewmodelCompose)
+        }
     }
 }
 
