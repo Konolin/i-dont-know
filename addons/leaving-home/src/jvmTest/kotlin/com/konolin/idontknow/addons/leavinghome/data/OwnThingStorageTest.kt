@@ -524,24 +524,7 @@ class OwnThingStorageTest {
             clock.time = NOW + 2.hours
             ownThings.create(EVERYDAY, takeDraft("Test take thing"))
 
-            // Each getter on its own: the equality of a data class reads the fields directly.
-            val values =
-                yours().map {
-                    listOf(
-                        it.isTake,
-                        it.name,
-                        it.picture,
-                        it.kind,
-                        it.state,
-                        it.temperature,
-                        it.wordReady,
-                        it.wordOther,
-                        it.room,
-                        it.roomText,
-                        it.alwaysPhoto,
-                        it.onlyWhenEmpty,
-                    )
-                }
+            val values = yours().map { it.values() }
 
             assertEquals(
                 listOf(
@@ -652,6 +635,12 @@ private fun OwnThingEntity.setUp(): String =
     "${if (isTake) "take" else "check"} $name $picture $kind $state $temperature $wordReady/$wordOther " +
         "$roomCode $roomText photo=$alwaysPhoto alone=$onlyWhenEmpty"
 
+/** Each getter on its own: the equality of a data class reads the fields directly. */
+private fun OwnThing.values() =
+    listOf(isTake, name, picture, kind, state, temperature, wordReady, wordOther, room, roomText) +
+        listOf(alwaysPhoto, onlyWhenEmpty)
+
+@Suppress("LongParameterList") // One for each thing the form sets, so that a test names only what it is about.
 private fun checkDraft(
     name: String,
     picture: String = "fan",

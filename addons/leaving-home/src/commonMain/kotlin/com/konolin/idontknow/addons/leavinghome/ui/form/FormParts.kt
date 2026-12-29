@@ -234,7 +234,7 @@ private fun States(
 }
 
 @Composable
-private fun TemperaturePicker(
+internal fun TemperaturePicker(
     temperature: Int,
     onChange: (Int) -> Unit,
 ) {

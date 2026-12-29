@@ -152,7 +152,7 @@ class ItemFormFlowTest {
                     Res.string.leaving_always_photo,
                     Res.string.leaving_only_empty,
                     Res.string.leaving_own_delete,
-                ).forEach { assertCount(getString(it), 0) }
+                ).forEach { absent -> assertCount(getString(absent), 0) }
                 field(Res.string.leaving_name_label).performTextReplacement(TAKE_THING)
                 tap(Res.string.leaving_item_save)
                 waitUntilDescribed(getString(Res.string.leaving_coll_in_list, TAKE_THING, 1))
