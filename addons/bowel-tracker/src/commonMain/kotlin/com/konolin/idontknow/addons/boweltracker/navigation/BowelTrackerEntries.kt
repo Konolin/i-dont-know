@@ -6,6 +6,7 @@ import com.konolin.idontknow.addons.boweltracker.ui.bathroom.BathroomScreen
 import com.konolin.idontknow.addons.boweltracker.ui.detail.EntryDetailScreen
 import com.konolin.idontknow.addons.boweltracker.ui.form.EntryFormScreen
 import com.konolin.idontknow.addons.boweltracker.ui.list.EntryListScreen
+import com.konolin.idontknow.addons.boweltracker.ui.settings.BowelSettingsScreen
 import com.konolin.idontknow.core.addonapi.AddonNavigator
 
 /** A screen for each of the addon's routes. */
@@ -15,8 +16,10 @@ internal fun EntryProviderScope<NavKey>.bowelTrackerEntries(navigator: AddonNavi
             onBack = navigator::back,
             onAdd = { navigator.open(EntryFormRoute()) },
             onList = { navigator.open(EntryListRoute) },
+            onSettings = { navigator.open(BowelSettingsRoute) },
         )
     }
+    entry<BowelSettingsRoute> { BowelSettingsScreen(onBack = navigator::back) }
     entry<EntryListRoute> {
         EntryListScreen(
             onBack = navigator::back,

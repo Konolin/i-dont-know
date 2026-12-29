@@ -190,4 +190,30 @@
     <string name="bowel_type_7">Soup</string>
     <string name="bowel_type_7_looks">Liquid, nothing solid</string>
     <string name="bowel_type_7_line">Soup of the day. All day.</string>
+    <string name="bowel_place_new">New place</string>
+    <string name="bowel_place_name">Name of the place</string>
+    <string name="bowel_place_save">Save place</string>
+    <string name="bowel_place_exists">You already have a place with this name.</string>
+    <string name="bowel_place_full">30 places are the most you can add. Delete some to add another.</string>
+    <string name="bowel_place_failed">Couldn't change your places. Try again.</string>
+    <string name="bowel_delete_confirm">Delete</string>
+    <string name="bowel_settings">Settings</string>
+    <string name="bowel_settings_failed">Couldn't save this setting. Try again.</string>
+    <string name="bowel_pay_line">I count. You sit.</string>
+    <string name="bowel_settings_guess">Guess how long I sat</string>
+    <string name="bowel_settings_guess_hint">The duck looks at the kinds you tapped</string>
+    <string name="bowel_places">Your places</string>
+    <string name="bowel_place_company">%1$s, counts as company time</string>
+    <string name="bowel_place_edit">Edit</string>
+    <string name="bowel_place_delete">Delete place</string>
+    <string name="bowel_place_delete_title">Delete %1$s?</string>
+    <string name="bowel_place_delete_text_none">No entry uses this place.</string>
+    <plurals name="bowel_place_entries">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <plurals name="bowel_place_delete_text">
+        <item quantity="one">%1$d entry loses its place. Nothing else in it changes.</item>
+        <item quantity="other">%1$d entries lose their place. Nothing else in them changes.</item>
+    </plurals>
 </resources>

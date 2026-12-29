@@ -37,12 +37,14 @@ import com.konolin.idontknow.addons.boweltracker.domain.DuckLine
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_arrow_down
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_gear
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_last_seen_date
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_last_seen_never
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_last_seen_today
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_last_seen_yesterday
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_name
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_pull
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_settings
 import com.konolin.idontknow.addons.boweltracker.ui.EntrySummary
 import com.konolin.idontknow.addons.boweltracker.ui.asHoursAndMinutes
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.BathroomDrawing
@@ -60,6 +62,7 @@ import com.konolin.idontknow.addons.boweltracker.ui.hasLargeText
 import com.konolin.idontknow.addons.boweltracker.ui.rememberPull
 import com.konolin.idontknow.addons.boweltracker.ui.text
 import com.konolin.idontknow.core.ui.AddonTopBar
+import com.konolin.idontknow.core.ui.BarButton
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -72,10 +75,11 @@ internal fun BathroomScreen(
     onBack: () -> Unit,
     onAdd: () -> Unit,
     onList: () -> Unit,
+    onSettings: () -> Unit,
     viewModel: BathroomViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    BathroomContent(state, onBack, onAdd, onList)
+    BathroomContent(state, onBack, onAdd, onList, onSettings)
 }
 
 /** The bathroom seen from the front, with the latest entry on its floor. */
@@ -85,9 +89,15 @@ internal fun BathroomContent(
     onBack: () -> Unit,
     onAdd: () -> Unit,
     onList: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     Scaffold(
-        topBar = { AddonTopBar(stringResource(Res.string.bowel_name), onBack, subtitle = state.lastSeen()) },
+        topBar = {
+            AddonTopBar(stringResource(Res.string.bowel_name), onBack, subtitle = state.lastSeen()) {
+                val settings = stringResource(Res.string.bowel_settings)
+                BarButton(Res.drawable.bowel_gear, settings, onClick = onSettings)
+            }
+        },
         containerColor = MaterialTheme.colorScheme.primaryContainer,
     ) { padding ->
         BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
