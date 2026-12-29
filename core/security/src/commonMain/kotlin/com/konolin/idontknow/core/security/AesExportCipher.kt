@@ -27,7 +27,7 @@ internal class AesExportCipher(
         passphrase: Passphrase,
     ): ByteArray? =
         withContext(dispatcher) {
-            orNull("encrypt") {
+            orNull(onError = { log.e(it) { "encrypt failed" } }) {
                 val salt = CryptographyRandom.nextBytes(SALT_BYTES)
                 val header = ExportHeader(addon.value, salt).toBytes()
                 // Makes a new nonce for every call and puts it first, as the format wants it.
@@ -43,9 +43,13 @@ internal class AesExportCipher(
         withContext(dispatcher) {
             val parts = readExportFile(file) ?: return@withContext DecryptResult.NotAnExport
             val key =
-                orNull("make key") { key(passphrase, parts.salt, parts.iterations) }
+                orNull(onError = { log.e(it) { "make key failed" } }) { key(passphrase, parts.salt, parts.iterations) }
                     ?: return@withContext DecryptResult.Failed
-            val json = orNull("decrypt") { key.cipher().decrypt(parts.encrypted, associatedData = parts.header) }
+            val json =
+                // Nothing went wrong in the app, so this is no error in the log.
+                orNull(onError = { log.i { "decrypt: wrong passphrase or changed file" } }) {
+                    key.cipher().decrypt(parts.encrypted, associatedData = parts.header)
+                }
             if (json == null) DecryptResult.WrongPassphrase else DecryptResult.Success(parts.addonId, json)
         }
 
@@ -62,7 +66,7 @@ internal class AesExportCipher(
     // Every platform's cryptography throws its own types, also for a wrong key.
     @Suppress("TooGenericExceptionCaught")
     private suspend fun <R> orNull(
-        task: String,
+        onError: (Exception) -> Unit,
         block: suspend () -> R,
     ): R? =
         try {
@@ -71,7 +75,7 @@ internal class AesExportCipher(
             throw error
         } catch (error: Exception) {
             // smell-ok: the types differ, as said above
-            log.e(error) { "$task failed" }
+            onError(error)
             null
         }
 }

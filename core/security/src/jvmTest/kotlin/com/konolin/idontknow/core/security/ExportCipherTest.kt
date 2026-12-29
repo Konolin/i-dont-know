@@ -1,6 +1,8 @@
 package com.konolin.idontknow.core.security
 
+import co.touchlab.kermit.LogWriter
 import co.touchlab.kermit.Logger
+import co.touchlab.kermit.Severity
 import co.touchlab.kermit.StaticConfig
 import com.konolin.idontknow.core.addonapi.AddonId
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -25,6 +27,19 @@ class ExportCipherTest {
     private val addon = AddonId("fake-addon-1")
     private val json = """{"formatVersion":1,"entries":[]}"""
     private val passphrase = passphrase("a made-up test passphrase")
+
+    private val logged = mutableListOf<Severity>()
+    private val writer =
+        object : LogWriter() {
+            override fun log(
+                severity: Severity,
+                message: String,
+                tag: String,
+                throwable: Throwable?,
+            ) {
+                logged += severity
+            }
+        }
 
     @Test
     fun `AC-42 the fixed file of ADR-0019 opens with the passphrase in either Unicode form`() =
@@ -55,6 +70,7 @@ class ExportCipherTest {
                 DecryptResult.WrongPassphrase,
                 cipher().decrypt(encrypt(), passphrase("a made-up test passphrasf")),
             )
+            assertFalse(Severity.Error in logged, "a typo is no error of the app")
         }
 
     @Test
@@ -117,7 +133,7 @@ class ExportCipherTest {
         koinApplication {
             modules(
                 securityModule(StandardTestDispatcher(testScheduler)),
-                module { single { Logger(StaticConfig(logWriterList = emptyList())) } },
+                module { single { Logger(StaticConfig(logWriterList = listOf(writer))) } },
             )
         }.koin.get()
 
