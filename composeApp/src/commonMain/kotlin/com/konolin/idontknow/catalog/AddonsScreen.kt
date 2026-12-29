@@ -43,6 +43,7 @@ import com.konolin.idontknow.resources.remove_delete_failed
 import com.konolin.idontknow.resources.remove_dialog_body
 import com.konolin.idontknow.resources.remove_dialog_title
 import com.konolin.idontknow.resources.remove_keep
+import com.konolin.idontknow.shell.BarActions
 import com.konolin.idontknow.shell.LoadFailed
 import com.konolin.idontknow.shell.Tab
 import com.konolin.idontknow.shell.TabScaffold
@@ -54,7 +55,7 @@ import org.koin.compose.viewmodel.koinViewModel
 /** The catalog: every addon the app has, to add or remove. */
 @Composable
 fun AddonsScreen(
-    onSelectTab: (Tab) -> Unit,
+    bars: BarActions,
     viewModel: AddonsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -65,7 +66,7 @@ fun AddonsScreen(
         snackbar.showSnackbar(getString(failure.message))
         viewModel.failureShown()
     }
-    TabScaffold(Tab.ADDONS, onSelectTab, snackbar = snackbar) { padding ->
+    TabScaffold(Tab.ADDONS, bars, snackbar = snackbar) { padding ->
         AddonsContent(
             state = state,
             onAdd = viewModel::add,

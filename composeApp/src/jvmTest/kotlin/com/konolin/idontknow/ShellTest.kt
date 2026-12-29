@@ -23,7 +23,6 @@ import com.konolin.idontknow.core.testing.FakeAddon
 import com.konolin.idontknow.core.testing.assertTapTargetsAreAccessible
 import com.konolin.idontknow.resources.Res
 import com.konolin.idontknow.resources.app_title
-import com.konolin.idontknow.resources.home_empty
 import com.konolin.idontknow.resources.menu_open
 import com.konolin.idontknow.resources.nav_add
 import com.konolin.idontknow.resources.nav_addons
@@ -87,20 +86,22 @@ class ShellTest {
 
     @Test
     fun `AC-3 and AC-4 the app starts on Home and marks the item whose screen is shown`() =
-        runShellTest {
-            launchApp {
+        runShellTest(addon) {
+            launchApp { koin ->
+                koin.addToHouse(addon)
                 barItem(Res.string.nav_home).assertIsSelected()
-                waitUntilShown(Res.string.home_empty)
+                // Only Home names the rooms.
+                waitUntilShown(addon.roomName)
 
                 listOf(Res.string.nav_settings, Res.string.nav_today, Res.string.nav_addons).forEach { item ->
                     barItem(item).performClick()
 
                     barItem(item).assertIsSelected()
                     barItem(Res.string.nav_home).assertIsNotSelected()
-                    onNodeWithText(getString(Res.string.home_empty)).assertDoesNotExist()
+                    onNodeWithText(getString(addon.roomName)).assertDoesNotExist()
                 }
                 barItem(Res.string.nav_home).performClick()
-                waitUntilShown(Res.string.home_empty)
+                waitUntilShown(addon.roomName)
 
                 // Home isn't open twice, so one step back leaves the app (AC-6).
                 pressBack()

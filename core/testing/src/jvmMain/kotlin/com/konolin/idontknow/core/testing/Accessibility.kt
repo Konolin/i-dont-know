@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isRoot
 import kotlin.test.assertTrue
 
 /** Less than a pixel is rounding, not an overlap. */
@@ -20,13 +21,17 @@ private const val ROUNDING = 0.5f
  */
 @OptIn(ExperimentalTestApi::class)
 public fun ComposeUiTest.assertTapTargetsAreAccessible() {
-    val targets = onAllNodes(hasClickAction()).fetchSemanticsNodes()
+    // An open dialog or sheet is a window of its own, and only the top one can be tapped.
+    val window = onAllNodes(isRoot()).fetchSemanticsNodes().last()
+    val targets = onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { it.window().id == window.id }
     assertTrue(targets.isNotEmpty(), "Nothing on this screen can be tapped")
     targets.forEach { target ->
         assertTrue(target.label().isNotBlank(), "What can be tapped at ${target.boundsInRoot} has no label")
     }
-    targets.forEachIndexed { index, target ->
-        targets.drop(index + 1).forEach { other ->
+    // A tap anywhere beside a sheet closes it. That fills the window, behind everything else in it.
+    val buttons = targets.filter { it.boundsInRoot != window.boundsInRoot }
+    buttons.forEachIndexed { index, target ->
+        buttons.drop(index + 1).forEach { other ->
             val shared = target.touchBoundsInRoot.intersect(other.touchBoundsInRoot)
             assertTrue(
                 shared.width <= ROUNDING || shared.height <= ROUNDING,
@@ -35,6 +40,8 @@ public fun ComposeUiTest.assertTapTargetsAreAccessible() {
         }
     }
 }
+
+private fun SemanticsNode.window(): SemanticsNode = generateSequence(this) { it.parent }.last()
 
 private fun SemanticsNode.label(): String {
     val texts = config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }

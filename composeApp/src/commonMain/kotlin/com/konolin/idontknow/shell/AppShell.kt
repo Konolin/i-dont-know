@@ -33,7 +33,9 @@ import com.konolin.idontknow.core.ui.AppTheme
 import com.konolin.idontknow.export.ExportOutcomeSnackbar
 import com.konolin.idontknow.export.ExportScreen
 import com.konolin.idontknow.home.HomeScreen
+import com.konolin.idontknow.quickadd.QuickAddSheet
 import com.konolin.idontknow.settings.SettingsScreen
+import com.konolin.idontknow.today.TodayScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 private const val FADE_MILLIS = 200
@@ -45,6 +47,7 @@ fun AppShell(
     shell: ShellViewModel = koinViewModel(),
 ) {
     val backStack by shell.backStack.collectAsStateWithLifecycle()
+    val isQuickAddOpen by shell.isQuickAddOpen.collectAsStateWithLifecycle()
     val entries = remember(addons, shell) { shellEntries(addons, shell) }
     val fade = fadeIn(tween(FADE_MILLIS)) togetherWith fadeOut(tween(FADE_MILLIS))
     Box {
@@ -62,6 +65,13 @@ fun AppShell(
             predictivePopTransitionSpec = { fade },
             entryProvider = entries,
         )
+        if (isQuickAddOpen) {
+            QuickAddSheet(
+                onOpen = { shell.open(AddonRoute(it.addon.id, it.action.route)) },
+                onBrowseAddons = { shell.selectTab(Tab.ADDONS) },
+                onClose = shell::closeQuickAdd,
+            )
+        }
         ExportOutcomeSnackbar(
             Modifier
                 .align(Alignment.BottomCenter)
@@ -77,25 +87,19 @@ private fun shellEntries(
     shell: ShellViewModel,
 ): (NavKey) -> NavEntry<NavKey> {
     val addonEntries = addons.associate { it.id to it.screens(shell) }
+    val bars = BarActions(selectTab = shell::selectTab, openQuickAdd = shell::openQuickAdd)
+    val openAddon = { addon: Addon -> shell.open(AddonRoute(addon.id, addon.startRoute)) }
+    val browseAddons = { shell.selectTab(Tab.ADDONS) }
     return entryProvider(
         fallback = { route ->
             val addonRoute = checkNotNull(route as? AddonRoute) { "The shell has no screen for $route" }
             addonEntries.getValue(addonRoute.addon)(addonRoute)
         },
     ) {
-        entry<HomeRoute> {
-            HomeScreen(
-                onOpen = { addon -> shell.open(AddonRoute(addon.id, addon.startRoute)) },
-                onBrowseAddons = { shell.selectTab(Tab.ADDONS) },
-                onSelectTab = shell::selectTab,
-            )
-        }
-        // TODO(#42): what was done today.
-        entry<TodayRoute> { TabScaffold(Tab.TODAY, shell::selectTab) {} }
-        entry<AddonsRoute> { AddonsScreen(shell::selectTab) }
-        entry<SettingsRoute> {
-            SettingsScreen(onOpenExport = { shell.open(ExportRoute) }, onSelectTab = shell::selectTab)
-        }
+        entry<HomeRoute> { HomeScreen(openAddon, browseAddons, bars) }
+        entry<TodayRoute> { TodayScreen(openAddon, browseAddons, bars) }
+        entry<AddonsRoute> { AddonsScreen(bars) }
+        entry<SettingsRoute> { SettingsScreen(onOpenExport = { shell.open(ExportRoute) }, bars) }
         entry<ExportRoute> { ExportScreen(onBack = shell::back) }
     }
 }

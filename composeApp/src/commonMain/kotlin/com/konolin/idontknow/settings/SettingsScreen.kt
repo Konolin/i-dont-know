@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import com.konolin.idontknow.core.ui.spacing
 import com.konolin.idontknow.resources.Res
 import com.konolin.idontknow.resources.settings_export
+import com.konolin.idontknow.shell.BarActions
 import com.konolin.idontknow.shell.ListRow
 import com.konolin.idontknow.shell.Tab
 import com.konolin.idontknow.shell.TabScaffold
@@ -19,9 +20,9 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SettingsScreen(
     onOpenExport: () -> Unit,
-    onSelectTab: (Tab) -> Unit,
+    bars: BarActions,
 ) {
-    TabScaffold(Tab.SETTINGS, onSelectTab) { padding ->
+    TabScaffold(Tab.SETTINGS, bars) { padding ->
         Column(
             Modifier
                 .padding(padding)

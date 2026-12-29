@@ -197,7 +197,8 @@ The sketch compiled for JVM and iOS in a throwaway project on 2026-12-28 (ADR-00
 - An addon's screen is on the back stack as `AddonRoute(addon id, the addon's route)`. The shell looks the route up only in
   that addon and wraps the screen in its room colour (AC-50), so no addon can open another one's screens.
 - `House` (`composeApp`, `domain/`) is the one place that turns the stored ids into rooms, for every shell screen. Trying again
-  after a failed read reaches all of them.
+  after a failed read reaches all of them. `DoneToday` asks the addons what was done today, for Home and Today, each time their
+  screen is resumed (AC-53).
 - `roomArt` is drawn in the room's accent colour, so one file fits light and dark; transparency makes lighter parts.
 - The back stack is a list of keys in a shell ViewModel. It survives rotation and isn't restored after process death
   (out of scope in the spec), so route keys need no serializers.

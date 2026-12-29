@@ -45,7 +45,7 @@ Home
 - AC-50: THE app SHALL show an addon's room and every screen of that addon in the addon's room colour (`docs/design/direction.md`).
 
 Today
-- AC-54: THE Today screen SHALL list every added addon, one row each with the addon's icon and display name: under `today_done` those that report something done today, each with `today_done_at` and the time of the latest one, then under `today_todo` the rest. Both groups are in room order. "Today" is the current date in the device's time zone. A heading with no addon under it is not shown.
+- AC-54: THE Today screen SHALL list every added addon, one row each with the addon's icon and display name: under `today_done` those that report something done today, each with `today_done_at` and the time of the latest one as hours and minutes on a 24-hour clock, then under `today_todo` the rest. Both groups are in room order. "Today" is the current date in the device's time zone. A heading with no addon under it is not shown.
 - AC-55: IF an addon can't tell whether something was done today THEN THE app SHALL list it under `today_todo` with `today_unknown`, and show no tick for it.
 - AC-56: WHEN the user taps a row on the Today screen THE app SHALL open that addon's start screen. WHILE no addon is added THE screen SHALL show `home_empty` and `home_empty_action`.
 

@@ -168,7 +168,12 @@ class HomeTest {
         runComposeUiTest {
             setContent {
                 Box(Modifier.size(width = 360.dp, height = 300.dp)) {
-                    HomeContent(HomeUiState.Loaded(addons, hasFreeRoom = false, wasReset = false), {}, {}, {})
+                    HomeContent(
+                        HomeUiState.Loaded(addons, doneToday = emptySet(), hasFreeRoom = false, wasReset = false),
+                        {},
+                        {},
+                        {},
+                    )
                 }
             }
             val top = onNodeWithText(getString(addons[4].displayName))

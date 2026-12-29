@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.ui.spacing
@@ -23,6 +24,7 @@ import com.konolin.idontknow.resources.Res
 import com.konolin.idontknow.resources.home_empty
 import com.konolin.idontknow.resources.home_empty_action
 import com.konolin.idontknow.resources.home_list_reset
+import com.konolin.idontknow.shell.BarActions
 import com.konolin.idontknow.shell.LoadFailed
 import com.konolin.idontknow.shell.MessageWithButton
 import com.konolin.idontknow.shell.Tab
@@ -35,11 +37,15 @@ import org.koin.compose.viewmodel.koinViewModel
 fun HomeScreen(
     onOpen: (Addon) -> Unit,
     onBrowseAddons: () -> Unit,
-    onSelectTab: (Tab) -> Unit,
+    bars: BarActions,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    TabScaffold(Tab.HOME, onSelectTab) { padding ->
+    LifecycleResumeEffect(viewModel) {
+        viewModel.askAgain()
+        onPauseOrDispose {}
+    }
+    TabScaffold(Tab.HOME, bars) { padding ->
         HomeContent(state, onOpen, onBrowseAddons, viewModel::loadAgain, Modifier.padding(padding))
     }
 }
@@ -73,7 +79,7 @@ fun HomeContent(
                 }
 
                 is HomeUiState.Loaded -> {
-                    House(state.addons, state.hasFreeRoom, onOpen, onBrowseAddons)
+                    House(state.addons, state.doneToday, state.hasFreeRoom, onOpen, onBrowseAddons)
                     if (state.wasReset) {
                         Text(
                             stringResource(Res.string.home_list_reset),

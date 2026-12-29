@@ -12,8 +12,12 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEventDispatcher
@@ -71,6 +75,7 @@ public class FlowTest internal constructor(
     private val screen: @Composable (KoinApplication) -> Unit,
 ) {
     private var backButton = DirectNavigationEventInput()
+    private var process: Process? = null
 
     /** Whether [pressBack] had nothing left to close since the last [launchApp], so the phone would leave the app. */
     public var hasLeftApp: Boolean = false
@@ -78,6 +83,16 @@ public class FlowTest internal constructor(
 
     /** Uses the phone's own back button or gesture. */
     public fun pressBack(): Unit = backButton.backCompleted()
+
+    /** Opens another app over this one, which keeps running. */
+    public fun leaveApp(): Unit = moveTo(Lifecycle.State.CREATED)
+
+    /** Comes back to the app after [leaveApp]. */
+    public fun returnToApp(): Unit = moveTo(Lifecycle.State.RESUMED)
+
+    private fun moveTo(state: Lifecycle.State) {
+        checkNotNull(process) { "The app isn't running" }.lifecycle.currentState = state
+    }
 
     /**
      * Starts the app, runs [use] on the screen of a small phone, and ends it as if the process stopped: nothing in
@@ -90,6 +105,7 @@ public class FlowTest internal constructor(
             val files = ProtectedFiles(root, disk.asCoroutineDispatcher())
             val app = start(files)
             val process = Process(onLeave = { hasLeftApp = true })
+            this@FlowTest.process = process
             hasLeftApp = false
             backButton = DirectNavigationEventInput().also(process.navigationEventDispatcher::addInput)
             var isShown by mutableStateOf(true)
@@ -98,6 +114,7 @@ public class FlowTest internal constructor(
                     CompositionLocalProvider(
                         LocalViewModelStoreOwner provides process,
                         LocalNavigationEventDispatcherOwner provides process,
+                        LocalLifecycleOwner provides process,
                     ) {
                         Box(Modifier.size(width = 360.dp, height = 640.dp)) { screen(app) }
                     }
@@ -124,7 +141,10 @@ public class FlowTest internal constructor(
 private class Process(
     onLeave: () -> Unit,
 ) : ViewModelStoreOwner,
-    NavigationEventDispatcherOwner {
+    NavigationEventDispatcherOwner,
+    LifecycleOwner {
+    // Not bound to a main thread, which the JVM doesn't have.
+    override val lifecycle = LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.RESUMED }
     override val viewModelStore = ViewModelStore()
     override val navigationEventDispatcher = NavigationEventDispatcher(onBackCompletedFallback = onLeave)
 }
