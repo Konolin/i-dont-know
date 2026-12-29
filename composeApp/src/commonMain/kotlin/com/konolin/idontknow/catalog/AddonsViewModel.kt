@@ -6,15 +6,13 @@ import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.domain.House
 import com.konolin.idontknow.domain.HouseChange
 import com.konolin.idontknow.domain.Rooms
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 private const val STOP_AFTER_MILLIS = 5_000L
 
@@ -45,52 +43,49 @@ data class CatalogAddon(
 class AddonsViewModel(
     private val house: House,
 ) : ViewModel() {
-    private data class Dialog(
-        val removing: Addon? = null,
-        val isChanging: Boolean = false,
-        val failure: HouseChange.Failure? = null,
-    )
-
-    private val dialog = MutableStateFlow(Dialog())
+    private val removing = MutableStateFlow<Addon?>(null)
 
     val state: StateFlow<AddonsUiState> =
-        combine(house.rooms, dialog) { rooms, dialog -> rooms.toUiState(dialog) }
+        combine(house.rooms, house.change, removing) { rooms, change, removing -> rooms.toUiState(change, removing) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), AddonsUiState.Loading)
 
     fun loadAgain() = house.loadAgain()
 
-    fun add(addon: Addon) = change { house.add(addon) }
-
-    /** Asks what to do with the data of [addon] first (AC-16). */
-    fun askToRemove(addon: Addon) = dialog.update { it.copy(removing = addon) }
-
-    fun cancelRemoving() = dialog.update { it.copy(removing = null) }
-
-    fun removeAndKeepData() = dialog.value.removing?.let { addon -> change { house.removeAndKeepData(addon) } }
-
-    fun removeAndDeleteData() = dialog.value.removing?.let { addon -> change { house.removeAndDeleteData(addon) } }
-
-    fun failureShown() = dialog.update { it.copy(failure = null) }
-
-    /**
-     * Leaving the screen doesn't stop a change halfway, with the data deleted and the addon still added.
-     */
-    private fun change(store: suspend () -> HouseChange) {
-        dialog.value = Dialog(isChanging = true)
-        viewModelScope.launch {
-            val result = withContext(NonCancellable) { store() }
-            dialog.value = Dialog(failure = result as? HouseChange.Failure)
-        }
+    fun add(addon: Addon) {
+        viewModelScope.launch { house.add(addon) }
     }
 
-    private fun Rooms.toUiState(dialog: Dialog): AddonsUiState =
+    /** Asks what to do with the data of [addon] first (AC-16). */
+    fun askToRemove(addon: Addon) {
+        removing.value = addon
+    }
+
+    fun cancelRemoving() {
+        removing.value = null
+    }
+
+    fun removeAndKeepData() = remove(house::removeAndKeepData)
+
+    fun removeAndDeleteData() = remove(house::removeAndDeleteData)
+
+    fun failureShown() = house.failureShown()
+
+    private fun remove(change: suspend (Addon) -> Unit) {
+        val addon = removing.getAndUpdate { null } ?: return
+        viewModelScope.launch { change(addon) }
+    }
+
+    private fun Rooms.toUiState(
+        change: HouseChange,
+        removing: Addon?,
+    ): AddonsUiState =
         when (this) {
             is Rooms.Loaded -> {
                 AddonsUiState.Loaded(
                     addons = house.registered.map { CatalogAddon(it, isAdded = it in addons) },
-                    removing = dialog.removing,
-                    isChanging = dialog.isChanging,
-                    failure = dialog.failure,
+                    removing = removing,
+                    isChanging = change == HouseChange.Running,
+                    failure = change as? HouseChange.Failure,
                 )
             }
 

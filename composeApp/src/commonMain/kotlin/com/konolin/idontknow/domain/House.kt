@@ -8,11 +8,16 @@ import com.konolin.idontknow.core.storage.AddedAddons
 import com.konolin.idontknow.core.storage.AddedAddonsRepository
 import com.konolin.idontknow.core.storage.SaveResult
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
 
 /** What the shell knows about the user's house. */
 sealed interface Rooms {
@@ -30,10 +35,13 @@ sealed interface Rooms {
     data object Unavailable : Rooms
 }
 
-/** How a change of the house ended. */
+/** What is known about the last change of the house. */
 sealed interface HouseChange {
-    /** It is on disk. */
-    data object Saved : HouseChange
+    /** Nothing is being changed, and nothing went wrong that the user hasn't been told. */
+    data object None : HouseChange
+
+    /** It is being stored. Until then nothing else can be changed. */
+    data object Running : HouseChange
 
     sealed interface Failure : HouseChange
 
@@ -59,6 +67,11 @@ class House(
 ) {
     private val attempts = MutableStateFlow(0)
 
+    private val changes = MutableStateFlow<HouseChange>(HouseChange.None)
+
+    /** Kept here and not in a screen, so a failure is still told after the user left the screen and came back. */
+    val change: StateFlow<HouseChange> = changes.asStateFlow()
+
     /** The rooms now and after every change. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val rooms: Flow<Rooms> = attempts.flatMapLatest { added.addons }.map { it.toRooms() }
@@ -67,27 +80,41 @@ class House(
     fun loadAgain() = attempts.update { it + 1 }
 
     /** Gives [addon] the last room (AC-14). Data it kept from before is there again (AC-18). */
-    suspend fun add(addon: Addon): HouseChange = added.add(addon.id).toChange()
+    suspend fun add(addon: Addon) = change { added.add(addon.id).toChange() }
 
     /** Takes the room of [addon] away and leaves its data alone (AC-17). */
-    suspend fun removeAndKeepData(addon: Addon): HouseChange = added.remove(addon.id).toChange()
+    suspend fun removeAndKeepData(addon: Addon) = change { added.remove(addon.id).toChange() }
 
     /** Deletes the data of [addon], and only then takes its room away (AC-19). */
-    suspend fun removeAndDeleteData(addon: Addon): HouseChange =
-        when (val result = data.of(addon).deleteAllData()) {
-            DeleteResult.Deleted -> {
-                removeAndKeepData(addon)
-            }
+    suspend fun removeAndDeleteData(addon: Addon) =
+        change {
+            when (val result = data.of(addon).deleteAllData()) {
+                DeleteResult.Deleted -> {
+                    added.remove(addon.id).toChange()
+                }
 
-            is DeleteResult.Failure -> {
-                log.e { "${addon.id}: delete failed: ${result.reason}" }
-                HouseChange.DataNotDeleted
+                is DeleteResult.Failure -> {
+                    log.e { "${addon.id}: delete failed: ${result.reason}" }
+                    HouseChange.DataNotDeleted
+                }
             }
         }
 
+    /** The user has been told about the [HouseChange.Failure]. */
+    fun failureShown() = changes.update { if (it is HouseChange.Failure) HouseChange.None else it }
+
+    /**
+     * One change at a time; a second one is ignored. It also finishes when the caller is gone: leaving the screen must
+     * not stop it halfway, with the data deleted and the addon still added.
+     */
+    private suspend fun change(store: suspend () -> HouseChange) {
+        if (changes.getAndUpdate { HouseChange.Running } == HouseChange.Running) return
+        withContext(NonCancellable) { changes.value = store() }
+    }
+
     private fun SaveResult.toChange(): HouseChange =
         when (this) {
-            SaveResult.SAVED -> HouseChange.Saved
+            SaveResult.SAVED -> HouseChange.None
             SaveResult.FAILED -> HouseChange.NotSaved
         }
 

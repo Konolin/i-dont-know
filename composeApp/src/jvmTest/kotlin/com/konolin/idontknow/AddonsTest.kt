@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.konolin.idontknow.core.addonapi.AddonDataFailure
 import com.konolin.idontknow.core.addonapi.DeleteResult
 import com.konolin.idontknow.core.testing.FakeAddon
@@ -80,7 +81,7 @@ class AddonsTest {
         }
 
     @Test
-    fun `AC-17 keeping the data removes the room and nothing else`() =
+    fun `AC-17 and AC-18 keeping the data removes only the room and adding the addon again finds the data`() =
         catalogWithAddedAddon {
             tap(Res.string.addons_remove)
             tap(Res.string.remove_keep)
@@ -88,6 +89,12 @@ class AddonsTest {
             waitUntilShown(Res.string.addons_add)
             openTab(Res.string.nav_home)
             waitUntilShown(Res.string.home_empty)
+            assertTrue(addon.data.hasFile)
+
+            openTab(Res.string.nav_addons)
+            waitUntilShown(Res.string.addons_add)
+            tap(Res.string.addons_add)
+            waitUntilShown(Res.string.addons_added)
             assertTrue(addon.data.hasFile)
         }
 
@@ -101,6 +108,30 @@ class AddonsTest {
             openTab(Res.string.nav_home)
             waitUntilShown(Res.string.home_empty)
             assertFalse(addon.data.hasFile)
+        }
+
+    @Test
+    fun `AC-19 deleting one addon leaves the other one's room and data`() =
+        runShellTest(addon, other) {
+            launchApp { koin ->
+                listOf(addon, other).forEach {
+                    it.data.add()
+                    koin.addToHouse(it)
+                }
+                openTab(Res.string.nav_addons)
+                waitUntilShown(other.displayName)
+
+                // The second one in the catalog.
+                onAllNodesWithText(getString(Res.string.addons_remove))[1].performClick()
+                tap(Res.string.remove_delete)
+
+                waitUntilShown(Res.string.addons_add)
+                openTab(Res.string.nav_home)
+                waitUntilShown(addon.displayName)
+                onNodeWithText(getString(other.displayName)).assertDoesNotExist()
+                assertTrue(addon.data.hasFile)
+                assertFalse(other.data.hasFile)
+            }
         }
 
     @Test
@@ -137,6 +168,29 @@ class AddonsTest {
         }
 
     @Test
+    fun `AC-21 a delete that fails after leaving the screen is told on coming back`() =
+        catalogWithAddedAddon {
+            val deleting = CompletableDeferred<Unit>()
+            addon.data.onDelete = { deleting.await() }
+            addon.data.deleteAnswer = DeleteResult.Failure(AddonDataFailure.STORAGE)
+            tap(Res.string.addons_remove)
+            tap(Res.string.remove_delete)
+            openTab(Res.string.nav_home)
+            waitUntilShown(addon.displayName)
+
+            // Still busy: a second change now could take the room away from an addon that was just added again.
+            openTab(Res.string.nav_addons)
+            waitUntilShown(Res.string.addons_remove)
+            onNodeWithText(getString(Res.string.addons_remove)).assertIsNotEnabled()
+
+            openTab(Res.string.nav_home)
+            waitUntilShown(addon.displayName)
+            deleting.complete(Unit)
+            openTab(Res.string.nav_addons)
+            waitUntilShown(Res.string.remove_delete_failed)
+        }
+
+    @Test
     fun `AC-45 when the list can't be saved the screen keeps what is stored and says so`() =
         catalogWithAddedAddon {
             // DataStore writes to this file first. A directory in its place refuses that, like a full disk.
@@ -144,6 +198,18 @@ class AddonsTest {
 
             tap(Res.string.addons_remove)
             tap(Res.string.remove_keep)
+
+            waitUntilShown(Res.string.addons_change_failed)
+            onNodeWithText(getString(Res.string.addons_added)).assertIsDisplayed()
+        }
+
+    @Test
+    fun `AC-45 when the list can't be saved after deleting the data the addon stays added and says so`() =
+        catalogWithAddedAddon {
+            FileSystem.SYSTEM.createDirectories(root / "added-addons.json.tmp" / "in-the-way")
+
+            tap(Res.string.addons_remove)
+            tap(Res.string.remove_delete)
 
             waitUntilShown(Res.string.addons_change_failed)
             onNodeWithText(getString(Res.string.addons_added)).assertIsDisplayed()
