@@ -275,7 +275,7 @@ class EntryFormFlowTest {
             }
         }
 
-    private fun runFlow(test: FlowTest.() -> Unit) = runAddonFlowTest(addon, clock, test)
+    private fun runFlow(test: FlowTest.() -> Unit) = withPhoneIn("UTC") { runAddonFlowTest(addon, clock, test) }
 
     private suspend fun Koin.entries(): List<BowelEntry> {
         val entries = get<BowelEntryRepository>().entries.first()
