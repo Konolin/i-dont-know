@@ -10,6 +10,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.Place
 import com.konolin.idontknow.addons.boweltracker.domain.PlaceRepository
 import com.konolin.idontknow.addons.boweltracker.domain.PlaceTag
+import com.konolin.idontknow.addons.boweltracker.domain.isSameAs
 import com.konolin.idontknow.addons.boweltracker.ui.STOP_AFTER_MILLIS
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -116,7 +117,7 @@ class BowelSettingsViewModel(
     ): List<PlaceRow> {
         val builtIn = PlaceTag.entries.map { Place.BuiltIn(it) }
         return (builtIn + own).map { place ->
-            PlaceRow(place, entries = entries.count { it.place == place })
+            PlaceRow(place, entries = entries.count { it.place?.isSameAs(place) == true })
         }
     }
 }

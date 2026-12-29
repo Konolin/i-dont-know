@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.konolin.idontknow.addons.boweltracker.domain.Place
 import com.konolin.idontknow.addons.boweltracker.domain.PlaceTag
+import com.konolin.idontknow.addons.boweltracker.domain.isSameAs
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_cancel
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_delete_confirm
@@ -92,7 +93,7 @@ internal fun BowelSettingsScreen(
         }
 
         is SettingsDialog.EditPlace -> {
-            val entries = loaded.places.find { it.place == dialog.place }?.entries ?: 0
+            val entries = loaded.places.find { it.place.isSameAs(dialog.place) }?.entries ?: 0
             PlaceDialog(
                 editing = dialog.place,
                 onStored = { viewModel.ask(null) },
@@ -314,7 +315,7 @@ private fun DeleteDialog(
 ) {
     val count = dialog.entries
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!dialog.deleting) onDismiss() },
         title = { Text(stringResource(Res.string.bowel_place_delete_title, dialog.place.name.value)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
@@ -335,6 +336,8 @@ private fun DeleteDialog(
                 Text(stringResource(Res.string.bowel_delete_confirm), color = MaterialTheme.colorScheme.error)
             }
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(Res.string.bowel_cancel)) } },
+        dismissButton = {
+            TextButton(onDismiss, enabled = !dialog.deleting) { Text(stringResource(Res.string.bowel_cancel)) }
+        },
     )
 }

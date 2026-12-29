@@ -31,6 +31,9 @@ class PlaceDialogViewModel(
     private val mutableState = MutableStateFlow(PlaceDialogState())
     val state: StateFlow<PlaceDialogState> = mutableState.asStateFlow()
 
+    /** Counts the dialogs, so that the result of a write never lands in a later one. */
+    private var dialog = 0
+
     /**
      * Stores [name] for [renamed], or for one more place. [builtInNames] are what the screen calls the built-in places,
      * which no other place can be called (AC-95).
@@ -42,12 +45,14 @@ class PlaceDialogViewModel(
     ) {
         if (state.value.saving) return
         mutableState.value = PlaceDialogState(saving = true)
+        val asked = dialog
         viewModelScope.launch {
             // Leaving the screen doesn't stop the write.
-            mutableState.value =
+            val result =
                 withContext(NonCancellable) {
                     if (renamed == null) add(name, builtInNames) else rename(renamed, name, builtInNames)
                 }
+            if (asked == dialog) mutableState.value = result
         }
     }
 
@@ -55,6 +60,7 @@ class PlaceDialogViewModel(
 
     /** For the next time the dialog opens. */
     fun clear() {
+        dialog++
         mutableState.value = PlaceDialogState()
     }
 

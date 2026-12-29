@@ -15,6 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.konolin.idontknow.addons.boweltracker.domain.BowelTrackerError
 import com.konolin.idontknow.addons.boweltracker.domain.Place
@@ -60,18 +62,20 @@ internal fun PlaceDialog(
         onDismiss()
     }
     val name = PlaceName.of(typed)
+    val title = stringResource(Res.string.bowel_place_name)
     AlertDialog(
         onDismissRequest = close,
-        title = { Text(stringResource(Res.string.bowel_place_name)) },
+        title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 TextField(
                     state = field,
-                    inputTransformation = LengthLimit(PlaceName.MAX_LENGTH),
+                    inputTransformation = LengthLimit(PlaceName.MAX_LENGTH, outerSpacesFree = true),
                     lineLimits = TextFieldLineLimits.SingleLine,
                     isError = state.problem != null,
                     supportingText = state.problem?.let { problem -> { Problem(problem) } },
-                    modifier = Modifier.fillMaxWidth(),
+                    // The dialog's title says what it is, also to a screen reader that is on the field.
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },
                 )
                 if (onDelete != null) {
                     TextButton(

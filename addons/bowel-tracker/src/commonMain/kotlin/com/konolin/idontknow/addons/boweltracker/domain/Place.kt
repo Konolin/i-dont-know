@@ -62,3 +62,7 @@ internal fun checkName(
         else -> null
     }
 }
+
+/** Whether both are one place, also while one of them still has its earlier name. */
+fun Place.isSameAs(other: Place): Boolean =
+    if (this is Place.Own && other is Place.Own) id == other.id else this == other
