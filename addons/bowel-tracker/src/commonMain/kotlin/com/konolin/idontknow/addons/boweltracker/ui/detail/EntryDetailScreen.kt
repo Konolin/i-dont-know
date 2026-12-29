@@ -32,9 +32,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.konolin.idontknow.addons.boweltracker.domain.StoolType
 import com.konolin.idontknow.addons.boweltracker.domain.TimeOfDay
+import com.konolin.idontknow.addons.boweltracker.domain.text
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_delete
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_description
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_earned
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_kind
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_location
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_location_label
@@ -151,6 +153,8 @@ private fun LoadedEntry(
             entry.minutes?.let { stringResource(Res.string.bowel_minutes, it.value) }
                 ?: stringResource(Res.string.bowel_detail_no_minutes),
         )
+        // Only for a counted sitting (AC-84).
+        entry.earned?.let { Detail(stringResource(Res.string.bowel_detail_earned), it.text()) }
         CameOut(entry.stoolType)
         Detail(
             stringResource(Res.string.bowel_detail_location_label),

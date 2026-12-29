@@ -4,13 +4,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntry
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
+import com.konolin.idontknow.addons.boweltracker.domain.BowelSettings
 import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
+import com.konolin.idontknow.addons.boweltracker.domain.Currency
+import com.konolin.idontknow.addons.boweltracker.domain.HoursPerDay
 import com.konolin.idontknow.addons.boweltracker.domain.MAX_OWN_PLACES
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
+import com.konolin.idontknow.addons.boweltracker.domain.PayAmount
+import com.konolin.idontknow.addons.boweltracker.domain.PayPeriod
+import com.konolin.idontknow.addons.boweltracker.domain.PaySettings
 import com.konolin.idontknow.addons.boweltracker.domain.Place
 import com.konolin.idontknow.addons.boweltracker.domain.PlaceRepository
 import com.konolin.idontknow.addons.boweltracker.domain.PlaceTag
 import com.konolin.idontknow.addons.boweltracker.domain.isSameAs
+import com.konolin.idontknow.addons.boweltracker.domain.paidPer
 import com.konolin.idontknow.addons.boweltracker.ui.STOP_AFTER_MILLIS
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +28,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** Which card a setting is on. */
+enum class Setting { PAY, GUESS }
+
 /** A place in the list, with the number of entries at it (AC-107). */
 data class PlaceRow(
     val place: Place,
@@ -30,6 +40,8 @@ data class PlaceRow(
 /** What is asked on top of the settings. */
 sealed interface SettingsDialog {
     data object NewPlace : SettingsDialog
+
+    data object PickCurrency : SettingsDialog
 
     data class EditPlace(
         val place: Place.Own,
@@ -52,9 +64,10 @@ sealed interface BowelSettingsUiState {
 
     data class Loaded(
         val guessMinutes: Boolean,
+        val pay: PaySettings,
         val places: List<PlaceRow>,
-        /** The last change of a setting wasn't stored (AC-96). */
-        val saveFailed: Boolean,
+        /** The card whose last change wasn't stored, if the last one wasn't (AC-96). */
+        val saveFailed: Setting?,
         val dialog: SettingsDialog?,
     ) : BowelSettingsUiState {
         val placesFull: Boolean get() = places.count { it.place is Place.Own } >= MAX_OWN_PLACES
@@ -63,7 +76,7 @@ sealed interface BowelSettingsUiState {
 
 /** What the screen adds to what is stored. */
 private data class Asking(
-    val saveFailed: Boolean = false,
+    val saveFailed: Setting? = null,
     val dialog: SettingsDialog? = null,
 )
 
@@ -79,6 +92,7 @@ class BowelSettingsViewModel(
             if (stored is Outcome.Success && own is Outcome.Success && all is Outcome.Success) {
                 BowelSettingsUiState.Loaded(
                     guessMinutes = stored.value.guessMinutes,
+                    pay = stored.value.pay,
                     places = rows(own.value, all.value),
                     saveFailed = asking.saveFailed,
                     dialog = asking.dialog,
@@ -88,11 +102,47 @@ class BowelSettingsViewModel(
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), BowelSettingsUiState.Loading)
 
+    /** The pay before the last change of its period, until the amount or the hours are changed (AC-98). */
+    private var beforeSwitch: PaySettings? = null
+
     /** The switch shows what is stored, so after a failure it shows the old value again. */
-    fun setGuess(on: Boolean) {
+    fun setGuess(on: Boolean) = store(Setting.GUESS) { it.copy(guessMinutes = on) }
+
+    /** A change of currency keeps the number (AC-98). */
+    fun setCurrency(currency: Currency) = storePay { it.copy(currency = currency) }
+
+    /** Switching back without another change in between brings the earlier amount back (AC-98). */
+    fun setPeriod(period: PayPeriod) =
+        storePay { pay ->
+            if (period == pay.period) return@storePay pay
+            val earlier = beforeSwitch?.takeIf { it.period == period }
+            beforeSwitch = pay
+            if (earlier == null) pay.paidPer(period) else pay.copy(period = period, amount = earlier.amount)
+        }
+
+    fun setAmount(amount: PayAmount?) =
+        storePay { pay ->
+            if (amount != pay.amount) beforeSwitch = null
+            pay.copy(amount = amount)
+        }
+
+    fun changeHours(change: Int) =
+        storePay { pay ->
+            val hours = HoursPerDay.of(pay.hoursPerDay.value + change) ?: return@storePay pay
+            beforeSwitch = null
+            pay.copy(hoursPerDay = hours)
+        }
+
+    private fun storePay(edit: (PaySettings) -> PaySettings) = store(Setting.PAY) { it.copy(pay = edit(it.pay)) }
+
+    private fun store(
+        card: Setting,
+        edit: (BowelSettings) -> BowelSettings,
+    ) {
         viewModelScope.launch {
-            val failed = withContext(NonCancellable) { settings.change { it.copy(guessMinutes = on) } != null }
-            asking.value = asking.value.copy(saveFailed = failed)
+            // Leaving the screen doesn't stop the write.
+            val failed = withContext(NonCancellable) { settings.change(edit) != null }
+            asking.value = asking.value.copy(saveFailed = card.takeIf { failed })
         }
     }
 

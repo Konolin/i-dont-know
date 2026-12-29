@@ -38,8 +38,14 @@ import com.konolin.idontknow.addons.boweltracker.domain.PlaceTag
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
 import com.konolin.idontknow.addons.boweltracker.domain.StoolType
 import com.konolin.idontknow.addons.boweltracker.domain.changedBy
+import com.konolin.idontknow.addons.boweltracker.domain.text
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_date_change
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_earned
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_earned_hint
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_earned_none_saved
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_earned_set_pay
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_earned_unknown
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_kind_label
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_place_full
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_place_new
@@ -55,6 +61,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_time_label
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_time_value
 import com.konolin.idontknow.addons.boweltracker.ui.asHoursAndMinutes
 import com.konolin.idontknow.addons.boweltracker.ui.asNumber
+import com.konolin.idontknow.addons.boweltracker.ui.drawing.MoneyBox
 import com.konolin.idontknow.addons.boweltracker.ui.label
 import com.konolin.idontknow.addons.boweltracker.ui.place.PlaceDialog
 import com.konolin.idontknow.addons.boweltracker.ui.text
@@ -105,6 +112,7 @@ internal fun FormFields(
             NewPlace(full = state.ownPlaces.size >= MAX_OWN_PLACES, onStored = actions.togglePlace)
         }
         MinutesInput(state.values.minutes, state.minutesGuessed, onChange = actions.changeMinutes)
+        state.earnings?.let { EarningsBox(it) }
         Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
             Column {
                 TimeRows(state, actions)
@@ -178,6 +186,28 @@ private fun Choice(
         }
     }
 }
+
+@Composable
+private fun EarningsBox(earnings: Earnings) =
+    when (earnings) {
+        is Earnings.Counted -> {
+            MoneyBox(
+                stringResource(Res.string.bowel_earned, earnings.money.text()),
+                stringResource(Res.string.bowel_earned_hint),
+            )
+        }
+
+        Earnings.NoPay -> {
+            MoneyBox(
+                stringResource(Res.string.bowel_earned_unknown),
+                stringResource(Res.string.bowel_earned_set_pay),
+            )
+        }
+
+        Earnings.SavedWithoutPay -> {
+            MoneyBox(stringResource(Res.string.bowel_earned_none_saved), note = null)
+        }
+    }
 
 /** The last choice: one more place, or that there are enough of them (AC-95). */
 @Composable

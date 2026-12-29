@@ -9,11 +9,13 @@ import com.konolin.idontknow.addons.boweltracker.domain.Duck
 import com.konolin.idontknow.addons.boweltracker.domain.EntryDescription
 import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
 import com.konolin.idontknow.addons.boweltracker.domain.Minutes
+import com.konolin.idontknow.addons.boweltracker.domain.Money
 import com.konolin.idontknow.addons.boweltracker.domain.ObserveShownDuckUseCase
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.Place
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
 import com.konolin.idontknow.addons.boweltracker.domain.StoolType
+import com.konolin.idontknow.addons.boweltracker.domain.earned
 import com.konolin.idontknow.addons.boweltracker.domain.localDateTime
 import com.konolin.idontknow.addons.boweltracker.ui.STOP_AFTER_MILLIS
 import kotlinx.coroutines.flow.SharingStarted
@@ -45,6 +47,8 @@ sealed interface EntryDetailUiState {
         val kinds: List<EntryKind>,
         val place: Place?,
         val minutes: Minutes?,
+        /** Null for a sitting that isn't counted. */
+        val earned: Money?,
         val stoolType: StoolType?,
         /** Null without a location. The coordinates are never shown (AC-10). */
         val accuracyMeters: Int?,
@@ -78,6 +82,7 @@ class EntryDetailViewModel(
             kinds = kinds.sorted(),
             place = place,
             minutes = minutes,
+            earned = earned(),
             stoolType = stoolType,
             accuracyMeters = location?.accuracyMeters?.roundToInt(),
             description = description,

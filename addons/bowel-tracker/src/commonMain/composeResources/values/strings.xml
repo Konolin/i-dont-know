@@ -216,4 +216,32 @@
         <item quantity="one">%1$d entry loses its place. Nothing else in it changes.</item>
         <item quantity="other">%1$d entries lose their place. Nothing else in them changes.</item>
     </plurals>
+    <string name="bowel_detail_earned">You earned</string>
+    <string name="bowel_earned">You earned %1$s</string>
+    <string name="bowel_earned_hint">for sitting. Nice work</string>
+    <string name="bowel_earned_unknown">What did that cost your boss?</string>
+    <string name="bowel_earned_set_pay">Add your pay in Settings to find out</string>
+    <string name="bowel_earned_none_saved">This entry was saved without your pay, so it isn't counted.</string>
+    <string name="bowel_pay">Your pay</string>
+    <string name="bowel_pay_hint">For company time only. Leave it empty to skip it.</string>
+    <string name="bowel_currency">Currency</string>
+    <string name="bowel_currency_other">Other</string>
+    <string name="bowel_currency_pick">Pick a currency</string>
+    <string name="bowel_pay_per">Paid per</string>
+    <string name="bowel_pay_hour">Hour</string>
+    <string name="bowel_pay_month">Month</string>
+    <string name="bowel_pay_amount_hour">Pay per hour</string>
+    <string name="bowel_pay_amount_month">Pay per month</string>
+    <plurals name="bowel_hours">
+        <item quantity="one">%1$d hour a day</item>
+        <item quantity="other">%1$d hours a day</item>
+    </plurals>
+    <string name="bowel_hours_hint">Counted with 5 days a week</string>
+    <string name="bowel_hours_less">One hour less</string>
+    <string name="bowel_hours_more">One hour more</string>
+    <string name="bowel_pay_minute">%1$s a minute</string>
+    <string name="bowel_pay_example">8 minutes make %1$s</string>
+    <string name="bowel_pay_is_hour">That is %1$s an hour</string>
+    <string name="bowel_pay_new_only">Counts for new entries. Old ones keep the pay they were saved with.</string>
+    <string name="bowel_pay_private">Your pay stays on this phone, like everything else.</string>
 </resources>

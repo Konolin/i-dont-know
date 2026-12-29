@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntry
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
+import com.konolin.idontknow.addons.boweltracker.domain.BowelSettings
 import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
 import com.konolin.idontknow.addons.boweltracker.domain.DateLabel
 import com.konolin.idontknow.addons.boweltracker.domain.Duck
@@ -13,16 +14,20 @@ import com.konolin.idontknow.addons.boweltracker.domain.EntryDescription
 import com.konolin.idontknow.addons.boweltracker.domain.EntryDraft
 import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
 import com.konolin.idontknow.addons.boweltracker.domain.Minutes
+import com.konolin.idontknow.addons.boweltracker.domain.Money
 import com.konolin.idontknow.addons.boweltracker.domain.ObserveShownDuckUseCase
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.Place
 import com.konolin.idontknow.addons.boweltracker.domain.PlaceRepository
+import com.konolin.idontknow.addons.boweltracker.domain.PlaceTag
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
 import com.konolin.idontknow.addons.boweltracker.domain.StoolType
 import com.konolin.idontknow.addons.boweltracker.domain.changedMinutes
+import com.konolin.idontknow.addons.boweltracker.domain.earned
 import com.konolin.idontknow.addons.boweltracker.domain.entryTime
 import com.konolin.idontknow.addons.boweltracker.domain.guessMinutes
 import com.konolin.idontknow.addons.boweltracker.domain.kindLine
+import com.konolin.idontknow.addons.boweltracker.domain.payFor
 import com.konolin.idontknow.addons.boweltracker.domain.timeZone
 import com.konolin.idontknow.addons.boweltracker.ui.STOP_AFTER_MILLIS
 import kotlinx.coroutines.NonCancellable
@@ -57,6 +62,19 @@ data class FormValues(
     val minutes: Minutes? = null,
 )
 
+/** What the form says below the minutes while the place is Work (AC-88). */
+sealed interface Earnings {
+    data class Counted(
+        val money: Money,
+    ) : Earnings
+
+    /** There is no pay in the settings to count with. */
+    data object NoPay : Earnings
+
+    /** An entry that was stored at Work without pay stays without (AC-100). */
+    data object SavedWithoutPay : Earnings
+}
+
 sealed interface EntryFormUiState {
     /** Only until what the form starts with is read. */
     data object Loading : EntryFormUiState
@@ -79,6 +97,8 @@ sealed interface EntryFormUiState {
         val timeInFuture: Boolean,
         /** The minutes are the duck's guess, which follows the kinds until the user changes them (AC-86). */
         val minutesGuessed: Boolean,
+        /** Null while there is nothing to say: not at Work, or without minutes. */
+        val earnings: Earnings?,
         val saving: Boolean,
         val saveFailed: Boolean,
         /** The entry is stored: the form has nothing left to do. */
@@ -133,9 +153,9 @@ class EntryFormViewModel(
     private val loaded = MutableStateFlow<Loaded>(Loaded.Not)
 
     val state: StateFlow<EntryFormUiState> =
-        combine(loaded, places.places, observeShownDuck()) { loaded, own, duck ->
+        combine(loaded, places.places, settings.settings, observeShownDuck()) { loaded, own, stored, duck ->
             when {
-                loaded is Loaded.Failed || own is Outcome.Failure -> {
+                loaded is Loaded.Failed || own is Outcome.Failure || stored is Outcome.Failure -> {
                     EntryFormUiState.Failed
                 }
 
@@ -143,9 +163,10 @@ class EntryFormViewModel(
                     EntryFormUiState.Gone
                 }
 
-                loaded is Loaded.Yes && own is Outcome.Success -> {
+                loaded is Loaded.Yes && own is Outcome.Success && stored is Outcome.Success -> {
                     // "Today" is the day it is where the phone is, also for an entry logged somewhere else (AC-47).
-                    loaded.form.toState(own.value, duck, today = clock.now().toLocalDateTime(currentTimeZone()).date)
+                    val today = clock.now().toLocalDateTime(currentTimeZone()).date
+                    loaded.form.toState(own.value, stored.value, duck, today)
                 }
 
                 else -> {
@@ -320,6 +341,7 @@ private fun Form.draft(
 
 private fun Form.toState(
     ownPlaces: List<Place.Own>,
+    settings: BowelSettings,
     duck: Duck,
     today: LocalDate,
 ) = EntryFormUiState.Editing(
@@ -331,8 +353,22 @@ private fun Form.toState(
     duck = duck,
     line = line,
     minutesGuessed = minutesGuessed,
+    earnings = earnings(settings),
     timeInFuture = timeInFuture,
     saving = saving,
     saveFailed = saveFailed,
     saved = saved,
 )
+
+/** Worked out from the minutes on the form and the pay the entry would be saved with (AC-88). */
+private fun Form.earnings(settings: BowelSettings): Earnings? {
+    val work = Place.BuiltIn(PlaceTag.WORK)
+    val minutes = values.minutes
+    if (values.place != work || minutes == null) return null
+    val pay = payFor(entry, values.place, settings)
+    return when {
+        pay != null -> Earnings.Counted(pay.earned(minutes))
+        entry?.place == work -> Earnings.SavedWithoutPay
+        else -> Earnings.NoPay
+    }
+}
