@@ -32,6 +32,10 @@ internal class BathroomColors(
     val holder: Color,
     val floor: Color,
     val mirrorGlass: Color,
+    /** Behind what a sitting earned, and what a minute does. */
+    val money: Color,
+    /** The smaller words on [money]. */
+    val moneyNote: Color,
 ) {
     /** The dashes between two sheets. */
     val tearLine = Color(0xFFBCD0D1)
@@ -67,6 +71,8 @@ private val light =
         holder = Color(0xFF6D7C86),
         floor = Color(0xFFC7A785),
         mirrorGlass = Color(0xFFB9CDD6),
+        money = Color(0xFFF6E3BC),
+        moneyNote = Color(0xFF5E4A20),
     )
 
 private val dark =
@@ -83,6 +89,8 @@ private val dark =
         holder = Color(0xFF6D7C86),
         floor = Color(0xFF7A6149),
         mirrorGlass = Color(0xFF3F5568),
+        money = Color(0xFF3F3117),
+        moneyNote = Color(0xFFD9C28E),
     )
 
 internal val bathroomColors: BathroomColors

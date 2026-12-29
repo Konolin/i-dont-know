@@ -4,6 +4,7 @@ import kotlin.jvm.JvmInline
 
 private const val TEN_THOUSANDTHS_IN_A_HUNDREDTH = 100
 private const val MONTHS_IN_A_YEAR = 12
+private const val HUNDREDTHS_IN_A_UNIT = 100
 
 /** 52 weeks of 5 days (AC-98). */
 private const val WORKDAYS_IN_A_YEAR = 260
@@ -34,9 +35,29 @@ data class PaySettings(
 value class PayAmount private constructor(
     val hundredths: Long,
 ) {
+    /** As the field shows it: "3500" or "20.19". */
+    fun text(): String {
+        val whole = hundredths / HUNDREDTHS_IN_A_UNIT
+        val rest = hundredths % HUNDREDTHS_IN_A_UNIT
+        return if (rest == 0L) "$whole" else "$whole.${rest.toString().padStart(2, '0')}"
+    }
+
     companion object {
         /** 999,999,999.99 */
-        private const val MAX = 99_999_999_999
+        const val MAX = 99_999_999_999
+
+        /** Digits with at most one dot or comma and two decimals: up to [MAX] and nothing else. */
+        private val typed = Regex("([0-9]{0,9})([.,]([0-9]{0,2}))?")
+
+        /** Whether [text] may stand in the field for the amount (AC-97). */
+        fun fits(text: String): Boolean = typed.matches(text)
+
+        /** The amount that [text] says, or null if it says no pay or doesn't fit. */
+        fun of(text: String): PayAmount? {
+            val (whole, _, decimals) = (typed.matchEntire(text) ?: return null).destructured
+            val units = whole.ifEmpty { "0" }.toLong()
+            return ofHundredths(units * HUNDREDTHS_IN_A_UNIT + decimals.padEnd(2, '0').toLong())
+        }
 
         /** Null for 0, which means that there is no pay, for less and for more than 999,999,999.99 (AC-97). */
         fun ofHundredths(hundredths: Long): PayAmount? = hundredths.takeIf { it in 1..MAX }?.let(::PayAmount)
@@ -74,6 +95,22 @@ fun PaySettings.hourlyPay(): HourlyPay? {
             PayPeriod.MONTH -> divideHalfUp(paid * MONTHS_IN_A_YEAR, by = WORKDAYS_IN_A_YEAR * hoursPerDay.value)
         }
     return if (tenThousandths == 0L) null else HourlyPay(tenThousandths, currency)
+}
+
+/**
+ * These settings for being paid per [period], with the amount converted, rounded to two decimals and at most the
+ * highest one (AC-98). An amount that rounds to nothing is no pay.
+ */
+fun PaySettings.paidPer(period: PayPeriod): PaySettings {
+    val hundredths = amount?.hundredths
+    if (period == this.period || hundredths == null) return copy(period = period)
+    val hoursAYear = WORKDAYS_IN_A_YEAR * hoursPerDay.value
+    val converted =
+        when (period) {
+            PayPeriod.HOUR -> divideHalfUp(hundredths * MONTHS_IN_A_YEAR, by = hoursAYear)
+            PayPeriod.MONTH -> divideHalfUp(hundredths * hoursAYear, by = MONTHS_IN_A_YEAR)
+        }
+    return copy(period = period, amount = PayAmount.ofHundredths(converted.coerceAtMost(PayAmount.MAX)))
 }
 
 private fun divideHalfUp(

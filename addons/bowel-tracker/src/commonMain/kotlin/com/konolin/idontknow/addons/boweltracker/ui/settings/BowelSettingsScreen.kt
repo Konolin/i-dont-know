@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.konolin.idontknow.addons.boweltracker.domain.Place
@@ -45,6 +46,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_delete_confirm
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_load_failed
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_name
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_pay_line
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_pay_private
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_place_company
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_place_delete_text
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_place_delete_text_none
@@ -85,7 +87,15 @@ internal fun BowelSettingsScreen(
     viewModel: BowelSettingsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    BowelSettingsContent(state, onBack, onGuess = viewModel::setGuess, onAsk = viewModel::ask)
+    val pay =
+        PayActions(
+            currency = viewModel::setCurrency,
+            pickCurrency = { viewModel.ask(SettingsDialog.PickCurrency) },
+            period = viewModel::setPeriod,
+            amount = viewModel::setAmount,
+            hours = viewModel::changeHours,
+        )
+    BowelSettingsContent(state, onBack, onGuess = viewModel::setGuess, onAsk = viewModel::ask, pay = pay)
     val loaded = state as? BowelSettingsUiState.Loaded ?: return
     when (val dialog = loaded.dialog) {
         SettingsDialog.NewPlace -> {
@@ -106,6 +116,17 @@ internal fun BowelSettingsScreen(
             DeleteDialog(dialog, onDelete = viewModel::delete, onDismiss = { viewModel.ask(null) })
         }
 
+        SettingsDialog.PickCurrency -> {
+            CurrencyDialog(
+                picked = loaded.pay.currency,
+                onPick = {
+                    viewModel.setCurrency(it)
+                    viewModel.ask(null)
+                },
+                onDismiss = { viewModel.ask(null) },
+            )
+        }
+
         null -> {}
     }
 }
@@ -116,6 +137,7 @@ internal fun BowelSettingsContent(
     onBack: () -> Unit,
     onGuess: (Boolean) -> Unit,
     onAsk: (SettingsDialog) -> Unit,
+    pay: PayActions,
 ) {
     WallScreen(stringResource(Res.string.bowel_settings), onBack, stringResource(Res.string.bowel_name)) {
         Column(
@@ -137,9 +159,17 @@ internal fun BowelSettingsContent(
                     // Without a gap, so that the duck stands on the edge of the card.
                     Column {
                         Accountant()
-                        Guess(state, onGuess)
+                        PayCard(state.pay, state.saveFailed == Setting.PAY, state.payFailures, pay)
                     }
+                    Guess(state, onGuess)
                     Places(state, onAsk)
+                    Text(
+                        stringResource(Res.string.bowel_pay_private),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         }
@@ -179,7 +209,7 @@ private fun Accountant() {
 }
 
 @Composable
-private fun Card(content: @Composable ColumnScope.() -> Unit) {
+internal fun Card(content: @Composable ColumnScope.() -> Unit) {
     Surface(shape = CardShape, color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxWidth()) {
         Column(
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
@@ -190,7 +220,7 @@ private fun Card(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun Title(
+internal fun Title(
     text: String,
     modifier: Modifier = Modifier,
 ) = Text(
@@ -198,6 +228,11 @@ private fun Title(
     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
     modifier = modifier,
 )
+
+/** A change of a setting wasn't stored (AC-96). */
+@Composable
+internal fun SaveFailed() =
+    Text(stringResource(Res.string.bowel_settings_failed), color = MaterialTheme.colorScheme.error)
 
 @Composable
 private fun Guess(
@@ -220,9 +255,7 @@ private fun Guess(
             }
             Switch(checked = state.guessMinutes, onCheckedChange = null)
         }
-        if (state.saveFailed) {
-            Text(stringResource(Res.string.bowel_settings_failed), color = MaterialTheme.colorScheme.error)
-        }
+        if (state.saveFailed == Setting.GUESS) SaveFailed()
     }
 }
 
