@@ -31,6 +31,12 @@ internal class HallColors(
     val newKey: Color,
     /** The card the stamps lie on in their frame, and the strings of the sign on the door. */
     val cream: Color,
+    /**
+     * Behind the picture of a thing, and behind one that is chosen already. Light in the dark theme too, or a dark
+     * picture is lost.
+     */
+    val tile: Color,
+    val chosenTile: Color,
     /** The row of a ticked thing, and its picture's tile. */
     val tickedRow: Color,
     val tickedTile: Color,
@@ -79,6 +85,8 @@ private val light =
         white = Color(0xFFFFFFFF),
         newKey = Color(0xFF4B5862),
         cream = Color(0xFFF4F1EA),
+        tile = Color(0xFFE6EEDC),
+        chosenTile = Color(0xFFD3E0C5),
         tickedRow = Color(0xFFE6EEDC),
         tickedTile = Color(0xFFD3E0C5),
         skippedRow = Color(0xFFFBEBC4),
@@ -99,6 +107,8 @@ private val dark =
         white = Color(0xFFDCE4E4),
         newKey = Color(0xFF9FB3C2),
         cream = Color(0xFFDCE4E4),
+        tile = Color(0xFF94A889),
+        chosenTile = Color(0xFF7F9573),
         tickedRow = Color(0xFF2E3D27),
         tickedTile = Color(0xFF3C4F33),
         skippedRow = Color(0xFF3F3117),

@@ -5,6 +5,8 @@ import androidx.room3.Entity
 import androidx.room3.Insert
 import androidx.room3.PrimaryKey
 import androidx.room3.Query
+import androidx.room3.Update
+import kotlinx.coroutines.flow.Flow
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -74,11 +76,51 @@ interface ListDao {
     @Insert
     suspend fun insertList(list: ListEntity)
 
-    @Insert
-    suspend fun insertItem(item: ItemEntity)
+    @Update
+    suspend fun updateList(list: ListEntity)
+
+    @Query("SELECT * FROM leaving_list ORDER BY position, createdAt, id")
+    fun observeLists(): Flow<List<ListEntity>>
+
+    @Query("SELECT * FROM leaving_list WHERE id = :id")
+    suspend fun findList(id: Uuid): ListEntity?
+
+    @Query("DELETE FROM leaving_list WHERE id = :id")
+    suspend fun deleteList(id: Uuid)
 
     @Query("SELECT * FROM leaving_list ORDER BY position, createdAt, id")
     suspend fun lists(): List<ListEntity>
+}
+
+/** The things on the lists, the remembered setups and the things the user made. */
+@Dao
+interface ItemDao {
+    @Insert
+    suspend fun insertItem(item: ItemEntity)
+
+    @Update
+    suspend fun updateItem(item: ItemEntity)
+
+    /** The things on the lists, without the remembered setups. */
+    @Query("SELECT * FROM leaving_item WHERE listId IS NOT NULL ORDER BY listId, isTake, position, createdAt, id")
+    fun observeItems(): Flow<List<ItemEntity>>
+
+    @Query("SELECT * FROM leaving_item WHERE id = :id")
+    suspend fun findItem(id: Uuid): ItemEntity?
+
+    @Query("SELECT * FROM leaving_item WHERE listId = :listId ORDER BY isTake, position, createdAt, id")
+    suspend fun itemsOf(listId: Uuid): List<ItemEntity>
+
+    /** How the ready-made thing with this code was set up when it was last removed (AC-13). */
+    @Query("SELECT * FROM leaving_item WHERE listId IS NULL AND catalogCode = :code")
+    suspend fun remembered(code: String): List<ItemEntity>
+
+    /** The same for a thing the user made. */
+    @Query("SELECT * FROM leaving_item WHERE listId IS NULL AND ownId = :ownId")
+    suspend fun rememberedOwn(ownId: Uuid): List<ItemEntity>
+
+    @Query("DELETE FROM leaving_item WHERE id = :id")
+    suspend fun deleteItem(id: Uuid)
 
     @Query("SELECT * FROM leaving_item ORDER BY listId, isTake, position, createdAt, id")
     suspend fun items(): List<ItemEntity>

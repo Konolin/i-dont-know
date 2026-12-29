@@ -61,7 +61,7 @@ class LeavingHomeAppTest {
             launchApp { koin ->
                 val database = koin.get<AddonDatabaseHolder<LeavingHomeDatabase>>(named("leaving-home"))
                 val lists = database.read(emptyList()) { it.lists().lists() }
-                val items = database.read(emptyList()) { it.lists().items() }
+                val items = database.read(emptyList()) { it.items().items() }
                 assertEquals(listOf("EVERYDAY", "AWAY"), lists.map { it.starterCode })
                 assertEquals(listOf(7, 10), lists.map { list -> items.count { item -> item.listId == list.id } })
             }

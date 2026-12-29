@@ -168,7 +168,7 @@ private suspend fun LeavingHomeUnderTest.addOneOfEverything() {
     database.write { rows ->
         rows.lists().insertList(list(1, name = "Test list 1", code = null, position = 3, silentOn = "2027-01-02"))
         rows.lists().insertList(list(2, name = null, code = "AWAY", position = 4, silentOn = "2027-01-03"))
-        items().forEach { rows.lists().insertItem(it) }
+        items().forEach { rows.items().insertItem(it) }
         rows.reminders().insert(weekly())
         rows.reminders().insert(once())
         rows.reminders().insertSettings(settings())

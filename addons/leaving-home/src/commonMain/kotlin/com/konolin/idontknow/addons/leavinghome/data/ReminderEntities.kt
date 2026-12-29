@@ -59,6 +59,12 @@ interface ReminderDao {
     @Query("SELECT * FROM leaving_reminder ORDER BY createdAt, id")
     suspend fun all(): List<ReminderEntity>
 
+    @Query("SELECT * FROM leaving_reminder WHERE listId = :listId")
+    suspend fun ofList(listId: Uuid): List<ReminderEntity>
+
+    @Query("DELETE FROM leaving_reminder WHERE id = :id")
+    suspend fun delete(id: Uuid)
+
     @Query("SELECT * FROM leaving_settings LIMIT 1")
     suspend fun settings(): SettingsEntity?
 }

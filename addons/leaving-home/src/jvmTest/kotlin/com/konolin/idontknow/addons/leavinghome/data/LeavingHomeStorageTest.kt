@@ -33,7 +33,7 @@ class LeavingHomeStorageTest {
             lists.ensureStarterLists()
 
             val stored = database.read(emptyList()) { it.lists().lists() }
-            val items = database.read(emptyList()) { it.lists().items() }
+            val items = database.read(emptyList()) { it.items().items() }
             assertEquals(
                 listOf(
                     "00000000-0000-4000-8000-000000001000 EVERYDAY position=0",
@@ -95,11 +95,11 @@ class LeavingHomeStorageTest {
             database.write { rows ->
                 val added =
                     rows
-                        .lists()
+                        .items()
                         .items()
                         .first()
                         .copy(id = Uuid.random())
-                rows.lists().insertItem(added)
+                rows.items().insertItem(added)
             }
 
             assertEquals(Exportable.YES, data.exportable())
@@ -167,7 +167,7 @@ class LeavingHomeStorageTest {
         take: Boolean,
     ): List<String?> =
         database
-            .read(emptyList()) { it.lists().items() }
+            .read(emptyList()) { it.items().items() }
             .filter { it.listId == listId && it.isTake == take }
             .map { it.catalogCode }
 }
