@@ -26,7 +26,8 @@ and the words.
   numbered 01/02/03 markers on content that isn't a sequence.
 - Tokens go in `core/ui` as one `MaterialTheme` (`ColorScheme`, `Typography`, `Shapes`) plus small
   extra tokens (spacing, elevation) as a `CompositionLocal`. Screens use tokens only: no hex colours,
-  `sp`/`dp` magic numbers or font files outside `core/ui`.
+  `sp`/`dp` magic numbers or font files outside `core/ui`. Only the drawing colours that direction.md lists for an addon
+  drawn as a room stand in one file of that addon (`.claude/rules/ui.md`).
 - Fonts are bundled as Compose resources (offline, ADR-0011): never downloadable Google Fonts.
   Check the font's licence (OFL is fine) and note it in `docs/design/direction.md`.
 

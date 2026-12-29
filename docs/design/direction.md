@@ -111,6 +111,9 @@ Cata decided and what was dropped. Exact sizes are in `bathroom/screens/*.html`.
 - **Trophies** stand in a cabinet of wooden shelves with their name on the edge; **ducks** swim in a bath. [all-trophies.png](bathroom/all-trophies.png)
   and [all-ducks.png](bathroom/all-ducks.png) have all of them, and [bathroom/art/](bathroom/art/) the drawings as SVG files. What isn't found yet is an
   outline in one flat colour.
+- **The stats** hang on the same tiles: tabs are towels on a rail, company time is a receipt, and every chart is made of rolls, paper, ducks or food. Numbers are always written out too.
+- **The staff** are three more ducks that can't be unlocked: the waiter asks what came out, the accountant counts the pay, the judge ranks the places. Each has
+  one bubble on its screen.
 - **Finding something** is the one loud screen: accent background, slow rays, one large drawing. The rays stand still when the phone is set to reduce motion.
 - On a wide screen the drawing stays 480 dp wide, in the middle, like the house.
 - The addon's own screens may be drawn like this; Home and Today keep showing only the room and the tick.
@@ -128,10 +131,14 @@ Cata decided and what was dropped. Exact sizes are in `bathroom/screens/*.html`.
 | Wooden floor | `#C7A785` | `#7A6149` |
 | Cabinet inside, its frame, shelves | `#C6D6DD`, `#6D7C86`, `#8A5A3B` | `#3F5568`, `#6D7C86`, `#8A5A3B` |
 | Bath water | `#8DBBD3` | `#3E6478` |
+| Calendar tile with 0, 1, 2, 3 or more | `#FFFFFF`, `#A9CDCD`, `#7DB0B2`, `#24575A` | `#1E262E`, `#2C5558`, `#4A8083`, `#8FCFD1` |
+| Tiers S, A, B, C, D, F | `#EFA08F`, `#F4C86A`, `#F0E28A`, `#B7D3A4`, `#A9C6E0`, `#C9BCE6` | the same |
+| Box with what was earned | `#F6E3BC` | `#3F3117` |
 | Outline of what isn't found yet | black, 21% | white, 28% |
 | Common, Rare, Epic, Legendary, Cursed | `#A9BFC8`, `#7FB0D0`, `#BBA5E3`, `#3D5468`, `#9CC08D` | the same |
 
-Text on the paper keeps the light accent `#2F6B6E` in the dark theme too, because the paper stays light. Text on a rarity colour is the light ink, and white on Legendary. Trophies and
+Text on the paper keeps the light accent `#2F6B6E` in the dark theme too, because the paper stays light. Text on a rarity or a tier colour is the light ink, and white on Legendary.
+Text on a calendar tile is ink, on the darkest one white in the light theme and `#141A20` in the dark one. Trophies and
 ducks start from the furniture colours above and add their own; each is one drawing, the same in light and dark. There was no mockup of the bathroom at night; Claude chose the dark column, and task 001 T8 shows it to Cata.
 
 Colours that aren't in the table (the towel, the floor's lines, a single trophy) are in the mockup's HTML or SVG file and are the same in light and dark.
@@ -143,7 +150,8 @@ Only the bowel tracker is funny, and only inside its own screens (spec 001). For
 - **Deadpan.** The duck is unimpressed and says it in one short sentence. No exclamation marks, no emoji, no "oops", no puns on every noun.
 - **Rare.** One joke per screen. Buttons, labels and titles say what they do; "Flush and save" still says save.
 - **Never where it hurts.** Errors, deleting, the location texts and the medical note are plain.
-- **Never pushy.** No streaks, no reminders to go, nothing that counts per day or week, and nothing about weight or health. Ducks for the total number of
+- **Never pushy.** No streaks, no goals, no reminders to go, no praise for going more, and nothing about weight or health. The calendar and the stats
+  count what was logged and leave it at that: Cata asked for them. Ducks for the total number of
   entries are fine: Cata asked for them, and they can't be lost by going less.
 - **Private.** Home, Today, the export screens and anything another person may see stay neutral.
 
@@ -171,7 +179,7 @@ Sizes are `sp` and must survive 200% font scale: rooms grow downwards and the ho
 ## Shown in the mockups, not specified
 
 The house, the menu, the bottom bar, Today and quick add are in [spec 000](../specs/000-addon-platform/spec.md).
-These are not, so nobody builds them: calendar and patterns tabs, the zoomed-out whole-house view, adding empty or
+These are not, so nobody builds them: calendar and patterns tabs for the whole app (the bowel tracker has its own calendar), the zoomed-out whole-house view, adding empty or
 named floors, and choosing what the bottom bar or quick add holds. On what the
 app does, the spec wins over a mockup. On how it looks, the mockup wins: where a screen has to differ, tell Cata and write the
 reason here.

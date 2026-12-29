@@ -24,6 +24,7 @@ keep their iOS design; it is still the starting point.
 | 001 T1 | `core/location` with Core Location, and the normal `LocationButton` |
 | 001 T2 | The Maestro flow that adds and removes the addon |
 | 001 T3 | Date and time pickers and the roll in a Maestro screenshot; whether VoiceOver can change the rating (plan, Risks), and whether pulling the roll works inside a scrolling form |
+| 001 T11 | Whether the popover with the types keeps VoiceOver inside it |
 | 001 T6 | The iOS parts of AC-27 and AC-33, the `Info.plist` usage text, and the Maestro flow with a simulated location |
 | 001 T7 | The add-entry Maestro flow, and one that opens the export save dialog |
 | 002 | The document picker in import mode (AC-2) |
