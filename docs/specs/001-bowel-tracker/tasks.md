@@ -27,7 +27,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Done when: tests at every time-of-day boundary, DST gap and overlap, unknown zone, description cap with emoji and paste;
     date and time pickers, and a roll whose paper can be pulled above a scrolling form, with slider semantics, and a popover above its button
     (plan, Time sat), shown on Android.
-- [ ] T19: The duck and what it says (#76) – covers AC-59, AC-70, AC-71 (its lines and moods; T4, T5 and T8 show them)
+- [x] T19: The duck and what it says (#76) – covers AC-59, AC-70, AC-71 (its lines and moods; T4, T5 and T8 show them)
   - Blocked by: T3
   - Modules: `addons/bowel-tracker` (`ui/drawing`, `domain/`)
   - Done when: `DuckDrawing` draws the Classic duck in all moods, facing both ways, with its bubble; `DuckLine` and `kindLine` with their texts, tested for 0 to 8 kinds and all 28
