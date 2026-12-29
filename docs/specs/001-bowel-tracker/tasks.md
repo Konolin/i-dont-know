@@ -55,7 +55,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Blocked by: T8
   - Modules: `addons/bowel-tracker` (`ui/form`, `ui/detail`, `ui/drawing`, `domain/`)
   - Done when: tests for every AC listed, including the guess for every kind and for halves, a guess that is changed and one that is left alone, an edited entry without
-    minutes, closing the popover beside it and with back; `AddEntryFlowTest` also saves minutes and a type; the seven food drawings and the waiter are in the app; the form and the
+    minutes, closing the popover beside it and with back; `SittingFlowTest` saves minutes and a type; the seven food drawings and the waiter are in the app; the form and the
     popover compared side by side with `form-full-at-work` and `form-what-came-out`, at 360 × 640 dp and at 200% text size too.
 - [ ] T12: Settings and own places (#78) – covers AC-19, AC-94 to AC-96, AC-99, AC-107, AC-108 (and the gear of AC-54)
   - Blocked by: T11

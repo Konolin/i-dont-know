@@ -1,13 +1,20 @@
 package com.konolin.idontknow.addons.boweltracker
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -23,6 +30,8 @@ import com.konolin.idontknow.addons.boweltracker.domain.Minutes
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.StoolType
 import com.konolin.idontknow.addons.boweltracker.resources.Res
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_discard
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_discard_title
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_edit
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_form_edit_title
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_kind_easy
@@ -39,10 +48,29 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_sat_more
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_sat_unset
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_save
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_1
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_1_line
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_1_looks
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_2
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_2_line
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_2_looks
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_3
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_3_line
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_3_looks
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_4
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_4_line
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_4_looks
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_5
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_5_line
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_5_looks
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_6
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_6_line
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_6_looks
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_7
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_7_line
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_7_looks
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_ask
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_none
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_number
 import com.konolin.idontknow.core.testing.FakeClock
 import com.konolin.idontknow.core.testing.FlowTest
 import com.konolin.idontknow.core.testing.assertTapTargetsAreAccessible
@@ -62,6 +90,24 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class SittingFlowTest {
     private val addon = BowelTrackerAddon()
+
+    private class Type(
+        val name: StringResource,
+        val looks: StringResource,
+        val line: StringResource,
+    )
+
+    /** In the order of the scale, as the spec's table of the types has them. */
+    private val types =
+        listOf(
+            Type(Res.string.bowel_type_1, Res.string.bowel_type_1_looks, Res.string.bowel_type_1_line),
+            Type(Res.string.bowel_type_2, Res.string.bowel_type_2_looks, Res.string.bowel_type_2_line),
+            Type(Res.string.bowel_type_3, Res.string.bowel_type_3_looks, Res.string.bowel_type_3_line),
+            Type(Res.string.bowel_type_4, Res.string.bowel_type_4_looks, Res.string.bowel_type_4_line),
+            Type(Res.string.bowel_type_5, Res.string.bowel_type_5_looks, Res.string.bowel_type_5_line),
+            Type(Res.string.bowel_type_6, Res.string.bowel_type_6_looks, Res.string.bowel_type_6_line),
+            Type(Res.string.bowel_type_7, Res.string.bowel_type_7_looks, Res.string.bowel_type_7_line),
+        )
 
     @Test
     fun `AC-84 AC-86 and AC-89 the guess follows the kinds and is saved with the type that was picked`() =
@@ -167,6 +213,40 @@ class SittingFlowTest {
         }
 
     @Test
+    fun `AC-83 a held minus stops once the minutes are gone`() =
+        runFlow {
+            launchApp {
+                openForm()
+                val less = onNodeWithContentDescription(getString(Res.string.bowel_sat_less))
+                less.performScrollTo()
+                less.performTouchInput { down(center) }
+                mainClock.advanceTimeBy(3_000)
+                less.performTouchInput { up() }
+                waitForIdle()
+                shown(Res.string.bowel_sat_unset)
+                onNodeWithText(getString(Res.string.bowel_sat_unset)).assertExists()
+                // The next tap counts as usual.
+                less()
+                minutes(8)
+            }
+        }
+
+    @Test
+    fun `AC-90 a tap beside the list closes it`() =
+        runFlow {
+            launchApp {
+                openForm()
+                openTypes()
+                val row = onNode(typeRow(Res.string.bowel_type_1))
+                row.performScrollTo()
+                row.performTouchInput { click(Offset(-10f, centerY)) }
+                waitUntilDoesNotExist(hasText(getString(Res.string.bowel_type_1)), timeoutMillis = 5_000)
+                // The list is gone and the form is still there.
+                onNodeWithText(getString(Res.string.bowel_rating_none)).assertExists()
+            }
+        }
+
+    @Test
     fun `AC-86 an edited entry keeps what it has and is not guessed again`() =
         runFlow {
             launchApp { koin ->
@@ -234,6 +314,80 @@ class SittingFlowTest {
             }
         }
 
+    @Test
+    fun `AC-89 the seven types stand in order with their words, and the waiter says the line of the picked one`() =
+        runFlow {
+            launchApp {
+                openForm()
+                openTypes()
+                assertEquals(
+                    types.mapIndexed { index, type ->
+                        listOf(
+                            getString(type.name),
+                            getString(type.looks),
+                            getString(Res.string.bowel_type_number, index + 1),
+                        )
+                    } + listOf(listOf(getString(Res.string.bowel_type_none))),
+                    typeRows(),
+                )
+                assertTapTargetsAreAccessible()
+                pressBack()
+                waitUntilDoesNotExist(hasText(getString(Res.string.bowel_type_1)), timeoutMillis = 5_000)
+
+                types.forEach { type ->
+                    openTypes()
+                    onNode(typeRow(type.name)).performScrollTo().performClick()
+                    waitUntilDoesNotExist(isDialog(), timeoutMillis = 5_000)
+                    shown(type.name)
+
+                    openTypes()
+                    shown(type.line)
+                    onNode(typeRow(type.name)).assertIsSelected()
+                    pressBack()
+                    waitUntilDoesNotExist(isDialog(), timeoutMillis = 5_000)
+                }
+
+                openTypes()
+                val none = hasText(getString(Res.string.bowel_type_none)) and isSelectable()
+                onNode(none).performScrollTo().performClick()
+                waitUntilDoesNotExist(isDialog(), timeoutMillis = 5_000)
+                openTypes()
+                shown(Res.string.bowel_type_ask)
+                onNode(none).assertIsSelected()
+            }
+        }
+
+    @Test
+    fun `AC-26 changed minutes alone or a changed type alone ask before leaving`() =
+        runFlow {
+            launchApp { koin -> koin.add(EntryDraft(occurredAt = NOW, rating = rating(8))) }
+
+            launchApp {
+                openDetail()
+                tap(Res.string.bowel_edit)
+                shown(Res.string.bowel_form_edit_title)
+                waitUntilExactlyOneExists(hasSetTextAction(), timeoutMillis = 5_000)
+                openTypes()
+                onNode(typeRow(Res.string.bowel_type_4)).performScrollTo().performClick()
+                shown(Res.string.bowel_type_4)
+                // Back goes by what the screen shows, so the screen has to have caught up with the taps.
+                waitForIdle()
+                pressBack()
+                shown(Res.string.bowel_discard_title)
+                onNodeWithText(getString(Res.string.bowel_discard)).performClick()
+                shown(Res.string.bowel_edit)
+
+                tap(Res.string.bowel_edit)
+                shown(Res.string.bowel_form_edit_title)
+                waitUntilExactlyOneExists(hasSetTextAction(), timeoutMillis = 5_000)
+                onNodeWithContentDescription(getString(Res.string.bowel_sat_more)).performScrollTo().performClick()
+                minutes(8)
+                waitForIdle()
+                pressBack()
+                shown(Res.string.bowel_discard_title)
+            }
+        }
+
     private fun runFlow(test: FlowTest.() -> Unit) =
         withPhoneIn("UTC") { runAddonFlowTest(addon, FakeClock(NOW), test) }
 
@@ -261,8 +415,16 @@ class SittingFlowTest {
     private suspend fun ComposeUiTest.openTypes() {
         val button = hasText("What came out", substring = true) and hasClickAction()
         onNode(button).performScrollTo().performClick()
-        waitUntilExactlyOneExists(hasText(getString(Res.string.bowel_type_1)), timeoutMillis = 5_000)
+        // The row, because the button says "Gravel" too once that is picked.
+        waitUntilExactlyOneExists(typeRow(Res.string.bowel_type_1), timeoutMillis = 5_000)
     }
+
+    /** What the popover offers, from top to bottom, each with all that is written on it. */
+    private fun ComposeUiTest.typeRows(): List<List<String>> =
+        onAllNodes(isSelectable() and hasAnyAncestor(isDialog()))
+            .fetchSemanticsNodes()
+            .sortedBy { it.positionInRoot.y }
+            .map { node -> node.config[SemanticsProperties.Text].map { it.text } }
 
     private suspend fun typeRow(name: StringResource) = hasText(getString(name)) and hasText("Type ", substring = true)
 

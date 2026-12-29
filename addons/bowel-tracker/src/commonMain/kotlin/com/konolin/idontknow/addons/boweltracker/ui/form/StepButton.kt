@@ -32,17 +32,19 @@ private const val REPEAT_EVERY_MILLIS = 80L
 
 /**
  * A square button with a sign on it, which [label] says in words to a screen reader. With [repeats] holding it does the
- * same again and again.
+ * same again and again, until [goesOn] is false.
  */
 @Composable
 internal fun StepButton(
     sign: String,
     label: String,
     repeats: Boolean = false,
+    goesOn: Boolean = true,
     onClick: () -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
     val action by rememberUpdatedState(onClick)
+    val mayGoOn by rememberUpdatedState(goesOn)
     // Whether the press that is ending has done its work by repeating, so that letting go adds nothing.
     var repeated by remember { mutableStateOf(false) }
     if (repeats) {
@@ -52,7 +54,7 @@ internal fun StepButton(
                     is PressInteraction.Press -> {
                         repeated = false
                         delay(HOLD_BEFORE_REPEATING_MILLIS)
-                        while (true) {
+                        while (mayGoOn) {
                             repeated = true
                             action()
                             delay(REPEAT_EVERY_MILLIS)

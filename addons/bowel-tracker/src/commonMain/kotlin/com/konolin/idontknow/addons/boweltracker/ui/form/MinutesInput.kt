@@ -68,7 +68,9 @@ internal fun MinutesInput(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
-                StepButton("−", stringResource(Res.string.bowel_sat_less), repeats = true) { onChange(-1) }
+                // Holding it stops once the minutes are gone, so that only a new tap sets them again.
+                val less = stringResource(Res.string.bowel_sat_less)
+                StepButton("−", less, repeats = true, goesOn = minutes != null) { onChange(-1) }
                 StepButton("+", stringResource(Res.string.bowel_sat_more), repeats = true) { onChange(1) }
             }
         }

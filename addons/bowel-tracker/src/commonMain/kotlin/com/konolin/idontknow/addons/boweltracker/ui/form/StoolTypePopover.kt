@@ -162,7 +162,7 @@ private fun TypeList(
             .verticalScroll(rememberScrollState()),
     ) {
         Waiter(picked)
-        Surface(shape = PopoverShape, color = paper) {
+        Surface(shape = PopoverShape, color = paper, modifier = Modifier.keepsTaps()) {
             Column {
                 StoolType.entries.forEach { type -> TypeRow(type, selected = type == picked) { onPick(type) } }
                 Text(
@@ -202,6 +202,7 @@ private fun Waiter(picked: StoolType?) {
                 fontWeight = FontWeight.SemiBold,
                 modifier =
                     Modifier
+                        .keepsTaps()
                         .background(paper, MaterialTheme.shapes.medium)
                         .drawBehind {
                             val tail =
@@ -218,7 +219,7 @@ private fun Waiter(picked: StoolType?) {
         Image(
             painterResource(Res.drawable.bowel_staff_waiter),
             contentDescription = null,
-            modifier = Modifier.size(WaiterWidth, WaiterHeight),
+            modifier = Modifier.size(WaiterWidth, WaiterHeight).keepsTaps(),
         )
     }
 }
