@@ -2,12 +2,14 @@ package com.konolin.idontknow
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -35,6 +37,7 @@ import com.konolin.idontknow.shell.ShellViewModel
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -160,7 +163,7 @@ class ShellTest {
         }
 
     @Test
-    fun `AC-50 every screen of an addon has its room colour and the shell keeps its own`() {
+    fun `AC-50 an addon opens in its room colour`() {
         lateinit var inAddon: ColorScheme
         val amber =
             FakeAddon(roomColor = RoomColor.AMBER, startContent = { inAddon = MaterialTheme.colorScheme })
@@ -174,6 +177,45 @@ class ShellTest {
                 // The light amber of docs/design/direction.md.
                 assertEquals(0xFF805209, inAddon.primary.toHex())
                 assertEquals(0xFFF6E3BC, inAddon.primaryContainer.toHex())
+            }
+        }
+    }
+
+    @Test
+    fun `AC-8 a tap on a room opens that room's addon and no other`() {
+        val first = FakeAddon(1)
+        val second = FakeAddon(2)
+        runShellTest(first, second) {
+            launchApp { koin ->
+                koin.addToHouse(first, second)
+                waitForText(second.displayName)
+
+                onNodeWithText(getString(second.displayName)).performClick()
+                waitForIdle()
+
+                onNodeWithText(getString(FakeAddon.openDetailLabel)).assertIsDisplayed()
+                onNodeWithText(getString(second.displayName)).assertIsDisplayed()
+                onNodeWithText(getString(first.displayName)).assertDoesNotExist()
+            }
+        }
+    }
+
+    @Test
+    fun `AC-50 an addon's second screen has its room colour too`() {
+        val amber = FakeAddon(roomColor = RoomColor.AMBER)
+        runShellTest(amber) {
+            launchApp { koin ->
+                koin.addToHouse(amber)
+                waitForText(amber.displayName)
+                onNodeWithText(getString(amber.displayName)).performClick()
+                onNodeWithText(getString(FakeAddon.openDetailLabel)).performClick()
+                waitForIdle()
+
+                val pixels = onNodeWithText(getString(FakeAddon.backLabel)).captureToImage().toPixelMap()
+                val colors = (0 until pixels.width).flatMap { x -> (0 until pixels.height).map { y -> pixels[x, y] } }
+
+                // The light amber of docs/design/direction.md, which fills the screen's button.
+                assertContains(colors.map { it.toHex() }, 0xFF805209)
             }
         }
     }

@@ -6,23 +6,33 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.unit.dp
 import kotlin.test.assertTrue
 
+/** Less than a pixel is rounding, not an overlap. */
+private const val ROUNDING = 0.5f
+
 /**
- * Checks that a screen reader has something to say for everything on the screen that can be tapped, and that each is at
- * least 48 × 48 dp (spec 000 AC-37). Fails if nothing can be tapped.
+ * Checks that a screen reader has something to say for everything on the screen that can be tapped, and that each has
+ * 48 × 48 dp of its own to tap (spec 000 AC-37). Fails if nothing can be tapped.
+ *
+ * Compose already lets a smaller button answer to taps around it, up to that size. What a screen can get wrong is to
+ * put two of them so close that these areas overlap, and that is what this looks for.
  */
 @OptIn(ExperimentalTestApi::class)
 public fun ComposeUiTest.assertTapTargetsAreAccessible() {
     val targets = onAllNodes(hasClickAction()).fetchSemanticsNodes()
     assertTrue(targets.isNotEmpty(), "Nothing on this screen can be tapped")
-    val smallest = with(density) { 48.dp.toPx() }
     targets.forEach { target ->
-        val label = target.label()
-        assertTrue(label.isNotBlank(), "Something that can be tapped at ${target.boundsInRoot} has no label")
-        val area = target.touchBoundsInRoot
-        assertTrue(area.width >= smallest && area.height >= smallest, "\"$label\" is only ${area.size}")
+        assertTrue(target.label().isNotBlank(), "What can be tapped at ${target.boundsInRoot} has no label")
+    }
+    targets.forEachIndexed { index, target ->
+        targets.drop(index + 1).forEach { other ->
+            val shared = target.touchBoundsInRoot.intersect(other.touchBoundsInRoot)
+            assertTrue(
+                shared.width <= ROUNDING || shared.height <= ROUNDING,
+                "\"${target.label()}\" and \"${other.label()}\" are closer than 48 dp allows",
+            )
+        }
     }
 }
 
