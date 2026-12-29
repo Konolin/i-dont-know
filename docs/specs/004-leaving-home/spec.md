@@ -182,7 +182,7 @@ Export, import and delete
 - AC-121: WHEN one of the exported things is deleted, by the user or by the app, THE app SHALL remove it and record its id with the time of the delete in the same transaction (ADR-0023).
 - AC-122: WHERE import (spec 002) is included THE addon SHALL merge a file by spec 002 AC-15 to AC-17, except that a check whose time to be deleted (AC-105) is over on this phone is counted as skipped, and set the imported reminders with Android afterwards. The settings have one id that is the same on every phone; of two different times to keep proof or checks the longer SHALL win, so that an import never deletes what is on the phone.
 - AC-123: WHERE import is included, IF the merged data goes beyond a limit of AC-17 or AC-85 THEN THE addon SHALL keep all of it, and nothing can be added until it is below the limit again. IF there are two reminders for once THEN it SHALL keep the one changed last.
-- AC-124: WHERE import is included THE addon SHALL reject a file with a missing or unknown field, an id that is not a valid UUID or is there twice, a reference to something that isn't in the file (except the list of an earlier check, which may be deleted), a picture, stamp, kind or room code this version doesn't know, or a value outside the limits of this spec, and SHALL accept every file its own `export()` can produce.
+- AC-124: WHERE import is included THE addon SHALL reject a file with a missing or unknown field, an id that is not a valid UUID or is there twice, a reference to something that isn't in the file (except the list of an earlier check, and the thing on a list and the own thing that an item of it was a copy of, which may all be deleted), a picture, stamp, kind or room code this version doesn't know, or a value outside the limits of this spec, and SHALL accept every file its own `export()` can produce.
 - AC-125: WHERE import is included, IF a list in the file has another id but the same name as one on the phone THEN THE addon SHALL add it with the first free number behind its name ("Summer 2"), shortened to stay within 30 characters.
 
 Accessibility
@@ -198,14 +198,15 @@ user and can also say something about health, such as a medicine; they are treat
 
 | Field | Class | Stored where | Export | Delete | `deleteAllData()` |
 | --- | --- | --- | --- | --- | --- |
-| Lists: id, name, position, day it is silent (AC-91; not exported), createdAt, updatedAt | personal | `leaving_list` | yes | AC-18 | removed |
+| Lists: id, name or the code of a starter list, position, day it is silent (AC-91; not exported), createdAt, updatedAt | personal | `leaving_list` | yes | AC-18 | removed |
 | Things on a list: id, list, which ready-made or own thing, check or take, name, picture, kind, words, temperature, state it should be in, room, always a photo, only when nobody is home, only today, position, createdAt, updatedAt | personal | `leaving_item` | yes | AC-12 | removed |
 | Remembered setups (AC-13): the same fields without a list | personal | `leaving_item` | yes | replaced by the next one or used up; AC-34 | removed |
 | Yours: id and the fields of a thing, createdAt, updatedAt | personal | `leaving_own` | yes | AC-34 | removed |
 | Reminders: id, once or weekly, date or days, leaving time, minutes before, list, on or off, last date shown and time put off to (AC-95, AC-90; both not exported), createdAt, updatedAt | personal (when the home is empty) | `leaving_reminder` | yes | AC-84, AC-85, AC-92 | removed |
 | Finished and closed checks: id, list's name and id, time zone, started, left or closed, stamp, summary put away (AC-62), createdAt, updatedAt | personal (when the home was empty) | `leaving_check` | yes | AC-67, AC-105 | removed |
-| What was in a check: id, the copy of AC-57, tick with its time, skip, note (≤ 200 characters), createdAt, updatedAt | personal | `leaving_check_item` | yes | with its check | removed |
-| The open check with its items, whether someone stays home, and when it was last changed and nudged | personal | the same two tables | no, until it ends | AC-59, AC-18 | removed |
+| What was in a check: id, which thing of the list and which ready-made or own thing it was, the copy of AC-57, tick with its time, skip, note (≤ 200 characters), createdAt, updatedAt | personal | `leaving_check_item` | yes | with its check | removed |
+| The open check with its items | personal | the same two tables | no, until it ends | AC-59, AC-18 | removed |
+| Whether someone stays home in a check, and when it was last changed and nudged | personal | `leaving_check` | no | with its check | removed |
 | Photos and clips, and their small pictures | photo | app-private files | no (AC-117) | AC-78, AC-76, AC-107, AC-67 | removed |
 | Proof: id, item, kind, file name (a random id), time taken, createdAt, updatedAt | photo | `leaving_proof` | no | with its file | removed |
 | Settings: id (AC-122), nudge, days to keep proof and checks, stamps on or off, whether AC-97 was shown, createdAt, updatedAt | normal | `leaving_settings` | yes, except whether AC-97 was shown | kept | removed |

@@ -22,7 +22,12 @@ public data class DeletedRecordEntity(
     @ColumnInfo(name = "deletedAt") val deletedAt: Instant,
 )
 
-/** Access to the `deleted_record` table; every addon's database has a function that returns it. */
+/**
+ * Access to the `deleted_record` table; every addon's database has a function that returns it.
+ *
+ * An addon declares its own interface that extends this one and returns that: Room writes one class for each
+ * interface a database returns, named after it, and two addons that return this one give the app the same class twice.
+ */
 @Dao
 public interface DeletedRecordDao {
     /** Remembers that a record was deleted. */

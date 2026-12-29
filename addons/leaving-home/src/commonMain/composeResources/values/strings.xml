@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leaving_name">Leaving home</string>
+    <string name="leaving_description">Check your home and what to take before you go.</string>
+    <string name="leaving_room_name">Hall</string>
+    <string name="leaving_cap_camera">Camera, for photos and short clips without sound</string>
+    <string name="leaving_cap_camera_why">To take a photo or clip of something you checked. It stays in this app.</string>
+    <string name="leaving_cap_notifications">Notifications, for reminders</string>
+    <string name="leaving_cap_notifications_why">To remind you when it's time to leave.</string>
+</resources>

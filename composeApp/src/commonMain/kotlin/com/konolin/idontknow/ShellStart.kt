@@ -1,6 +1,7 @@
 package com.konolin.idontknow
 
 import com.konolin.idontknow.addons.boweltracker.BowelTrackerAddon
+import com.konolin.idontknow.addons.leavinghome.LeavingHomeAddon
 import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.logging.FileLogWriter
 import com.konolin.idontknow.core.logging.loggingModule
@@ -15,7 +16,7 @@ import org.koin.dsl.koinApplication
 import kotlin.time.Clock
 
 /** Every addon in this version of the app, in catalog order. A new addon is one line here and its module dependency. */
-val registeredAddons: List<Addon> = listOf(BowelTrackerAddon())
+val registeredAddons: List<Addon> = listOf(BowelTrackerAddon(), LeavingHomeAddon())
 
 /**
  * Builds everything the app needs, once per process and before the first screen. The caller keeps the result; there is

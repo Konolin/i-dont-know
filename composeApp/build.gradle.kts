@@ -22,6 +22,7 @@ kotlin {
             api(projects.core.storage)
             api(projects.core.logging)
             implementation(projects.addons.bowelTracker)
+            implementation(projects.addons.leavingHome)
             implementation(projects.core.security)
             implementation(projects.core.ui)
             implementation(libs.datetime)

@@ -1,0 +1,119 @@
+package com.konolin.idontknow.addons.leavinghome.data
+
+import androidx.room3.Dao
+import androidx.room3.Entity
+import androidx.room3.Index
+import androidx.room3.Insert
+import androidx.room3.PrimaryKey
+import androidx.room3.Query
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
+
+/** A check. It is open while [endedAt] is null. */
+@Entity(tableName = "leaving_check")
+data class CheckEntity(
+    @PrimaryKey val id: Uuid,
+    val listId: Uuid,
+    val listName: String?,
+    val listCode: String?,
+    /** The time zone the check was started in (AC-68). */
+    val timeZoneId: String,
+    val startedAt: Instant,
+    /** When the user left, or when the app closed the check (AC-59). */
+    val endedAt: Instant?,
+    /** Whether the app closed it, so the user didn't leave with it. */
+    val isClosed: Boolean,
+    val stamp: String?,
+    val summaryDismissed: Boolean,
+    val stayHome: Boolean,
+    val changedAt: Instant,
+    val nudged: Boolean,
+    val createdAt: Instant,
+    val updatedAt: Instant,
+)
+
+/**
+ * One thing in a check. While the check is open it holds only what the user did; the copy of the thing, from [name]
+ * to [roomText], is filled when the check ends (AC-57).
+ */
+@Entity(tableName = "leaving_check_item", indices = [Index("checkId")])
+data class CheckItemEntity(
+    @PrimaryKey val id: Uuid,
+    val checkId: Uuid,
+    /** The thing on the list. It may be gone by now. */
+    val itemId: Uuid,
+    val catalogCode: String?,
+    val ownId: Uuid?,
+    val isTake: Boolean,
+    val position: Int,
+    val tickedAt: Instant?,
+    /** The state it should be in when ticked, with its degrees or own words: a change takes the tick (AC-51). */
+    val tickedState: String?,
+    val skipped: Boolean,
+    val note: String?,
+    val name: String?,
+    val picture: String?,
+    val kind: String?,
+    val wordReady: String?,
+    val wordOther: String?,
+    val temperature: Int?,
+    val state: String?,
+    val roomCode: String?,
+    val roomText: String?,
+    val createdAt: Instant,
+    val updatedAt: Instant,
+)
+
+/** A photo or clip of one thing in a check. The file is beside the database, under a random name. */
+@Entity(tableName = "leaving_proof", indices = [Index("checkItemId")])
+data class ProofEntity(
+    @PrimaryKey val id: Uuid,
+    val checkItemId: Uuid,
+    val type: String,
+    val fileName: String,
+    val takenAt: Instant,
+    val createdAt: Instant,
+    val updatedAt: Instant,
+)
+
+@Dao
+interface CheckDao {
+    @Insert
+    suspend fun insertCheck(check: CheckEntity)
+
+    @Insert
+    suspend fun insertItem(item: CheckItemEntity)
+
+    @Query("SELECT * FROM leaving_check WHERE id = :id")
+    suspend fun find(id: Uuid): CheckEntity?
+
+    @Query("SELECT * FROM leaving_check WHERE endedAt IS NOT NULL ORDER BY endedAt, id")
+    suspend fun ended(): List<CheckEntity>
+
+    @Query("SELECT * FROM leaving_check_item ORDER BY checkId, isTake, position, createdAt, id")
+    suspend fun items(): List<CheckItemEntity>
+
+    @Query("SELECT * FROM leaving_check_item WHERE checkId = :checkId")
+    suspend fun itemsOf(checkId: Uuid): List<CheckItemEntity>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM leaving_check WHERE endedAt IS NOT NULL)")
+    suspend fun hasEnded(): Boolean
+
+    /** The latest time the user left between [start] and [end]. A closed check doesn't count (AC-114). */
+    @Query("SELECT MAX(endedAt) FROM leaving_check WHERE isClosed = 0 AND endedAt >= :start AND endedAt < :end")
+    suspend fun latestLeft(
+        start: Instant,
+        end: Instant,
+    ): Instant?
+
+    @Query(
+        "DELETE FROM leaving_proof WHERE checkItemId IN (SELECT id FROM leaving_check_item WHERE checkId = :checkId)",
+    )
+    suspend fun deleteProofOf(checkId: Uuid)
+
+    @Query("DELETE FROM leaving_check_item WHERE checkId = :checkId")
+    suspend fun deleteItemsOf(checkId: Uuid)
+
+    @Query("DELETE FROM leaving_check WHERE id = :id")
+    suspend fun delete(id: Uuid)
+}

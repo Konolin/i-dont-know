@@ -8,7 +8,7 @@ Every task that builds a screen builds it [as drawn](../../design/hall/README.md
 
 It is built in three steps that each work alone: lists and checks (T1 to T9), reminders (T10 to T14), photos and clips (T15 to T17). Each task builds AC-108 to AC-110 and AC-126 and AC-127 for its own screens.
 
-- [ ] T1: Leaving home addon and storage (#102) – covers AC-8, AC-112, AC-114, AC-116, AC-117, AC-119, AC-121, and AC-120 for rows and the database
+- [x] T1: Leaving home addon and storage (#102) – covers AC-8, AC-112, AC-114, AC-116, AC-117, AC-119, AC-121, and AC-120 for rows and the database
   - Blocked by: none
   - Modules: `addons/leaving-home` (`/new-addon leaving-home 004`), `composeApp` (one line in `registeredAddons`), `maestro/leaving-home/`
   - Done when: the whole schema v1 of the plan with its JSON committed, with every column of `leaving_check_item`; the ready-made things, rooms and starter lists, written on any first entry; export, delete, `today()` and `exportable()` tested; `AddonContractTests` pass; the start screen is a placeholder; a Maestro flow adds and removes the addon.
@@ -16,11 +16,11 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Blocked by: T1
   - Modules: `addons/leaving-home` (`composeResources`, `ui/drawing`)
   - Done when: item pictures, stamps and hall drawings made from `docs/design/hall/art/` and the screens' SVGs, light and dark, with a preview of all of them beside `all-stamps.png` in the pull request.
-- [ ] T3: Lists and the collection (#104) – covers AC-9, AC-11 to AC-13, AC-15 to AC-21
+- [ ] T3: Lists and the collection (#104) – covers AC-9, AC-11 to AC-13, AC-15 to AC-21, and AC-121 for lists and things
   - Blocked by: T2
   - Modules: `addons/leaving-home`
   - Done when: a temporary picker of lists is the start screen; `ListFlowTest` builds a list and finds it after a restart; limits and failures tested; compared with `list` and `collection*`. The list's start button and take card come with T5.
-- [ ] T4: The item form and own things (#105) – covers AC-14, AC-22 to AC-34
+- [ ] T4: The item form and own things (#105) – covers AC-14, AC-22 to AC-34, and AC-121 for own things
   - Blocked by: T3
   - Modules: `addons/leaving-home`
   - Done when: an own thing is added, edited and deleted in `ListFlowTest`; compared with `item-*`.
@@ -40,7 +40,7 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Blocked by: T7
   - Modules: `addons/leaving-home`
   - Done when: the hall replaces the picker; `CheckFlowTest` finds the check in the history after a restart; compared with `hall` and `history`. The clock shows no reminder yet, and the gear comes with T9.
-- [ ] T9: Settings and keeping old checks (#110) – covers AC-103 (history and stamp), AC-105 (deleted when the addon opens), AC-106 (checks), and the gear of AC-1
+- [ ] T9: Settings and keeping old checks (#110) – covers AC-103 (history and stamp), AC-105 (deleted when the addon opens), AC-106 (checks), AC-121 for checks deleted by age, and the gear of AC-1
   - Blocked by: T8
   - Modules: `addons/leaving-home`
   - Done when: the history choice with its question before a shorter time deletes, and the stamp switch; deleting by age tested with a fixed clock; compared with `settings`.
@@ -52,10 +52,10 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Blocked by: T1, T10
   - Modules: `core/addon-api`, `composeApp`, `androidApp`, `addons/leaving-home`
   - Done when: tests with a fake background addon for add, remove, start, alarm, tap and an unknown id; the export dialog shows `leaving_export_note`; ADR-0020 amended, spec 000 AC-17 and AC-38 updated.
-- [ ] T12: The reminder screen (#113) – covers AC-81 to AC-86, AC-96, AC-97, AC-104, AC-103 (reminders), and the reminders in AC-3 and AC-4
+- [ ] T12: The reminder screen (#113) – covers AC-81 to AC-86, AC-96, AC-97, AC-104, AC-103 (reminders), AC-121 for reminders, and the reminders in AC-3 and AC-4
   - Blocked by: T9, T11
   - Modules: `addons/leaving-home`
-  - Done when: time rules tested across DST, zones and midnight; a saved reminder is found after a restart; denied permissions tested; compared with `reminder*`.
+  - Done when: time rules tested across DST, zones and midnight; a saved reminder is found after a restart; denied permissions tested; having seen the AC-97 explanation alone doesn't make the addon exportable (AC-119); compared with `reminder*`.
 - [ ] T13: Alarms and the reminder's notification (#114) – covers AC-87 to AC-95, AC-98, AC-111, the daily deletion of AC-105, and AC-120 for alarms
   - Blocked by: T12, T6
   - Modules: `addons/leaving-home`, `core/testing` (extra Koin modules for addon flow tests, unless 001 T1 added them), `maestro/leaving-home/`
