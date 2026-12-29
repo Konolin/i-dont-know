@@ -168,6 +168,9 @@ check_hits  check-input-safety.sh not-exported "$M" "$(manifest 'android:allowBa
 check_hits  check-code-smells.sh swallowed-failure  "$A/data/I.kt" $'} catch (e: IOException) {\n    // ignore\n}'
 check_hits  check-code-smells.sh non-null-assertion "$A/data/J.kt" 'val a = b!!'
 check_hits  check-code-smells.sh non-null-assertion androidApp/src/main/kotlin/M.kt 'val a = b!!'
+check_hits  check-code-smells.sh global-logger      "$A/data/J.kt" 'Logger.e(error) { "save failed" }'
+check_clean check-code-smells.sh                    "$A/data/J.kt" 'logger.e(error) { "save failed" }'
+check_hits  check-architecture.sh testing-in-app    "$A/data/J.kt" 'import com.konolin.idontknow.core.testing.FakeAddon'
 mime=$'val m = "${mime("image/*")}"\n'
 check_hits  check-architecture.sh no-globalscope    "$A/data/L.kt" "${mime}GlobalScope.launch {}"
 check_hits  check-code-smells.sh non-null-assertion "$A/data/L.kt" "${mime}val a = b!!"

@@ -58,6 +58,10 @@ for f in "${files[@]}"; do
   grep_rule "$rel" console-logging "console output. Log through the injected Kermit logger: ids, states and error types, never user content." \
     '(^|[^A-Za-z0-9_.])(println|print)[[:space:]]*\(|\bLog\.[dviwe][[:space:]]*\(|\bNSLog[[:space:]]*\(|\.printStackTrace[[:space:]]*\('
 
+  # Kermit's own Logger object writes to the system log, exception message included. The injected one doesn't (ADR-0013).
+  [[ "$rel" == core/logging/* ]] || grep_rule "$rel" global-logger "Kermit's global Logger or platform writer. Use the injected Logger, which keeps exception messages out of the log." \
+    '\bLogger\.(v|d|i|w|e|a|log|withTag|setLogWriters|addLogWriter|setMinSeverity)\b|\bplatformLogWriter\b'
+
   if [[ "$rel" =~ /src/commonMain/ ]]; then
     grep_rule "$rel" jvm-only-in-common "JVM-only API or hard-coded dispatcher in commonMain. Use kotlinx-datetime/Clock, kotlinx-io, Mutex, or the injected DispatcherProvider." \
       '\bjava\.(time|io|util)\.|\bsynchronized[[:space:]]*\(|System\.currentTimeMillis|\bDispatchers\.(IO|Default|Main)\b'

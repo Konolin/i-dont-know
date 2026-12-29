@@ -36,3 +36,10 @@ None.
   several addons repeat are `named("<addon id>")`, and Koin starts with `allowOverride(false)`.
 - Koin's compiler plugin now reports missing bindings at build time. Its table stops at Kotlin 2.4.20, so 000 T2 tries it
   on 2.5; if it works, it replaces the `verify()` test. A new plugin still needs its own ADR line.
+
+## Amendment 2026-12-28 (000 T2, Claude at Cata's request)
+
+- Koin's compiler plugin isn't used yet. Kotlin 2.5.0 needs its beta, 1.3.0-Beta1; the stable 1.2.4 doesn't compile on it
+  ([README](https://github.com/InsertKoinIO/koin-compiler-plugin#compatibility)). A beta that rewrites the app's code isn't
+  worth it for a check that the `verify()` test will do (000 T4). Look again when 1.3.0 is stable.
+- There is no global Koin: `startShell()` returns the app's own instance, so a flow test can start the app twice.

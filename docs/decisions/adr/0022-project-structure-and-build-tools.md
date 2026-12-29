@@ -51,13 +51,13 @@ the task that first needs it.
 | Android `compileSdk` / `targetSdk` | 37.1 / 37 | in the app; Compose 1.13.0 refuses to build against less than 37.1 |
 | `androidx.activity:activity-compose` | 1.13.1 | in the app; hosts Compose in `MainActivity` |
 | Compose Multiplatform, material3, ui-test | 1.13.0 | in the app |
-| Navigation 3 (JetBrains `navigation3-ui`) | 1.2.0 | compiled, with the contract sketch from the 000 plan |
+| Navigation 3 (`navigation3-runtime`, JetBrains `navigation3-ui`) | 1.2.0 | runtime in the app (`core/addon-api`); ui compiled |
 | Lifecycle (JetBrains) | 2.11.0 | compiled |
 | Room 3 / bundled SQLite | 3.0.3 / 2.7.1 | in the app's tests; database, converters and migration helper compiled |
 | DataStore | 1.3.0 | compiled |
-| kotlinx-serialization / coroutines / datetime | 1.13.0 / 1.11.0 / 0.9.1 | coroutines-test in the app's tests; the others compiled |
-| Koin | 4.2.2 | compiled |
-| Kermit | 2.2.1 | compiled |
+| kotlinx-serialization / coroutines / datetime | 1.13.0 / 1.11.0 / 0.9.1 | coroutines-test and datetime in the app's tests; the others compiled |
+| Koin | 4.2.2 | in the app |
+| Kermit | 2.2.1 | in the app |
 | Turbine | 1.2.1 | built on 22 Dec |
 | detekt (`dev.detekt`) | 2.0.0-alpha.8 | in the app; an alpha, because the stable 1.23 predates Kotlin 2.5 |
 | ktlint / its Gradle plugin | 1.8.0 / 15.0.1 | in the app |

@@ -55,6 +55,11 @@ for f in "${files[@]}"; do
 
     [ $main -eq 1 ] || continue
 
+    # core/testing holds fakes and JUnit, which must not ship.
+    if [[ "$rel" != core/testing/* ]] && [[ "$imp" == com.konolin.idontknow.core.testing.* ]]; then
+      violation "$rel" "$n" testing-in-app "imports $imp. core/testing is only for test source sets."
+    fi
+
     # 2. Common code stays platform-free.
     if [[ "$rel" == */src/commonMain/* ]] && [[ "$imp" =~ ^(java|javax|android|platform)\. ]]; then
       violation "$rel" "$n" platform-in-common "commonMain imports $imp. Put it behind a core interface or use kotlinx-* instead."

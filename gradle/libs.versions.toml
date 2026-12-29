@@ -17,6 +17,10 @@ room = "3.0.3"
 sqlite = "2.7.1"
 coroutines = "1.11.0"
 activityCompose = "1.13.1"
+datetime = "0.9.1"
+kermit = "2.2.1"
+koin = "4.2.2"
+navigation3 = "1.2.0"
 
 detekt = "2.0.0-alpha.8"
 ktlint = "1.8.0"
@@ -42,7 +46,12 @@ compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.re
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
 compose-uiTest = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
+kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
+koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
+navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 pitest = { module = "org.pitest:pitest-command-line", version.ref = "pitest" }
 room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room" }
 room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }

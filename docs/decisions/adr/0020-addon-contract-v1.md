@@ -54,8 +54,8 @@ Rules that come with it:
 - **Dependencies of `core/addon-api`:** Koin core, Navigation 3 and Compose resources, for the types above, besides the Kotlin
   stdlib and Compose runtime. Nothing else without amending this record.
 
-The code is in the [000 plan](../../specs/000-addon-platform/plan.md#addon-contract-changes) until 000 T2 moves it to
-`core/addon-api` with KDoc.
+The code is `core/addon-api`, with KDoc. The [000 plan](../../specs/000-addon-platform/plan.md#addon-contract-changes) has
+the sketch it started from.
 
 ## Consequences
 

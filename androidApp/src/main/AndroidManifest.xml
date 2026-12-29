@@ -6,6 +6,7 @@
          No backup either: allowBackup and fullBackupContent cover Android 10 and 11, dataExtractionRules 12 and later. -->
 
     <application
+        android:name=".ShellApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
