@@ -68,3 +68,11 @@ the sketch it started from.
 ## Privacy impact
 
 Every addon must support export and complete deletion. `today()` can only say that something was done and when.
+
+## Amendment 2026-12-29 (spec 002 plan; accepted by Cata with its merge)
+
+`AddonData` gets `importData(json)`, which answers `Imported(added, updated, skipped)`, `NewerVersion`, `InvalidContent` or
+`StorageFailed`. The addon checks its own `formatVersion` and every field, then merges all of it in one transaction or
+nothing (spec 002 AC-12 to AC-17). It is the one function of `AddonData` that may create the database. It has no default,
+so every addon has to decide what a file with its id may do. The shell reads, decrypts and adds the addon. Details:
+[002 plan](../../specs/002-import-data/plan.md#addon-contract-changes).

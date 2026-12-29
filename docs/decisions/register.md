@@ -30,7 +30,7 @@ Last updated: 2026-12-29.
 | [ADR-0017](adr/0017-opt-in-sharing-later.md) | Opt-in sharing later; sync-ready data now (UUIDs, timestamps, recorded deletes) | Accepted (direction), amended 2026-12-22 | Cata | no | Any sharing feature is specified |
 | [ADR-0018](adr/0018-one-shot-device-location.md) | One-shot foreground location on a tap | Accepted, amended 2026-12-22 (Play location button) | Claude | no | A map view or offline tiles are wanted |
 | [ADR-0019](adr/0019-export-file-encryption.md) | Export files: PBKDF2 and AES-GCM through `dev.whyoleg.cryptography` | Accepted | Claude; accepted by Cata 2026-12-28 | no | Library stale for a year; OWASP raises its number; exports over 20 MB |
-| [ADR-0020](adr/0020-addon-contract-v1.md) | Addon contract v1: `Addon` and `AddonData` | Accepted | Claude; accepted by Cata 2026-12-28 | no | Spec 002 is planned; first addon with reminders or photos |
+| [ADR-0020](adr/0020-addon-contract-v1.md) | Addon contract v1: `Addon` and `AddonData` | Accepted, amended 2026-12-29 (`importData`) | Claude; accepted by Cata 2026-12-28 | no | First addon with reminders or photos |
 | [ADR-0022](adr/0022-project-structure-and-build-tools.md) | `androidApp` + `composeApp` + `iosApp`, a test-only `jvm()` target, baseline libraries and versions | Accepted | Claude | no | Kotlin supports newer Gradle or AGP |
 | [ADR-0023](adr/0023-deleted-records-in-their-own-table.md) | Deleted records in their own table | Accepted | Claude; confirmed by Cata 2026-12-28 | no | A sharing feature is specified |
 | [ADR-0024](adr/0024-constitution-wording.md) | Constitution wording: GDPR term and what is enforced | Accepted | Claude | no | A principle itself changes |
