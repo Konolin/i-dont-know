@@ -5,7 +5,7 @@ today's AI can or can't be trusted to do; those are the first to re-check with a
 ([model-review.md](model-review.md)). "Claude" in *Decided by* means Claude decided at Cata's request;
 Cata can override any of those in review.
 
-Last updated: 2026-12-28.
+Last updated: 2026-12-29.
 
 ## Architecture and stack (ADRs)
 
@@ -36,9 +36,10 @@ Last updated: 2026-12-28.
 | [ADR-0024](adr/0024-constitution-wording.md) | Constitution wording: GDPR term and what is enforced | Accepted | Claude | no | A principle itself changes |
 | [ADR-0025](adr/0025-bundle-outfit-font.md) | Bundle the Outfit font (OFL 1.1) | Accepted | Claude; Cata chose the look that uses it | no | A second script or language is wanted |
 | [ADR-0026](adr/0026-mutation-testing-with-pit.md) | PIT for mutation testing of domain code, as a report | Accepted | Cata, from Claude's proposal | yes: AI-written tests need a check that they can fail | A mutation tool with multiplatform support appears |
+| [ADR-0027](adr/0027-shared-problem-report.md) | The user can share the problem report unencrypted | Accepted | Cata, from Claude's proposal | no | A report holds something the user entered; opt-in sharing is planned |
 
 ADR-0021 stays unused (ADR-0022 covers it). The
-next free number is ADR-0027.
+next free number is ADR-0028.
 
 ## Process, AI setup, tooling, release
 
@@ -69,6 +70,7 @@ next free number is ADR-0027.
 | [Spec 001 → Decisions](../specs/001-bowel-tracker/spec.md#decisions) (8, 9) | Stats behind the mirror (calendar, company time, tier list), an optional Bristol type, own places, and settings of the addon with the pay; every entry at Work stores its pay, so a raise counts for new entries only | Cata, from mockups; details by Claude | After real use |
 | [Spec 001 → Decisions](../specs/001-bowel-tracker/spec.md#decisions) | The lines, the exact kinds, trophies and ducks, and what unlocks them; trophies are worked out, not stored; time-of-day boundaries; relative dates; location only when adding; Android system location button, built last | Claude | After real use |
 | [Spec 002 → Decisions](../specs/002-import-data/spec.md#decisions) | Newer `updatedAt` wins per record; a deleted entry comes back; all-or-nothing import; 20 MB limit; import adds the addon; `importData` added to the contract by this spec | Claude | First photo addon (size limit) |
+| [Spec 005 → Decisions](../specs/005-report-a-problem/spec.md#decisions) | Problem reports are shared by hand and go privately to Cata; one notice after a crash; built after spec 001 and before other testers | Cata, from Claude's proposals | The app is in a store |
 
 ## Not decided yet
 
