@@ -18,4 +18,6 @@ kotlin {
 
 compose.resources {
     packageOfResClass = "com.konolin.idontknow.core.ui.resources"
+    // So the tests of the whole app can look up the back button.
+    publicResClass = true
 }

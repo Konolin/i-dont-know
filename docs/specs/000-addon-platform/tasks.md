@@ -60,7 +60,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `core/storage` (`UserFileSaver` + Android implementation), `androidApp` (activity result wiring), `core/testing`
   - Done when: the Android implementation compiles and the fake covers picked, cancelled and failed. No screen opens the
     dialog yet: T10 checks it by hand on an Android phone.
-- [ ] T9: Settings, export list and passphrase dialog (#19) – covers AC-25 to AC-27, AC-38 to AC-41
+- [x] T9: Settings, export list and passphrase dialog (#19) – covers AC-25 to AC-27, AC-38 to AC-41
   - Blocked by: T5
   - Modules: `composeApp`
   - Done when: tests for every AC listed, including removed-with-keep addons and an `Unknown` one in the list;

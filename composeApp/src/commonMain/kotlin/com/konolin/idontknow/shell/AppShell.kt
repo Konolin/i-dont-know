@@ -22,7 +22,9 @@ import com.konolin.idontknow.catalog.AddonsScreen
 import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.addonapi.AddonNavigator
 import com.konolin.idontknow.core.ui.AppTheme
+import com.konolin.idontknow.export.ExportScreen
 import com.konolin.idontknow.home.HomeScreen
+import com.konolin.idontknow.settings.SettingsScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 private const val FADE_MILLIS = 200
@@ -70,10 +72,13 @@ private fun shellEntries(
                 onSelectTab = shell::selectTab,
             )
         }
-        // TODO(#42): what was done today. TODO(#19): the settings.
+        // TODO(#42): what was done today.
         entry<TodayRoute> { TabScaffold(Tab.TODAY, shell::selectTab) {} }
         entry<AddonsRoute> { AddonsScreen(shell::selectTab) }
-        entry<SettingsRoute> { TabScaffold(Tab.SETTINGS, shell::selectTab) {} }
+        entry<SettingsRoute> {
+            SettingsScreen(onOpenExport = { shell.open(ExportRoute) }, onSelectTab = shell::selectTab)
+        }
+        entry<ExportRoute> { ExportScreen(onBack = shell::back) }
     }
 }
 
