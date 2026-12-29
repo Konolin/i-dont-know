@@ -22,6 +22,7 @@ internal class BowelExportV1(
 }
 
 @Serializable
+@Suppress("LongParameterList") // One for each key of the file.
 internal class BowelSettingsExportV1(
     val id: String,
     val duck: String?,
@@ -43,6 +44,7 @@ internal class BowelPlaceExportV1(
 )
 
 @Serializable
+@Suppress("LongParameterList") // One for each key of the file.
 internal class BowelEntryExportV1(
     val id: String,
     val occurredAt: Long,

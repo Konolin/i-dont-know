@@ -13,7 +13,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Done when: interfaces and `LocationButton` with KDoc, Android implementation, fake; unit tests for state mapping, timeout
     and cancel, provider choice and a fix without accuracy; the shell's graph test resolves `LocationProvider`, and an addon flow test can bind the fake; the location button library builds and shows on Android;
     `check-offline.sh` and `check-input-safety.sh` pass.
-- [ ] T2: Bowel tracker addon and storage (#24) – covers AC-42, AC-43, AC-53 (and the data layer for all later tasks)
+- [x] T2: Bowel tracker addon and storage (#24) – covers AC-42, AC-43, AC-53 (and the data layer for all later tasks)
   - Blocked by: 000 T5, 000 T6
   - Modules: `addons/bowel-tracker` (`/new-addon bowel-tracker 001`), `composeApp`, `maestro/bowel-tracker/`
   - Done when: all four tables of the plan, DAOs, repositories, schema JSON v1 committed; DAO tests (sort and tie-break, delete leaves only id and time,

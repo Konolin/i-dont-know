@@ -35,7 +35,9 @@ class RoomPlaceRepository(
         val error =
             changeInTransaction("places: add") { database ->
                 checkName(name, database.ownPlaces(), builtInNames)?.let { return@changeInTransaction it }
-                val now = clock.now()
+                // Later than every other place, so that it comes last also when the phone's clock was set back (AC-19).
+                val lastAdded = database.places().all().maxOfOrNull { it.createdAt }
+                val now = if (lastAdded == null) clock.now() else clock.nowAfter(lastAdded)
                 database.places().insert(BowelPlaceEntity(place.id, name.value, createdAt = now, updatedAt = now))
                 null
             }

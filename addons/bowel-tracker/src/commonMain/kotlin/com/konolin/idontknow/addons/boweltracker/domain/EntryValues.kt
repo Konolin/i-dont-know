@@ -59,19 +59,19 @@ enum class EntryKind {
     ROUND_TWO,
 }
 
-/** What came out: the seven types of the Bristol scale. */
-enum class StoolType(
-    /** The number on the scale, which is what is stored. */
-    val number: Int,
-) {
-    GRAVEL(1),
-    TRAIL_MIX(2),
-    BAGUETTE(3),
-    SOFT_SERVE(4),
-    NUGGETS(5),
-    PORRIDGE(6),
-    SOUP(7),
+/** What came out: the seven types of the Bristol scale, in its order. */
+enum class StoolType {
+    GRAVEL,
+    TRAIL_MIX,
+    BAGUETTE,
+    SOFT_SERVE,
+    NUGGETS,
+    PORRIDGE,
+    SOUP,
     ;
+
+    /** The number on the scale, from 1 to 7. It is stored and exported, so the order above never changes. */
+    val number: Int get() = ordinal + 1
 
     companion object {
         /** Null outside 1 to 7. */

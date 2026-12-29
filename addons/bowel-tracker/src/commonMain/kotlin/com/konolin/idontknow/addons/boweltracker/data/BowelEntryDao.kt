@@ -44,8 +44,8 @@ interface BowelEntryDao {
     suspend fun all(): List<BowelEntryRow>
 
     /**
-     * Takes a place off its entries. Each counts as changed [now], or 1 ms after its last change if the phone's clock was
-     * set back since.
+     * Takes a place off its entries. Each counts as changed [now], or 1 ms after its last change if the phone's clock
+     * was set back since.
      */
     @Query(
         """
