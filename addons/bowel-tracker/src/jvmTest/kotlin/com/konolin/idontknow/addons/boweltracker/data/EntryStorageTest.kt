@@ -36,6 +36,19 @@ class EntryStorageTest {
         }
 
     @Test
+    fun `AC-1 entries of the same time are listed by creation time whatever their ids`() =
+        storageTest {
+            // The ids are random, so with this many the right order can't be luck.
+            val created =
+                (1..8).map { minute ->
+                    clock.time = NOW + minute.minutes
+                    addEntry(draft(occurredAt = NOW))
+                }
+
+            assertEquals(created.reversed(), listed().map { it.id })
+        }
+
+    @Test
     fun `AC-1 without entries the list is empty and listing creates no file`() =
         storageTest {
             assertEquals(emptyList(), listed())
@@ -54,7 +67,7 @@ class EntryStorageTest {
                     stoolType = StoolType.SOUP,
                     minutes = Minutes.of(180),
                     place = gym,
-                    location = EntryLocation(latitude = -10.5, longitude = 20.25, accuracyMeters = 5.0),
+                    location = EntryLocation.of(latitude = -10.5, longitude = 20.25, accuracyMeters = 5.0),
                     description = checkNotNull(EntryDescription.of("Test note 💩,\nsecond line 'quoted'")),
                 )
 
@@ -71,7 +84,7 @@ class EntryStorageTest {
                     minutes = Minutes.of(180),
                     place = gym,
                     pay = null,
-                    location = EntryLocation(-10.5, 20.25, 5.0),
+                    location = EntryLocation.of(-10.5, 20.25, 5.0),
                     description = checkNotNull(EntryDescription.of("Test note 💩,\nsecond line 'quoted'")),
                     createdAt = NOW,
                     updatedAt = NOW,

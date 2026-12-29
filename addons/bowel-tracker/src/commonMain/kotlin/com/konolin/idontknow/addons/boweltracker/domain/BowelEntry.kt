@@ -34,9 +34,28 @@ data class EntryDraft(
     val description: EntryDescription = EntryDescription.EMPTY,
 )
 
-/** Where the phone was. */
-data class EntryLocation(
+/**
+ * Where the phone was. Checked before it is stored, because a number such as NaN comes back from the database as null
+ * and the entry could never be read again.
+ */
+@ConsistentCopyVisibility
+data class EntryLocation private constructor(
     val latitude: Double,
     val longitude: Double,
     val accuracyMeters: Double,
-)
+) {
+    companion object {
+        private val latitudes = -90.0..90.0
+        private val longitudes = -180.0..180.0
+        private val accuracies = 0.0..Double.MAX_VALUE
+
+        /** Null if this is no place on earth, or without a valid accuracy. */
+        fun of(
+            latitude: Double,
+            longitude: Double,
+            accuracyMeters: Double,
+        ): EntryLocation? =
+            EntryLocation(latitude, longitude, accuracyMeters)
+                .takeIf { latitude in latitudes && longitude in longitudes && accuracyMeters in accuracies }
+    }
+}

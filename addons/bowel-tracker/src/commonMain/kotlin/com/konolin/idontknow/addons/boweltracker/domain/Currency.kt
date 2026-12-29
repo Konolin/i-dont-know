@@ -18,9 +18,6 @@ enum class Currency {
     DKK,
     HUF,
     INR,
-    ISK,
-    JPY,
-    KRW,
     MDL,
     MXN,
     NOK,
@@ -32,4 +29,7 @@ enum class Currency {
     TRY,
     UAH,
     ZAR,
+    ISK,
+    JPY,
+    KRW,
 }

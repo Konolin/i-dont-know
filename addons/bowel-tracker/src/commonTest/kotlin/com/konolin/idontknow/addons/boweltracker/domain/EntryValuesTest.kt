@@ -74,4 +74,25 @@ class EntryValuesTest {
         assertNull(EntryDescription.of("a".repeat(501)))
         assertNull(EntryDescription.of(EMOJI.repeat(501)))
     }
+
+    @Test
+    fun `a location is a place on earth with a valid accuracy`() {
+        assertNotNull(EntryLocation.of(90.0, 180.0, 0.0))
+        assertNotNull(EntryLocation.of(-90.0, -180.0, 5_000.0))
+        val invalid =
+            listOf(
+                Triple(90.1, 0.0, 5.0),
+                Triple(-90.1, 0.0, 5.0),
+                Triple(0.0, 180.1, 5.0),
+                Triple(0.0, -180.1, 5.0),
+                Triple(0.0, 0.0, -1.0),
+                Triple(Double.NaN, 0.0, 5.0),
+                Triple(0.0, Double.NaN, 5.0),
+                Triple(0.0, 0.0, Double.NaN),
+                Triple(0.0, 0.0, Double.POSITIVE_INFINITY),
+            )
+        invalid.forEach { (latitude, longitude, accuracy) ->
+            assertNull(EntryLocation.of(latitude, longitude, accuracy), "$latitude, $longitude, $accuracy")
+        }
+    }
 }

@@ -58,8 +58,8 @@ class StoredCodesTest {
     fun `AC-42 the codes of the currencies and pay periods are fixed`() {
         assertEquals(
             (
-                "EUR USD GBP RON AUD BRL CAD CHF CNY CZK DKK HUF INR ISK JPY KRW MDL MXN NOK NZD PLN RSD SEK SGD " +
-                    "TRY UAH ZAR"
+                "EUR USD GBP RON AUD BRL CAD CHF CNY CZK DKK HUF INR MDL MXN NOK NZD PLN RSD SEK SGD " +
+                    "TRY UAH ZAR ISK JPY KRW"
             ).split(" "),
             Currency.entries.map { it.name },
         )

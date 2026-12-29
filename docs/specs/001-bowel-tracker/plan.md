@@ -18,8 +18,8 @@ Facts found before planning, each with its source.
   (`getCurrentLocation` on API 30+, `requestSingleUpdate` on API 29), precise position through the system location
   button (`androidx.core.locationbutton`, an alpha that shows the normal prompt on Android 16 and lower); iOS Core Location "When In Use" with `requestLocation()`; no Play services
   (ADR-0018; `.claude/rules/core.md`, `.claude/rules/ios.md`; `check-offline.sh` forbids `com.google.android.gms`).
-- Entities: `Uuid` id stored as text, UTC epoch-ms `createdAt`/`updatedAt` from an injected `Clock`, nullable
-  `deletedAt`; a deleted record leaves only its id and `deletedAt` in the `deleted_record` table (ADR-0023); schema JSON
+- Entities: `Uuid` id stored as text, UTC epoch-ms `createdAt`/`updatedAt` from an injected `Clock`, no `deletedAt`
+  column; a deleted record leaves only its id and `deletedAt` in the `deleted_record` table (ADR-0023); schema JSON
   committed and frozen (ADR-0017; `kmp-conventions` → Storage).
 - Dates and times use `kotlinx-datetime`, never `java.time` (`kmp-conventions` → Source sets); accepted as a library in ADR-0022.
 - UI state holds values, not display strings; formatting happens in composables with string resources
@@ -122,14 +122,14 @@ No index: one person logs a few entries a day, the list loads them all, and addi
 Schema JSON `schemas/.../1.json` committed. No migration yet (version 1).
 
 In the domain model `BowelEntry` the place, the type, the minutes, the pay and the location are optional, as in the table. `Place` is sealed: `BuiltIn(tag)` or `Own(id, name)`. A row with only part of a location,
-with both a tag and a place, with half a pay, or a pay without the tag `WORK`, with a rating, type, minutes, period or hours outside their range, or with a tag, a kind, a place, a currency or a duck the app doesn't know, is a bug: reading it fails as `StorageFailed` (AC-50), because skipping it would also drop it from the backup
+with both a tag and a place, with half a pay, or a pay without the tag `WORK`, with a rating, type, minutes, period or hours outside their range, with numbers that are no place on earth or no valid accuracy, or with a tag, a kind, a place, a currency or a duck the app doesn't know, is a bug: reading it fails as `StorageFailed` (AC-50), because skipping it would also drop it from the backup
 unnoticed. An edit is an `UPDATE … WHERE id = :id`; no matching row is `NotFound`, so an
 edit can't bring a deleted entry back. `BowelEntryRepository` (domain) is implemented by `RoomBowelEntryRepository` (data);
 expected failures are `BowelTrackerError` (`NotFound`, `StorageFailed`, `NameTaken`, `TooManyPlaces`). `PlaceRepository` and `BowelSettingsRepository` are built the same way.
 
 **One change, one transaction.** `AddonDatabaseHolder.write` can't be called from inside its own block, and `domain` knows no Room. So a rule that needs what is stored is a pure function in
-`domain`, and the repository calls it inside its single write transaction: `RoomBowelEntryRepository.save` reads the settings and the entry as it was, calls `payFor(previous, place, settings)` (AC-100)
-and writes; `RoomPlaceRepository` reads all places, calls `checkName(name, places)` (AC-95) and writes. Deleting a place (AC-108) clears it from its entries, gives each the later of now and 1 ms after its own
+`domain`, and the repository calls it inside its single write transaction: `RoomBowelEntryRepository` (`add` and `update`) reads the settings and the entry as it was, calls `payFor(previous, place, settings)` (AC-100)
+and writes; `RoomPlaceRepository` reads all places, calls `checkName` with the names of the built-in places from the screen (AC-95) and writes. Deleting a place (AC-108) clears it from its entries, gives each the later of now and 1 ms after its own
 `updatedAt`, deletes the row and adds the `deleted_record`. Its rollback test makes that last insert fail, after the entries were already changed.
 
 **Reading together.** Entries are read with their places in one `LEFT JOIN` query, which Room runs again when either table changes. Two separate flows would for a moment pair old entries with new places and

@@ -100,6 +100,9 @@ class UnreadableRowTest {
                 "no latitude" to entry.copy(latitude = null),
                 "no longitude" to entry.copy(longitude = null),
                 "no accuracy" to entry.copy(accuracyMeters = null),
+                "latitude out of range" to entry.copy(latitude = 90.5),
+                "infinite accuracy" to entry.copy(accuracyMeters = Double.POSITIVE_INFINITY),
+                "accuracy that SQLite stores as null" to entry.copy(accuracyMeters = Double.NaN),
                 "only a latitude" to entry.copy(longitude = null, accuracyMeters = null),
                 "description too long" to entry.copy(description = "a".repeat(501)),
             )

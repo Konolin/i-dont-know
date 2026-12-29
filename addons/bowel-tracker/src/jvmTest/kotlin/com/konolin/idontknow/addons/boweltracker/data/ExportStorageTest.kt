@@ -56,7 +56,7 @@ class ExportStorageTest {
                         occurredAt = NOW - 2.hours,
                         rating = rating(0),
                         place = gym,
-                        location = EntryLocation(10.5, 20.25, 5.0),
+                        location = EntryLocation.of(10.5, 20.25, 5.0),
                         description = checkNotNull(EntryDescription.of("Test note")),
                     ),
                 )

@@ -69,11 +69,13 @@ private fun BowelEntryEntity.readPay(): HourlyPay? {
 
 private fun BowelEntryEntity.readLocation(): EntryLocation? {
     if (latitude == null && longitude == null && accuracyMeters == null) return null
-    return EntryLocation(
-        latitude = readable("latitude", latitude),
-        longitude = readable("longitude", longitude),
-        accuracyMeters = readable("accuracyMeters", accuracyMeters),
-    )
+    val location =
+        EntryLocation.of(
+            latitude = readable("latitude", latitude),
+            longitude = readable("longitude", longitude),
+            accuracyMeters = readable("accuracyMeters", accuracyMeters),
+        )
+    return readable("latitude, longitude or accuracyMeters", location)
 }
 
 /** The codes in the database and in export files are the names of the enum's entries. */
