@@ -11,10 +11,22 @@ value class Rating private constructor(
     companion object {
         private val range = 0..10
 
+        /** 5 of 5: the roll wasn't needed. */
+        val FULL = Rating(range.last)
+
         /** Null outside 0 to 10. */
         fun ofHalfPoints(halfPoints: Int): Rating? = halfPoints.takeIf { it in range }?.let(::Rating)
+
+        /** The rating closest to [halfPoints]. */
+        fun closestTo(halfPoints: Int): Rating = Rating(halfPoints.coerceIn(range))
     }
 }
+
+/**
+ * This rating with [halfPoints] more, or less if negative, but never beyond the ends. Without a rating the first change
+ * starts from a full roll (AC-17).
+ */
+fun Rating?.changedBy(halfPoints: Int): Rating = Rating.closestTo((this ?: Rating.FULL).halfPoints + halfPoints)
 
 /** How long the user sat. */
 @JvmInline

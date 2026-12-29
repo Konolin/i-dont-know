@@ -21,7 +21,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
     sample, with places and settings; delete all, then add again works; `AddonContractTests` pass; the addon appears in the catalog with no capabilities yet;
     the start route shows a placeholder until T4, and there is no quick action until T5;
     a Maestro flow that adds and removes it runs on the Android emulator.
-- [ ] T3: Domain rules and picker spike (#25) – covers AC-3, AC-14, AC-21, AC-45
+- [x] T3: Domain rules and picker spike (#25) – covers AC-3, AC-14, AC-21, AC-45
   - Blocked by: T2
   - Modules: `addons/bowel-tracker` (`domain/`, a temporary debug screen that the placeholder opens and T5 removes)
   - Done when: tests at every time-of-day boundary, DST gap and overlap, unknown zone, description cap with emoji and paste;
