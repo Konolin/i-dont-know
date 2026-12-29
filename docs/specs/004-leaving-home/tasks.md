@@ -55,7 +55,7 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
 - [ ] T12: The reminder screen (#113) – covers AC-81 to AC-86, AC-96, AC-97, AC-104, AC-103 (reminders), AC-121 for reminders, and the reminders in AC-3 and AC-4
   - Blocked by: T9, T11
   - Modules: `addons/leaving-home`
-  - Done when: time rules tested across DST, zones and midnight; a saved reminder is found after a restart; denied permissions tested; compared with `reminder*`.
+  - Done when: time rules tested across DST, zones and midnight; a saved reminder is found after a restart; denied permissions tested; having seen the AC-97 explanation alone doesn't make the addon exportable (AC-119); compared with `reminder*`.
 - [ ] T13: Alarms and the reminder's notification (#114) – covers AC-87 to AC-95, AC-98, AC-111, the daily deletion of AC-105, and AC-120 for alarms
   - Blocked by: T12, T6
   - Modules: `addons/leaving-home`, `core/testing` (extra Koin modules for addon flow tests, unless 001 T1 added them), `maestro/leaving-home/`
