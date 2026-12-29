@@ -32,7 +32,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * The bar of a screen that was opened from another one: every screen of an addon, and the shell's own screens without
- * the bottom bar (spec 000 AC-5). It is filled with the room's tint. A [subtitle] stands under the title.
+ * the bottom bar (spec 000 AC-5). It is filled with the room's tint. A [subtitle] stands under the title, and [trailing]
+ * buttons at its end.
  */
 @Composable
 public fun AddonTopBar(
@@ -40,12 +41,14 @@ public fun AddonTopBar(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    trailing: @Composable RowScope.() -> Unit = {},
 ) {
     TopBar(
         title,
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         subtitle = subtitle,
         modifier = modifier,
+        trailing = trailing,
     ) {
         BarButton(Res.drawable.ic_back, label = stringResource(Res.string.nav_back), onClick = onBack)
     }

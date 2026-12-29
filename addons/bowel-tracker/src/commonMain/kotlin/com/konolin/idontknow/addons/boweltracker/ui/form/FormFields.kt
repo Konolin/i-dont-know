@@ -1,5 +1,6 @@
 package com.konolin.idontknow.addons.boweltracker.ui.form
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,10 +23,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
+import com.konolin.idontknow.addons.boweltracker.domain.MAX_OWN_PLACES
 import com.konolin.idontknow.addons.boweltracker.domain.Place
 import com.konolin.idontknow.addons.boweltracker.domain.PlaceTag
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
@@ -34,6 +41,8 @@ import com.konolin.idontknow.addons.boweltracker.domain.changedBy
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_date_change
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_kind_label
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_place_full
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_place_new
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_hint
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_left
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_less
@@ -47,6 +56,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_time_value
 import com.konolin.idontknow.addons.boweltracker.ui.asHoursAndMinutes
 import com.konolin.idontknow.addons.boweltracker.ui.asNumber
 import com.konolin.idontknow.addons.boweltracker.ui.label
+import com.konolin.idontknow.addons.boweltracker.ui.place.PlaceDialog
 import com.konolin.idontknow.addons.boweltracker.ui.text
 import com.konolin.idontknow.core.ui.spacing
 import kotlinx.datetime.LocalDate
@@ -91,6 +101,8 @@ internal fun FormFields(
             places.forEach { place ->
                 Choice(place.text(), selected = place == state.values.place) { actions.togglePlace(place) }
             }
+            // A new one is picked at once (AC-94).
+            NewPlace(full = state.ownPlaces.size >= MAX_OWN_PLACES, onStored = actions.togglePlace)
         }
         MinutesInput(state.values.minutes, state.minutesGuessed, onChange = actions.changeMinutes)
         Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
@@ -166,6 +178,59 @@ private fun Choice(
         }
     }
 }
+
+/** The last choice: one more place, or that there are enough of them (AC-95). */
+@Composable
+private fun NewPlace(
+    full: Boolean,
+    onStored: (Place) -> Unit,
+) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    val colors = MaterialTheme.colorScheme
+    if (full) {
+        Text(stringResource(Res.string.bowel_place_full), color = colors.onSurfaceVariant)
+    } else {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier =
+                Modifier
+                    .dashedBorder(colors.outlineVariant)
+                    .clickable(role = Role.Button) { asking = true }
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = MaterialTheme.spacing.medium),
+        ) {
+            Text(
+                stringResource(Res.string.bowel_place_new),
+                color = colors.primary,
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
+    }
+    if (asking) {
+        PlaceDialog(
+            editing = null,
+            onStored = {
+                asking = false
+                onStored(it)
+            },
+            onDismiss = { asking = false },
+        )
+    }
+}
+
+private val DashedCorner = 14.dp
+private val Dash = 6.dp
+private val DashStroke = 2.dp
+
+private fun Modifier.dashedBorder(color: Color) =
+    drawBehind {
+        val dash = Dash.toPx()
+        drawRoundRect(
+            color,
+            cornerRadius = CornerRadius(DashedCorner.toPx()),
+            style = Stroke(DashStroke.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))),
+        )
+    }
 
 /** When it was, with the two pickers that change it. */
 @Composable

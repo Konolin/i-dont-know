@@ -4,10 +4,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.delete
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -23,23 +20,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import com.konolin.idontknow.addons.boweltracker.domain.EntryDescription
 import com.konolin.idontknow.addons.boweltracker.domain.codePointCount
-import com.konolin.idontknow.addons.boweltracker.domain.limitAddedText
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_description_count
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_description_hint
+import com.konolin.idontknow.addons.boweltracker.ui.LengthLimit
 import org.jetbrains.compose.resources.stringResource
-
-/** Drops the part of typed or pasted text that doesn't fit, and keeps what was there (AC-21). */
-private object DescriptionLimit : InputTransformation {
-    override fun TextFieldBuffer.transformInput() {
-        if (changes.changeCount == 0) return
-        val first = changes.getRange(0).min
-        val end = changes.getRange(changes.changeCount - 1).max
-        val typed = asCharSequence().toString()
-        val cut = typed.length - limitAddedText(typed, first..<end, EntryDescription.MAX_LENGTH).length
-        if (cut > 0) delete(end - cut, end)
-    }
-}
 
 /** The notes of an entry, with the number of characters used (AC-20). */
 @Composable
@@ -54,7 +39,7 @@ internal fun DescriptionField(
     LaunchedEffect(focused, keyboard) { if (focused) inView.bringIntoView() }
     TextField(
         state = state,
-        inputTransformation = DescriptionLimit,
+        inputTransformation = LengthLimit(EntryDescription.MAX_LENGTH),
         placeholder = { Text(stringResource(Res.string.bowel_description_hint)) },
         supportingText = {
             val count = state.text.toString().codePointCount()
