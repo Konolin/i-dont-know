@@ -51,7 +51,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
     more than 5 s on the form; `AddEntryFlowTest` starts from the room; the screen compared side by side with `room` and `room-after-saving`, and its dark version
     shown to Cata. The gear comes with T12, the mirror's button with T13, the shelf with T9 and tapping the duck with T10. So does the part of AC-59 where
     choosing another duck ends the line about a saved entry: until then there is only the Classic one.
-- [ ] T11: Time sat and what came out (#77) – covers AC-83 to AC-87, AC-89, AC-90
+- [x] T11: Time sat and what came out (#77) – covers AC-83 to AC-87, AC-89, AC-90
   - Blocked by: T8
   - Modules: `addons/bowel-tracker` (`ui/form`, `ui/detail`, `ui/drawing`, `domain/`)
   - Done when: tests for every AC listed, including the guess for every kind and for halves, a guess that is changed and one that is left alone, an edited entry without
