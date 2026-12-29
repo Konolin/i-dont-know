@@ -30,6 +30,7 @@ You add only the addons you want. They look and behave alike, and each can expor
 ## What success looks like for v1
 
 - The bowel tracker is in daily use on a real phone, and logging an entry takes a few seconds.
+- The leaving-home checklist is part of v1 too (spec 004).
 - No entry is ever lost: not in an update, and not when moving to a new phone with an export file.
 - A second addon can be added without changing the core or the first addon.
 - The app is on Google Play. iOS follows later (DEC-0012, DEC-0014).
