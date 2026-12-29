@@ -51,12 +51,12 @@ the task that first needs it.
 | Android `compileSdk` / `targetSdk` | 37.1 / 37 | in the app; Compose 1.13.0 refuses to build against less than 37.1 |
 | `androidx.activity:activity-compose` | 1.13.1 | in the app; hosts Compose in `MainActivity` |
 | Compose Multiplatform, material3, ui-test | 1.13.0 | in the app |
-| Navigation 3 (`navigation3-runtime`, JetBrains `navigation3-ui`) | 1.2.0 | runtime in the app (`core/addon-api`); ui compiled |
-| Lifecycle (JetBrains) | 2.11.0 | in `core/testing` |
+| Navigation 3 (`navigation3-runtime`, JetBrains `navigation3-ui`), with the `navigationevent` 1.1.1 it brings | 1.2.0 | in the app; `navigationevent` is used directly in `core/testing`, to press back |
+| Lifecycle (JetBrains: `viewmodel-compose`, `runtime-compose`, `viewmodel-navigation3`) | 2.11.0 | in the app |
 | Room 3 / bundled SQLite | 3.0.3 / 2.7.1 | in the app (`core/storage`); migration helper compiled |
 | DataStore, with the Okio 3.17.0 it brings | 1.3.0 | in the app. Okio is used directly for files in common code |
 | kotlinx-serialization / coroutines / datetime | 1.13.0 / 1.11.0 / 0.9.1 | serialization and coroutines in the app; coroutines-test and datetime in its tests |
-| Koin | 4.2.2 | in the app |
+| Koin (`koin-core`, `koin-compose-viewmodel`; `koin-test` in tests) | 4.2.2 | in the app |
 | Kermit | 2.2.1 | in the app |
 | Turbine | 1.2.1 | in the app's tests |
 | detekt (`dev.detekt`) | 2.0.0-alpha.8 | in the app; an alpha, because the stable 1.23 predates Kotlin 2.5 |

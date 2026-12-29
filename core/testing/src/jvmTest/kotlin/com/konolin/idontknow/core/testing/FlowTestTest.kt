@@ -60,7 +60,7 @@ class FlowTestTest {
             start = { files ->
                 koinApplication { modules(loggingModule(emptyList()), storageModule(files)) }
             },
-            screen = { koin -> CounterScreen(koin.get()) },
+            screen = { app -> CounterScreen(app.koin.get()) },
             test = test,
         )
 

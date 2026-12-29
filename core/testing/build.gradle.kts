@@ -23,6 +23,7 @@ kotlin {
             api(libs.kotlin.testJunit)
             api(projects.core.storage)
             implementation(libs.lifecycle.viewmodelCompose)
+            implementation(libs.navigationevent.compose)
         }
     }
 }

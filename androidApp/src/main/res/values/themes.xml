@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only what is seen before Compose draws: the background, so that the app doesn't start with a white flash. -->
+    <style name="Theme.App" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

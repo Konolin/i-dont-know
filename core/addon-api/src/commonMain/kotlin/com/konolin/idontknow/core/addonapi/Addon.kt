@@ -30,7 +30,10 @@ public interface Addon {
     /** The room this addon is in the house on Home, such as "Bathroom". */
     public val roomName: StringResource
 
-    /** The one illustration in the addon's room. */
+    /**
+     * The one illustration in the addon's room. The shell draws it in the room's accent colour, so only its shape and
+     * transparency count: one file fits light and dark.
+     */
     public val roomArt: DrawableResource
 
     /** Colours the room and every screen of the addon. It has no default, because every addon picks one. */

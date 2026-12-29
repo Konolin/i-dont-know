@@ -4,8 +4,9 @@ A Kotlin Multiplatform app (Android + iOS, Compose Multiplatform UI) built as a 
 internal addons: leaving-home checklist, meal tracking, accounting, bowel tracker. Solo project by Cata.
 The app is fully offline: user data never leaves the device. Principles: `docs/constitution.md`.
 
-> Status: the app builds and shows an empty screen. `core/addon-api`, `core/logging`, `core/storage` and `core/testing`
-> exist; the rest of the module map is the target layout; correct this file when the real one differs.
+> Status: the shell is being built (`docs/specs/000-addon-platform/tasks.md` says how far); no addon exists yet. `core/addon-api`,
+> `core/logging`, `core/storage`, `core/testing` and `core/ui` exist; the rest of the module map is the target layout; correct
+> this file when the real one differs.
 
 ## Commands
 
