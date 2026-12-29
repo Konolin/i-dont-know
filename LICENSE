@@ -1,0 +1,26 @@
+Copyright (c) 2026 Mandru Catalin (GitHub: Konolin). All rights reserved.
+
+This repository, and the iDontKnow app built from it (together, "the
+Software"), are proprietary. They are not open source.
+
+Without the prior written permission of the copyright holder, you may not use,
+copy, modify, merge, publish, distribute, sublicense or sell the Software or
+any part of it, in source or compiled form, or offer a product or service
+based on it.
+
+What this notice does not change:
+
+1. GitHub. This repository is public, so GitHub's Terms of Service let other
+   GitHub users view it and fork it within GitHub. They give no right to use
+   the Software in any other way.
+2. The law. Rights that the law gives you and that can't be excluded by a
+   notice like this one still apply.
+3. Third-party material. Libraries, fonts, tools and other material made by
+   others stay under their own licenses, and this notice does not limit the
+   rights those give you. Examples are the Outfit font
+   (core/ui/src/commonMain/composeResources/files/OFL.txt) and the Gradle
+   wrapper (Apache License 2.0).
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. TO THE EXTENT THE LAW ALLOWS, THE COPYRIGHT HOLDER IS NOT LIABLE FOR
+ANY CLAIM OR DAMAGE ARISING FROM THE SOFTWARE OR ITS USE.
