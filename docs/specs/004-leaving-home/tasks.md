@@ -18,11 +18,11 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Done when: item pictures, stamps and hall drawings made from `docs/design/hall/art/` and the screens' SVGs, light and dark, with a preview of all of them beside `all-stamps.png` in the pull request.
   - Left to the screens that use them: the 24 × 24 symbols, the temperature dial (T4) and the large clock of the reminder (T12). The
     pictures are the same in light and dark, and the dark ones (coffee machine, television, headphones) are hard to see on a
-    dark surface, the dark picture tiles of direction.md included. T5 shows Cata the rows in dark and settles the tile colours.
-- [ ] T3: Lists and the collection (#104) – covers AC-9, AC-11 to AC-13, AC-15 to AC-21, and AC-121 for lists and things
+    dark surface, the dark picture tiles of direction.md included. T3 put light tiles behind the pictures in dark (direction.md), Claude's choice until Cata says otherwise.
+- [x] T3: Lists and the collection (#104) – covers AC-9, AC-11 to AC-13, AC-15 to AC-21, and AC-121 for lists and things
   - Blocked by: T2
   - Modules: `addons/leaving-home`
-  - Done when: a temporary picker of lists is the start screen; `ListFlowTest` builds a list and finds it after a restart; limits and failures tested; compared with `list` and `collection*`. The list's start button and take card come with T5.
+  - Done when: a temporary picker of lists is the start screen; `ListFlowTest` builds a list and finds it after a restart; limits and failures tested; compared with `list` and `collection*`. The list's start button and take card come with T5; the collection's group Yours, with Make your own (AC-19), comes with T4.
 - [ ] T4: The item form and own things (#105) – covers AC-14, AC-22 to AC-34, and AC-121 for own things
   - Blocked by: T3
   - Modules: `addons/leaving-home`
