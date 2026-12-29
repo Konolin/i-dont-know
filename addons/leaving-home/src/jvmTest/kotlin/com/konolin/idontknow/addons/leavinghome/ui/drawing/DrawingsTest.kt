@@ -36,7 +36,7 @@ class DrawingsTest {
     }
 
     @Test
-    fun `every picture of a thing draws something both before and after it is ticked`() =
+    fun `every thing has its own picture, which changes once a thing with a state is ticked`() =
         runComposeUiTest {
             var shown by mutableStateOf(thingPictures.keys.first() to false)
             setContent {
@@ -44,12 +44,24 @@ class DrawingsTest {
                     ThingImage(shown.first, shown.second, DRAWING, Modifier.size(64.dp))
                 }
             }
-            thingPictures.keys.forEach { code ->
-                listOf(false, true).forEach { ready ->
-                    shown = code to ready
-                    assertNotEquals(1, colours().size, "$code, ready $ready")
+            // As they are drawn: before the tick and after it.
+            val drawn =
+                thingPictures.keys.associateWith { code ->
+                    listOf(false, true).map { ready ->
+                        shown = code to ready
+                        pixels().also { assertNotEquals(1, it.toSet().size, "$code, ready $ready, is blank") }
+                    }
                 }
-            }
+            // Of the things to take, only the keys have a second picture.
+            val lookTheSame = ReadyThing.entries.filter { it.check == null && it != ReadyThing.KEYS }.map { it.code }
+            assertEquals(lookTheSame.toSet(), drawn.filterValues { it[0] == it[1] }.keys)
+            assertEquals(
+                drawn.size,
+                drawn.values
+                    .map { it[0] }
+                    .toSet()
+                    .size,
+            )
         }
 
     @Test
@@ -107,8 +119,6 @@ class DrawingsTest {
         val unit = image.width / 390f
         return List(WINDOWS) { image[((33 + it * 60) * unit).toInt(), (55 * unit).toInt()].hashCode() }
     }
-
-    private fun ComposeUiTest.colours(): Set<Int> = pixels().toSet()
 
     private fun ComposeUiTest.pixels(): List<Int> {
         waitForIdle()

@@ -17,8 +17,9 @@ internal class HallColors(
     /** The wooden floor. */
     val floor: Color,
     val floorLine: Color,
+    /** The door, and the bar with the key at the bottom of a check. */
     val door: Color,
-    /** The lower panel of the door, the bars of its window and the bar with the key. */
+    /** The lower panel of the door and the bars of its window. */
     val doorShade: Color,
     /** What the key slides in. */
     val keyTrack: Color,
