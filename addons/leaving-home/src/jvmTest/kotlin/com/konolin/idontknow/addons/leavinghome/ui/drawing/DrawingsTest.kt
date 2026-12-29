@@ -1,6 +1,7 @@
 package com.konolin.idontknow.addons.leavinghome.ui.drawing
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -78,6 +79,30 @@ class DrawingsTest {
                 }
             // The empty paper and the 24 stamps all look different.
             assertEquals(Stamp.entries.size + 1, drawn.toSet().size)
+        }
+
+    @Test
+    fun `a postmark prints its day and time over the stamp, the day in capitals`() =
+        runComposeUiTest {
+            var postmark by mutableStateOf<PostmarkText?>(null)
+            setContent {
+                AppTheme { StampImage(Stamp.HERON, DRAWING, Modifier.width(238.dp), postmark) }
+            }
+
+            fun drawn(
+                day: String,
+                time: String,
+            ): List<Int> {
+                postmark = PostmarkText(day, time)
+                return pixels()
+            }
+            val bare = pixels()
+            val marked = drawn("29 Dec", "14:03")
+            assertNotEquals(bare, marked)
+            assertNotEquals(marked, drawn("30 Dec", "14:03"))
+            assertNotEquals(marked, drawn("29 Dec", "08:15"))
+            // The same ink whichever way the day is written.
+            assertEquals(marked, drawn("29 DEC", "14:03"))
         }
 
     @Test
