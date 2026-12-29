@@ -201,15 +201,27 @@ class DialogFileSaverTest {
         }
 
     @Test
-    fun `without a dialog the save fails`() =
+    fun `on a phone without a save dialog the save fails`() =
         saverTest { saver ->
             write(file, "Test export 1")
             dialog.exists = false
             assertEquals(FileSaveResult.FAILED, saver.save(file, "test-1.export"))
+        }
 
-            dialog.exists = true
-            saver.detach(dialog, isGoneForGood = false)
-            assertEquals(FileSaveResult.FAILED, saver.save(file, "test-1.export"))
+    @Test
+    fun `while the app isn't visible the dialog waits, and opens when the user comes back`() =
+        saverTest { saver ->
+            write(file, "Test export 1")
+            saver.detach(dialog)
+            val save = async { saver.save(file, "test-1.export") }
+            runCurrent()
+            assertNull(dialog.openWith)
+
+            saver.attach(dialog)
+            runCurrent()
+            assertEquals("test-1.export", dialog.openWith)
+            dialog.pick(saver, FakePickedPlace(target))
+            assertEquals(FileSaveResult.SAVED, save.await())
         }
 
     @Test
@@ -284,7 +296,7 @@ class DialogFileSaverTest {
             val save = async { saver.save(file, "test-1.export") }
             runCurrent()
 
-            saver.detach(dialog, isGoneForGood = false)
+            saver.detach(dialog)
             saver.attach(FakeSaveDialog())
             dialog.pick(saver, FakePickedPlace(target))
 
@@ -298,7 +310,9 @@ class DialogFileSaverTest {
             val save = async { saver.save(file, "test-1.export") }
             runCurrent()
 
-            saver.detach(dialog, isGoneForGood = true)
+            // Android closes the screen, and no answer comes.
+            saver.detach(dialog)
+            saver.onPicked(null)
 
             assertEquals(FileSaveResult.CANCELLED, save.await())
         }
@@ -309,7 +323,7 @@ class DialogFileSaverTest {
             write(file, "Test export 1")
             val newDialog = FakeSaveDialog()
             saver.attach(newDialog)
-            saver.detach(dialog, isGoneForGood = true)
+            saver.detach(dialog)
 
             val save = launch { saver.save(file, "test-1.export") }
             runCurrent()

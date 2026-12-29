@@ -33,6 +33,9 @@ public class FakeAddonData(
     /** Runs before anything is deleted. Suspend in it to look at the app while that takes long. */
     public var onDelete: suspend () -> Unit = {}
 
+    /** Runs before anything is exported. Suspend in it to look at the app while that takes long. */
+    public var onExport: suspend () -> Unit = {}
+
     /** Forces the answer of [today]. */
     public var todayAnswer: TodayStatus? = null
 
@@ -58,8 +61,10 @@ public class FakeAddonData(
     override suspend fun exportable(): Exportable =
         exportableAnswer ?: if (records.isEmpty()) Exportable.NOTHING else Exportable.YES
 
-    override suspend fun export(): ExportResult =
-        exportAnswer ?: ExportResult.Success(recordsAsJson().encodeToByteArray())
+    override suspend fun export(): ExportResult {
+        onExport()
+        return exportAnswer ?: ExportResult.Success(recordsAsJson().encodeToByteArray())
+    }
 
     override suspend fun deleteAllData(): DeleteResult {
         onDelete()

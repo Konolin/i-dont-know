@@ -35,5 +35,9 @@
     <string name="export_continue">Export</string>
     <string name="export_passphrase_too_short">Use at least 15 characters. A few random words work well.</string>
     <string name="export_passphrase_mismatch">The passphrases don't match.</string>
+    <string name="export_working">Preparing export…</string>
+    <string name="export_too_large">This export is over 20 MB, too large to import again, so it wasn't saved.</string>
     <string name="export_nothing">There's nothing to export yet.</string>
+    <string name="export_done">Export saved.</string>
+    <string name="export_failed">Couldn't save the export. Check there's free space and try again.</string>
 </resources>

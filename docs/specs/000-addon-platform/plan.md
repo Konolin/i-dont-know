@@ -172,7 +172,8 @@ The sketch compiled for JVM and iOS in a throwaway project on 2026-12-28 (ADR-00
 - Export flow (shell): pick addon → passphrase dialog → `AddonData.export()` → `ExportCipher.encrypt(bytes, passphrase)`
   → write to app-private `export-tmp/` with complete file protection → `UserFileSaver.save(file, name)`
   → delete temp file. Process start (not activity start: rotation recreates the
-  activity while the picker is open) deletes `export-tmp/` contents (AC-33).
+  activity while the picker is open) deletes `export-tmp/` contents (AC-33). `Exporter` (`composeApp`, `domain/`) runs it, one per
+  app, so it goes on when its screen is gone; `ExportOutcomeSnackbar` tells how it ended above whatever screen is open.
 - File format version 1 (AC-43), fixed here because a file must open years later; ADR-0019 records it:
 
   | Bytes | Content |

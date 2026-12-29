@@ -107,9 +107,9 @@ When something can't be read or saved
 - AC-44: IF the stored list of added addons is corrupt THEN THE app SHALL start with no addon added, leave every addon's data untouched, and show `home_list_reset`. IF it can't be read for another reason (for example, the phone is locked) THEN THE Home screen SHALL show `home_load_failed` with a button `home_retry`, and THE app SHALL NOT show `home_empty` or overwrite the list.
 - AC-45: IF saving the list fails when the user adds or removes an addon THEN THE app SHALL keep showing the stored state and show `addons_change_failed`.
 - AC-46: IF the app can't tell whether an addon has data THEN THE Export data screen SHALL still list it, and exporting it SHALL end in AC-32.
-- AC-47: WHILE an export is being prepared THE app SHALL show `export_working`, disable both dialog buttons and ignore a second request.
+- AC-47: WHILE an export is being prepared THE app SHALL show `export_working`, disable both dialog buttons and ignore a second request; back SHALL NOT close the dialog. WHILE the file is then being saved THE Export data screen SHALL show `export_working` and disable its list.
 - AC-48: WHEN the app leaves the foreground THE app SHALL hide its content in the app switcher (Android 13 and later, and iOS). Android 10 to 12 offers this only together with blocking the user's own screenshots, so there the content stays visible.
-- AC-49: IF the encrypted file would be larger than 20 MB, the most an import accepts (spec 002 AC-5), THEN THE app SHALL write nothing and show `export_too_large`.
+- AC-49: IF the encrypted file would be larger than 20 MB (20,000,000 bytes), the most an import accepts (spec 002 AC-5), THEN THE app SHALL write nothing and show `export_too_large`.
 
 ## Data classification
 

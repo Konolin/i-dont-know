@@ -20,6 +20,7 @@ import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.ui.AddonTopBar
 import com.konolin.idontknow.core.ui.AppTheme
 import com.konolin.idontknow.core.ui.spacing
+import com.konolin.idontknow.domain.ExportState
 import com.konolin.idontknow.resources.Res
 import com.konolin.idontknow.resources.export_nothing
 import com.konolin.idontknow.resources.export_title
@@ -38,17 +39,24 @@ fun ExportScreen(
     Scaffold(
         topBar = { AddonTopBar(stringResource(Res.string.export_title), onBack) },
     ) { padding ->
-        state.addons?.let { ExportList(it, onChoose = viewModel::choose, modifier = Modifier.padding(padding)) }
+        state.addons?.let {
+            ExportList(it, isSaving = state.export == ExportState.Saving, viewModel::choose, Modifier.padding(padding))
+        }
     }
     state.dialog?.let {
-        // TODO(#20): write and save the export.
-        PassphraseDialog(it, onConfirm = { viewModel.closeDialog() }, onCancel = viewModel::closeDialog)
+        PassphraseDialog(
+            it,
+            state.export == ExportState.Preparing,
+            onConfirm = viewModel::export,
+            onCancel = viewModel::closeDialog,
+        )
     }
 }
 
 @Composable
 private fun ExportList(
     addons: List<Addon>,
+    isSaving: Boolean,
     onChoose: (Addon) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -60,9 +68,13 @@ private fun ExportList(
         if (addons.isEmpty()) {
             item { Text(stringResource(Res.string.export_nothing), style = MaterialTheme.typography.bodyLarge) }
         }
+        if (isSaving) {
+            // The file is written to the place the user picked, which can take a while on a cloud drive.
+            item { ExportProgress() }
+        }
         items(addons, key = { it.id.value }) { addon ->
             AppTheme(addon.roomColor) {
-                ListRow(stringResource(addon.displayName), onClick = { onChoose(addon) }) {
+                ListRow(stringResource(addon.displayName), onClick = { onChoose(addon) }, isEnabled = !isSaving) {
                     Icon(
                         painterResource(addon.icon),
                         contentDescription = null,

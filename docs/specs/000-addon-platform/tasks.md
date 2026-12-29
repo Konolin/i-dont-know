@@ -65,13 +65,21 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `composeApp`
   - Done when: tests for every AC listed, including removed-with-keep addons and an `Unknown` one in the list;
     back from Export data shows Settings (AC-5, AC-6).
-- [ ] T10: Write, save and clean up the export (#20) – covers AC-28 to AC-33, AC-46, AC-47, AC-49
+- [x] T10: Write, save and clean up the export (#20) – covers AC-28 to AC-33, AC-46, AC-47, AC-49
   - Blocked by: T6, T7, T8, T9
   - Modules: `composeApp`, `core/storage`
   - Done when: tests for save, cancel, `export()` failure, write failure, copy failure, a save dialog that returns after
-    a process restart, too large, snackbar texts and cleanup at start; `ExportFlowTest` passes with the real cipher and the template addon. Checked by hand on an Android phone: saving a
-    short export over a longer file leaves only the new one.
-    `lostSaves` is collected from the start of the app, not only on the export screen.
+    a process restart, too large, snackbar texts and cleanup at start; `ExportFlowTest` passes with the real cipher and the
+    template addon; `lostSaves` is collected from the start of the app, not only on the export screen; checked by hand on a phone (below).
+  - [ ] By hand (Cata), Android 10 or later. The app has nothing to export until its first addon, so with the first build of
+    spec 001 that saves an entry:
+    1. Settings, Export data, tap the addon, type a made-up passphrase, Export, save it as `a.export` in Downloads. "Export saved." appears.
+       "Preparing export…" shows for less than about 3 seconds (ADR-0019).
+    2. Add many entries and export again under another name, `b.export`, which is now the larger file. Delete the entries, add one, export
+       and pick `b.export` as the place to replace. In the Files app `b.export` is as small as `a.export`: no end of the longer file is left.
+    3. Start an export, and in the save dialog press back. No file is made and the app shows no message.
+    4. Tap Export and press Home at once. Come back to the app: the save dialog opens then, or was already open.
+    5. If you use a cloud drive app: save an export there too. The file in the drive isn't empty.
 - [ ] T12: Today and quick add (#42) – covers AC-53 to AC-56, AC-62 to AC-65, AC-6 (back closes quick add)
   - Blocked by: T5
   - Modules: `composeApp`, `core/ui`

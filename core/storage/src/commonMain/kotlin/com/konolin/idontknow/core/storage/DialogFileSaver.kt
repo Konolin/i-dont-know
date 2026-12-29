@@ -4,6 +4,9 @@ import co.touchlab.kermit.Logger
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.sync.Mutex
@@ -57,7 +60,7 @@ public class DialogFileSaver(
     private val log: Logger,
 ) : UserFileSaver {
     private val oneAtATime = Mutex()
-    private var dialog: SaveDialog? = null
+    private val dialog = MutableStateFlow<SaveDialog?>(null)
 
     /** The save that waits for the user. */
     private var waiting: Channel<PickedPlace?>? = null
@@ -71,25 +74,21 @@ public class DialogFileSaver(
             withContext(NonCancellable + files.io) { discard(place, isIncomplete = false) }
         }
 
-    /** From now on [dialog] is the one to open. */
+    /** [dialog] can be opened from now on, because its screen is visible. */
     public fun attach(dialog: SaveDialog) {
-        this.dialog = dialog
+        this.dialog.value = dialog
+    }
+
+    /** [dialog] can't be opened any more, unless another one was attached since. An open one can still answer. */
+    public fun detach(dialog: SaveDialog) {
+        this.dialog.compareAndSet(dialog, null)
     }
 
     /**
-     * Forgets [dialog], unless another one was attached since. If its screen [isGoneForGood], the dialog can't answer
-     * any more, and a save that waits for it is cancelled instead of blocking every later one.
+     * The user answered the dialog, with null for no place. It may be the dialog of an earlier run of the app. Also
+     * call this with null when the app is closed for good: an open dialog can't answer then, and the save that waits
+     * for it would block every later one.
      */
-    public fun detach(
-        dialog: SaveDialog,
-        isGoneForGood: Boolean,
-    ) {
-        if (this.dialog !== dialog) return
-        this.dialog = null
-        if (isGoneForGood) onPicked(null)
-    }
-
-    /** The user answered the dialog, with null for no place. It may be the dialog of an earlier run of the app. */
     public fun onPicked(place: PickedPlace?) {
         val save = waiting
         waiting = null
@@ -104,10 +103,12 @@ public class DialogFileSaver(
         name: String,
     ): FileSaveResult =
         oneAtATime.withLock {
+            // Android doesn't open a dialog for an app that isn't visible, and doesn't tell.
+            val visible = dialog.filterNotNull().first()
             // Also finds a place that was picked in the moment in which this save was given up.
             val answer = Channel<PickedPlace?>(capacity = 1) { place -> if (place != null) lost.trySend(place) }
             waiting = answer
-            if (dialog?.open(name) != true) {
+            if (!visible.open(name)) {
                 waiting = null
                 log.e { "save file: no dialog" }
                 return FileSaveResult.FAILED

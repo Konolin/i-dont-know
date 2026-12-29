@@ -9,5 +9,6 @@ public fun storageModule(files: ProtectedFiles): Module =
     module {
         single { files }
         single { AddedAddonsRepository(files = get(), log = get()) }
+        single { TemporaryExports(files = get(), log = get()) }
         single { DialogFileSaver(files = get(), log = get()) } bind UserFileSaver::class
     }

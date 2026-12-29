@@ -8,21 +8,24 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.waitUntilDoesNotExist
+import com.konolin.idontknow.core.addonapi.AddonDataFailure
+import com.konolin.idontknow.core.addonapi.ExportResult
 import com.konolin.idontknow.core.addonapi.Exportable
+import com.konolin.idontknow.core.storage.DialogFileSaver
 import com.konolin.idontknow.core.testing.FakeAddon
+import com.konolin.idontknow.core.testing.FakePickedPlace
+import com.konolin.idontknow.core.testing.FakeSaveDialog
 import com.konolin.idontknow.core.testing.assertTapTargetsAreAccessible
 import com.konolin.idontknow.core.ui.resources.nav_back
 import com.konolin.idontknow.resources.Res
-import com.konolin.idontknow.resources.export_continue
+import com.konolin.idontknow.resources.export_failed
 import com.konolin.idontknow.resources.export_nothing
 import com.konolin.idontknow.resources.export_passphrase
 import com.konolin.idontknow.resources.export_passphrase_mismatch
@@ -31,23 +34,30 @@ import com.konolin.idontknow.resources.export_passphrase_title
 import com.konolin.idontknow.resources.export_passphrase_too_short
 import com.konolin.idontknow.resources.export_passphrase_warning
 import com.konolin.idontknow.resources.export_title
+import com.konolin.idontknow.resources.export_too_large
+import com.konolin.idontknow.resources.export_working
 import com.konolin.idontknow.resources.nav_settings
 import com.konolin.idontknow.resources.remove_cancel
 import com.konolin.idontknow.resources.settings_export
-import org.jetbrains.compose.resources.StringResource
+import kotlinx.coroutines.CompletableDeferred
+import okio.FileSystem
+import okio.SYSTEM
 import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import com.konolin.idontknow.core.ui.resources.Res as UiRes
 
 private const val PASSPHRASE_14 = "fake words one"
-private const val PASSPHRASE_15 = "fake words two."
 
-/** The way to an export, up to the passphrase. */
+/** Exporting an addon's data, on the whole app. That the saved file holds the data is for [ExportFlowTest]. */
 @OptIn(ExperimentalTestApi::class)
 class ExportTest {
     private val addon = FakeAddon()
     private val other = FakeAddon(2)
     private val third = FakeAddon(3)
+    private val dialog = FakeSaveDialog()
 
     @Test
     fun `AC-25 AC-5 and AC-6 Settings opens Export data and back shows Settings again`() =
@@ -176,39 +186,125 @@ class ExportTest {
             continueButton().assertIsNotEnabled()
         }
 
+    @Test
+    fun `AC-47 while the export is prepared the dialog says so and can't be used or closed`() =
+        passphraseDialogTest { saver ->
+            val exporting = CompletableDeferred<Unit>()
+            addon.data.onExport = { exporting.await() }
+            type(PASSPHRASE_15, repeated = PASSPHRASE_15)
+            continueButton().performClick()
+
+            waitUntilShown(Res.string.export_working)
+            continueButton().assertIsNotEnabled()
+            onNodeWithText(getString(Res.string.remove_cancel)).assertIsNotEnabled()
+            // A field that is off has no text to set.
+            field(Res.string.export_passphrase).assertDoesNotExist()
+            pressBack()
+            waitForIdle()
+            onNodeWithText(getString(Res.string.export_passphrase_title)).assertIsDisplayed()
+
+            exporting.complete(Unit)
+            waitUntilSaveDialogIsOpen()
+            onNodeWithText(getString(Res.string.export_passphrase_title)).assertDoesNotExist()
+            dialog.cancel(saver)
+        }
+
+    @Test
+    fun `AC-47 while the file is saved the list says so and no other export can be started`() =
+        passphraseDialogTest { saver ->
+            type(PASSPHRASE_15, repeated = PASSPHRASE_15)
+            continueButton().performClick()
+            waitUntilSaveDialogIsOpen()
+
+            waitUntilShown(Res.string.export_working)
+            onNodeWithText(getString(addon.displayName)).assertIsNotEnabled()
+
+            dialog.cancel(saver)
+            waitUntilDoesNotExist(hasText(getString(Res.string.export_working)), timeoutMillis = 5_000)
+            onNodeWithText(getString(addon.displayName)).assertIsEnabled()
+        }
+
+    @Test
+    fun `AC-32 when the addon can't export its data the app says so and opens no save dialog`() =
+        passphraseDialogTest {
+            addon.data.exportAnswer = ExportResult.Failure(AddonDataFailure.STORAGE)
+
+            type(PASSPHRASE_15, repeated = PASSPHRASE_15)
+            continueButton().performClick()
+
+            waitUntilShown(Res.string.export_failed)
+            onNodeWithText(getString(Res.string.export_passphrase_title)).assertDoesNotExist()
+            assertNull(dialog.openWith)
+        }
+
+    @Test
+    fun `AC-32 when the temporary file is gone before the user picks a place the app says so`() =
+        passphraseDialogTest { saver ->
+            type(PASSPHRASE_15, repeated = PASSPHRASE_15)
+            continueButton().performClick()
+            waitUntilSaveDialogIsOpen()
+
+            FileSystem.SYSTEM.deleteRecursively(root / "export-tmp")
+            dialog.pick(saver, FakePickedPlace(root / "picked"))
+
+            waitUntilShown(Res.string.export_failed)
+            assertFalse(FileSystem.SYSTEM.exists(root / "picked"))
+        }
+
+    @Test
+    fun `AC-32 when the temporary file can't be written the app says so and opens no save dialog`() =
+        passphraseDialogTest {
+            // A file where the directory belongs: nothing can be written there, like on a full disk.
+            FileSystem.SYSTEM.deleteRecursively(root / "export-tmp")
+            FileSystem.SYSTEM.write(root / "export-tmp") { writeUtf8("in the way") }
+
+            type(PASSPHRASE_15, repeated = PASSPHRASE_15)
+            continueButton().performClick()
+
+            waitUntilShown(Res.string.export_failed)
+            assertNull(dialog.openWith)
+        }
+
+    @Test
+    fun `AC-49 an export of more than 20 MB is not saved`() =
+        passphraseDialogTest {
+            addon.data.exportAnswer = ExportResult.Success(ByteArray(20_000_000))
+
+            type(PASSPHRASE_15, repeated = PASSPHRASE_15)
+            continueButton().performClick()
+
+            waitUntilShown(Res.string.export_too_large)
+            assertNull(dialog.openWith)
+            assertEquals(emptyList(), FileSystem.SYSTEM.listOrNull(root / "export-tmp").orEmpty())
+        }
+
+    @Test
+    fun `AC-41 the phone's back button closes the dialog too`() =
+        passphraseDialogTest {
+            pressBack()
+
+            waitForIdle()
+            onNodeWithText(getString(Res.string.export_passphrase_title)).assertDoesNotExist()
+            onNode(isHeading() and hasText(getString(Res.string.export_title))).assertIsDisplayed()
+        }
+
     /** The passphrase dialog of an addon with a record. */
-    private fun passphraseDialogTest(test: suspend ComposeUiTest.() -> Unit) =
+    private fun passphraseDialogTest(test: suspend FlowTestScreen.(DialogFileSaver) -> Unit) =
         runShellTest(addon) {
-            launchApp {
+            launchApp { koin ->
+                val saver = koin.get<DialogFileSaver>().also { it.attach(dialog) }
                 addon.data.add()
                 openExport()
                 tap(addon.displayName)
                 waitUntilShown(Res.string.export_passphrase_title)
-                test()
+                FlowTestScreen(this@runShellTest, this).test(saver)
             }
         }
 
-    private suspend fun ComposeUiTest.openExport() {
-        openTab(Res.string.nav_settings)
-        tap(Res.string.settings_export)
-    }
+    private fun ComposeUiTest.waitUntilSaveDialogIsOpen() = waitUntil(timeoutMillis = 5_000) { dialog.openWith != null }
 
     private suspend fun ComposeUiTest.assertSettingsAreOpen() {
         waitUntilShown(Res.string.settings_export)
         onNode(isSelectable() and hasText(getString(Res.string.nav_settings))).assertIsDisplayed()
     }
-
-    private suspend fun ComposeUiTest.type(
-        passphrase: String,
-        repeated: String,
-    ) {
-        field(Res.string.export_passphrase).performTextReplacement(passphrase)
-        field(Res.string.export_passphrase_repeat).performTextReplacement(repeated)
-    }
-
-    private suspend fun ComposeUiTest.field(label: StringResource) =
-        onNode(hasSetTextAction() and hasText(getString(label)))
-
-    private suspend fun ComposeUiTest.continueButton() =
-        onNode(hasClickAction() and hasText(getString(Res.string.export_continue)))
 }

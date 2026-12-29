@@ -261,8 +261,10 @@ class AddonsTest {
 /** A running app together with its files. */
 @OptIn(ExperimentalTestApi::class)
 class FlowTestScreen(
-    flow: FlowTest,
+    private val flow: FlowTest,
     screen: ComposeUiTest,
 ) : ComposeUiTest by screen {
     val root = flow.root
+
+    fun pressBack() = flow.pressBack()
 }
