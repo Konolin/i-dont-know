@@ -18,6 +18,7 @@ import com.konolin.idontknow.addons.leavinghome.domain.RoomName
 import com.konolin.idontknow.addons.leavinghome.domain.Word
 import com.konolin.idontknow.addons.leavinghome.domain.Words
 import com.konolin.idontknow.addons.leavinghome.endedCheck
+import com.konolin.idontknow.core.addonapi.Exportable
 import kotlinx.coroutines.flow.first
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -297,6 +298,85 @@ class OwnThingStorageTest {
             assertEquals(WARM_SETUP, own().single().setUp())
             ownThings.addToList(EVERYDAY, id)
             assertEquals(2, items().count { it.ownId == id && it.setUp() == WARM_SETUP })
+        }
+
+    @Test
+    fun `AC-22 AC-32 saving a copy unchanged touches neither it nor Yours`() =
+        storageTest {
+            val id = ownThingEverywhere()
+            val item = items().single { it.ownId == id && it.listId == EVERYDAY }
+            // Changed in Yours since that copy was made.
+            ownThings.change(id, checkDraft("Test new name"))
+            ownThings.addToList(AWAY, id)
+            removed(items().last { it.ownId == id && it.listId == AWAY }.id)
+            val before = Triple(own(), items(), deletedRecords())
+            clock.time = NOW + 1.hours
+
+            assertNull(items.change(item.id, WORDS_DRAFT))
+
+            assertEquals(before, Triple(own(), items(), deletedRecords()))
+        }
+
+    @Test
+    fun `AC-32 Yours takes over only what was changed on a copy`() =
+        storageTest {
+            lists.ensureStarterLists()
+            ownThings.create(EVERYDAY, checkDraft("Test one"))
+            val id = own().single().id
+            val item = items().single { it.ownId == id }
+            ownThings.change(id, checkDraft("Test new name", picture = "iron", alwaysPhoto = true))
+
+            // On the older copy only the room is changed.
+            assertNull(items.change(item.id, checkDraft("Test one", room = typedRoom("Test attic"))))
+
+            val yours = own().single()
+            assertEquals(
+                listOf("Test new name", "iron", "Test attic", true),
+                listOf(yours.name, yours.picture, yours.roomText, yours.alwaysPhoto),
+            )
+        }
+
+    @Test
+    fun `AC-22 saving a thing of Yours unchanged writes nothing and keeps its remembered setup`() =
+        storageTest {
+            val id = ownThingEverywhere()
+            val before = Triple(own(), items(), deletedRecords())
+            clock.time = NOW + 1.hours
+
+            assertNull(ownThings.change(id, WORDS_DRAFT))
+
+            assertEquals(before, Triple(own(), items(), deletedRecords()))
+        }
+
+    @Test
+    fun `AC-32 a new thing for a list that is gone isn't left in Yours`() =
+        storageTest {
+            lists.ensureStarterLists()
+
+            assertEquals(LeavingHomeError.NotFound, ownThings.create(testId(9), WORDS_DRAFT))
+
+            assertEquals(emptyList(), own())
+        }
+
+    @Test
+    fun `AC-119 saving a starter thing unchanged leaves nothing to export`() =
+        storageTest {
+            lists.ensureStarterLists()
+            val oven = items().single { it.listId == EVERYDAY && it.catalogCode == "oven" }
+            clock.time = NOW + 1.hours
+
+            assertNull(
+                items.change(
+                    oven.id,
+                    ItemDraft(
+                        null,
+                        oven.picture,
+                        CheckSetup(Kind.ON_OFF, ItemState.OFF, null, null, ItemRoom.Ready(Room.KITCHEN), false, false),
+                    ),
+                ),
+            )
+
+            assertEquals(Exportable.NOTHING, data.exportable())
         }
 
     @Test

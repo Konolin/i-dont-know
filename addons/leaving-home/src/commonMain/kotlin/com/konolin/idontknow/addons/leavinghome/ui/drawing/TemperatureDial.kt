@@ -5,7 +5,9 @@ package com.konolin.idontknow.addons.leavinghome.ui.drawing
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.addons.leavinghome.domain.TEMPERATURES
@@ -40,8 +43,8 @@ internal fun TemperatureDial(
     val colors = hallColors
     val face = MaterialTheme.colorScheme.surfaceContainer
     val mark = MaterialTheme.colorScheme.onSurfaceVariant
-    Box(modifier.size(208.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(208.dp)) {
+    Box(modifier.widthIn(max = 208.dp).aspectRatio(1f), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
             val unit = size.width / 208f
 
             fun point(
@@ -69,6 +72,8 @@ internal fun TemperatureDial(
             drawCircle(colors.dialKnob, radius = 13 * unit, center = point(START + SWEEP * share, 88f))
         }
         val title = MaterialTheme.typography.displayMedium
-        Text(text, style = title.copy(fontSize = title.fontSize * NUMBER), fontWeight = FontWeight.SemiBold)
+        // Part of the drawing, which doesn't grow with the text size: it is large already, and has to stay inside.
+        val size = with(LocalDensity.current) { (title.fontSize.value * NUMBER).dp.toSp() }
+        Text(text, style = title.copy(fontSize = size), fontWeight = FontWeight.SemiBold)
     }
 }

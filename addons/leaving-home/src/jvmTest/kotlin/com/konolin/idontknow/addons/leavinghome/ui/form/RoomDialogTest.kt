@@ -6,11 +6,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -75,6 +77,21 @@ class RoomDialogTest {
             field().performTextReplacement("  Test attic ")
             tap(Res.string.leaving_save)
             assertPicked(typedRoom("Test attic"))
+        }
+
+    @Test
+    fun `AC-30 typing No room counts as no room, and a room just typed is offered again as picked`() =
+        roomTest {
+            openRooms()
+            field().performTextReplacement("Test attic")
+            tap(Res.string.leaving_save)
+
+            openRooms()
+            onNode(hasText("Test attic") and isSelectable()).assertIsSelected()
+            field().performTextReplacement("no ROOM")
+            tap(Res.string.leaving_save)
+
+            assertPicked(null)
         }
 
     @Test

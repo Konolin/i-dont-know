@@ -254,7 +254,8 @@ private fun TemperaturePicker(
         TemperatureDial(
             temperature,
             stringResource(Res.string.leaving_picture_degrees, temperature),
-            Modifier.semantics(mergeDescendants = true) { contentDescription = spoken },
+            // The dial gives way on a narrow screen, so that the buttons keep their size.
+            Modifier.weight(1f, fill = false).semantics(mergeDescendants = true) { contentDescription = spoken },
         )
         Step(Res.drawable.leaving_plus, stringResource(Res.string.leaving_temp_more), temperature < TEMPERATURES.last) {
             onChange(1)
@@ -275,7 +276,7 @@ private fun Step(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.medium,
     ) {
-        Box(Modifier.size(56.dp), Alignment.Center) {
+        Box(Modifier.size(60.dp), Alignment.Center) {
             val color = MaterialTheme.colorScheme.primary
             Icon(painterResource(icon), label, tint = if (isEnabled) color else color.copy(alpha = DIMMED))
         }

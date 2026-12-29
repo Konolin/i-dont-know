@@ -111,3 +111,28 @@ internal fun OwnThingEntity.with(draft: ItemDraft) =
         alwaysPhoto = draft.check?.alwaysPhoto == true,
         onlyWhenEmpty = draft.check?.onlyWhenEmpty == true,
     )
+
+/** This thing with what differs between [before] and [after]. */
+internal fun OwnThingEntity.takingOver(
+    before: ItemEntity,
+    after: ItemEntity,
+): OwnThingEntity {
+    // What it can be, what it should be and the words for that are one choice.
+    val isSameChoice = before.choice() == after.choice()
+    val isSameRoom = before.roomCode == after.roomCode && before.roomText == after.roomText
+    return copy(
+        name = after.name.takeIf { it != before.name } ?: name,
+        picture = after.picture.takeIf { it != before.picture } ?: picture,
+        kind = if (isSameChoice) kind else after.kind,
+        state = if (isSameChoice) state else after.state,
+        temperature = if (isSameChoice) temperature else after.temperature,
+        wordReady = if (isSameChoice) wordReady else after.wordReady,
+        wordOther = if (isSameChoice) wordOther else after.wordOther,
+        roomCode = if (isSameRoom) roomCode else after.roomCode,
+        roomText = if (isSameRoom) roomText else after.roomText,
+        alwaysPhoto = if (before.alwaysPhoto == after.alwaysPhoto) alwaysPhoto else after.alwaysPhoto,
+        onlyWhenEmpty = if (before.onlyWhenEmpty == after.onlyWhenEmpty) onlyWhenEmpty else after.onlyWhenEmpty,
+    )
+}
+
+private fun ItemEntity.choice() = listOf(kind, state, temperature, wordReady, wordOther)

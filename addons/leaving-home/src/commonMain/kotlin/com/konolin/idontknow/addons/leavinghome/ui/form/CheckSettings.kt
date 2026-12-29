@@ -173,7 +173,10 @@ private fun RoomDialog(
     val offered: List<Pair<String, ItemRoom?>> =
         listOf(stringResource(Res.string.leaving_room_none) to null) +
             Room.entries.map { stringResource(it.nameResource) to ItemRoom.Ready(it) } +
-            typedRooms.mapNotNull { name -> RoomName.of(name)?.let { name to ItemRoom.Typed(it) } }
+            // With the one picked here, which no thing has until the form is saved.
+            (typedRooms + listOfNotNull((picked as? ItemRoom.Typed)?.name?.value))
+                .distinct()
+                .mapNotNull { name -> RoomName.of(name)?.let { name to ItemRoom.Typed(it) } }
     val typed = RoomName.of(field.text.toString())
     val leave = { if (field.text.isNotBlank()) askDiscard = true else onClose() }
     AlertDialog(
@@ -211,8 +214,8 @@ private fun RoomDialog(
             TextButton(
                 onClick = {
                     val name = typed ?: return@TextButton
-                    val same = offered.find { it.first.equals(name.value, ignoreCase = true) && it.second != null }
-                    onPick(same?.second ?: ItemRoom.Typed(name))
+                    val same = offered.find { it.first.equals(name.value, ignoreCase = true) }
+                    onPick(if (same != null) same.second else ItemRoom.Typed(name))
                 },
                 enabled = typed != null,
             ) { Text(stringResource(Res.string.leaving_save)) }

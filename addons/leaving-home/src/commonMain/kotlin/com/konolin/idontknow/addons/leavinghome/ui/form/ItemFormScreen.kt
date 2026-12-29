@@ -83,7 +83,7 @@ internal fun ItemFormScreen(
         isBackEnabled = changed,
         onBackCompleted = back,
     )
-    ItemFormContent(state, viewModel, back)
+    ItemFormContent(target, state, viewModel, back)
     if (askDiscard) {
         DiscardDialog(
             onDiscard = {
@@ -97,6 +97,7 @@ internal fun ItemFormScreen(
 
 @Composable
 private fun ItemFormContent(
+    target: FormTarget,
     state: ItemFormUiState,
     viewModel: ItemFormViewModel,
     onBack: () -> Unit,
@@ -105,7 +106,7 @@ private fun ItemFormContent(
     val snackbar = remember { SnackbarHostState() }
     FormErrors(editing, snackbar, viewModel::errorShown)
     Scaffold(
-        topBar = { FormBar(editing, onBack) },
+        topBar = { FormBar(target, editing, onBack) },
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
@@ -152,15 +153,16 @@ private fun FormFields(
         StatePicker(editing.choices, viewModel)
         CheckSettings(editing.choices, editing.typedRooms, viewModel::choose)
     }
-    if (editing.ownId != null) DeleteOwn(viewModel.name.text.toString(), viewModel::deleteOwn)
+    if (editing.ownId != null) DeleteOwn(viewModel.openedName, viewModel::deleteOwn)
 }
 
 @Composable
 private fun FormBar(
+    target: FormTarget,
     editing: ItemFormUiState.Editing?,
     onBack: () -> Unit,
 ) {
-    val isNew = editing?.target is FormTarget.New
+    val isNew = target is FormTarget.New
     val title = if (isNew) Res.string.leaving_item_new else Res.string.leaving_item_edit
     val subtitle =
         editing?.let {

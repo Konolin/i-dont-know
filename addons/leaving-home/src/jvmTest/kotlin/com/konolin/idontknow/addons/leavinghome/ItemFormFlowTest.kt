@@ -40,6 +40,7 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_full
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_name_label
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_only_empty
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_own_delete
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_own_delete_title
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_own_manage
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_own_new
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_room
@@ -186,7 +187,10 @@ class ItemFormFlowTest {
                 openCollection()
                 tap(Res.string.leaving_own_manage, scroll = true)
                 tap(THING)
+                // The question names the thing that goes, not what is being typed.
+                field(Res.string.leaving_name_label).performTextReplacement("Test other name")
                 tap(Res.string.leaving_own_delete, scroll = true)
+                waitUntilShown(getString(Res.string.leaving_own_delete_title, THING))
                 tap(Res.string.leaving_cancel)
                 // Still on the form of the thing.
                 waitUntilShown(getString(Res.string.leaving_own_delete))

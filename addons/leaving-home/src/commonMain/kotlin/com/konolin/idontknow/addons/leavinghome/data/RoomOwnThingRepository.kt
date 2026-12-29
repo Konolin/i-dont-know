@@ -35,6 +35,7 @@ class RoomOwnThingRepository(
         return database.change(log, "own: create") { rows ->
             val now = clock.now()
             // Checked first, so that nothing is made that can't go onto the list.
+            if (rows.lists().findList(listId) == null) return@change LeavingHomeError.NotFound
             if (rows.items().itemsOf(listId).size >= MAX_ITEMS) return@change LeavingHomeError.ListFull
             val own = draft.asOwn(name.value, now)
             rows.ownThings().insert(own)

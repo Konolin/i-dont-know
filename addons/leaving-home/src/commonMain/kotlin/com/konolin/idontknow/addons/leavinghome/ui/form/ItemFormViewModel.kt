@@ -15,6 +15,7 @@ import com.konolin.idontknow.addons.leavinghome.domain.ListRepository
 import com.konolin.idontknow.addons.leavinghome.domain.OwnThingRepository
 import com.konolin.idontknow.addons.leavinghome.domain.TEMPERATURES
 import com.konolin.idontknow.addons.leavinghome.domain.states
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -96,6 +97,10 @@ class ItemFormViewModel(
     val state: StateFlow<ItemFormUiState> = mutableState.asStateFlow()
 
     private var opened = Opened(ItemFormUiState.Loading)
+    private var writing: Job? = null
+
+    /** The name as the form was opened, whatever has been typed since. */
+    val openedName: String get() = opened.texts.name
 
     init {
         viewModelScope.launch {
@@ -132,26 +137,32 @@ class ItemFormViewModel(
     fun save() {
         val editing = state.value as? ItemFormUiState.Editing ?: return
         val draft = draftOf(editing, typed(), opened.defaults) ?: return
-        viewModelScope.launch {
-            // NonCancellable: leaving the screen at once must not lose the write.
-            val error =
-                withContext(NonCancellable) {
-                    when (target) {
-                        is FormTarget.New -> ownThings.create(listId, draft)
-                        is FormTarget.OnList -> items.change(target.itemId, draft)
-                        is FormTarget.Own -> ownThings.change(target.ownId, draft)
-                    }
-                }
-            if (error == null) mutableState.value = ItemFormUiState.Done else edit { it.copy(error = error) }
+        write({ it.copy(error = this) }) {
+            when (target) {
+                is FormTarget.New -> ownThings.create(listId, draft)
+                is FormTarget.OnList -> items.change(target.itemId, draft)
+                is FormTarget.Own -> ownThings.change(target.ownId, draft)
+            }
         }
     }
 
     fun deleteOwn() {
         val ownId = (state.value as? ItemFormUiState.Editing)?.ownId ?: return
-        viewModelScope.launch {
-            val error = withContext(NonCancellable) { ownThings.delete(ownId) }
-            if (error == null) mutableState.value = ItemFormUiState.Done else edit { it.copy(deleteFailed = true) }
-        }
+        write({ it.copy(deleteFailed = true) }) { ownThings.delete(ownId) }
+    }
+
+    /** One write at a time: a second tap while it runs does nothing, or it would make two things. */
+    private fun write(
+        failed: LeavingHomeError.(ItemFormUiState.Editing) -> ItemFormUiState.Editing,
+        store: suspend () -> LeavingHomeError?,
+    ) {
+        if (writing?.isActive == true) return
+        writing =
+            viewModelScope.launch {
+                // NonCancellable: leaving the screen at once must not lose the write.
+                val error = withContext(NonCancellable) { store() }
+                if (error == null) mutableState.value = ItemFormUiState.Done else edit { error.failed(it) }
+            }
     }
 
     private fun edit(change: (ItemFormUiState.Editing) -> ItemFormUiState.Editing) =

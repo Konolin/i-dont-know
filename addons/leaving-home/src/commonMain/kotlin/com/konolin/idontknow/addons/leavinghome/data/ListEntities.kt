@@ -92,7 +92,7 @@ interface ListDao {
     suspend fun lists(): List<ListEntity>
 }
 
-/** The things on the lists, the remembered setups and the things the user made. */
+/** The things on the lists and the remembered setups. */
 @Dao
 interface ItemDao {
     @Insert

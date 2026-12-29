@@ -37,9 +37,13 @@ class RoomItemRepository(
         database.change(log, "items: change") { rows ->
             val item = rows.items().findItem(itemId)
             if (item?.listId == null) return@change LeavingHomeError.NotFound
-            val now = clock.now()
-            rows.items().updateItem(item.with(draft).copy(updatedAt = later(now, item.updatedAt)))
-            item.ownId?.let { rows.changeOwn(it, draft, now) }
+            val changed = item.with(draft)
+            // Saved as it was, nothing is written: a starter thing stays untouched (AC-119), and Yours as it is.
+            if (changed != item) {
+                val now = clock.now()
+                rows.items().updateItem(changed.copy(updatedAt = later(now, item.updatedAt)))
+                item.ownId?.let { rows.takeOver(it, item, changed, now) }
+            }
             null
         }
 
@@ -162,19 +166,38 @@ private suspend fun LeavingHomeDatabase.shiftFrom(
     }
 }
 
-/**
- * Changes a thing under Yours. How it was set up when it was last removed is forgotten, so that the next copy has the
- * change (AC-32).
- */
+/** Changes a thing under Yours, and nothing on a list. Saved as it was, nothing is written. */
 internal suspend fun LeavingHomeDatabase.changeOwn(
     ownId: Uuid,
     draft: ItemDraft,
     now: Instant,
 ): LeavingHomeError? {
     val own = ownThings().find(ownId) ?: return LeavingHomeError.NotFound
-    ownThings().update(own.with(draft).copy(updatedAt = later(now, own.updatedAt)))
-    items().rememberedOwn(ownId).forEach { forget(it, now) }
+    val changed = own.with(draft)
+    if (changed != own) storeOwn(changed, now)
     return null
+}
+
+/** Yours takes over what was changed from [before] to [after] on a list, and nothing else of that copy (AC-32). */
+private suspend fun LeavingHomeDatabase.takeOver(
+    ownId: Uuid,
+    before: ItemEntity,
+    after: ItemEntity,
+    now: Instant,
+) {
+    ownThings().find(ownId)?.let { storeOwn(it.takingOver(before, after), now) }
+}
+
+/**
+ * Stores a thing under Yours. How it was set up when it was last removed is forgotten, so that the next copy has the
+ * change (AC-32).
+ */
+private suspend fun LeavingHomeDatabase.storeOwn(
+    own: OwnThingEntity,
+    now: Instant,
+) {
+    ownThings().update(own.copy(updatedAt = later(now, own.updatedAt)))
+    items().rememberedOwn(own.id).forEach { forget(it, now) }
 }
 
 /**
