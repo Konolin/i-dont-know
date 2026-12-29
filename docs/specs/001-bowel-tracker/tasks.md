@@ -62,7 +62,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `addons/bowel-tracker` (`ui/settings`, `ui/form`, `ui/bathroom`, `domain/`, `data/`)
   - Done when: tests for every AC listed, including a name that differs only in capitals, 30 places, a failed store and a failed delete; `PlacesFlowTest` passes; the
     settings compared side by side with `settings-full`, without the pay. The two dialogs have no mockup: show them to Cata in the pull request.
-- [ ] T18: Pay and what a sitting earned (#79) – covers AC-84, AC-88, AC-97, AC-98, AC-100, AC-101
+- [x] T18: Pay and what a sitting earned (#79) – covers AC-84, AC-88, AC-97, AC-98, AC-100, AC-101
   - Blocked by: T12
   - Modules: `addons/bowel-tracker` (`ui/settings`, `ui/form`, `ui/detail`, `ui/drawing`, `domain/`)
   - Done when: tests for every AC listed, including a dot and a comma, switching hour and month, and every way an entry can come to or leave Work;

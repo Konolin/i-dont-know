@@ -165,6 +165,7 @@ internal fun BowelSettingsContent(
                     Places(state, onAsk)
                     Text(
                         stringResource(Res.string.bowel_pay_private),
+                        color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.fillMaxWidth(),

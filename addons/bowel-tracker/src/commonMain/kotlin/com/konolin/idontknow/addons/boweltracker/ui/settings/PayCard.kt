@@ -144,7 +144,7 @@ private fun Currencies(
             }
             val other = picked !in MainCurrencies
             val label = if (other) picked.name else stringResource(Res.string.bowel_currency_other)
-            Option(label, other, Modifier.weight(1f), actions.pickCurrency)
+            Option(label, other, Modifier.weight(1f), MaterialTheme.colorScheme.primary, actions.pickCurrency)
         }
     }
 }
@@ -174,13 +174,15 @@ private fun Option(
     text: String,
     selected: Boolean,
     modifier: Modifier,
+    /** The colour of the text while it isn't picked. */
+    ink: Color = MaterialTheme.colorScheme.onSurface,
     onPick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = if (selected) colors.primary else colors.surfaceContainer,
-        contentColor = if (selected) colors.onPrimary else colors.onSurface,
+        contentColor = if (selected) colors.onPrimary else ink,
         modifier = modifier,
     ) {
         Box(

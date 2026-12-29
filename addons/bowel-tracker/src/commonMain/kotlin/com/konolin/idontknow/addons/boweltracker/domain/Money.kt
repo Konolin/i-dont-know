@@ -3,6 +3,7 @@ package com.konolin.idontknow.addons.boweltracker.domain
 /** Pay is counted in ten thousandths, which have four digits behind the dot. */
 private const val STORED_DECIMALS = 4
 private const val MINUTES_IN_AN_HOUR = 60
+private const val DIGIT_STEP = 10L
 
 /** An exact amount of money: [tenThousandths] of one unit of [currency], divided by [per]. */
 data class Money(
@@ -39,4 +40,4 @@ fun Money.text(): String {
     return if (currency.symbolFirst) currency.symbol + number else "$number ${currency.symbol}"
 }
 
-private fun tenTo(power: Int): Long = (1..power).fold(1L) { product, _ -> product * 10 }
+private fun tenTo(power: Int): Long = (1..power).fold(1L) { product, _ -> product * DIGIT_STEP }

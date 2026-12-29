@@ -4,6 +4,7 @@ import kotlin.jvm.JvmInline
 
 private const val TEN_THOUSANDTHS_IN_A_HUNDREDTH = 100
 private const val MONTHS_IN_A_YEAR = 12
+private const val HUNDREDTHS_IN_A_UNIT = 100
 
 /** 52 weeks of 5 days (AC-98). */
 private const val WORKDAYS_IN_A_YEAR = 260
@@ -36,8 +37,9 @@ value class PayAmount private constructor(
 ) {
     /** As the field shows it: "3500" or "20.19". */
     fun text(): String {
-        val rest = (hundredths % 100).toString().padStart(2, '0')
-        return if (rest == "00") "${hundredths / 100}" else "${hundredths / 100}.$rest"
+        val whole = hundredths / HUNDREDTHS_IN_A_UNIT
+        val rest = hundredths % HUNDREDTHS_IN_A_UNIT
+        return if (rest == 0L) "$whole" else "$whole.${rest.toString().padStart(2, '0')}"
     }
 
     companion object {
@@ -53,7 +55,8 @@ value class PayAmount private constructor(
         /** The amount that [text] says, or null if it says no pay or doesn't fit. */
         fun of(text: String): PayAmount? {
             val (whole, _, decimals) = (typed.matchEntire(text) ?: return null).destructured
-            return ofHundredths(whole.ifEmpty { "0" }.toLong() * 100 + decimals.padEnd(2, '0').toLong())
+            val units = whole.ifEmpty { "0" }.toLong()
+            return ofHundredths(units * HUNDREDTHS_IN_A_UNIT + decimals.padEnd(2, '0').toLong())
         }
 
         /** Null for 0, which means that there is no pay, for less and for more than 999,999,999.99 (AC-97). */
