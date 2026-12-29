@@ -1,0 +1,36 @@
+# On the installed app: adds the bowel tracker from the catalog, opens its room from Home, and removes it with its data.
+# The bottom bar has an "Add" too, so the catalog's button is found by the card above it.
+appId: com.konolin.idontknow
+---
+- launchApp:
+    clearState: true
+- tapOn: Addons
+- assertVisible: Bowel tracker
+- assertVisible: Needs no permissions.
+- tapOn:
+    text: Add
+    below: Needs no permissions.
+- assertVisible: Added
+- takeScreenshot: bowel_added
+
+- tapOn: Home
+- assertVisible: .*Bathroom.*
+- takeScreenshot: bowel_house
+- tapOn: .*Bathroom.*
+- assertVisible: Log when, how it went, and optionally where.
+- takeScreenshot: bowel_start
+
+- tapOn: Back
+- assertVisible: .*Bathroom.*
+
+- tapOn: Addons
+- tapOn: Remove
+- assertVisible: Remove Bowel tracker\?
+- takeScreenshot: bowel_remove_dialog
+- tapOn: Delete data
+- assertNotVisible: Added
+- assertVisible: Needs no permissions.
+
+- tapOn: Home
+- assertVisible: No addons yet.*
+- takeScreenshot: bowel_removed

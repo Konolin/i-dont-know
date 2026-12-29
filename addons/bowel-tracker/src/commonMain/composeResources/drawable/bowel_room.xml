@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp"
+    android:height="72dp"
+    android:viewportWidth="112"
+    android:viewportHeight="72">
+    <!-- The bath and the toilet of docs/design/home.png. The bath is 8 dp shorter and they stand closer together, so that
+         both fit. The colours are the furniture colours of docs/design/direction.md. -->
+    <path
+        android:fillColor="#FF6D7C86"
+        android:pathData="M13,65h5v7h-5zM44,65h5v7h-5zM42.5,22.5h9.5a1.5,1.5 0 0 1 1.5,1.5v20h-3v-18.5h-8a1.5,1.5 0 0 1 0,-3z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M0,44h62c0,12 -5,22 -14,22h-34c-9,0 -14,-10 -14,-22z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M75,26h10a3,3 0 0 1 3,3v21h24c0,10 -5,18 -14,18l2,4h-20l2,-6c-6.5,-1.5 -10,-7 -10,-16v-21a3,3 0 0 1 3,-3z" />
+    <path
+        android:fillColor="#FF6D7C86"
+        android:pathData="M77,30h6a1,1 0 0 1 1,1v1a1,1 0 0 1 -1,1h-6a1,1 0 0 1 -1,-1v-1a1,1 0 0 1 1,-1z" />
+</vector>

@@ -1,5 +1,5 @@
-# The installed app opens its four tabs, quick add and the menu. No addon is registered yet, so the lists are empty; the
-# flow that adds and removes one comes with the first addon (001 T2).
+# The installed app opens its four tabs, quick add and the menu. Nothing is added on a fresh install, so Home and Today are
+# empty; adding and removing an addon is in maestro/bowel-tracker/.
 # Android reports "selected" on the tab and the label on the text inside it, so a selected tab is found by what it contains.
 appId: com.konolin.idontknow
 ---

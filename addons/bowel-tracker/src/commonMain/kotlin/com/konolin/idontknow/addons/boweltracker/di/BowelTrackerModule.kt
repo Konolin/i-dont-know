@@ -1,0 +1,42 @@
+package com.konolin.idontknow.addons.boweltracker.di
+
+import com.konolin.idontknow.addons.boweltracker.data.BowelTrackerAddonData
+import com.konolin.idontknow.addons.boweltracker.data.BowelTrackerDatabase
+import com.konolin.idontknow.addons.boweltracker.data.BowelTrackerDatabaseConstructor
+import com.konolin.idontknow.addons.boweltracker.data.RoomBowelEntryRepository
+import com.konolin.idontknow.addons.boweltracker.data.RoomBowelSettingsRepository
+import com.konolin.idontknow.addons.boweltracker.data.RoomPlaceRepository
+import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
+import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
+import com.konolin.idontknow.addons.boweltracker.domain.PlaceRepository
+import com.konolin.idontknow.core.addonapi.AddonData
+import com.konolin.idontknow.core.addonapi.AddonId
+import com.konolin.idontknow.core.storage.AddonDatabaseHolder
+import com.konolin.idontknow.core.storage.addonDatabaseBuilder
+import kotlinx.datetime.TimeZoneContext
+import org.koin.core.module.Module
+import org.koin.core.qualifier.named
+import org.koin.dsl.module
+
+/** Everything Koin builds for the addon with this [id]. The clock and the log come from the shell. */
+internal fun bowelTrackerModule(id: AddonId): Module =
+    module {
+        single(named(id.value)) {
+            AddonDatabaseHolder<BowelTrackerDatabase>(id, files = get()) { path ->
+                addonDatabaseBuilder(path, BowelTrackerDatabaseConstructor::initialize)
+            }
+        }
+        single<AddonData>(named(id.value)) {
+            BowelTrackerAddonData(
+                database = get(named(id.value)),
+                clock = get(),
+                currentTimeZone = TimeZoneContext.System::currentTimeZone,
+                log = get(),
+            )
+        }
+        single<BowelEntryRepository> { RoomBowelEntryRepository(get(named(id.value)), clock = get(), log = get()) }
+        single<PlaceRepository> { RoomPlaceRepository(get(named(id.value)), clock = get(), log = get()) }
+        single<BowelSettingsRepository> {
+            RoomBowelSettingsRepository(get(named(id.value)), clock = get(), log = get())
+        }
+    }

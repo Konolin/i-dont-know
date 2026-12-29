@@ -11,7 +11,7 @@ bowel tracker). No accounts, no sync, nothing leaves the device.
 
 Licence: none for now. You may read the code here, but not reuse it (DEC-0011).
 
-Status: the shell around the addons is built; the first addon, the [bowel tracker](docs/specs/001-bowel-tracker/spec.md), is next.
+Status: the shell around the addons is built; the first addon, the [bowel tracker](docs/specs/001-bowel-tracker/spec.md), is being built.
 
 Build it with JDK 21 and the Android SDK: `./gradlew :androidApp:installDebug` puts it on a connected phone,
 `./gradlew check` runs the tests, detekt, ktlint and Android Lint.
