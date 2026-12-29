@@ -2,6 +2,7 @@ package com.konolin.idontknow.addons.boweltracker.ui.drawing
 
 import com.konolin.idontknow.addons.boweltracker.domain.DuckLine
 import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
+import com.konolin.idontknow.addons.boweltracker.domain.Minutes
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
 import com.konolin.idontknow.addons.boweltracker.domain.kindLine
 import kotlin.test.Test
@@ -34,6 +35,28 @@ class DuckLineTextTest {
         assertEquals("bowel_line_many", DuckLine.ManyKinds.text.key)
         assertEquals("bowel_line_all", DuckLine.AllKinds.text.key)
     }
+
+    @Test
+    fun `AC-87 every number of minutes has the line for its range up to and including its end`() {
+        val expected =
+            mapOf(
+                1 to "bowel_sat_line_2",
+                2 to "bowel_sat_line_2",
+                3 to "bowel_sat_line_5",
+                5 to "bowel_sat_line_5",
+                6 to "bowel_sat_line_10",
+                10 to "bowel_sat_line_10",
+                11 to "bowel_sat_line_15",
+                15 to "bowel_sat_line_15",
+                16 to "bowel_sat_line_25",
+                25 to "bowel_sat_line_25",
+                26 to "bowel_sat_line_more",
+                180 to "bowel_sat_line_more",
+            )
+        assertEquals(expected, expected.keys.associateWith(::keyAfter))
+    }
+
+    private fun keyAfter(minutes: Int) = DuckLine.ForMinutes(checkNotNull(Minutes.of(minutes))).text.key
 
     private val EntryKind.inKey get() = name.lowercase()
 }

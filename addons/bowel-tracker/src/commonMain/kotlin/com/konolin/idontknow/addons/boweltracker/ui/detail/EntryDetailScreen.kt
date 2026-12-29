@@ -1,5 +1,6 @@
 package com.konolin.idontknow.addons.boweltracker.ui.detail
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.konolin.idontknow.addons.boweltracker.domain.StoolType
 import com.konolin.idontknow.addons.boweltracker.domain.TimeOfDay
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_delete
@@ -35,18 +38,24 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_descript
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_kind
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_location
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_location_label
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_minutes
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_no_description
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_no_kind
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_no_location
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_no_minutes
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_no_tag
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_rating
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_when
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_edit
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_load_failed
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_minutes
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_name
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_not_medical_advice
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_value
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_tag_label
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_label
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_none
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_value
 import com.konolin.idontknow.addons.boweltracker.ui.asHoursAndMinutes
 import com.konolin.idontknow.addons.boweltracker.ui.asNumber
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.TornEdgeHeight
@@ -57,7 +66,9 @@ import com.konolin.idontknow.addons.boweltracker.ui.drawing.tornEdge
 import com.konolin.idontknow.addons.boweltracker.ui.hasLargeText
 import com.konolin.idontknow.addons.boweltracker.ui.label
 import com.konolin.idontknow.addons.boweltracker.ui.text
+import com.konolin.idontknow.addons.boweltracker.ui.texts
 import com.konolin.idontknow.core.ui.spacing
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -71,6 +82,8 @@ private val LineHeight = 44.dp
 private val LineTear = 1.5.dp
 private val ActionGap = 10.dp
 private val ActionHeight = 56.dp
+private val DrawingWidth = 44.dp
+private val DrawingHeight = 31.dp
 
 @Composable
 internal fun EntryDetailScreen(
@@ -134,6 +147,12 @@ private fun LoadedEntry(
             entry.place?.text() ?: stringResource(Res.string.bowel_detail_no_tag),
         )
         Detail(
+            stringResource(Res.string.bowel_detail_minutes),
+            entry.minutes?.let { stringResource(Res.string.bowel_minutes, it.value) }
+                ?: stringResource(Res.string.bowel_detail_no_minutes),
+        )
+        CameOut(entry.stoolType)
+        Detail(
             stringResource(Res.string.bowel_detail_location_label),
             entry.accuracyMeters?.let { stringResource(Res.string.bowel_detail_location, it) }
                 ?: stringResource(Res.string.bowel_detail_no_location),
@@ -176,12 +195,31 @@ private fun Sheet(
     }
 }
 
-/** One line of the sheet: what it is, and the [value] of this entry. */
+/** What came out, as its drawing and its name (AC-84). */
+@Composable
+private fun CameOut(type: StoolType?) {
+    val label = stringResource(Res.string.bowel_type_label)
+    if (type == null) {
+        Detail(label, stringResource(Res.string.bowel_type_none))
+    } else {
+        val texts = type.texts
+        Detail(label, stringResource(Res.string.bowel_type_value, stringResource(texts.name), type.number)) {
+            Image(
+                painterResource(texts.drawing),
+                contentDescription = null,
+                modifier = Modifier.size(DrawingWidth, DrawingHeight),
+            )
+        }
+    }
+}
+
+/** One line of the sheet: what it is, and the [value] of this entry, with [beside] in front of it. */
 @Composable
 private fun Detail(
     label: String,
     value: String,
     isLast: Boolean = false,
+    beside: @Composable () -> Unit = {},
 ) {
     val colors = bathroomColors
     Row(
@@ -196,13 +234,20 @@ private fun Detail(
                 .semantics(mergeDescendants = true) {},
     ) {
         Text(label, color = colors.mutedOnPaper)
-        Text(
-            value,
-            color = colors.inkOnPaper,
-            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-            textAlign = TextAlign.End,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small, Alignment.End),
             modifier = Modifier.weight(1f),
-        )
+        ) {
+            beside()
+            Text(
+                value,
+                color = colors.inkOnPaper,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+        }
     }
 }
 

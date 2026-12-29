@@ -8,10 +8,12 @@ import com.konolin.idontknow.addons.boweltracker.domain.DateLabel
 import com.konolin.idontknow.addons.boweltracker.domain.Duck
 import com.konolin.idontknow.addons.boweltracker.domain.EntryDescription
 import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
+import com.konolin.idontknow.addons.boweltracker.domain.Minutes
 import com.konolin.idontknow.addons.boweltracker.domain.ObserveShownDuckUseCase
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.Place
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
+import com.konolin.idontknow.addons.boweltracker.domain.StoolType
 import com.konolin.idontknow.addons.boweltracker.domain.localDateTime
 import com.konolin.idontknow.addons.boweltracker.ui.STOP_AFTER_MILLIS
 import kotlinx.coroutines.flow.SharingStarted
@@ -42,6 +44,8 @@ sealed interface EntryDetailUiState {
         /** In the order of [EntryKind]. */
         val kinds: List<EntryKind>,
         val place: Place?,
+        val minutes: Minutes?,
+        val stoolType: StoolType?,
         /** Null without a location. The coordinates are never shown (AC-10). */
         val accuracyMeters: Int?,
         val description: EntryDescription,
@@ -73,6 +77,8 @@ class EntryDetailViewModel(
             rating = rating,
             kinds = kinds.sorted(),
             place = place,
+            minutes = minutes,
+            stoolType = stoolType,
             accuracyMeters = location?.accuracyMeters?.roundToInt(),
             description = description,
             duck = duck,

@@ -25,7 +25,7 @@ private const val DIMMING = 0.55f
  * dimmed. Without room for it there it stands in the middle. A tap beside it or going back closes it.
  *
  * It is a dialog, because that keeps back and screen readers inside it (AC-90). [content] scrolls by itself if it is
- * higher than the screen.
+ * higher than the screen, and puts [keepsTaps] on what it paints: a tap anywhere else is beside it.
  */
 @Composable
 internal fun AnchoredPopover(
@@ -52,8 +52,11 @@ internal fun AnchoredPopover(
                         layout(constraints.maxWidth, constraints.maxHeight) {
                             box.place((constraints.maxWidth - box.width) / 2, if (above >= 0) above else middle)
                         }
-                    }.pointerInput(Unit) { detectTapGestures { } },
+                    },
             ) { content() }
         }
     }
 }
+
+/** A tap on this part of a popover doesn't close it. */
+internal fun Modifier.keepsTaps() = pointerInput(Unit) { detectTapGestures { } }

@@ -1,0 +1,41 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="66dp"
+    android:height="46dp"
+    android:viewportWidth="66"
+    android:viewportHeight="46">
+    <!-- docs/design/bathroom/art/type_2_trail_mix.svg -->
+    <group
+        android:translateX="0"
+        android:translateY="7">
+        <path
+            android:fillColor="#C9D3D8"
+            android:pathData="M1,33A32,5 0 1 0 65,33A32,5 0 1 0 1,33Z" />
+        <path
+            android:fillColor="#E9EFF0"
+            android:pathData="M1,31A32,4.5 0 1 0 65,31A32,4.5 0 1 0 1,31Z" />
+        <path
+            android:fillColor="#8A5A3B"
+            android:pathData="M8,24A8,8 0 1 0 24,24A8,8 0 1 0 8,24Z" />
+        <path
+            android:fillColor="#8A5A3B"
+            android:pathData="M18,21A10,10 0 1 0 38,21A10,10 0 1 0 18,21Z" />
+        <path
+            android:fillColor="#8A5A3B"
+            android:pathData="M33,23A9,9 0 1 0 51,23A9,9 0 1 0 33,23Z" />
+        <path
+            android:fillColor="#8A5A3B"
+            android:pathData="M45,25A7,7 0 1 0 59,25A7,7 0 1 0 45,25Z" />
+        <path
+            android:fillColor="#E5B24C"
+            android:pathData="M21.5,18A2.5,2.5 0 1 0 26.5,18A2.5,2.5 0 1 0 21.5,18Z" />
+        <path
+            android:fillColor="#E5B24C"
+            android:pathData="M42.5,21A2.5,2.5 0 1 0 47.5,21A2.5,2.5 0 1 0 42.5,21Z" />
+        <path
+            android:fillColor="#6E4A2F"
+            android:pathData="M31.5,24A2.5,2.5 0 1 0 36.5,24A2.5,2.5 0 1 0 31.5,24Z" />
+        <path
+            android:fillColor="#6E4A2F"
+            android:pathData="M12.5,24A2.5,2.5 0 1 0 17.5,24A2.5,2.5 0 1 0 12.5,24Z" />
+    </group>
+</vector>
