@@ -30,7 +30,7 @@ public fun ComposeUiTest.assertTapTargetsAreAccessible() {
             val shared = target.touchBoundsInRoot.intersect(other.touchBoundsInRoot)
             assertTrue(
                 shared.width <= ROUNDING || shared.height <= ROUNDING,
-                "\"${target.label()}\" and \"${other.label()}\" are closer than 48 dp allows",
+                "'${target.label()}' and '${other.label()}' are closer than 48 dp allows",
             )
         }
     }

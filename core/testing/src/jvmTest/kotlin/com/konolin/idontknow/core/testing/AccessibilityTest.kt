@@ -18,24 +18,24 @@ import kotlin.test.assertFailsWith
 @OptIn(ExperimentalTestApi::class)
 class AccessibilityTest {
     @Test
-    fun `small buttons with room around them pass`() = check { TwoButtons(gap = 28) }
+    fun `small buttons with room around them pass`() = assertAccessible { TwoButtons(gap = 28) }
 
     @Test
     fun `small buttons that are too close fail`() {
-        assertFailsWith<AssertionError> { check { TwoButtons(gap = 20) } }
+        assertFailsWith<AssertionError> { assertAccessible { TwoButtons(gap = 20) } }
     }
 
     @Test
     fun `a button without a label fails`() {
-        assertFailsWith<AssertionError> { check { Box(Modifier.size(48.dp).clickable {}) } }
+        assertFailsWith<AssertionError> { assertAccessible { Box(Modifier.size(48.dp).clickable {}) } }
     }
 
     @Test
     fun `a screen without buttons fails`() {
-        assertFailsWith<AssertionError> { check { Text("Test text") } }
+        assertFailsWith<AssertionError> { assertAccessible { Text("Test text") } }
     }
 
-    private fun check(content: @Composable () -> Unit) =
+    private fun assertAccessible(content: @Composable () -> Unit) =
         runComposeUiTest {
             setContent(content)
             assertTapTargetsAreAccessible()
