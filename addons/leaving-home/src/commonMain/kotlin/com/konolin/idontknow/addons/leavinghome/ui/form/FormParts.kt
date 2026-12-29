@@ -27,9 +27,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -103,7 +105,11 @@ internal fun FormTextField(
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                 ),
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+            // What the field is for and what it holds: a screen reader reads this in place of the text.
+            modifier =
+                Modifier.fillMaxWidth().semantics {
+                    contentDescription = listOf(label, field.text).filter { it.isNotEmpty() }.joinToString()
+                },
         )
     }
 }
@@ -255,7 +261,11 @@ internal fun TemperaturePicker(
             temperature,
             stringResource(Res.string.leaving_picture_degrees, temperature),
             // The dial gives way on a narrow screen, so that the buttons keep their size.
-            Modifier.weight(1f, fill = false).semantics(mergeDescendants = true) { contentDescription = spoken },
+            Modifier.weight(1f, fill = false).semantics(mergeDescendants = true) {
+                contentDescription = spoken
+                // Said again after each tap on a button beside it.
+                liveRegion = LiveRegionMode.Polite
+            },
         )
         Step(Res.drawable.leaving_plus, stringResource(Res.string.leaving_temp_more), temperature < TEMPERATURES.last) {
             onChange(1)

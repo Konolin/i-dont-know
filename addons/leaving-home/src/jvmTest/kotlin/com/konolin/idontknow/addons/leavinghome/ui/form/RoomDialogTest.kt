@@ -152,7 +152,7 @@ class RoomDialogTest {
     private suspend fun ComposeUiTest.save() = onNode(hasText(getString(Res.string.leaving_save)) and hasClickAction())
 
     private suspend fun isField() =
-        hasSetTextAction() and hasContentDescription(getString(Res.string.leaving_room_other))
+        hasSetTextAction() and hasContentDescription(getString(Res.string.leaving_room_other), substring = true)
 
     private suspend fun ComposeUiTest.field() = onNode(isField()).also { it.performScrollTo() }
 

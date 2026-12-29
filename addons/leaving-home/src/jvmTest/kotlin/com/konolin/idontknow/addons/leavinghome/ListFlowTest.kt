@@ -573,7 +573,7 @@ class ListFlowTest {
         label: StringResource,
         text: String,
     ) {
-        val field = hasSetTextAction() and hasContentDescription(getString(label))
+        val field = hasSetTextAction() and hasContentDescription(getString(label), substring = true)
         waitUntilExactlyOneExists(field, WAIT)
         onNode(field).performTextReplacement(text)
     }

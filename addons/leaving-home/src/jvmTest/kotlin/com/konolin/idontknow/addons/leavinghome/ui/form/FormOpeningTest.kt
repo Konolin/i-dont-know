@@ -5,6 +5,9 @@ import com.konolin.idontknow.addons.leavinghome.data.ItemEntity
 import com.konolin.idontknow.addons.leavinghome.data.NOW
 import com.konolin.idontknow.addons.leavinghome.data.storageTest
 import com.konolin.idontknow.addons.leavinghome.data.testId
+import com.konolin.idontknow.addons.leavinghome.domain.CheckSetup
+import com.konolin.idontknow.addons.leavinghome.domain.ItemDraft
+import com.konolin.idontknow.addons.leavinghome.domain.ItemName
 import com.konolin.idontknow.addons.leavinghome.domain.ItemRoom
 import com.konolin.idontknow.addons.leavinghome.domain.ItemState
 import com.konolin.idontknow.addons.leavinghome.domain.Kind
@@ -147,9 +150,20 @@ class FormOpeningTest {
                 it.items().updateItem(other.copy(roomCode = null, roomText = "Test cellar"))
             }
 
+            // Also one that only a thing under Yours has, and one typed with other capitals.
+            ownThings.create(EVERYDAY, inRoom("Test loft"))
+            ownThings.create(EVERYDAY, inRoom("test STUDY"))
+            database.write { rows ->
+                rows
+                    .items()
+                    .items()
+                    .filter { it.ownId != null }
+                    .forEach { rows.items().deleteItem(it.id) }
+            }
+
             val rooms = open(FormTarget.New(isTake = false)).editing().typedRooms
 
-            assertEquals(listOf("Test attic", "Test cellar", "Test study"), rooms.sorted())
+            assertEquals(listOf("Test attic", "Test cellar", "Test loft", "Test study"), rooms.sorted())
         }
 
     @Test
@@ -183,3 +197,18 @@ class FormOpeningTest {
     private suspend fun LeavingHomeUnderTest.rows(): List<ItemEntity> =
         database.read(emptyList()) { it.items().items() }
 }
+
+private fun inRoom(room: String) =
+    ItemDraft(
+        checkNotNull(ItemName.of("Test thing")),
+        "fan",
+        CheckSetup(
+            Kind.ON_OFF,
+            ItemState.OFF,
+            null,
+            null,
+            ItemRoom.Typed(checkNotNull(RoomName.of(room))),
+            false,
+            false,
+        ),
+    )

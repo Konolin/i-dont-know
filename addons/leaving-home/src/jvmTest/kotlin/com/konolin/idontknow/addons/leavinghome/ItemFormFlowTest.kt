@@ -2,6 +2,7 @@ package com.konolin.idontknow.addons.leavinghome
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -81,6 +82,9 @@ class ItemFormFlowTest {
                 openNewForm()
                 tap(word(Res.string.leaving_word_on))
                 onNode(hasText(word(Res.string.leaving_word_on))).assertIsSelected()
+                // The kind picked already, tapped again, changes nothing.
+                tap(Res.string.leaving_kind_onoff)
+                onNode(hasText(word(Res.string.leaving_word_on))).assertIsSelected()
 
                 tap(Res.string.leaving_kind_open)
                 onNode(hasText(word(Res.string.leaving_word_closed))).assertIsSelected()
@@ -129,6 +133,8 @@ class ItemFormFlowTest {
                 name.performTextReplacement("a".repeat(40))
                 name.performTextInput("b")
                 name.assertTextContains("a".repeat(40))
+                // A screen reader reads what the field is for and what is in it.
+                name.assertContentDescriptionEquals("Name, " + "a".repeat(40))
 
                 tap(Res.string.leaving_kind_words)
                 val ready = field(Res.string.leaving_words_ready)
@@ -257,7 +263,7 @@ class ItemFormFlowTest {
     private suspend fun word(resource: StringResource): String = getString(resource).replaceFirstChar { it.uppercase() }
 
     private suspend fun ComposeUiTest.field(label: StringResource) =
-        (hasSetTextAction() and hasContentDescription(getString(label))).let {
+        (hasSetTextAction() and hasContentDescription(getString(label), substring = true)).let {
             waitUntilExactlyOneExists(it, WAIT)
             onNode(it)
         }

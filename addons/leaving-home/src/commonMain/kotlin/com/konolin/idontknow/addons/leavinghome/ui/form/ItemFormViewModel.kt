@@ -15,7 +15,6 @@ import com.konolin.idontknow.addons.leavinghome.domain.ListRepository
 import com.konolin.idontknow.addons.leavinghome.domain.OwnThingRepository
 import com.konolin.idontknow.addons.leavinghome.domain.TEMPERATURES
 import com.konolin.idontknow.addons.leavinghome.domain.states
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -79,6 +78,8 @@ sealed interface ItemFormUiState {
         /** Why the last save or delete did nothing. */
         val error: LeavingHomeError? = null,
         val deleteFailed: Boolean = false,
+        /** A save or delete is running: leaving now couldn't stop it. */
+        val isStoring: Boolean = false,
     ) : ItemFormUiState
 }
 
@@ -97,7 +98,6 @@ class ItemFormViewModel(
     val state: StateFlow<ItemFormUiState> = mutableState.asStateFlow()
 
     private var opened = Opened(ItemFormUiState.Loading)
-    private var writing: Job? = null
 
     /** The name as the form was opened, whatever has been typed since. */
     val openedName: String get() = opened.texts.name
@@ -123,8 +123,12 @@ class ItemFormViewModel(
 
     fun choose(choices: FormChoices) = edit { it.copy(choices = choices) }
 
-    /** The first state of a kind is picked when the kind is chosen (AC-27). */
-    fun chooseKind(kind: Kind) = edit { it.copy(choices = it.choices.copy(kind = kind, state = kind.states.first())) }
+    /** The first state of a kind is picked when the kind is chosen (AC-27), not when it is tapped again. */
+    fun chooseKind(kind: Kind) =
+        edit {
+            val chosen = it.choices.copy(kind = kind, state = kind.states.first())
+            it.copy(choices = if (kind == it.choices.kind) it.choices else chosen)
+        }
 
     fun changeTemperature(by: Int) =
         edit {
@@ -156,13 +160,17 @@ class ItemFormViewModel(
         failed: LeavingHomeError.(ItemFormUiState.Editing) -> ItemFormUiState.Editing,
         store: suspend () -> LeavingHomeError?,
     ) {
-        if (writing?.isActive == true) return
-        writing =
-            viewModelScope.launch {
-                // NonCancellable: leaving the screen at once must not lose the write.
-                val error = withContext(NonCancellable) { store() }
-                if (error == null) mutableState.value = ItemFormUiState.Done else edit { error.failed(it) }
+        if ((state.value as? ItemFormUiState.Editing)?.isStoring != false) return
+        edit { it.copy(isStoring = true) }
+        viewModelScope.launch {
+            // NonCancellable: leaving the screen at once must not lose the write.
+            val error = withContext(NonCancellable) { store() }
+            if (error == null) {
+                mutableState.value = ItemFormUiState.Done
+            } else {
+                edit { error.failed(it).copy(isStoring = false) }
             }
+        }
     }
 
     private fun edit(change: (ItemFormUiState.Editing) -> ItemFormUiState.Editing) =

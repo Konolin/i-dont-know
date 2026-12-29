@@ -71,7 +71,14 @@ internal fun ItemFormScreen(
     val editing = state as? ItemFormUiState.Editing
     val changed = editing != null && viewModel.isChanged(editing)
     var askDiscard by rememberSaveable { mutableStateOf(false) }
-    val back = { if (changed) askDiscard = true else onClose() }
+    // While it is being stored there is nothing left to discard: the form closes by itself.
+    val back = {
+        when {
+            editing?.isStoring == true -> Unit
+            changed -> askDiscard = true
+            else -> onClose()
+        }
+    }
 
     // Stored, or nothing left to edit: the form closes by itself, once.
     val close by rememberUpdatedState(onClose)
@@ -80,7 +87,7 @@ internal fun ItemFormScreen(
 
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = changed,
+        isBackEnabled = changed || editing?.isStoring == true,
         onBackCompleted = back,
     )
     ItemFormContent(target, state, viewModel, back)

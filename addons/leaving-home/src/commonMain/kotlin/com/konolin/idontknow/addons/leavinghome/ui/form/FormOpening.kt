@@ -46,11 +46,10 @@ internal suspend fun openForm(
     ownThings: Outcome<List<OwnThing>>,
 ): Opened {
     if (lists !is Outcome.Success || ownThings !is Outcome.Success) return Opened(ItemFormUiState.Failed)
-    val rooms =
-        lists.value
-            .flatMap { it.checks }
-            .mapNotNull { it.roomText }
-            .distinct()
+    // Those of the things on the lists and under Yours, each once whatever its capitals (AC-30).
+    val typed =
+        lists.value.flatMap { it.checks }.mapNotNull { it.roomText } + ownThings.value.mapNotNull { it.roomText }
+    val rooms = typed.distinctBy { it.lowercase() }
     val opened =
         lists.value.find { it.id == listId }?.let { list ->
             when (target) {
