@@ -54,6 +54,8 @@ The code is read by a developer new to the project, not only by Claude. Optimise
   and a write that fails quietly looks exactly like one that worked.
   - Catch the narrowest type you can name (`SQLiteException`, `IOException`), never bare
     `Exception`/`Throwable` except at one top-level boundary that logs and maps.
+  - Around `AddonDatabaseHolder` use `answerStorageFailure` from `core/storage`: it logs a refusal of the database or the disk,
+    turns it into your answer, and lets every other exception through.
   - No empty `catch`, and no `runCatching { }` around suspend calls: it also catches
     `CancellationException` and breaks coroutine cancellation. If you must catch broadly inside a
     coroutine, rethrow `CancellationException` first.
@@ -78,6 +80,7 @@ Make invalid states impossible to build, so the rules live in one place a reader
   `core/storage` never references addon entities.
 - A repository takes the `AddonDatabaseHolder` and calls `read(empty)`, `write` and `observe(empty)`; it never keeps the
   database or a DAO. Only `write` creates the file, so asking an unused addon leaves no trace.
+- A ViewModel starts a save or delete with `withContext(NonCancellable)`: leaving the screen right after a tap must not undo it.
 - Every persisted entity is sync-ready [ADR-0017], so imports merge safely now and sharing stays possible later:
   - `id`: `Uuid` stored as text, generated in the app. Never `autoGenerate = true` **(checked)**.
   - `createdAt` and `updatedAt`: UTC epoch milliseconds from `kotlin.time.Clock` (injected, so tests fix

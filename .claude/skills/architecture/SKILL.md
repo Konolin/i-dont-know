@@ -97,15 +97,14 @@ avoid `Manager`, `Helper`, `Util`, `Data`, `Info`.
 
 ## Extending the app
 
-- New feature area → new addon with `/new-addon` (copies `addons/_template` from spec 000). Outside
+- New feature area → new addon with `/new-addon` (copies `addons/_template`). Outside
   `addons/<id>` only `composeApp` changes: its addon list and dependencies.
 - New platform capability → a `core/<service>` interface in `commonMain`, Android and iOS
   implementations, a fake in `core/testing` if it wraps a phone feature, then addons use the interface.
 - New contract need → change `core/addon-api` only with a spec or ADR; it touches every addon.
 - Sharing between users: not in v1. An addon may later opt in via the contract's `shareable`
   capability (off by default); finance addons never do. [ADR-0017]
-- When unsure how to do something, copy the pattern from `addons/_template` (once spec 000 has
-  created it) and `core/*`, which are kept deliberate. Consistency with the codebase beats a cleverer local design.
+- When unsure how to do something, copy the pattern from `addons/_template` and `core/*`, which are kept deliberate. Consistency with the codebase beats a cleverer local design.
 
 ## Checklist lint and tests can't see
 

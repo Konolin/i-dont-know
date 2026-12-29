@@ -45,7 +45,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `composeApp`
   - Done when: tests for every AC listed, including delete failure and retry; unknown ids skipped; `AddAddonFlowTest` and the refused
     `RemoveAddonFlowTest` pass.
-- [ ] T6: Addon template (#16) – covers AC-20 (runs the contract suite on a real database)
+- [x] T6: Addon template (#16) – covers AC-20 (runs the contract suite on a real database)
   - Blocked by: T5
   - Modules: `addons/_template`, `composeApp` (tests only)
   - Done when: the template compiles, has one screen that saves and lists a record, passes `AddonContractTests` on Room and its own

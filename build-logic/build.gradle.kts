@@ -12,6 +12,7 @@ dependencies {
     implementation(libs.gradle.ksp)
     implementation(libs.gradle.ktlint)
     implementation(libs.gradle.room)
+    implementation(libs.gradle.serialization)
 
     // These also reach every module's plugin classpath, because that classpath includes this project.
     constraints {

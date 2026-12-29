@@ -7,7 +7,7 @@
 #   addontemplate    -> <addonid>               (package segment, e.g. addons.mealtracker)
 #   AddonTemplate    -> <AddonId>               (class names, e.g. MealTrackerAddon)
 #   addonTemplate    -> <addonId>               (property names, e.g. mealTrackerModule)
-#   addon_template   -> <addon_id>              (string resource keys)
+#   addon_template   -> <addon_id>              (string and drawable resources)
 set -euo pipefail
 
 id="${1:-}"
@@ -29,10 +29,12 @@ cp -R "$src" "$dst"
 rm -rf "$dst/build"
 
 # Rename directories and files (deepest first), then file contents.
-find "$dst" -depth -name '*addontemplate*' | while read -r p; do
-  mv "$p" "$(dirname "$p")/$(basename "$p" | sed "s/addontemplate/$pkg/g")"; done
-find "$dst" -depth -name '*AddonTemplate*' | while read -r p; do
-  mv "$p" "$(dirname "$p")/$(basename "$p" | sed "s/AddonTemplate/$pascal/g")"; done
+rename() {   # <placeholder> <new name>
+  find "$dst" -depth -name "*$1*" | while read -r p; do mv "$p" "$(dirname "$p")/$(basename "$p" | sed "s/$1/$2/g")"; done
+}
+rename addontemplate "$pkg"
+rename AddonTemplate "$pascal"
+rename addon_template "$snake"
 find "$dst" -type f \( -name '*.kt' -o -name '*.kts' -o -name '*.xml' -o -name '*.yaml' -o -name '*.md' -o -name '*.json' \) \
   -exec sed -i.bak -e "s/addon-template/$id/g" -e "s/addontemplate/$pkg/g" \
                    -e "s/AddonTemplate/$pascal/g" -e "s/addonTemplate/$camel/g" -e "s/addon_template/$snake/g" {} +

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="addon_template_name">Notes</string>
+    <string name="addon_template_description">Write down short notes.</string>
+    <string name="addon_template_room">Workshop</string>
+
+    <string name="addon_template_list_empty">No notes yet. Write the first one above.</string>
+    <string name="addon_template_list_load_failed">Couldn't load your notes. They are still on the phone.</string>
+    <string name="addon_template_list_retry">Try again</string>
+    <string name="addon_template_list_text">New note</string>
+    <string name="addon_template_list_text_too_long">Use at most %1$d characters.</string>
+    <string name="addon_template_list_save">Save note</string>
+    <string name="addon_template_list_save_failed">Couldn't save the note. Try again.</string>
+    <string name="addon_template_list_delete">Delete</string>
+    <string name="addon_template_list_delete_failed">Couldn't delete the note. Try again.</string>
+
+    <string name="addon_template_delete_title">Delete this note?</string>
+    <string name="addon_template_delete_body">This can't be undone.</string>
+    <string name="addon_template_delete_confirm">Delete note</string>
+    <string name="addon_template_delete_cancel">Cancel</string>
+</resources>
