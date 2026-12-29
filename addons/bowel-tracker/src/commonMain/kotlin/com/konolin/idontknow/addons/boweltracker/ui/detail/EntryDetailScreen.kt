@@ -65,6 +65,13 @@ import kotlin.uuid.Uuid
 
 private val SheetShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
 
+// The sheet and what stands below it, measured in docs/design/bathroom/screens/detail.html.
+private val SheetMaxWidth = 440.dp
+private val LineHeight = 44.dp
+private val LineTear = 1.5.dp
+private val ActionGap = 10.dp
+private val ActionHeight = 56.dp
+
 @Composable
 internal fun EntryDetailScreen(
     id: Uuid,
@@ -146,13 +153,18 @@ private fun Sheet(
         Modifier
             .verticalScroll(rememberScrollState())
             .padding(MaterialTheme.spacing.screen)
-            .widthIn(max = 440.dp),
+            .widthIn(max = SheetMaxWidth),
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
                 .background(colors.paper, SheetShape)
-                .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
+                .padding(
+                    start = MaterialTheme.spacing.screen,
+                    end = MaterialTheme.spacing.screen,
+                    top = MaterialTheme.spacing.large,
+                    bottom = MaterialTheme.spacing.tiny,
+                ),
         ) { content() }
         Spacer(Modifier.fillMaxWidth().height(TornEdgeHeight).tornEdge(colors.paper))
         below()
@@ -173,9 +185,9 @@ private fun Detail(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .then(if (isLast) Modifier else Modifier.tearLine(colors.tearLine, width = 1.5.dp))
-                .heightIn(min = 44.dp)
-                .padding(vertical = 4.dp)
+                .then(if (isLast) Modifier else Modifier.tearLine(colors.tearLine, width = LineTear))
+                .heightIn(min = LineHeight)
+                .padding(vertical = MaterialTheme.spacing.tiny)
                 .semantics(mergeDescendants = true) {},
     ) {
         Text(label, color = colors.mutedOnPaper)
@@ -200,14 +212,14 @@ private fun Actions(
     val delete: @Composable (Modifier) -> Unit = { modifier ->
         Action(stringResource(Res.string.bowel_delete), MaterialTheme.colorScheme.error, onDelete, modifier)
     }
-    val gap = Arrangement.spacedBy(10.dp)
+    val gap = Arrangement.spacedBy(ActionGap)
     if (hasLargeText()) {
-        Column(verticalArrangement = gap, modifier = Modifier.padding(top = 10.dp)) {
+        Column(verticalArrangement = gap, modifier = Modifier.padding(top = ActionGap)) {
             edit(Modifier.fillMaxWidth())
             delete(Modifier.fillMaxWidth())
         }
     } else {
-        Row(horizontalArrangement = gap, modifier = Modifier.padding(top = 10.dp)) {
+        Row(horizontalArrangement = gap, modifier = Modifier.padding(top = ActionGap)) {
             edit(Modifier.weight(1f))
             delete(Modifier.weight(1f))
         }
@@ -232,7 +244,7 @@ private fun Action(
                 contentColor = color,
                 disabledContainerColor = surface,
             ),
-        modifier = modifier.heightIn(min = 56.dp),
+        modifier = modifier.heightIn(min = ActionHeight),
     ) { Text(text) }
 }
 
@@ -243,5 +255,5 @@ private fun NotMedicalAdvice() =
         color = MaterialTheme.colorScheme.onSurface,
         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.medium),
     )

@@ -42,12 +42,26 @@ import com.konolin.idontknow.addons.boweltracker.ui.drawing.bathroomColors
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.tearLine
 import com.konolin.idontknow.addons.boweltracker.ui.label
 import com.konolin.idontknow.addons.boweltracker.ui.text
+import com.konolin.idontknow.core.ui.spacing
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.uuid.Uuid
 
 private val RollShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+
+// The paper and what it hangs from, measured in docs/design/bathroom/screens/entries.html.
+private val HolderFromTop = 54.dp
+private val HolderHeight = 14.dp
+private val HolderCorner = 7.dp
+private val PaperFromSide = 34.dp
+private val PaperMaxWidth = 412.dp
+private val RollHeight = 46.dp
+private val PullSheetHeight = 78.dp
+private val RowHeight = 98.dp
+private val RowStart = 18.dp
+private val RowEnd = 14.dp
+private val RowVertical = 5.dp
 
 @Composable
 internal fun EntryListScreen(
@@ -72,19 +86,19 @@ internal fun EntryListContent(
     WallScreen(stringResource(Res.string.bowel_all_entries), onBack) {
         Spacer(
             Modifier
-                .padding(top = 54.dp)
+                .padding(top = HolderFromTop)
                 .fillMaxWidth()
-                .height(14.dp)
-                .background(colors.holder, RoundedCornerShape(7.dp)),
+                .height(HolderHeight)
+                .background(colors.holder, RoundedCornerShape(HolderCorner)),
         )
         Column(
             Modifier
-                .padding(horizontal = 34.dp)
-                .widthIn(max = 412.dp)
-                .padding(top = 16.dp)
+                .padding(horizontal = PaperFromSide)
+                .widthIn(max = PaperMaxWidth)
+                .padding(top = MaterialTheme.spacing.large)
                 .fillMaxSize(),
         ) {
-            Spacer(Modifier.fillMaxWidth().height(46.dp).background(colors.paperRoll, RollShape))
+            Spacer(Modifier.fillMaxWidth().height(RollHeight).background(colors.paperRoll, RollShape))
             LazyColumn(Modifier.weight(1f).fillMaxWidth().background(colors.paper)) {
                 item { PullToAdd(onAdd) }
                 when (state) {
@@ -110,15 +124,15 @@ internal fun EntryListContent(
 private fun PullToAdd(onAdd: () -> Unit) {
     val colors = bathroomColors
     Column(
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.tiny, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier =
             Modifier
                 .fillMaxWidth()
                 .tearLine(colors.tearLine)
                 .clickable(role = Role.Button, onClick = onAdd)
-                .heightIn(min = 78.dp)
-                .padding(8.dp),
+                .heightIn(min = PullSheetHeight)
+                .padding(MaterialTheme.spacing.small),
     ) {
         Text(
             stringResource(Res.string.bowel_pull),
@@ -139,14 +153,14 @@ private fun EntryRow(
     val small = MaterialTheme.typography.labelMedium
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
         modifier =
             Modifier
                 .fillMaxWidth()
                 .tearLine(colors.tearLine)
                 .clickable { onOpen(entry.id) }
-                .heightIn(min = 98.dp)
-                .padding(start = 18.dp, end = 14.dp, top = 5.dp, bottom = 5.dp),
+                .heightIn(min = RowHeight)
+                .padding(start = RowStart, end = RowEnd, top = RowVertical, bottom = RowVertical),
     ) {
         Column(Modifier.weight(1f)) {
             Text(
@@ -174,5 +188,5 @@ private fun EntryRow(
 
 @Composable
 private fun Message(text: String) {
-    Box(Modifier.fillMaxWidth().padding(18.dp)) { Text(text, color = bathroomColors.inkOnPaper) }
+    Box(Modifier.fillMaxWidth().padding(RowStart)) { Text(text, color = bathroomColors.inkOnPaper) }
 }
