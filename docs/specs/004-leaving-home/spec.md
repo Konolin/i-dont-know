@@ -307,6 +307,7 @@ user and can also say something about health, such as a medicine; they are treat
 | `leaving_word_unlocked` | unlocked | AC-27 |
 | `leaving_word_done` | done | AC-27 |
 | `leaving_degrees` | %1$d °C | AC-28 |
+| `leaving_picture_degrees` | %1$d° | AC-28 (on the dial in the thermostat's picture) |
 | `leaving_temp_less` | One degree lower | AC-28 (screen-reader label) |
 | `leaving_temp_more` | One degree higher | AC-28 (screen-reader label) |
 | `leaving_words_ready` | How it should be | AC-29 |

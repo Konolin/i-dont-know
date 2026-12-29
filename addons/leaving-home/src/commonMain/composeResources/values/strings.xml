@@ -7,4 +7,5 @@
     <string name="leaving_cap_camera_why">To take a photo or clip of something you checked. It stays in this app.</string>
     <string name="leaving_cap_notifications">Notifications, for reminders</string>
     <string name="leaving_cap_notifications_why">To remind you when it's time to leave.</string>
+    <string name="leaving_picture_degrees">%1$d°</string>
 </resources>

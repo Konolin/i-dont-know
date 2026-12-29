@@ -15,6 +15,7 @@ a replacement alone: show Cata the mockup and the screen side by side.
 | `screens/*.png` | one screen each, 390 × 844 dp at double size. A name with `-full` is the whole page without scrolling |
 | `screens/*.html` | the same screen as a plain page with no scripts. One px is one dp: read sizes, positions, corners, colours and text sizes here |
 | `all-stamps.png` | the 24 stamps |
+| `built.png` | the drawings as the app paints them, light and dark (004 T2). Not a mockup: the screens stay what to build from |
 | `art/item_*.svg` | the pictures of the collection, 64 × 64. `_before` is how it looks until it is ticked, `_ready` how it looks after; one without either is the same in both |
 | `art/stamp_*.svg` | the stamps without their paper edge, 80 × 96 |
 

@@ -12,10 +12,13 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Blocked by: none
   - Modules: `addons/leaving-home` (`/new-addon leaving-home 004`), `composeApp` (one line in `registeredAddons`), `maestro/leaving-home/`
   - Done when: the whole schema v1 of the plan with its JSON committed, with every column of `leaving_check_item`; the ready-made things, rooms and starter lists, written on any first entry; export, delete, `today()` and `exportable()` tested; `AddonContractTests` pass; the start screen is a placeholder; a Maestro flow adds and removes the addon.
-- [ ] T2: Drawings and colours of the hall (#103) – covers no AC by itself
+- [x] T2: Drawings and colours of the hall (#103) – covers no AC by itself
   - Blocked by: T1
   - Modules: `addons/leaving-home` (`composeResources`, `ui/drawing`)
   - Done when: item pictures, stamps and hall drawings made from `docs/design/hall/art/` and the screens' SVGs, light and dark, with a preview of all of them beside `all-stamps.png` in the pull request.
+  - Left to the screens that use them: the 24 × 24 symbols, the temperature dial (T4) and the large clock of the reminder (T12). The
+    pictures are the same in light and dark, and the dark ones are hard to see on a dark surface (coffee machine, television,
+    headphones), so a screen lays a picture on a light enough tile.
 - [ ] T3: Lists and the collection (#104) – covers AC-9, AC-11 to AC-13, AC-15 to AC-21, and AC-121 for lists and things
   - Blocked by: T2
   - Modules: `addons/leaving-home`
