@@ -287,8 +287,7 @@ class EntryFormFlowTest {
 
             launchApp {
                 openDetail()
-                tap(Res.string.bowel_edit)
-                shown(Res.string.bowel_form_edit_title)
+                openEditForm()
                 shown(Res.string.bowel_rating_8)
                 onNodeWithText("Today, 01:00").assertExists()
                 clock.time += 1.hours
@@ -356,8 +355,7 @@ class EntryFormFlowTest {
 
             launchApp {
                 openDetail()
-                tap(Res.string.bowel_edit)
-                shown(Res.string.bowel_form_edit_title)
+                openEditForm()
                 pickDay("December 5, 2026")
 
                 button(Res.string.bowel_save).performClick()
@@ -378,8 +376,7 @@ class EntryFormFlowTest {
 
             launchApp {
                 openDetail("Yesterday")
-                tap(Res.string.bowel_edit)
-                shown(Res.string.bowel_form_edit_title)
+                openEditForm()
 
                 onNode(hasText(", 01:00", substring = true)).assertTextEquals("Yesterday, 01:00")
             }
@@ -433,8 +430,7 @@ class EntryFormFlowTest {
 
             launchApp {
                 openDetail("Sun 25 Oct")
-                tap(Res.string.bowel_edit)
-                shown(Res.string.bowel_form_edit_title)
+                openEditForm()
                 onNodeWithText("Sun 25 Oct, 02:30").assertExists()
                 button(Res.string.bowel_kind_easy).assertIsOn()
                 button(Res.string.bowel_kind_long).assertIsOn()
@@ -468,8 +464,7 @@ class EntryFormFlowTest {
 
             launchApp {
                 openDetail()
-                tap(Res.string.bowel_edit)
-                shown(Res.string.bowel_form_edit_title)
+                openEditForm()
                 onNodeWithContentDescription(getString(Res.string.bowel_rating_less)).performClick()
                 onNode(hasSetTextAction()).performScrollTo().performTextInput("Edited note")
                 button(Res.string.bowel_save).performClick()
@@ -502,8 +497,7 @@ class EntryFormFlowTest {
 
             launchApp {
                 openDetail()
-                tap(Res.string.bowel_edit)
-                shown(Res.string.bowel_form_edit_title)
+                openEditForm()
                 // The same two kinds again, so nothing differs from what the form opened with.
                 tap(Res.string.bowel_kind_easy)
                 tap(Res.string.bowel_kind_easy)
@@ -512,8 +506,7 @@ class EntryFormFlowTest {
                 pressBack()
                 shown(Res.string.bowel_edit)
 
-                tap(Res.string.bowel_edit)
-                shown(Res.string.bowel_form_edit_title)
+                openEditForm()
                 onNode(hasSetTextAction()).performScrollTo().performTextInput("More")
                 waitForIdle()
                 pressBack()
@@ -566,8 +559,7 @@ class EntryFormFlowTest {
             launchApp { koin ->
                 assertEquals(library, koin.entries().single().place)
                 openDetail()
-                tap(Res.string.bowel_edit)
-                shown(Res.string.bowel_form_edit_title)
+                openEditForm()
                 choice("Test library").assertIsOn().performScrollTo().performClick()
                 choice("Test library").assertIsOff()
                 button(Res.string.bowel_save).performClick()
@@ -651,6 +643,15 @@ class EntryFormFlowTest {
         val row = hasText(date) and hasClickAction()
         waitUntilExactlyOneExists(row, timeoutMillis = 5_000)
         onNode(row).performClick()
+    }
+
+    /**
+     * Opens the form from the detail screen. The title shows before the entry is read, so this waits for the fields.
+     */
+    private suspend fun ComposeUiTest.openEditForm() {
+        tap(Res.string.bowel_edit)
+        shown(Res.string.bowel_form_edit_title)
+        waitUntilExactlyOneExists(hasSetTextAction(), timeoutMillis = 5_000)
     }
 
     private suspend fun ComposeUiTest.shown(text: StringResource) =
