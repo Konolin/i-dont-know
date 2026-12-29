@@ -1,6 +1,7 @@
 package com.konolin.idontknow.core.storage
 
 import com.konolin.idontknow.core.addonapi.AddonId
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import okio.FileSystem
@@ -17,11 +18,13 @@ import okio.SYSTEM
 public class ProtectedFiles(
     /** An app-private directory that only this class fills. */
     public val root: Path,
+    /** Runs everything that reads or writes files, so that no screen waits for the disk. */
+    internal val io: CoroutineDispatcher,
 ) {
     /** Where the on-device log is written. */
     public val logs: Path = root / "logs"
 
-    /** Where an encrypted export waits until the user has picked a place for it. Emptied at every start. */
+    /** Where an encrypted export waits until the user has picked a place for it. */
     public val exportTemp: Path = root / "export-tmp"
 
     private val open = MutableStateFlow(emptyList<suspend () -> Unit>())
@@ -58,9 +61,10 @@ public class ProtectedFiles(
     internal fun databaseSiblings(addon: AddonId): List<Path> {
         val name = database(addon).name
         // An addon id has no dot, so another addon's file never starts like this.
+        // `list` throws where `listOrNull` would say "none" and leave user data behind.
+        if (!FileSystem.SYSTEM.exists(databases)) return emptyList()
         return FileSystem.SYSTEM
-            .listOrNull(databases)
-            .orEmpty()
+            .list(databases)
             .filter { it.name.startsWith("$name-") || it.name.startsWith("$name.") }
     }
 }

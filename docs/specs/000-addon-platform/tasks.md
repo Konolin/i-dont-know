@@ -26,7 +26,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
     Koin starts with `allowOverride(false)`. The log's file writer comes in T3, under the protected directory.
 - [x] T3: Storage core (#13) – covers AC-23 (AC-36 is iOS only and waits)
   - Blocked by: T2
-  - Modules: `core/storage`, `core/logging` (file writer), `core/testing`, `build-logic` (coverage floor), `composeApp` (prepares the protected directory at start)
+  - Modules: `core/storage`, `core/logging` (file writer), `androidApp` (crash note in the log, ADR-0013), `core/testing`, `build-logic` (coverage floor), `composeApp` (prepares the protected directory at start)
   - Done when: `DeletedRecordEntity` and its DAO exist (ADR-0023); `AddedAddonsRepository` keeps order across restarts and tells a corrupt list from an
     unavailable one; `runFlowTest` in `core/testing` starts, stops and restarts real Koin modules and storage on a temporary directory (`testing-kmp` → Flow tests),
     with a test that data written before a restart is read after it; `koverVerify` fails under 60% of lines in `core/*` and `domain` packages; `ProtectedFiles` and `AddonDatabaseHolder`

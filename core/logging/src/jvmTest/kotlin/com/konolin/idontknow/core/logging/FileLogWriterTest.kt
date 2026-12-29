@@ -38,11 +38,10 @@ class FileLogWriterTest {
     }
 
     @Test
-    fun `a log that is too long becomes the old one at the next start and only one old one is kept`() {
-        repeat(3) { start ->
-            val writer = writer(maxBytes = 60)
-            repeat(2) { writer.write("start $start line $it") }
-        }
+    fun `a full log becomes the old one and only one old one is kept`() {
+        // Room for two of these lines.
+        val writer = writer(maxBytes = 70)
+        (1..5).forEach { writer.write("line $it") }
 
         assertEquals(
             listOf("app-old.log", "app.log"),
@@ -51,8 +50,8 @@ class FileLogWriterTest {
                 .map { it.name }
                 .sorted(),
         )
-        assertEquals(listOf("start 1 line 0", "start 1 line 1"), messages(logs / "app-old.log"))
-        assertEquals(listOf("start 2 line 0", "start 2 line 1"), messages(logs / "app.log"))
+        assertEquals(listOf("line 3", "line 4"), messages(logs / "app-old.log"))
+        assertEquals(listOf("line 5"), messages(logs / "app.log"))
     }
 
     @Test

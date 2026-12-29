@@ -60,7 +60,7 @@ public class FlowTest internal constructor(
     @OptIn(ExperimentalTestApi::class)
     public fun launchApp(use: suspend ComposeUiTest.(Koin) -> Unit) {
         runComposeUiTest {
-            val files = ProtectedFiles(root)
+            val files = ProtectedFiles(root, Dispatchers.IO)
             val app = start(files)
             val process =
                 object : ViewModelStoreOwner {

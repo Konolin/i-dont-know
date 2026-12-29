@@ -4,7 +4,6 @@ import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.okio.OkioStorage
 import co.touchlab.kermit.Logger
 import com.konolin.idontknow.core.addonapi.AddonId
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
@@ -46,10 +45,9 @@ public enum class SaveResult {
  */
 public class AddedAddonsRepository(
     files: ProtectedFiles,
-    io: CoroutineDispatcher,
     private val log: Logger,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + io)
+    private val scope = CoroutineScope(SupervisorJob() + files.io)
     private val store =
         DataStoreFactory.create(
             storage = OkioStorage(FileSystem.SYSTEM, StoredListSerializer, producePath = { files.addedAddons }),
@@ -76,15 +74,20 @@ public class AddedAddonsRepository(
                 emit(AddedAddons.Unavailable)
             }
 
-    /** Puts [addon] last in the room order. Changes nothing if it is already added. */
-    public suspend fun add(addon: AddonId): SaveResult = change { if (addon.value in it) it else it + addon.value }
+    /** Puts [addon] last in the room order. Changes nothing if it is already added. Replaces a damaged list. */
+    public suspend fun add(addon: AddonId): SaveResult =
+        change { stored ->
+            val ids = (stored as? StoredList.Ids)?.ids.orEmpty()
+            if (addon.value in ids) stored else StoredList.Ids(ids + addon.value)
+        }
 
-    /** Takes [addon] off the list. Its data is not touched. */
-    public suspend fun remove(addon: AddonId): SaveResult = change { it - addon.value }
+    /** Takes [addon] off the list. Its data is not touched. A damaged list stays, so the user still hears of it. */
+    public suspend fun remove(addon: AddonId): SaveResult =
+        change { stored -> if (stored is StoredList.Ids) StoredList.Ids(stored.ids - addon.value) else stored }
 
-    private suspend fun change(edit: (List<String>) -> List<String>): SaveResult =
+    private suspend fun change(edit: (StoredList) -> StoredList): SaveResult =
         try {
-            store.updateData { stored -> StoredList.Ids(edit((stored as? StoredList.Ids)?.ids.orEmpty())) }
+            store.updateData(edit)
             SaveResult.SAVED
         } catch (error: IOException) {
             log.e(error) { "added addons: save failed" }

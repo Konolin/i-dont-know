@@ -68,7 +68,11 @@ class AddedAddonsRepositoryTest {
     fun `AC-44 a damaged list is reported as corrupt until an addon is added again`() {
         listOf("""["meals",""", "", "null", """{"ids":["meals"]}""", "\u0000\u0000").forEach { damaged ->
             write(damaged)
-            startApp { addons -> assertEquals(AddedAddons.Corrupt, addons.addons.first(), "content: $damaged") }
+            startApp { addons ->
+                assertEquals(AddedAddons.Corrupt, addons.addons.first(), "content: $damaged")
+                addons.remove(AddonId("meals"))
+                assertEquals(AddedAddons.Corrupt, addons.addons.first(), "after a remove: $damaged")
+            }
         }
 
         startApp { addons ->
@@ -126,10 +130,10 @@ class AddedAddonsRepositoryTest {
 
     private fun startApp(test: suspend TestScope.(AddedAddonsRepository) -> Unit) =
         runTest {
-            val files = ProtectedFiles(directory.root.toOkioPath())
+            val files = ProtectedFiles(directory.root.toOkioPath(), Dispatchers.IO)
             val log = koinApplication { modules(loggingModule(emptyList())) }.koin.get<Logger>()
             try {
-                test(AddedAddonsRepository(files, Dispatchers.IO, log))
+                test(AddedAddonsRepository(files, log))
             } finally {
                 files.close()
             }

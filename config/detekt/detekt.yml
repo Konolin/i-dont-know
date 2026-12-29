@@ -8,8 +8,8 @@ complexity:
     ignoreAnnotatedFunctions: ['Test']
 coroutines:
   InjectDispatcher:
-    # A test is where the dispatcher is chosen.
-    excludes: ['**/*Test/**']
+    # A test, and the test tools, are where the dispatcher is chosen.
+    excludes: ['**/*Test/**', '**/core/testing/**']
 style:
   UnusedImport:
     # ktlint checks this. detekt's rule is wrong for an import that only one platform needs, such as okio.SYSTEM.

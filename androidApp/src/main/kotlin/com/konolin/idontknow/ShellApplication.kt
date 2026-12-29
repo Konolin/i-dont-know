@@ -13,7 +13,7 @@ class ShellApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        shell = startShell(files = ProtectedFiles(filesDir.toOkioPath() / "app"), io = Dispatchers.IO)
+        shell = startShell(ProtectedFiles(root = filesDir.toOkioPath() / "app", io = Dispatchers.IO))
         logCrashes(shell.koin.get())
     }
 }

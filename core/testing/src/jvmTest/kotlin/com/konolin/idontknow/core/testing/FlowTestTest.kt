@@ -17,7 +17,6 @@ import com.konolin.idontknow.core.logging.loggingModule
 import com.konolin.idontknow.core.storage.AddedAddons
 import com.konolin.idontknow.core.storage.AddedAddonsRepository
 import com.konolin.idontknow.core.storage.storageModule
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.dsl.koinApplication
 import kotlin.test.Test
@@ -59,7 +58,7 @@ class FlowTestTest {
     private fun flowTest(test: FlowTest.() -> Unit) =
         runFlowTest(
             start = { files ->
-                koinApplication { modules(loggingModule(emptyList()), storageModule(files, Dispatchers.IO)) }
+                koinApplication { modules(loggingModule(emptyList()), storageModule(files)) }
             },
             screen = { koin -> CounterScreen(koin.get()) },
             test = test,

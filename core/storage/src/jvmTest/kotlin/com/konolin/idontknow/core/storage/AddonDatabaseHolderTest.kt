@@ -8,6 +8,7 @@ import com.konolin.idontknow.core.addonapi.AddonId
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
@@ -122,6 +123,32 @@ class AddonDatabaseHolderTest {
         }
 
     @Test
+    fun `a write that starts while a delete is waiting is kept`() =
+        storageTest { files ->
+            val holder = files.holder("notes")
+            val canFinish = CompletableDeferred<Unit>()
+            val isWriting = CompletableDeferred<Unit>()
+            val before =
+                launch {
+                    holder.write { database ->
+                        isWriting.complete(Unit)
+                        canFinish.await()
+                        database.notes().insert(testNote("Test note 1"))
+                    }
+                }
+            isWriting.await()
+            val delete = launch { holder.closeAndDelete() }
+            testScheduler.runCurrent()
+            val during = launch { holder.write { it.notes().insert(testNote("Test note 2")) } }
+            testScheduler.runCurrent()
+
+            canFinish.complete(Unit)
+            listOf(before, delete, during).forEach { it.join() }
+
+            assertEquals(listOf("Test note 2"), holder.read(emptyList()) { it.notes().texts() })
+        }
+
+    @Test
     fun `an observed query sees the first record then empty after a delete then new records and creates no file`() =
         storageTest { files ->
             val holder = files.holder("notes")
@@ -191,7 +218,7 @@ class AddonDatabaseHolderTest {
 
     private fun storageTest(test: suspend TestScope.(ProtectedFiles) -> Unit) =
         runTest {
-            val files = ProtectedFiles(directory.root.toOkioPath())
+            val files = ProtectedFiles(directory.root.toOkioPath(), StandardTestDispatcher(testScheduler))
             try {
                 test(files)
             } finally {
