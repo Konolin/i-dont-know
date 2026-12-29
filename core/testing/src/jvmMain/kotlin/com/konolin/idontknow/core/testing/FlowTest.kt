@@ -1,16 +1,24 @@
 package com.konolin.idontknow.core.testing
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.NavigationEventDispatcher
+import androidx.navigationevent.NavigationEventDispatcherOwner
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.konolin.idontknow.core.storage.ProtectedFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,7 +43,7 @@ import kotlin.io.path.deleteRecursively
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalPathApi::class)
 public fun runFlowTest(
     start: (ProtectedFiles) -> KoinApplication,
-    screen: @Composable (Koin) -> Unit,
+    screen: @Composable (KoinApplication) -> Unit,
     test: FlowTest.() -> Unit,
 ) {
     val directory = Files.createTempDirectory("flow-test")
@@ -54,22 +62,38 @@ public class FlowTest internal constructor(
     /** Where the app stores everything. Between two launches a test may damage files here. */
     public val root: Path,
     private val start: (ProtectedFiles) -> KoinApplication,
-    private val screen: @Composable (Koin) -> Unit,
+    private val screen: @Composable (KoinApplication) -> Unit,
 ) {
-    /** Starts the app, runs [use] on its screen, and ends it as if the process stopped: nothing in memory is kept. */
+    private var backButton = DirectNavigationEventInput()
+
+    /** Whether [pressBack] had nothing left to close since the last [launchApp], so the phone would leave the app. */
+    public var hasLeftApp: Boolean = false
+        private set
+
+    /** Uses the phone's own back button or gesture. */
+    public fun pressBack(): Unit = backButton.backCompleted()
+
+    /**
+     * Starts the app, runs [use] on the screen of a small phone, and ends it as if the process stopped: nothing in
+     * memory is kept.
+     */
     @OptIn(ExperimentalTestApi::class)
     public fun launchApp(use: suspend ComposeUiTest.(Koin) -> Unit) {
         runComposeUiTest {
             val files = ProtectedFiles(root, Dispatchers.IO)
             val app = start(files)
-            val process =
-                object : ViewModelStoreOwner {
-                    override val viewModelStore = ViewModelStore()
-                }
+            val process = Process(onLeave = { hasLeftApp = true })
+            hasLeftApp = false
+            backButton = DirectNavigationEventInput().also(process.navigationEventDispatcher::addInput)
             var isShown by mutableStateOf(true)
             setContent {
                 if (isShown) {
-                    CompositionLocalProvider(LocalViewModelStoreOwner provides process) { screen(app.koin) }
+                    CompositionLocalProvider(
+                        LocalViewModelStoreOwner provides process,
+                        LocalNavigationEventDispatcherOwner provides process,
+                    ) {
+                        Box(Modifier.size(width = 360.dp, height = 640.dp)) { screen(app) }
+                    }
                 }
             }
             try {
@@ -84,4 +108,13 @@ public class FlowTest internal constructor(
             }
         }
     }
+}
+
+/** What Android gives a screen besides its content. */
+private class Process(
+    onLeave: () -> Unit,
+) : ViewModelStoreOwner,
+    NavigationEventDispatcherOwner {
+    override val viewModelStore = ViewModelStore()
+    override val navigationEventDispatcher = NavigationEventDispatcher(onBackCompletedFallback = onLeave)
 }

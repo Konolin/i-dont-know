@@ -105,6 +105,15 @@ public class FakeAddon(
         public fun quickAction(id: AddonId = AddonId("fake-addon-1")): QuickAction =
             QuickAction(Res.string.fake_quick_action, FakeQuickAddRoute(id))
 
+        /** The button on the start screen that opens a second screen. */
+        public val openDetailLabel: StringResource = Res.string.fake_open_detail
+
+        /** The title of that second screen. */
+        public val detailTitle: StringResource = Res.string.fake_detail
+
+        /** The back button on every screen of a fake addon. */
+        public val backLabel: StringResource = Res.string.fake_back
+
         /** A permission a fake addon could ask for. */
         public val capability: AddonCapability = AddonCapability(Res.string.fake_capability, Res.string.fake_rationale)
     }

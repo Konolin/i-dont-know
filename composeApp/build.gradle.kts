@@ -21,9 +21,17 @@ kotlin {
             api(projects.core.addonApi)
             api(projects.core.storage)
             api(projects.core.logging)
+            implementation(projects.core.ui)
+            implementation(libs.koin.composeViewmodel)
+            implementation(libs.lifecycle.runtimeCompose)
+            implementation(libs.lifecycle.viewmodelNavigation3)
+            implementation(libs.navigation3.ui)
         }
         commonTest.dependencies {
             implementation(projects.core.testing)
+        }
+        jvmTest.dependencies {
+            implementation(libs.koin.test)
         }
     }
 }

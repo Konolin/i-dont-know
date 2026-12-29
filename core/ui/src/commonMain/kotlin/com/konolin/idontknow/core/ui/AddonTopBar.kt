@@ -1,0 +1,93 @@
+package com.konolin.idontknow.core.ui
+
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.konolin.idontknow.core.ui.resources.Res
+import com.konolin.idontknow.core.ui.resources.ic_back
+import com.konolin.idontknow.core.ui.resources.nav_back
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * The bar of a screen that was opened from another one: every screen of an addon, and the shell's own screens without
+ * the bottom bar (spec 000 AC-5). It is filled with the room's tint.
+ */
+@Composable
+public fun AddonTopBar(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TopBar(title, containerColor = MaterialTheme.colorScheme.primaryContainer, modifier = modifier) {
+        BarButton(Res.drawable.ic_back, label = stringResource(Res.string.nav_back), onClick = onBack)
+    }
+}
+
+/**
+ * A bar with a [title] after the buttons in [leading]. Unlike Material's own bar it grows with the text, so nothing is
+ * cut off when the phone's font is set to twice its size.
+ */
+@Composable
+public fun TopBar(
+    title: String,
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.background,
+    leading: @Composable RowScope.() -> Unit,
+) {
+    Surface(color = containerColor, modifier = modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier =
+                Modifier
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                    ).heightIn(min = 64.dp)
+                    .padding(start = MaterialTheme.spacing.small),
+        ) {
+            leading()
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineMedium,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(start = MaterialTheme.spacing.small)
+                        .semantics { heading() },
+            )
+        }
+    }
+}
+
+/** A button in a bar that shows only an [icon]; a screen reader says [label]. */
+@Composable
+public fun BarButton(
+    icon: DrawableResource,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    IconButton(onClick = onClick, modifier = modifier) {
+        Icon(painterResource(icon), contentDescription = label)
+    }
+}

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- From docs/design/direction.md. -->
 <resources>
-    <color name="ic_launcher_background">#37474F</color>
+    <color name="ic_launcher_background">#3D5468</color>
+    <color name="paper">#F4F1EA</color>
 </resources>

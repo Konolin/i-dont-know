@@ -31,14 +31,15 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
     unavailable one; `runFlowTest` in `core/testing` starts, stops and restarts real Koin modules and storage on a temporary directory (`testing-kmp` → Flow tests),
     with a test that data written before a restart is read after it; `koverVerify` fails under 60% of lines in `core/*` and `domain` packages; `ProtectedFiles` and `AddonDatabaseHolder`
     (lazy open, `exists()`, `read`/`write`/`observe`, `closeAndDelete()`, reopen, two holders side by side) tested on JVM.
-- [ ] T4: Shell navigation and Home (#14) – covers AC-1 to AC-10, AC-44, AC-48, AC-50 to AC-52
+- [x] T4: Shell navigation and Home (#14) – covers AC-1 to AC-10, AC-44, AC-48, AC-50 to AC-52
   - Blocked by: T2, T3, and `docs/design/direction.md` (agreed with Cata)
   - Modules: `composeApp`, `core/ui`, `androidApp` (app-switcher hiding)
   - Done when: UI tests for AC-1 to AC-10, AC-44, AC-51 and AC-52 pass with `FakeAddon`, with labels and 48 dp targets (the Today, Add and
     menu buttons are in place and get their content in T12 and T13); a test shows that the room and
     the screens of a `FakeAddon` with a given `roomColor` get that colour's `primary` and `primaryContainer` (AC-50; the shell applies it, so
     real addons need no test of their own); `StartFlowTest` (plan, Test strategy) and Koin `verify()` pass;
-    app-switcher hiding checked by hand on an Android 13+ phone and noted in the PR.
+    app-switcher hiding checked by hand on an Android 13+ phone (below).
+  - [ ] By hand (Cata), Android 13 or later: open the app, then open the list of recent apps. The app's card shows no content.
 - [ ] T5: Addons catalog, add and remove (#15) – covers AC-11 to AC-19, AC-21, AC-22, AC-24, AC-45
   - Blocked by: T4
   - Modules: `composeApp`

@@ -7,6 +7,7 @@ import com.konolin.idontknow.core.storage.ProtectedFiles
 import com.konolin.idontknow.core.storage.storageModule
 import okio.IOException
 import org.koin.core.KoinApplication
+import org.koin.core.module.Module
 import org.koin.dsl.koinApplication
 
 /** Every addon in this version of the app, in catalog order. A new addon is one line here and its module dependency. */
@@ -32,7 +33,14 @@ fun startShell(
     }
     return koinApplication {
         allowOverride(false)
-        modules(loggingModule(listOf(FileLogWriter(files.logs))), storageModule(files))
-        modules(addons.map { it.koinModule })
+        modules(shellModules(files, addons))
     }
 }
+
+/** Every Koin module of the app, for [startShell] and the test that checks them. */
+internal fun shellModules(
+    files: ProtectedFiles,
+    addons: List<Addon>,
+): List<Module> =
+    listOf(loggingModule(listOf(FileLogWriter(files.logs))), storageModule(files), shellModule(addons)) +
+        addons.map { it.koinModule }

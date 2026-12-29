@@ -63,7 +63,7 @@ Facts found before planning, each with its source.
 | `core/addon-api` | New: `Addon` contract and value types |
 | `core/storage` | New: `ProtectedFiles`, `AddonDatabaseHolder` (Room factory), `AddedAddonsRepository` (DataStore), `UserFileSaver` |
 | `core/security` | New: `ExportCipher` (passphrase-based encryption of export files) |
-| `core/ui` | New: app theme, shared top bar, the house and room components, bundled Outfit font |
+| `core/ui` | New: app theme, shared top bar and button, bundled Outfit font. The house is drawn in `composeApp`, because no addon needs it |
 | `core/logging` | New: Kermit setup writing to the on-device log |
 | `core/testing` | New: `FakeAddon`, fakes for the phone features, `AddonContractTests` (shared suite every addon runs), `runFlowTest` (starts and restarts real parts on a temporary directory; DEC-0013) |
 | `addons/_template` | New: minimal addon used by `/new-addon`; not in `registeredAddons` |
@@ -193,6 +193,11 @@ The sketch compiled for JVM and iOS in a throwaway project on 2026-12-28 (ADR-00
   house), `TodayScreen`, `AddonsScreen` with `RemoveAddonDialog`, `SettingsScreen`, `ExportScreen` with
   `ExportPassphraseDialog`, `RearrangeScreen`, `PrivacyScreen`, `AboutScreen`; each with
   `<Screen>ViewModel` and `<Screen>UiState` per the `architecture` skill (screens that only show text need neither).
+- An addon's screen is on the back stack as `AddonRoute(addon id, the addon's route)`. The shell looks the route up only in
+  that addon and wraps the screen in its room colour (AC-50), so no addon can open another one's screens.
+- `House` (`composeApp`, `domain/`) is the one place that turns the stored ids into rooms, for every shell screen. Trying again
+  after a failed read reaches all of them.
+- `roomArt` is drawn in the room's accent colour, so one file fits light and dark; transparency makes lighter parts.
 - The back stack is a list of keys in a shell ViewModel. It survives rotation and isn't restored after process death
   (out of scope in the spec), so route keys need no serializers.
 - Route keys: `HomeRoute` (optional floor, AC-58), `TodayRoute`, `AddonsRoute`, `SettingsRoute`, `ExportRoute`,
