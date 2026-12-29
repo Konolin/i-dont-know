@@ -1,6 +1,6 @@
 # 000 – Addon platform and app shell
 
-- Status: Ready for planning
+- Status: Implemented (iOS parts wait, DEC-0014; two checks by hand are open in tasks.md, T4 and T10)
 - Addon / module: `androidApp`, `iosApp`, `composeApp`, `core/addon-api`, `core/storage`, `core/security`, `core/ui`
 - Related: ADR-0006 (Navigation 3), ADR-0011 (offline), ADR-0012 (encrypted export), ADR-0017 (sync-ready
   data), spec 001 (bowel tracker, the first real addon)

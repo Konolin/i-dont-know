@@ -6,7 +6,8 @@ keep their iOS design; it is still the starting point.
 
 ## Resume
 
-1. In `ios.yml`, restore the `push` trigger on `main` and delete the `event_name` line from the `ios` job's `if` (ADR-0003).
+1. In `ios.yml`, restore the `push` trigger on `main` and delete the `event_name` line from the `ios` job's `if` (ADR-0003). Its TODO
+   about the project and scheme names is answered: `iosApp.xcodeproj` and the shared scheme `iosApp` exist.
 2. Run the job, and fix what broke in shared code.
 3. Plan the list below as tasks of their own, then update CLAUDE.md, DEC-0014 and this file.
 

@@ -4,7 +4,7 @@ A Kotlin Multiplatform app (Android + iOS, Compose Multiplatform UI) built as a 
 internal addons: leaving-home checklist, meal tracking, accounting, bowel tracker. Solo project by Cata.
 The app is fully offline: user data never leaves the device. Principles: `docs/constitution.md`.
 
-> Status: the shell is being built (`docs/specs/000-addon-platform/tasks.md` says how far); the only addon is
+> Status: the shell is built (spec 000); the first real addon is next (spec 001). Until then the only addon is
 > `addons/_template`, which `/new-addon` copies. `core/media` and `core/notifications` don't exist yet:
 > the module map is the target layout. Correct this file when the real one differs.
 

@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -56,6 +59,18 @@ class AccessibilityTest {
             }
         }
     }
+
+    @Test
+    fun `a button that is half scrolled away under a bar passes`() =
+        assertAccessible {
+            Column {
+                Column(Modifier.height(30.dp).verticalScroll(rememberScrollState())) {
+                    Text("Test title", Modifier.size(20.dp))
+                    Text("A", Modifier.size(20.dp).clickable {})
+                }
+                Text("B", Modifier.size(48.dp).clickable {})
+            }
+        }
 
     private fun assertAccessible(content: @Composable () -> Unit) =
         runComposeUiTest {
