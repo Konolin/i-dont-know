@@ -48,12 +48,13 @@ import org.jetbrains.compose.resources.stringResource
 
 private enum class Open { DATE, TIME, POPOVER }
 
-private val Today = LocalDate(2026, 12, 29)
+/** Where the pickers start; the form starts them at the entry's own time. */
+private val SampleDate = LocalDate(2026, 1, 15)
 
 /** The controls that the entry form is built on, on a page that scrolls. Nothing here is stored (001 T3, until T5). */
 @Composable
 internal fun FormTrialScreen(onBack: () -> Unit) {
-    var date by remember { mutableStateOf(Today) }
+    var date by remember { mutableStateOf(SampleDate) }
     var time by remember { mutableStateOf(LocalTime(17, 26)) }
     var open by remember { mutableStateOf<Open?>(null) }
     var popoverAnchor by remember { mutableFloatStateOf(0f) }
@@ -67,7 +68,6 @@ internal fun FormTrialScreen(onBack: () -> Unit) {
                     .padding(MaterialTheme.spacing.screen),
         ) {
             RollTrial()
-            Text("$date $time")
             AppButton(stringResource(Res.string.bowel_date_change), onClick = { open = Open.DATE })
             AppButton(stringResource(Res.string.bowel_time_change), onClick = { open = Open.TIME })
             AppButton(
