@@ -34,6 +34,7 @@ Facts found before planning, each with its source.
 | --- | --- | --- |
 | AC-42, AC-43, AC-53 | Export and delete (the whole schema and export file, also for what later tasks fill in) | T2 |
 | AC-3, AC-14, AC-21, AC-45 | Storage (domain rules) | T3 |
+| AC-59, AC-70, AC-71 | The duck (what it says and how it looks; the screens that show it come with T4, T5 and T8) | T19 |
 | AC-1, AC-2, AC-7 to AC-11, AC-47, AC-51, AC-61 | Screens (the detail screen without the rows of AC-84) | T4 |
 | AC-6, AC-12, AC-13, AC-15 to AC-26, AC-49, AC-52, AC-62, AC-70 to AC-72, AC-91 | Screens, The duck (AC-22 without the pay and the found screen; AC-19 with the built-in places) | T5 |
 | AC-4, AC-5, AC-54 to AC-59 | Screens (AC-54 without the shelf, the mirror's button and the gear; T4 builds the list's part of AC-4 and AC-5) | T8 |
@@ -57,10 +58,10 @@ Facts found before planning, each with its source.
 | --- | --- |
 | `core/location` | New: `LocationProvider` and `LocationPermissionLauncher` interfaces, and a `LocationButton(label, onResult)` composable (the system button on Android, a normal button with `label` on iOS), with Android and iOS implementations |
 | `androidApp` | Registers the Android permission launcher with the activity; manifest declares the location permissions (ADR-0018) |
-| `core/testing` | `FakeLocationProvider` |
+| `core/testing` | `FakeLocationProvider`; `runAddonFlowTest`, `startAddon` and `StoredAddonUnderTest` take extra Koin modules, so a test can bind it (T1) |
 | `addons/bowel-tracker` | New addon: `BowelTrackerAddon`, `di/`, `navigation/`, `ui/bathroom`, `ui/list`, `ui/detail`, `ui/form`, `ui/settings`, `ui/stats`, `ui/trophies`, `ui/ducks`, `ui/found`, `ui/drawing` (the roll, the ducks, the food, and `BathroomColors.kt`), `domain/`, `data/` |
 | `.claude/rules/ui.md`, `ui-design` skill | Done with this plan: a room's drawing colours may stand as hex values in one file of its addon |
-| `composeApp` | Add to `registeredAddons` and add the module dependency |
+| `composeApp` | T1: `startShell` and `shellModules` take a `locationModule`, which `androidApp` fills with the Android provider and its permission launcher. T2: add to `registeredAddons` and add the module dependency |
 
 ## Addon contract changes
 
@@ -92,7 +93,7 @@ the form route (AC-52), and `today()` from the newest entry dated today in the d
 | `createdAt`, `updatedAt` | INTEGER | UTC epoch ms |
 
 Table `bowel_place` (`BowelPlaceEntity`), the user's own places: `id` TEXT primary key, `name` TEXT (≤ 30 code points), `createdAt` and `updatedAt` INTEGER.
-That names differ whatever their capitals is checked in `domain`, in the transaction that stores one: SQLite ignores the case of plain letters only.
+SQLite ignores the case of plain letters only, so whether two names are the same is decided in Kotlin (see below).
 
 Table `bowel_settings` (`BowelSettingsEntity`), at most one row:
 
@@ -121,12 +122,20 @@ No index: one person logs a few entries a day, the list loads them all, and addi
 Schema JSON `schemas/.../1.json` committed. No migration yet (version 1).
 
 In the domain model `BowelEntry` the place, the type, the minutes, the pay and the location are optional, as in the table. `Place` is sealed: `BuiltIn(tag)` or `Own(id, name)`. A row with only part of a location,
-with both a tag and a place, with half a pay, or with a tag, a kind, a place, a currency or a duck the app doesn't know, is a bug: reading it fails as `StorageFailed` (AC-50), because skipping it would also drop it from the backup
+with both a tag and a place, with half a pay, or a pay without the tag `WORK`, with a rating, type, minutes, period or hours outside their range, or with a tag, a kind, a place, a currency or a duck the app doesn't know, is a bug: reading it fails as `StorageFailed` (AC-50), because skipping it would also drop it from the backup
 unnoticed. An edit is an `UPDATE … WHERE id = :id`; no matching row is `NotFound`, so an
 edit can't bring a deleted entry back. `BowelEntryRepository` (domain) is implemented by `RoomBowelEntryRepository` (data);
-expected failures are `BowelTrackerError` (`NotFound`, `StorageFailed`, `NameTaken`, `TooManyPlaces`). `PlaceRepository` and `BowelSettingsRepository` are built the same way. `Rating` is a value class of half
+expected failures are `BowelTrackerError` (`NotFound`, `StorageFailed`, `NameTaken`, `TooManyPlaces`). `PlaceRepository` and `BowelSettingsRepository` are built the same way.
+
+**One change, one transaction.** `AddonDatabaseHolder.write` can't be called from inside its own block, and `domain` knows no Room. So a rule that needs what is stored is a pure function in
+`domain`, and the repository calls it inside its single write transaction: `RoomBowelEntryRepository.save` reads the settings and the entry as it was, calls `payFor(previous, place, settings)` (AC-100)
+and writes; `RoomPlaceRepository` reads all places, calls `checkName(name, places)` (AC-95) and writes. Deleting a place (AC-108) clears it from its entries, gives each the later of now and 1 ms after its own
+`updatedAt`, deletes the row and adds the `deleted_record`. Its rollback test makes that last insert fail, after the entries were already changed.
+
+**Reading together.** Entries are read with their places in one `LEFT JOIN` query, which Room runs again when either table changes. Two separate flows would for a moment pair old entries with new places and
+show a loading error. `export()` reads all tables in one read transaction. `Rating` is a value class of half
 points (0–10); `EntryKind` is an enum in the order of AC-62, and an entry holds a `Set` of them. T2 creates `BowelEntry`, `Place`, `Rating`, `EntryKind`, `StoolType`, `HourlyPay`, `Currency` and `Duck` with their codes, because the tables need them; T10 adds to `Duck` what unlocks it. `TimeOfDay` and the list date label are computed in `domain` from `occurredAt` + `timeZoneId`
-(AC-3, AC-45) and formatted in `ui` (AC-47).
+(AC-3, AC-45) and formatted in `ui` (AC-47) by one formatter, `ui/DateTexts.kt` (T4), which takes the names of weekdays and months from the string resources.
 
 ## Export and delete
 
@@ -184,6 +193,10 @@ finger; the rating changes every 15 dp (AC-16).
 T3 shows the Material 3 `DatePicker` and `TimePicker`, the dragged roll inside a scrolling form, and the slider semantics on a temporary debug screen
 before T5 builds on them. Labels and 48 dp targets go in with each screen; T7 checks them all (AC-46).
 
+**The time zone and dispatchers.** ViewModels and repositories get the clock, a `() -> TimeZone` and the dispatcher they need as constructor parameters, bound in the addon's module, so tests can fix them.
+
+**Picking a date.** The Material date picker gives the start of the picked day in UTC; the date is read from it in UTC and joined with the time in the entry's zone (test: a zone west of UTC).
+
 **The duck.** What it says is a value in `domain`, `DuckLine` (hello, ask, a rating, no kind, one kind, a pair, many, all), so the rules of
 AC-59 and AC-71 are tested without a screen; `ui` turns it into a string resource. `kindLine(picked: List<EntryKind>)` takes the kinds in
 the order they were picked. The form's ViewModel keeps that order; nothing stores it. A pair is the same in both orders.
@@ -201,13 +214,14 @@ The form's state is sealed: editing, saving, found, done. Save does nothing unle
 
 - `guessMinutes(kinds)` in `domain` holds the table of AC-86. The form's state has the minutes and whether the user changed them; only an unchanged one follows the kinds.
 - Holding − or + repeats after 400 ms, every 80 ms. The queue is one `Canvas` with one duck drawing repeated. The food drawings are the seven files `art/type_*.svg`.
-- `StoolTypePopover` is a `Dialog` without the default width, placed above its button by the button's position on the screen, or in the middle where there is no room. A
-  dialog keeps screen readers and back inside it (AC-90).
+- `StoolTypePopover` is a `Dialog` that fills the screen, because a dialog keeps screen readers and back inside it (AC-90). It draws the dimming itself, with a tap on it closing the popover. The box stands
+  above the button: the button's position on the screen minus the position of the dialog's own root, as the two windows may start at different heights. Where that leaves no room it stands in the middle, and its
+  rows scroll (AC-60). T3 tries this on the debug screen.
 - The upper part of the form with the roll and the Save button are outside the scrolling part (AC-91). The paper is pulled there, so the pull and the scrolling don't fight.
 - `HourlyPay(tenThousandths: Long, currency)` is what an entry stores. `BowelSettings.hourlyPay()` makes it: amount in hundredths × 100 for an hour; × 100 × 12 ÷ (260 × hours) for a month,
-  halves up; no pay when that is 0. `SaveEntryUseCase` holds the rules of AC-100 and reads the settings in the same transaction as it stores the entry; the form shows its preview with the same function (AC-88).
-- What was earned is a sum of tenThousandths × minutes as `Long`, divided by 60 at the end and rounded only for showing. The largest amount allowed (AC-97) can't overflow it before 5,000
-  sittings of 3 hours.
+  halves up; no pay when that is 0. `payFor` holds the rules of AC-100 (Storage); the form shows its preview with the same function (AC-88).
+- What was earned is counted exactly in `Long`: for each sitting tenThousandths × minutes, whose sixtieths and rest are summed separately and joined at the end, so that even the largest pay can't overflow in a
+  lifetime of entries. A year at this pace divides by the days before it multiplies by 365. Rounding happens only for showing. Tested with the largest pay and 11,000 sittings.
 - `Currency` is an enum with code, symbol, place of the symbol and decimals, the same on every phone: EUR €, USD $ and GBP £ before the number; RON "lei" behind it; and with their code behind the
   number AUD, BRL, CAD, CHF, CNY, CZK, DKK, HUF, INR, MDL, MXN, NOK, NZD, PLN, RSD, SEK, SGD, TRY, UAH, ZAR, and without decimals ISK, JPY and KRW. "Other" lists the last 23.
   A platform list would differ between phones, and a file from one phone has to be readable on another.
@@ -216,7 +230,7 @@ The form's state is sealed: editing, saving, found, done. Save does nothing unle
 ## Stats
 
 - `calculateStats(entries, places, today): Stats` and its parts are pure functions in `domain/stats` (`CalendarMonth`, `Totals`, `CompanyTime`, `TierList`). They run over the list that is loaded
-  anyway, on `Dispatchers.Default`; nothing is stored (Data classification) and nothing new is asked of the database.
+  anyway, on the injected default dispatcher; nothing is stored (Data classification) and nothing new is asked of the database.
 - Averages are compared as fractions of half points (sum and count), not as rounded numbers, so a place at exactly 4.5 is S.
 - One `StatsViewModel` serves the three tabs. "Today" comes from the injected clock at every load, in the device's time zone; the dates of the pay rows (AC-109) are `createdAt` in that zone.
 - The charts are small `Canvas` drawings of rolls and paper with their numbers as text, and need no chart library. Each card is read out as its title, its line and its numbers.
@@ -230,7 +244,7 @@ The form's state is sealed: editing, saving, found, done. Save does nothing unle
 - What an entry brought is what is found or unlocked with all entries and not without that entry (AC-74, AC-75).
 - All of it runs over a list that is loaded anyway: 10 years of three entries a day are about 11,000 rows, one pass each.
 - `ObserveShownDuckUseCase` in `domain` combines the chosen duck of the settings with the unlocked ones and answers Classic while the chosen one is locked (AC-81). The room, the form, the
-  detail screen and the stats all use it. Until T10 it always answers Classic.
+  detail screen and the stats all use it. T19 creates it; until T10 it always answers Classic.
 - The card with the picked trophy or duck is laid out below the scrolling grid. With large text it takes at most half of the screen and scrolls by itself (AC-60).
 
 ## Platform code
@@ -282,6 +296,7 @@ public interface LocationProvider {
 | `AddEntryFlowTest`, refused | the database refuses the write: the form stays open with every value and the error; after a restart nothing was stored | AC-23 | T5 |
 | `EditEntryFlowTest` | the phone's time zone changes, edit the description, restart: the change is there and the time still shows in the entry's own zone | AC-7, AC-24, AC-25 | T5 |
 | `PlacesFlowTest` | add an entry with a new place, restart: the entry shows it; rename it in the settings: the entry shows the new name; delete it: the entry has no place and is otherwise unchanged | AC-19, AC-84, AC-94, AC-107, AC-108 | T12 |
+| `PlacesFlowTest`, refused | the database refuses the last step of deleting a place: place and entries are unchanged after a restart | AC-108 | T12 |
 | `PayFlowTest` | set €18 an hour, add an entry of 10 minutes at Work, set €20, add another, restart: the first still earned €3.00 and the second €3.33; move the first to Home and back to Work: it now counts with €20 | AC-22, AC-84, AC-88, AC-97 to AC-101 | T18 |
 | `StatsFlowTest` | add entries at Work and at an own place with two pays, tap the mirror: the calendar has their days; company time has the total and both pays; after the third entry there the own place has a tier | AC-102 to AC-113 | T13, T14, T15 |
 | `TrophiesFlowTest` | save an entry rated 0: the found screen names Rock bottom, and after a restart the cabinet shows it; change the rating to 3: it is gone | AC-64 to AC-68, AC-74 | T9 |
@@ -301,7 +316,7 @@ public interface LocationProvider {
   screen first. If it fights the scrolling, only the paper's own end is dragged.
 - On a small phone (360 × 640 dp) or with large text, the drawing and the eight kinds push Save below the fold. The form scrolls (AC-60); T5 looks at it
   at that size.
-- The whole schema is fixed in T2, before the screens that use most of it. If a later task needs a change, it changes version 1 as long as nobody has the app; from the first release on every change is a migration.
+- The whole schema is fixed in T2, before the screens that use most of it. If a later task needs a change, it raises the version with a tested migration, as always: a schema file on `main` is never edited.
 - Pay is the first financial data in the app. It never leaves the bowel tracker's database except in its export file, isn't logged, and isn't shown outside the addon (AC-69).
 - Location permission flows differ a lot between Android 10, 12+ and iOS; only CI covers iOS (ADR-0003).
 - Whether Compose on iOS turns the rating control's slider semantics into VoiceOver's swipe up and down isn't confirmed;
@@ -328,3 +343,7 @@ all built in T2, where the contract tests need them; location moved to the end.
 Review on 29 Dec 2026, of the bathroom before the stats were added. Applied: ACs that are built in steps are named with the task of each step; the form's state is sealed and goes back once; a chosen duck is
 written even when the screen closes; `updatedAt` of the settings never goes back; the types with codes are made in T2; one use case for the shown duck; drawings split from behaviour (T16, T17); cards are
 laid out below the scrolling part; the first loaded ids live in the ViewModel; hex colours in one file of the addon, with the rule changed; the flow test chooses King before it exports; why the settings are in Room.
+
+Second review on 29 Dec 2026, with the stats, settings and pay. Applied: the Classic duck and its lines are a task of their own before the first screen (T19); rules that need stored data run inside one repository
+transaction; entries and places are read in one query; Koin wiring of the location service in T1; the schema is never edited after it is on `main`; a placeholder screen in T2; the loading error on every tab of the
+stats; exact sums that can't overflow; injected time zone and dispatchers; texts for months and weekdays; how the popover is placed; more unreadable rows.

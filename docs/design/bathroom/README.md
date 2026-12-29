@@ -12,7 +12,7 @@ a replacement alone: show Cata the mockup and the screen side by side.
 | File | What it is |
 | --- | --- |
 | `overview.png` | all screens on one page |
-| `screens/*.png` | one screen each, 390 × 844 dp at double size: compare the built screen with this. A name with `-full` is the whole page without scrolling |
+| `screens/*.png` | one screen each, 390 × 844 dp at double size: compare the built screen with this. A name with `-full` is the whole page without scrolling; `stats-tier-list-not-ranked` is scrolled to the end |
 | `screens/*.html` | the same screen as a plain page with no scripts. One px is one dp: read sizes, positions, corners, colours and text sizes here |
 | `ratings.png` | the roll at all eleven ratings, large and in the list, with the duck's line for each |
 | `duck-lines.png` | what the duck says for every kind and every pair |
@@ -29,7 +29,7 @@ The mockups were made on [a canvas](https://claude.ai/artifact/Je3p6rcKs4n1AQQCw
 | `room` | The room | AC-54 to AC-59, AC-73, AC-96, AC-102 | T8, gear T12, mirror T13, shelf T9 | the big toilet on the left with the duck on its seat; the wall roll hanging over the tile line with its paper as the way to add; mirror with "Stats" on it, gear, shelf, towel, three spare rolls, wooden floor; the latest entry as a card on the floor |
 | `room-after-saving` | The room, just after an entry | AC-59 | T8 | the duck's line is about the entry just saved |
 | `room-another-duck` | The room with another duck | AC-59, AC-80 | T10 | a costume never moves the duck: same body, same seat |
-| `form-good`, `form-bad`, `form-kinds` | Entry form | AC-12 to AC-22, AC-62, AC-70, AC-71, AC-91 | T5, then T11, T12, T18 | the drawing on top and one wide save button at the bottom, both fixed; between them rating, kinds, what came out, where, minutes, time and notes; the pale shape of a full roll behind the roll; the duck turned to the wall at a low rating |
+| `form-good`, `form-bad`, `form-kinds` | Entry form | AC-12 to AC-22, AC-62, AC-70, AC-71, AC-91 | T19 (the duck), T5, then T11, T12, T18 | the drawing on top and one wide save button at the bottom, both fixed; between them rating, kinds, what came out, where, minutes, time and notes; the pale shape of a full roll behind the roll; the duck turned to the wall at a low rating |
 | `form-full-at-work` | Entry form, scrolled out, at Work | AC-83 to AC-88, AC-94 | T11, place T12, earned T18 | the ducks queue towards the door; what was earned in a yellow box of its own; "New place" as the last, dashed chip |
 | `form-what-came-out` | What came out | AC-89, AC-90 | T11 | a popover with an arrow to its button over the dimmed form, the waiter standing on its edge, a drawing for every type |
 | `detail` | One entry | AC-7 to AC-11, AC-61, AC-84 | T4, T11, T18 | a torn sheet of paper with the duck and the roll on top; Edit and Delete below it |
