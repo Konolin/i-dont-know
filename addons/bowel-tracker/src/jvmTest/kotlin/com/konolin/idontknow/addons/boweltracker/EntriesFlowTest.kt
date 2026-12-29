@@ -200,19 +200,10 @@ class EntriesFlowTest {
             }
         }
 
-    /** The time zone is a setting of the phone, which the app asks the system for, so no test takes the computer's. */
     private fun runFlow(
         phoneZone: String = "UTC",
         test: FlowTest.() -> Unit,
-    ) {
-        val before = java.util.TimeZone.getDefault()
-        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(phoneZone))
-        try {
-            runAddonFlowTest(addon, FakeClock(NOW), test)
-        } finally {
-            java.util.TimeZone.setDefault(before)
-        }
-    }
+    ) = withPhoneIn(phoneZone) { runAddonFlowTest(addon, FakeClock(NOW), test) }
 
     private fun draft(
         halfPoints: Int,
