@@ -579,7 +579,7 @@ snowman, bicycle, umbrella, cat.
 
 Each has a proposed answer, which the criteria above already assume.
 
-1. May two principles in the constitution get a few more words? – blocks: AC-117. Cata agreed on 29 December that photos and clips stay out of the export,
+1. May principle 2 of the constitution get one more sentence? – blocks: AC-117. Cata agreed on 29 December that photos and clips stay out of the export,
    but principle 2 asks every addon for a complete export, and only Cata can have the constitution changed. Proposed: principle 2 ends with "Photos and clips
    that delete themselves may be left out of the export if the app says so (spec 004)." An ADR records it.
 2. When is this built? – blocks: planning. Proposed: after the bowel tracker (spec 001), because both change the same shell files, and as part of release 1. It would
@@ -601,6 +601,7 @@ Each has a proposed answer, which the criteria above already assume.
    - Taking a tick away keeps the photo (AC-42), so a slip of the finger loses nothing.
    - A leaving time follows the clock, not the time zone (AC-94).
    - Notifications have the same neutral text on the locked and the unlocked screen (AC-87).
+   - The one reminder to finish a check says how many things are left, never which (AC-99).
    - A shorter time to keep things asks before it deletes (AC-106).
    - The limits: 10 lists, 100 things on a list, 10 weekly reminders, 3 proofs per item, 200 characters per note.
 
@@ -623,5 +624,6 @@ spec-reviewer findings (29 Dec 2026) applied, about 40: references to deleted li
 import, what each button opens, what happens to items with a photo when someone stays home, when proof and open checks end without the app being opened, a check of nothing, closed
 checks in the history, reminders after travelling or a restart, the order of the two permission questions, a phone without a camera, own things that are on no list, and texts for
 dates and screen readers.
-Not applied: splitting AC-103 and AC-61, which describe one screen each; and a nudge without a number, because the number says nothing about the home and Cata approved it.
+Not applied: splitting AC-103 and AC-61, which describe one screen each; and a nudge without a number, because the number says
+nothing about the home (Decisions 3).
 Its questions for Cata are answered under Decisions 3 and in AC-50, AC-122 and AC-92.
