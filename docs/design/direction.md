@@ -1,11 +1,11 @@
 # Design direction
 
-Agreed with Cata on 2026-12-28; the house was brought back in line with the mockup and the bathroom was added on 2026-12-29. The `ui-design` skill says how to apply it. Change it with Cata, not in a screen.
+Agreed with Cata on 2026-12-28; the house was brought back in line with the mockup and the bathroom and the hall were added on 2026-12-29. The `ui-design` skill says how to apply it. Change it with Cata, not in a screen.
 Mockups: [six directions](https://claude.ai/artifact/D8AvEGq4uzP6rWJugLzTM6), then
 [G2, the clean dollhouse, refined](https://claude.ai/artifact/RNyDs2PQm7ByuWnsiRGHhC), and for the bowel tracker
-[the bathroom](https://claude.ai/artifact/Je3p6rcKs4n1AQQCwyXi88) (all private to Cata). The chosen screens are copied here, because a
-description loses details: [home.png](home.png) is how the house looks, [bathroom/](bathroom/README.md) how every screen of the bathroom looks, with
-what was decided about it, and this page only adds what a picture can't say.
+[the bathroom](https://claude.ai/artifact/Je3p6rcKs4n1AQQCwyXi88) and for leaving home [the hall](https://claude.ai/artifact/GgGt8LteuHFGYDbAFQjnCC) (all private to Cata). The chosen screens are copied here, because a
+description loses details: [home.png](home.png) is how the house looks, [bathroom/](bathroom/README.md) and [hall/](hall/README.md) how every screen of those rooms looks, with
+what was decided about them, and this page only adds what a picture can't say.
 
 ## Subject
 
@@ -53,7 +53,7 @@ and surface, and "on accent" on every accent are all at least 4.5:1, light and d
 
 - An addon **names** one room colour; it defines no colours of its own (`Addon.roomColor`, in the
   [000 plan](../specs/000-addon-platform/plan.md)). Only an addon that is drawn as a room has a table of drawing colours on this page, as
-  the bathroom does. They colour the drawing and the few texts that are part of it (words on the paper, on a
+  the bathroom and the hall do. They colour the drawing and the few texts that are part of it (words on the paper, on a
   shelf or on a rarity colour), never buttons, cards or ordinary text.
 - `core/ui` turns that name into a Material 3 colour scheme: `primary` = accent, `primaryContainer` = tint.
   The shell wraps the addon's screens in it, so screens keep using theme tokens only.
@@ -142,6 +142,39 @@ Text on a calendar tile is ink, on the darkest one white in the light theme and 
 ducks start from the furniture colours above and add their own; each is one drawing, the same in light and dark. There was no mockup of the bathroom at night; Claude chose the dark column, and task 001 T8 shows it to Cata.
 
 Colours that aren't in the table (the towel, the floor's lines, a single trophy) are in the mockup's HTML or SVG file and are the same in light and dark.
+
+## The hall
+
+Leaving home is one room drawn large too (spec 004). The [approved mockups](hall/README.md) are the reference for every screen, with the list of what Cata
+decided and what was dropped. Exact sizes are in `hall/screens/*.html`.
+
+- **The hall** is the addon's start screen: tint wall, panelling, wooden floor and the front door. Every thing in it does something: keys on a rack are
+  the lists, the clock is the reminder, the sign on the door starts a check, the table has what to take, the frame holds the last stamps.
+- **The house front** on top of the check always has five windows. They light up with the share that is done, and the fifth only when everything is ticked.
+- **The key** at the bottom is dragged into the lock to leave. It is the only gesture in the addon that has no button, and screen readers get an action for it.
+- **Ticked** is green with a tick, **skipped** is yellow with an exclamation mark, on the whole row. The picture of a ticked thing changes: the oven goes dark, the window shuts.
+- **The stamp** is the one loud screen: accent background and one large stamp. Earlier checks are a sheet of stamps, each a little crooked.
+- It is calm, not funny: no jokes, no red warnings for things left unchecked, no streaks, no count of how often the user looked. Checking again and again
+  [makes people less sure](https://www.treatmyocd.com/blog/why-repeated-checking-makes-you-less-sure), so after leaving there is one clear answer.
+- On a wide screen the drawings stay 390 dp wide, in the middle.
+
+| Part | Light | Dark |
+| --- | --- | --- |
+| Wall panels, their lines | `#C6D6B4`, `#B3C79E` | `#2E3D27`, `#3C4F33` |
+| Wooden floor, its lines | `#C7A785`, `#B99775` | `#7A6149`, `#6B543E` |
+| Door, its lower panel and the bar with the key | `#4F7690`, `#426479` | `#34566B`, `#2A4656` |
+| The track of the key | `#35536A` | `#2A3B4A` |
+| Key, lock, lit window | `#F4C86A` | the same |
+| Window that isn't lit | `#6C8294` | `#3F5568` |
+| House front and roof | as the house on Home | as the house on Home |
+| Row that is ticked, its picture's tile | `#E6EEDC`, `#D3E0C5` | `#2E3D27`, `#3C4F33` |
+| Row that is skipped, its picture's tile, its text | `#FBEBC4`, `#F4DBA0`, `#6B4507` | `#3F3117`, `#57441F`, `#EBC374` |
+| Circle of a skipped row, the mark in it | `#F4C86A`, `#24303A` | the same |
+| Chest of the collection, its drawers | `#8A5A3B`, `#B58A64` | the same |
+| Clock and picture frame | `#8A5A3B`, `#FFFFFF` | `#8A5A3B`, `#DCE4E4` |
+
+Text on these colours is at least 4.5:1, light and dark (checked 2026-12-29). Pictures of the collection and stamps start from the furniture colours above and add their own; each is
+one drawing, the same in light and dark. There was no mockup of the hall at night; Claude chose the dark column, and the task that builds the hall shows it to Cata.
 
 ## Humour
 
