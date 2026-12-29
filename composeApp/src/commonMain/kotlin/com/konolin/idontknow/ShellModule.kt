@@ -4,6 +4,7 @@ import com.konolin.idontknow.catalog.AddonsViewModel
 import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.domain.AddonDataSource
 import com.konolin.idontknow.domain.House
+import com.konolin.idontknow.export.ExportViewModel
 import com.konolin.idontknow.home.HomeViewModel
 import com.konolin.idontknow.shell.ShellViewModel
 import org.koin.core.module.Module
@@ -22,4 +23,5 @@ internal fun shellModule(addons: List<Addon>): Module =
         viewModelOf(::ShellViewModel)
         viewModelOf(::HomeViewModel)
         viewModelOf(::AddonsViewModel)
+        viewModelOf(::ExportViewModel)
     }

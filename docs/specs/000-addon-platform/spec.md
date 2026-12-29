@@ -98,7 +98,7 @@ Privacy and accessibility
 Export passphrase
 - AC-38: WHEN the user picks an addon on the Export data screen THE app SHALL show the dialog `export_passphrase_title` with `export_passphrase_warning`, two password fields `export_passphrase` and `export_passphrase_repeat`, and the buttons `export_continue` and `remove_cancel`.
 - AC-39: WHILE the passphrase is not empty and shorter than 15 characters THE app SHALL show `export_passphrase_too_short`; WHILE it is empty or shorter than 15 characters THE app SHALL disable `export_continue`.
-- AC-40: IF the two fields differ THEN THE app SHALL show `export_passphrase_mismatch` and disable `export_continue`.
+- AC-40: IF the two fields differ THEN THE app SHALL disable `export_continue`, and SHALL show `export_passphrase_mismatch` once something is typed in the second one.
 - AC-41: WHEN the user taps `remove_cancel` in the passphrase dialog THE app SHALL close it and write nothing.
 - AC-42: THE app SHALL encrypt the export with a key derived from the passphrase and a random salt, so the file can be decrypted on any device with the passphrase alone, and SHALL NOT store or log the passphrase. The passphrase SHALL be normalised to Unicode NFC and encoded as UTF-8 before key derivation; its length (AC-39) is counted in code points after normalisation.
 - AC-43: THE export file SHALL start with an unencrypted header holding only a file format version, the addon id and the key-derivation parameters, followed by the encrypted data.

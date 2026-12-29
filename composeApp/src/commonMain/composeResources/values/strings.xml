@@ -26,4 +26,14 @@
     <string name="remove_delete">Delete data</string>
     <string name="remove_cancel">Cancel</string>
     <string name="remove_delete_failed">Couldn't delete the data. The addon is still added. Try again.</string>
+    <string name="settings_export">Export data</string>
+    <string name="export_title">Export data</string>
+    <string name="export_passphrase_title">Choose a passphrase</string>
+    <string name="export_passphrase_warning">You'll need this passphrase to open the file. It can't be recovered if you forget it.</string>
+    <string name="export_passphrase">Passphrase</string>
+    <string name="export_passphrase_repeat">Repeat passphrase</string>
+    <string name="export_continue">Export</string>
+    <string name="export_passphrase_too_short">Use at least 15 characters. A few random words work well.</string>
+    <string name="export_passphrase_mismatch">The passphrases don't match.</string>
+    <string name="export_nothing">There's nothing to export yet.</string>
 </resources>
