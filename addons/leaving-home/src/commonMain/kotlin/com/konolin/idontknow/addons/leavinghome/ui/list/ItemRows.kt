@@ -55,47 +55,54 @@ import kotlin.uuid.Uuid
 
 private val RowGap = 6.dp
 
+/** What a finger is doing. It outlives a change of what is stored, which may land in the middle of a drag. */
+private class Drag {
+    /** The row that is dragged, and how far it is from its place. */
+    var row by mutableStateOf<Uuid?>(null)
+    var offset by mutableFloatStateOf(0f)
+
+    /** The order on the screen while a row is dragged. */
+    var order: List<Uuid>? = null
+
+    val heights = mutableStateMapOf<Uuid, Int>()
+}
+
 /** The order of the rows on the screen, which follows the finger before it is stored. */
 private class RowOrder(
     private val stored: List<Item>,
+    private val drag: Drag,
     private val gap: Float,
     private val store: (List<Uuid>) -> Unit,
 ) {
-    var items by mutableStateOf(stored)
+    var items by mutableStateOf(drag.order?.let { order -> stored.sortedBy { order.indexOf(it.id) } } ?: stored)
         private set
-
-    /** The row that is dragged, and how far it is from its place. */
-    var dragged by mutableStateOf<Uuid?>(null)
-        private set
-    var offset by mutableFloatStateOf(0f)
-        private set
-
-    val heights = mutableStateMapOf<Uuid, Int>()
 
     fun start(id: Uuid) {
-        dragged = id
-        offset = 0f
+        drag.row = id
+        drag.offset = 0f
+        drag.order = items.map { it.id }
     }
 
     /** A row changes places with its neighbour once it is more than halfway over it. */
     fun dragBy(delta: Float) {
-        offset += delta
-        val index = items.indexOfFirst { it.id == dragged }
+        drag.offset += delta
+        val index = items.indexOfFirst { it.id == drag.row }
         if (index < 0) return
-        val next = items.getOrNull(index + 1)?.let { heights[it.id] }
-        val previous = items.getOrNull(index - 1)?.let { heights[it.id] }
-        if (next != null && offset > next / 2f) {
+        val next = items.getOrNull(index + 1)?.let { drag.heights[it.id] }
+        val previous = items.getOrNull(index - 1)?.let { drag.heights[it.id] }
+        if (next != null && drag.offset > next / 2f) {
             swap(index, index + 1)
-            offset -= next + gap
-        } else if (previous != null && offset < -previous / 2f) {
+            drag.offset -= next + gap
+        } else if (previous != null && drag.offset < -previous / 2f) {
             swap(index, index - 1)
-            offset += previous + gap
+            drag.offset += previous + gap
         }
     }
 
     fun stop() {
-        dragged = null
-        offset = 0f
+        drag.row = null
+        drag.offset = 0f
+        drag.order = null
         val ids = items.map { it.id }
         if (ids != stored.map { it.id }) store(ids)
     }
@@ -116,6 +123,7 @@ private class RowOrder(
         to: Int,
     ) {
         items = items.toMutableList().apply { add(to, removeAt(from)) }
+        if (drag.row != null) drag.order = items.map { it.id }
     }
 }
 
@@ -131,13 +139,14 @@ internal fun CheckRows(
     onRemove: (Uuid) -> Unit,
 ) {
     val gap = with(LocalDensity.current) { RowGap.toPx() }
-    val order = remember(items, failures) { RowOrder(items, gap, onReorder) }
+    val drag = remember { Drag() }
+    val order = remember(items, failures) { RowOrder(items, drag, gap, onReorder) }
 
     Column(verticalArrangement = Arrangement.spacedBy(RowGap)) {
         order.items.forEachIndexed { index, item ->
             // Keeps the finger and a screen reader on the row that moved.
             key(item.id) {
-                val isDragged = order.dragged == item.id
+                val isDragged = drag.row == item.id
                 ItemRow(
                     item = item,
                     onRemove = { onRemove(item.id) },
@@ -152,8 +161,8 @@ internal fun CheckRows(
                     modifier =
                         Modifier
                             .zIndex(if (isDragged) 1f else 0f)
-                            .graphicsLayer { translationY = if (isDragged) order.offset else 0f }
-                            .onSizeChanged { order.heights[item.id] = it.height },
+                            .graphicsLayer { translationY = if (isDragged) drag.offset else 0f }
+                            .onSizeChanged { drag.heights[item.id] = it.height },
                 )
             }
         }

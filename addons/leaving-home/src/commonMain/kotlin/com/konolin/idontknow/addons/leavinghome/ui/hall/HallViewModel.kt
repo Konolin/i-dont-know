@@ -83,7 +83,8 @@ class HallViewModel(
         starterNames: StarterNames,
     ) {
         viewModelScope.launch {
-            when (val added = lists.add(name, starterNames)) {
+            // NonCancellable: leaving the screen at once must not lose the write.
+            when (val added = withContext(NonCancellable) { lists.add(name, starterNames) }) {
                 is Outcome.Success -> own.update { it.copy(naming = null, opening = added.value) }
                 is Outcome.Failure -> own.update { it.copy(naming = it.naming?.copy(error = added.error)) }
             }

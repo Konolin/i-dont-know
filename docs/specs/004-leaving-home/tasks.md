@@ -23,11 +23,11 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Blocked by: T2
   - Modules: `addons/leaving-home`
   - Done when: a temporary picker of lists is the start screen; `ListFlowTest` builds a list and finds it after a restart; limits and failures tested; compared with `list` and `collection*`. The list's start button and take card come with T5; the collection's group Yours, with Make your own (AC-19), comes with T4.
-- [ ] T4: The item form and own things (#105) – covers AC-14, AC-22 to AC-34, and AC-121 for own things
+- [ ] T4: The item form and own things (#105) – covers AC-14, AC-22 to AC-34, the group Yours of AC-19, and AC-121 for own things
   - Blocked by: T3
   - Modules: `addons/leaving-home`
   - Done when: an own thing is added, edited and deleted in `ListFlowTest`; compared with `item-*`.
-- [ ] T5: The check and what to take (#106) – covers AC-10, AC-35, AC-37 to AC-39, AC-41, AC-42, AC-44 to AC-52
+- [ ] T5: The check and what to take (#106) – covers AC-10, AC-35, AC-37 to AC-39, AC-41, AC-42, AC-44 to AC-52, the start button and take card of AC-9, and the "only today" part of AC-19 and AC-20
   - Blocked by: T4
   - Modules: `addons/leaving-home`
   - Done when: ticking, skipping, notes, windows and someone staying home tested; a half-done check comes back after a restart in `CheckFlowTest`; compared with `check`, `check-half`, `check-full`, `check-skipped`, `check-someone-home`, `item-sheet`, `take`. The sheet has no photo or clip yet, and AC-49's key is T6.
@@ -82,7 +82,7 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
 - [ ] T18: Accessibility and whole journeys (#119) – covers AC-126, AC-127, and a check of AC-108 to AC-110 on every screen
   - Blocked by: T14, T17
   - Modules: `addons/leaving-home`, `composeApp` (tests)
-  - Done when: labels, 48 dp and 200% text asserted on every screen; `DeleteFlowTest` passes.
+  - Done when: labels, 48 dp and 200% text asserted on every screen; a long list scrolls while a row is dragged (T3 moves a row only within what is on the screen); `DeleteFlowTest` passes.
 - [ ] T19: Import (#120) – covers AC-122 to AC-125
   - Blocked by: T17 and spec 002's tasks
   - Modules: `addons/leaving-home`, `docs/specs/002-import-data`

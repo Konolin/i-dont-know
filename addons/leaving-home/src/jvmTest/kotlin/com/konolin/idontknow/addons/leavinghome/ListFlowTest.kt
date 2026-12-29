@@ -20,6 +20,13 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.compose.ui.unit.dp
+import com.konolin.idontknow.addons.leavinghome.domain.ItemRepository
+import com.konolin.idontknow.addons.leavinghome.domain.LeavingList
+import com.konolin.idontknow.addons.leavinghome.domain.ListName
+import com.konolin.idontknow.addons.leavinghome.domain.ListRepository
+import com.konolin.idontknow.addons.leavinghome.domain.MAX_ITEMS
+import com.konolin.idontknow.addons.leavinghome.domain.Outcome
+import com.konolin.idontknow.addons.leavinghome.domain.ReadyThing
 import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_add_items
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_coll_done
@@ -30,6 +37,7 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_delete_failed
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_delete
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_empty
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_everyday
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_full
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_menu
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_name_taken
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_new
@@ -44,6 +52,7 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_save
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_save_failed
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_tab_take
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_hob
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_kettle
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_keys
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_lights
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_oven
@@ -53,6 +62,7 @@ import com.konolin.idontknow.core.testing.FlowTest
 import com.konolin.idontknow.core.testing.assertTapTargetsAreAccessible
 import com.konolin.idontknow.core.testing.changeDatabase
 import com.konolin.idontknow.core.testing.runAddonFlowTest
+import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
@@ -133,6 +143,14 @@ class ListFlowTest {
                 val hob = getString(Res.string.leaving_thing_hob)
                 tapDescription(getString(Res.string.leaving_remove, hob))
                 waitUntilDoesNotExist(hasText(hob), WAIT)
+                waitUntilShown(getString(Res.string.leaving_removed, hob))
+                // Undo isn't offered again after a visit to the collection.
+                tapText(Res.string.leaving_add_items)
+                waitUntilShown(Res.string.leaving_coll_done)
+                pressBack()
+                waitUntilShown(Res.string.leaving_add_items)
+                waitForIdle()
+                onNodeWithTextCount(getString(Res.string.leaving_undo), 0)
             }
             launchApp {
                 openEveryday()
@@ -153,10 +171,7 @@ class ListFlowTest {
                 assertEquals(listOf(oven, hob, window, lights), order(handles))
 
                 // A screen reader's "Move down" on the first row.
-                val handle = hasContentDescription(getString(Res.string.leaving_move, oven))
-                val down = getString(Res.string.leaving_move_down)
-                val actions = onNode(handle).fetchSemanticsNode().config[SemanticsActions.CustomActions]
-                runOnUiThread { actions.single { it.label == down }.action() }
+                moveDown(oven)
                 waitUntil(timeoutMillis = WAIT) { order(handles) == listOf(hob, oven, window, lights) }
 
                 // A finger drags the last row two rows up.
@@ -241,6 +256,74 @@ class ListFlowTest {
                 waitUntilShown(Res.string.leaving_save_failed)
                 waitUntilShown(oven)
             }
+            launchApp {
+                openEveryday()
+                val names = everydayNames()
+                val handles = handles()
+                waitUntil(timeoutMillis = WAIT) { order(handles) == names }
+            }
+        }
+
+    @Test
+    fun `AC-109 an order that can't be stored goes back`() =
+        flow {
+            launchApp { openEveryday() }
+            changeDatabase(
+                addon.id,
+                "CREATE TRIGGER no_order BEFORE UPDATE ON leaving_item BEGIN SELECT RAISE(ABORT, 'no'); END",
+            )
+            launchApp {
+                openEveryday()
+                val names = everydayNames()
+                val handles = handles()
+                moveDown(names.first())
+                waitUntilShown(Res.string.leaving_save_failed)
+                waitUntil(timeoutMillis = WAIT) { order(handles) == names }
+            }
+        }
+
+    @Test
+    fun `AC-16 AC-17 a name stops at 30 characters, and at 10 lists there is no New list`() =
+        flow {
+            launchApp { koin ->
+                waitUntilShown(Res.string.leaving_list_new)
+                val lists = koin.get<ListRepository>()
+                repeat(7) { lists.add(checkNotNull(ListName.of("Test list $it")), emptyMap()) }
+                waitUntilShown("Test list 6")
+                // Under nine lists, it is below the screen's edge.
+                val new = hasText(getString(Res.string.leaving_list_new)) and hasClickAction()
+                waitUntilExactlyOneExists(new, WAIT)
+                onNode(new).performScrollTo().performClick()
+                waitUntilShown(Res.string.leaving_save)
+                val name = "a".repeat(30)
+                onNode(hasSetTextAction()).performTextInput(name)
+                onNode(hasSetTextAction()).performTextInput("b")
+                tapText(Res.string.leaving_save)
+                waitUntilShown(Res.string.leaving_list_empty)
+                waitUntilShown(name)
+                pressBack()
+                waitUntilShown("Test list 6")
+                waitUntilDoesNotExist(hasText(getString(Res.string.leaving_list_new)), WAIT)
+            }
+        }
+
+    @Test
+    fun `AC-17 a list with 100 things says it is full`() =
+        flow {
+            launchApp { koin ->
+                waitUntilShown(Res.string.leaving_list_everyday)
+                val lists = koin.get<ListRepository>()
+                val items = koin.get<ItemRepository>()
+                val everyday = (lists.lists.first { it.isNotEmptyList() } as Outcome.Success).value.first()
+                repeat(MAX_ITEMS - everyday.checks.size - everyday.takes.size) {
+                    items.addThing(everyday.id, ReadyThing.OVEN)
+                }
+                openEveryday()
+                tapText(Res.string.leaving_add_items)
+                tapDescription(getString(Res.string.leaving_thing_kettle))
+                waitUntilShown(Res.string.leaving_list_full)
+                waitUntilShown(Res.string.leaving_coll_done)
+            }
         }
 
     @Test
@@ -265,6 +348,15 @@ class ListFlowTest {
         onNode(menu).performClick()
         tapText(entry)
     }
+
+    private suspend fun ComposeUiTest.moveDown(name: String) {
+        val handle = hasContentDescription(getString(Res.string.leaving_move, name))
+        val down = getString(Res.string.leaving_move_down)
+        val actions = onNode(handle).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        runOnUiThread { actions.single { it.label == down }.action() }
+    }
+
+    private fun Outcome<List<LeavingList>>.isNotEmptyList(): Boolean = this is Outcome.Success && value.isNotEmpty()
 
     private suspend fun everydayNames(): List<String> =
         listOf(

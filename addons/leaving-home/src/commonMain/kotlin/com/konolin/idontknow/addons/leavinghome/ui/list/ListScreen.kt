@@ -79,21 +79,25 @@ internal fun ListScreen(
     LaunchedEffect(state is ListUiState.Gone) {
         if (state is ListUiState.Gone) onBack()
     }
-    ListContent(state, viewModel, onBack, onAddItems)
+    ListContent(state, viewModel, onBack) {
+        // An Undo belongs to what was just done here: it isn't offered again after the collection.
+        viewModel.messageShown()
+        onAddItems()
+    }
 }
 
 @Composable
 private fun ListContent(
     state: ListUiState,
-    viewModel: ListViewModel,
+    events: ListEvents,
     onBack: () -> Unit,
     onAddItems: () -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val loaded = state as? ListUiState.Loaded
-    ListMessages(loaded?.message, snackbar, viewModel)
+    ListMessages(loaded?.message, snackbar, events)
     Scaffold(
-        topBar = { ListBar(loaded, onBack, viewModel::open) },
+        topBar = { ListBar(loaded, onBack, events::open) },
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
@@ -129,14 +133,14 @@ private fun ListContent(
                     CheckRows(
                         loaded.list.checks,
                         loaded.failures,
-                        viewModel::reorder,
-                        viewModel::remove,
+                        events::reorder,
+                        events::remove,
                     )
                 }
             }
         }
     }
-    if (loaded != null) ListDialogs(loaded, viewModel)
+    if (loaded != null) ListDialogs(loaded, events)
 }
 
 @Composable
@@ -188,7 +192,7 @@ private fun ListBar(
 @Composable
 private fun ListDialogs(
     state: ListUiState.Loaded,
-    viewModel: ListViewModel,
+    events: ListEvents,
 ) {
     val name = listName(state.list.name, state.list.starter)
     when (val dialog = state.dialog) {
@@ -200,23 +204,23 @@ private fun ListDialogs(
                 title = stringResource(Res.string.leaving_list_rename),
                 initial = name,
                 error = dialog.error,
-                onSave = { viewModel.rename(it, names) },
-                onCancel = viewModel::closeDialog,
+                onSave = { events.rename(it, names) },
+                onCancel = events::closeDialog,
             )
         }
 
         ListDialog.ConfirmDelete -> {
             AlertDialog(
-                onDismissRequest = viewModel::closeDialog,
+                onDismissRequest = events::closeDialog,
                 title = { Text(stringResource(Res.string.leaving_list_delete_title, name)) },
                 text = { Text(stringResource(Res.string.leaving_list_delete_text)) },
                 confirmButton = {
-                    TextButton(viewModel::delete) {
+                    TextButton(events::delete) {
                         Text(stringResource(Res.string.leaving_delete), color = MaterialTheme.colorScheme.error)
                     }
                 },
                 dismissButton = {
-                    TextButton(viewModel::closeDialog) { Text(stringResource(Res.string.leaving_cancel)) }
+                    TextButton(events::closeDialog) { Text(stringResource(Res.string.leaving_cancel)) }
                 },
             )
         }
@@ -228,7 +232,7 @@ private fun ListDialogs(
 private fun ListMessages(
     message: ListMessage?,
     snackbar: SnackbarHostState,
-    viewModel: ListViewModel,
+    events: ListEvents,
 ) {
     val removed = (message as? ListMessage.Removed)?.removal?.item
     val removedName = if (removed == null) "" else itemName(removed)
@@ -245,7 +249,7 @@ private fun ListMessages(
                         actionLabel = getString(Res.string.leaving_undo),
                         duration = SnackbarDuration.Long,
                     )
-                if (result == SnackbarResult.ActionPerformed) viewModel.putBack(message.removal)
+                if (result == SnackbarResult.ActionPerformed) events.putBack(message.removal)
             }
 
             ListMessage.SaveFailed -> {
@@ -256,6 +260,6 @@ private fun ListMessages(
                 snackbar.showSnackbar(getString(Res.string.leaving_delete_failed))
             }
         }
-        viewModel.messageShown()
+        events.messageShown()
     }
 }

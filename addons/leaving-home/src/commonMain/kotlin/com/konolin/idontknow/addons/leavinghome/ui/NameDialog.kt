@@ -1,6 +1,7 @@
 package com.konolin.idontknow.addons.leavinghome.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
@@ -18,6 +19,13 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_name_label
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_save
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_save_failed
 import org.jetbrains.compose.resources.stringResource
+
+/** Typing stops at the longest name there may be, so that Save isn't disabled for no visible reason (AC-16). */
+private val KeepToNameLength =
+    InputTransformation {
+        val typed = asCharSequence().toString()
+        if (typed.isNotBlank() && ListName.of(typed) == null) revertAllChanges()
+    }
 
 /**
  * Asks for a list's name (AC-15). It stays open with what was typed until the name is stored; [error] says why it
@@ -41,6 +49,7 @@ internal fun NameDialog(
                 state = field,
                 label = { Text(stringResource(Res.string.leaving_name_label)) },
                 lineLimits = TextFieldLineLimits.SingleLine,
+                inputTransformation = KeepToNameLength,
                 isError = error != null,
                 supportingText =
                     error?.let {

@@ -80,23 +80,21 @@ class RoomItemRepository(
         database.change(log, "items: put back") { rows ->
             val removed = removal as RoomRemoval
             val listId = checkNotNull(removed.entity.listId)
+            if (rows.lists().findList(listId) == null) return@change LeavingHomeError.NotFound
+            val items = rows.items().itemsOf(listId)
             when {
-                rows.lists().findList(listId) == null -> {
-                    LeavingHomeError.NotFound
-                }
-
                 // It is back already.
-                rows.items().findItem(removed.entity.id) != null -> {
+                items.any { it.id == removed.entity.id } -> {
                     null
                 }
 
+                items.size >= MAX_ITEMS -> {
+                    LeavingHomeError.ListFull
+                }
+
                 else -> {
-                    // As if it had never been removed: the setup its removal made goes without a trace.
-                    rows.items().deleteItem(removed.setUpId)
-                    (removed.replaced + removed.entity).forEach {
-                        rows.items().insertItem(it)
-                        rows.deletedRecords().remove(it.id)
-                    }
+                    rows.takeBack(removed)
+                    rows.insertAt(removed.entity, items, clock.now())
                     null
                 }
             }
@@ -130,6 +128,41 @@ private class RoomRemoval(
     override val item: Item = entity.toDomain()
 }
 
+/**
+ * Forgets the setup that the removal made, without a trace, and remembers the ones before it again: as if the thing had
+ * never been removed (AC-12). A setup that is gone was used to add the thing again, so nothing is left to take back.
+ */
+private suspend fun LeavingHomeDatabase.takeBack(removed: RoomRemoval) {
+    if (items().findItem(removed.setUpId) == null) return
+    items().deleteItem(removed.setUpId)
+    removed.replaced.forEach {
+        items().insertItem(it)
+        deletedRecords().remove(it.id)
+    }
+}
+
+/** Puts [item] back where it was. The things that moved into its place make room. */
+private suspend fun LeavingHomeDatabase.insertAt(
+    item: ItemEntity,
+    items: List<ItemEntity>,
+    now: Instant,
+) {
+    val beside = items.filter { it.isTake == item.isTake }
+    if (beside.any { it.position == item.position }) shiftFrom(item.position, beside, now)
+    items().insertItem(item)
+    deletedRecords().remove(item.id)
+}
+
+private suspend fun LeavingHomeDatabase.shiftFrom(
+    position: Int,
+    items: List<ItemEntity>,
+    now: Instant,
+) {
+    items.filter { it.position >= position }.forEach {
+        items().updateItem(it.copy(position = it.position + 1, updatedAt = later(now, it.updatedAt)))
+    }
+}
+
 /** How this item's thing was set up when it was last removed. */
 private suspend fun LeavingHomeDatabase.rememberedLike(item: ItemEntity): List<ItemEntity> =
     (item.catalogCode?.let { items().remembered(it) } ?: item.ownId?.let { items().rememberedOwn(it) })
@@ -155,9 +188,7 @@ private suspend fun LeavingHomeDatabase.insertInItsPlace(
         section
             .lastOrNull { hasRoom && it.roomCode == item.roomCode && it.roomText == item.roomText }
     val position = lastOfRoom?.let { it.position + 1 } ?: ((section.maxOfOrNull { it.position } ?: -1) + 1)
-    section.filter { it.position >= position }.forEach {
-        items().updateItem(it.copy(position = it.position + 1, updatedAt = later(now, it.updatedAt)))
-    }
+    shiftFrom(position, section, now)
     items().insertItem(item.copy(position = position))
 }
 

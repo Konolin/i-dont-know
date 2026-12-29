@@ -81,6 +81,11 @@ class RoomListRepository(
                     LeavingHomeError.NotFound
                 }
 
+                // Saved as it was: nothing changed, so a starter list stays untouched (AC-119).
+                name.value == list.shownName(starterNames) -> {
+                    null
+                }
+
                 others.isCalled(name, starterNames) -> {
                     LeavingHomeError.NameTaken
                 }
@@ -127,8 +132,8 @@ class RoomListRepository(
 private fun List<ListEntity>.isCalled(
     name: ListName,
     starterNames: StarterNames,
-): Boolean =
-    any { list ->
-        val shown = list.name ?: starterNames[StarterList.entries.find { it.name == list.starterCode }]
-        shown.equals(name.value, ignoreCase = true)
-    }
+): Boolean = any { it.shownName(starterNames).equals(name.value, ignoreCase = true) }
+
+/** The name the user sees: their own, or the one of a starter list in the app's language. */
+private fun ListEntity.shownName(starterNames: StarterNames): String? =
+    name ?: starterNames[StarterList.entries.find { it.name == starterCode }]

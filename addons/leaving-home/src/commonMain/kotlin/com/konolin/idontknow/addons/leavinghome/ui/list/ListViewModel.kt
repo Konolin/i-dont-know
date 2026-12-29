@@ -42,6 +42,28 @@ sealed interface ListMessage {
     data object DeleteFailed : ListMessage
 }
 
+/** What the user can do on the screen of a list. */
+interface ListEvents {
+    fun open(dialog: ListDialog)
+
+    fun closeDialog()
+
+    fun messageShown()
+
+    fun rename(
+        name: ListName,
+        starterNames: StarterNames,
+    )
+
+    fun delete()
+
+    fun remove(itemId: Uuid)
+
+    fun putBack(removal: Removal)
+
+    fun reorder(itemIds: List<Uuid>)
+}
+
 sealed interface ListUiState {
     /** Only until the list is read. */
     data object Loading : ListUiState
@@ -66,7 +88,8 @@ class ListViewModel(
     private val id: Uuid,
     private val lists: ListRepository,
     private val items: ItemRepository,
-) : ViewModel() {
+) : ViewModel(),
+    ListEvents {
     private val own = MutableStateFlow(Own())
 
     private data class Own(
@@ -89,13 +112,19 @@ class ListViewModel(
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), ListUiState.Loading)
 
-    fun open(dialog: ListDialog) = own.update { it.copy(dialog = dialog) }
+    override fun open(dialog: ListDialog) {
+        own.update { it.copy(dialog = dialog) }
+    }
 
-    fun closeDialog() = own.update { it.copy(dialog = null) }
+    override fun closeDialog() {
+        own.update { it.copy(dialog = null) }
+    }
 
-    fun messageShown() = own.update { it.copy(message = null) }
+    override fun messageShown() {
+        own.update { it.copy(message = null) }
+    }
 
-    fun rename(
+    override fun rename(
         name: ListName,
         starterNames: StarterNames,
     ) = write {
@@ -103,13 +132,13 @@ class ListViewModel(
         own.update { it.copy(dialog = error?.let { failed -> ListDialog.Rename(failed) }) }
     }
 
-    fun delete() =
+    override fun delete() =
         write {
             closeDialog()
             if (lists.delete(id) != null) own.update { it.copy(message = ListMessage.DeleteFailed) }
         }
 
-    fun remove(itemId: Uuid) =
+    override fun remove(itemId: Uuid) =
         write {
             when (val removed = items.remove(itemId)) {
                 is Outcome.Success -> own.update { it.copy(message = ListMessage.Removed(removed.value)) }
@@ -117,9 +146,9 @@ class ListViewModel(
             }
         }
 
-    fun putBack(removal: Removal) = write { if (items.putBack(removal) != null) saveFailed() }
+    override fun putBack(removal: Removal) = write { if (items.putBack(removal) != null) saveFailed() }
 
-    fun reorder(itemIds: List<Uuid>) = write { if (items.reorder(id, itemIds) != null) saveFailed() }
+    override fun reorder(itemIds: List<Uuid>) = write { if (items.reorder(id, itemIds) != null) saveFailed() }
 
     private fun saveFailed() = own.update { it.copy(message = ListMessage.SaveFailed, failures = it.failures + 1) }
 
