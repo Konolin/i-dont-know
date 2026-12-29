@@ -19,7 +19,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -30,24 +29,21 @@ import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.ui.AppButton
 import com.konolin.idontknow.core.ui.AppTheme
 import com.konolin.idontknow.core.ui.spacing
-import com.konolin.idontknow.domain.HouseChange
 import com.konolin.idontknow.resources.Res
 import com.konolin.idontknow.resources.addons_add
 import com.konolin.idontknow.resources.addons_added
-import com.konolin.idontknow.resources.addons_change_failed
 import com.konolin.idontknow.resources.addons_no_permissions
 import com.konolin.idontknow.resources.addons_remove
 import com.konolin.idontknow.resources.remove_cancel
 import com.konolin.idontknow.resources.remove_delete
-import com.konolin.idontknow.resources.remove_delete_failed
 import com.konolin.idontknow.resources.remove_dialog_body
 import com.konolin.idontknow.resources.remove_dialog_title
 import com.konolin.idontknow.resources.remove_keep
 import com.konolin.idontknow.shell.BarActions
+import com.konolin.idontknow.shell.HouseFailure
 import com.konolin.idontknow.shell.LoadFailed
 import com.konolin.idontknow.shell.Tab
 import com.konolin.idontknow.shell.TabScaffold
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -61,11 +57,7 @@ fun AddonsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val loaded = state as? AddonsUiState.Loaded
-    LaunchedEffect(loaded?.failure) {
-        val failure = loaded?.failure ?: return@LaunchedEffect
-        snackbar.showSnackbar(getString(failure.message))
-        viewModel.failureShown()
-    }
+    HouseFailure(loaded?.failure, snackbar, onTold = viewModel::failureShown)
     TabScaffold(Tab.ADDONS, bars, snackbar = snackbar) { padding ->
         AddonsContent(
             state = state,
@@ -84,13 +76,6 @@ fun AddonsScreen(
         )
     }
 }
-
-private val HouseChange.Failure.message
-    get() =
-        when (this) {
-            HouseChange.NotSaved -> Res.string.addons_change_failed
-            HouseChange.DataNotDeleted -> Res.string.remove_delete_failed
-        }
 
 @Composable
 fun AddonsContent(

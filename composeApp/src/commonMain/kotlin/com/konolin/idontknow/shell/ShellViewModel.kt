@@ -16,8 +16,13 @@ class ShellViewModel : ViewModel() {
 
     private val quickAdd = MutableStateFlow(false)
 
+    private val floor = MutableStateFlow<Int?>(null)
+
     val backStack: StateFlow<List<NavKey>> = screens.asStateFlow()
     val isQuickAddOpen: StateFlow<Boolean> = quickAdd.asStateFlow()
+
+    /** The floor Home still has to scroll to, counted from the ground floor, which is 0. */
+    val floorToShow: StateFlow<Int?> = floor.asStateFlow()
 
     /** Shows [tab] with only Home behind it, so that back shows Home and then leaves the app (AC-6). */
     fun selectTab(tab: Tab) {
@@ -29,6 +34,22 @@ class ShellViewModel : ViewModel() {
     fun open(route: NavKey) {
         closeQuickAdd()
         screens.update { if (it.last() == route) it else it + route }
+    }
+
+    /** Shows Home at [number] (AC-58). */
+    fun showFloor(number: Int) {
+        selectTab(Tab.HOME)
+        floor.value = number
+    }
+
+    fun floorShown() {
+        floor.value = null
+    }
+
+    /** Shows the rooms as a list, with only Home behind it: that is where the user sees the new order (AC-59). */
+    fun rearrange() {
+        selectTab(Tab.HOME)
+        open(RearrangeRoute)
     }
 
     fun back() = screens.update { if (it.size > 1) it.dropLast(1) else it }

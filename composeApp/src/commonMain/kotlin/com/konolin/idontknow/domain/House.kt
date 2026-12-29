@@ -6,6 +6,7 @@ import com.konolin.idontknow.core.addonapi.AddonData
 import com.konolin.idontknow.core.addonapi.DeleteResult
 import com.konolin.idontknow.core.storage.AddedAddons
 import com.konolin.idontknow.core.storage.AddedAddonsRepository
+import com.konolin.idontknow.core.storage.MoveDirection
 import com.konolin.idontknow.core.storage.SaveResult
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
@@ -99,6 +100,12 @@ class House(
                 }
             }
         }
+
+    /** Swaps the room of [addon] with the next one in that [direction] (AC-59). */
+    suspend fun move(
+        addon: Addon,
+        direction: MoveDirection,
+    ) = change { added.move(addon.id, direction, shown = registered.map { it.id }).toChange() }
 
     /** The user has been told about the [HouseChange.Failure]. */
     fun failureShown() = changes.update { if (it is HouseChange.Failure) HouseChange.None else it }

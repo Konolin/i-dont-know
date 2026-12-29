@@ -3,11 +3,15 @@ package com.konolin.idontknow.core.testing
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -35,11 +39,39 @@ class AccessibilityTest {
         assertFailsWith<AssertionError> { assertAccessible { Text("Test text") } }
     }
 
+    @Test
+    fun `what a menu covers doesn't count but what is in the menu does`() {
+        assertAccessible { Menu(gap = 28) }
+        assertFailsWith<AssertionError> { assertAccessible { Menu(gap = 20) } }
+    }
+
+    @Test
+    fun `a large button over the others is no menu`() {
+        assertFailsWith<AssertionError> {
+            assertAccessible {
+                Column {
+                    Text("Test title")
+                    Menu(gap = 28)
+                }
+            }
+        }
+    }
+
     private fun assertAccessible(content: @Composable () -> Unit) =
         runComposeUiTest {
             setContent(content)
             assertTapTargetsAreAccessible()
         }
+
+    /** Buttons that are too close, the scrim that closes the menu over them, and the menu with its own two buttons. */
+    @Composable
+    private fun Menu(gap: Int) {
+        Box(Modifier.size(200.dp)) {
+            TwoButtons(gap = 0)
+            Box(Modifier.fillMaxSize().clickable {}.semantics { contentDescription = "Close" })
+            TwoButtons(gap)
+        }
+    }
 
     @Composable
     private fun TwoButtons(gap: Int) {

@@ -9,7 +9,9 @@ import com.konolin.idontknow.domain.House
 import com.konolin.idontknow.export.ExportOutcomeViewModel
 import com.konolin.idontknow.export.ExportViewModel
 import com.konolin.idontknow.home.HomeViewModel
+import com.konolin.idontknow.menu.MenuViewModel
 import com.konolin.idontknow.quickadd.QuickAddViewModel
+import com.konolin.idontknow.rearrange.RearrangeViewModel
 import com.konolin.idontknow.shell.ShellViewModel
 import com.konolin.idontknow.today.TodayViewModel
 import org.koin.core.module.Module
@@ -36,5 +38,7 @@ internal fun shellModule(addons: List<Addon>): Module =
         viewModelOf(::QuickAddViewModel)
         viewModelOf(::AddonsViewModel)
         viewModelOf(::ExportViewModel)
+        viewModelOf(::MenuViewModel)
+        viewModelOf(::RearrangeViewModel)
         viewModelOf(::ExportOutcomeViewModel)
     }
