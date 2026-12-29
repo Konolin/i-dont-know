@@ -15,7 +15,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import com.konolin.idontknow.addons.boweltracker.data.AT_HOME
 import com.konolin.idontknow.addons.boweltracker.data.AT_WORK
+import com.konolin.idontknow.addons.boweltracker.data.BUILT_IN_NAMES
 import com.konolin.idontknow.addons.boweltracker.data.NOW
+import com.konolin.idontknow.addons.boweltracker.data.placeName
 import com.konolin.idontknow.addons.boweltracker.data.rating
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
 import com.konolin.idontknow.addons.boweltracker.domain.EntryDescription
@@ -23,19 +25,26 @@ import com.konolin.idontknow.addons.boweltracker.domain.EntryDraft
 import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
 import com.konolin.idontknow.addons.boweltracker.domain.EntryLocation
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
+import com.konolin.idontknow.addons.boweltracker.domain.Place
+import com.konolin.idontknow.addons.boweltracker.domain.PlaceRepository
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_all_entries
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_delete
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_description
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_kind
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_location_label
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_no_description
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_no_kind
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_no_location
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_no_tag
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_detail_rating
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_edit
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_line_easy_long
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_line_none
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_list_empty
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_load_failed
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_not_medical_advice
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tag_label
 import com.konolin.idontknow.core.testing.FakeClock
 import com.konolin.idontknow.core.testing.FlowTest
 import com.konolin.idontknow.core.testing.assertTapTargetsAreAccessible
@@ -145,7 +154,65 @@ class EntriesFlowTest {
             }
         }
 
-    private fun runFlow(test: FlowTest.() -> Unit) = runAddonFlowTest(addon, FakeClock(NOW), test)
+    @Test
+    fun `AC-7 to AC-10 and AC-61 the tapped one of several entries is shown with each value after its label`() =
+        runFlow {
+            launchApp { koin ->
+                val places = koin.get<PlaceRepository>()
+                val gym = assertIs<Outcome.Success<Place.Own>>(places.add(placeName("Test gym"), BUILT_IN_NAMES)).value
+                koin.add(
+                    draft(5, minusDays = 3).copy(
+                        kinds = setOf(EntryKind.QUICK),
+                        place = gym,
+                        location = EntryLocation.of(latitude = 41.0, longitude = 2.5, accuracyMeters = 30.0),
+                        description = checkNotNull(EntryDescription.of("Test note")),
+                    ),
+                )
+                koin.add(draft(10))
+            }
+
+            launchApp {
+                row("Fri 4 Dec").assertTextContains("Night, Test gym").performClick()
+                waitForLine(Res.string.bowel_detail_rating, "2.5 of 5")
+                assertLine(Res.string.bowel_detail_kind, "Quick")
+                assertLine(Res.string.bowel_tag_label, "Test gym")
+                assertLine(Res.string.bowel_detail_location_label, "Saved (±30 m)")
+                assertLine(Res.string.bowel_detail_description, "Test note")
+                onNodeWithContentDescription(getString(UiRes.string.nav_back)).performClick()
+
+                row("Today").performClick()
+                waitForLine(Res.string.bowel_detail_rating, "5 of 5")
+                onNodeWithText("Test note").assertDoesNotExist()
+                onNodeWithText("Test gym").assertDoesNotExist()
+            }
+        }
+
+    @Test
+    fun `AC-3 and AC-47 an entry keeps its own date while today is the date where the phone is`() =
+        // There it is 00:00 on 8 Dec, and where the entry was logged it was 01:00 on 7 Dec.
+        runFlow(phoneZone = "Pacific/Kiritimati") {
+            launchApp { koin -> koin.add(draft(6)) }
+
+            launchApp {
+                row("Yesterday").assertTextContains("Night").performClick()
+                waitUntilExactlyOneExists(hasText("01:00, night"), timeoutMillis = 5_000)
+                onNode(isHeading()).assertTextContains("Yesterday")
+            }
+        }
+
+    /** The time zone is a setting of the phone, which the app asks the system for, so no test takes the computer's. */
+    private fun runFlow(
+        phoneZone: String = "UTC",
+        test: FlowTest.() -> Unit,
+    ) {
+        val before = java.util.TimeZone.getDefault()
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(phoneZone))
+        try {
+            runAddonFlowTest(addon, FakeClock(NOW), test)
+        } finally {
+            java.util.TimeZone.setDefault(before)
+        }
+    }
 
     private fun draft(
         halfPoints: Int,
@@ -169,6 +236,24 @@ class EntriesFlowTest {
         val row = hasText(date) and hasClickAction()
         waitUntilExactlyOneExists(row, timeoutMillis = 5_000)
         return onNode(row)
+    }
+
+    /** A line of the detail screen: what it is and its value, read out together. */
+    private suspend fun line(
+        label: StringResource,
+        value: String,
+    ) = hasText(getString(label)) and hasText(value)
+
+    private suspend fun ComposeUiTest.waitForLine(
+        label: StringResource,
+        value: String,
+    ) = waitUntilExactlyOneExists(line(label, value), timeoutMillis = 5_000)
+
+    private suspend fun ComposeUiTest.assertLine(
+        label: StringResource,
+        value: String,
+    ) {
+        onNode(line(label, value)).assertExists()
     }
 
     private fun SemanticsNodeInteraction.top() = fetchSemanticsNode().boundsInRoot.top
