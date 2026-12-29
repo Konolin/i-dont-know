@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bowel_name">Bowel tracker</string>
+    <string name="bowel_room">Bathroom</string>
+    <string name="bowel_description">Log when, how it went, and optionally where.</string>
+</resources>
