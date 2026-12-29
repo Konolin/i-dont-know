@@ -1,9 +1,13 @@
 package com.konolin.idontknow
 
+import androidx.compose.ui.semantics.SemanticsProperties.ContentDescription
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import com.konolin.idontknow.addons.addontemplate.AddonTemplateAddon
@@ -45,6 +49,10 @@ class RemoveAddonFlowTest {
             launchApp {
                 addAgain()
                 waitUntilExactlyOneExists(hasText("Test note 1"), timeoutMillis = 5_000)
+
+                // The arrow in the bar, the only button without a text.
+                onNode(hasClickAction() and SemanticsMatcher.keyIsDefined(ContentDescription)).performClick()
+                waitUntilShown(notes.roomName)
             }
         }
 

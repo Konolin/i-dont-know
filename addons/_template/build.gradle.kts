@@ -28,6 +28,6 @@ kotlin {
 
 compose.resources {
     packageOfResClass = "com.konolin.idontknow.addons.addontemplate.resources"
-    // The tests of the whole app in composeApp look up this addon's buttons.
+    // So the tests of the whole app, in composeApp, can look up an addon's buttons.
     publicResClass = true
 }

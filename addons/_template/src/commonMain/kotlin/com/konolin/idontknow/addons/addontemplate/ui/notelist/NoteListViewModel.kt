@@ -69,10 +69,16 @@ class NoteListViewModel(
 
     fun save(text: NoteText) =
         store(NoteChange.SAVE_FAILED) {
-            repository.add(text).also { error -> if (error == null) draft.clearText() }
+            repository.add(text).also { error ->
+                // Whatever was typed since is not saved yet.
+                if (error == null && NoteText.of(draft.text.toString()) == text) draft.clearText()
+            }
         }
 
     fun delete(note: Note) = store(NoteChange.DELETE_FAILED) { repository.delete(note.id) }
+
+    /** The user has been told that something failed. */
+    fun failureShown() = change.update { if (it == NoteChange.RUNNING) it else NoteChange.NONE }
 
     private fun store(
         failed: NoteChange,

@@ -1,5 +1,6 @@
 package com.konolin.idontknow.addons.addontemplate.ui.notelist
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.ViewModelStore
 import com.konolin.idontknow.addons.addontemplate.domain.AddonTemplateError
 import com.konolin.idontknow.addons.addontemplate.domain.NoteRepository
@@ -28,6 +29,21 @@ class NoteListViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
+    fun `text typed while a note is being saved stays in the field`() =
+        runTest {
+            val repository = SlowNoteRepository()
+            val viewModel = NoteListViewModel(repository)
+            viewModel.draft.setTextAndPlaceCursorAtEnd("Test note 1")
+            viewModel.save(checkNotNull(NoteText.of("Test note 1")))
+
+            viewModel.draft.setTextAndPlaceCursorAtEnd("Test note 1 and more")
+            repository.disk.complete(Unit)
+
+            assertEquals(listOf("Test note 1"), repository.saved)
+            assertEquals("Test note 1 and more", viewModel.draft.text.toString())
+        }
+
+    @Test
     fun `leaving the screen while a note is being saved doesn't lose it`() =
         runTest {
             val repository = SlowNoteRepository()
@@ -36,6 +52,20 @@ class NoteListViewModelTest {
             viewModel.save(checkNotNull(NoteText.of("Test note 1")))
 
             screen.clear()
+            repository.disk.complete(Unit)
+
+            assertEquals(listOf("Test note 1"), repository.saved)
+        }
+
+    @Test
+    fun `a second tap while a note is being saved doesn't save it twice`() =
+        runTest {
+            val repository = SlowNoteRepository()
+            val viewModel = NoteListViewModel(repository)
+            val text = checkNotNull(NoteText.of("Test note 1"))
+
+            viewModel.save(text)
+            viewModel.save(text)
             repository.disk.complete(Unit)
 
             assertEquals(listOf("Test note 1"), repository.saved)

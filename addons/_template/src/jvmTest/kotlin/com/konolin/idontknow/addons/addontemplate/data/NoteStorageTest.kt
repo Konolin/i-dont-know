@@ -1,12 +1,14 @@
 package com.konolin.idontknow.addons.addontemplate.data
 
 import com.konolin.idontknow.addons.addontemplate.NotesUnderTest
+import com.konolin.idontknow.addons.addontemplate.domain.Notes
 import com.konolin.idontknow.core.addonapi.AddonDataFailure
 import com.konolin.idontknow.core.addonapi.DeleteResult
 import com.konolin.idontknow.core.addonapi.ExportResult
 import com.konolin.idontknow.core.addonapi.Exportable
 import com.konolin.idontknow.core.addonapi.TodayStatus
 import com.konolin.idontknow.core.testing.FakeClock
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 import okio.SYSTEM
@@ -36,6 +38,18 @@ class NoteStorageTest {
                     """{"id":"$second","text":"Test note","createdAt":1767225600123,"updatedAt":1767225600123}]}""",
                 json,
             )
+        }
+
+    @Test
+    fun `notes are listed newest first`() =
+        storageTest {
+            val middle = addRecord(now)
+            val oldest = addRecord(now - 1.hours)
+            val newest = addRecord(now + 1.hours)
+
+            val listed = assertIs<Notes.Loaded>(repository.notes.first()).notes
+
+            assertEquals(listOf(newest, middle, oldest), listed.map { it.id })
         }
 
     @Test

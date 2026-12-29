@@ -14,10 +14,13 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +48,7 @@ import com.konolin.idontknow.addons.addontemplate.resources.addon_template_name
 import com.konolin.idontknow.core.ui.AddonTopBar
 import com.konolin.idontknow.core.ui.AppButton
 import com.konolin.idontknow.core.ui.spacing
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -54,36 +58,54 @@ fun NoteListScreen(
     viewModel: NoteListViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    NoteListContent(
-        state = state,
-        draft = viewModel.draft,
-        onBack = onBack,
-        onSave = viewModel::save,
-        onDelete = viewModel::delete,
-        onRetry = viewModel::loadAgain,
-    )
+    val snackbar = remember { SnackbarHostState() }
+    val failure = (state as? NoteListUiState.Loaded)?.change?.failure
+    LaunchedEffect(failure) {
+        if (failure == null) return@LaunchedEffect
+        snackbar.showSnackbar(getString(failure))
+        viewModel.failureShown()
+    }
+    Scaffold(
+        topBar = { AddonTopBar(stringResource(Res.string.addon_template_name), onBack) },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+        NoteListContent(
+            state = state,
+            draft = viewModel.draft,
+            onSave = viewModel::save,
+            onDelete = viewModel::delete,
+            onRetry = viewModel::loadAgain,
+            modifier = Modifier.padding(padding),
+        )
+    }
 }
+
+private val NoteChange.failure
+    get() =
+        when (this) {
+            NoteChange.SAVE_FAILED -> Res.string.addon_template_list_save_failed
+            NoteChange.DELETE_FAILED -> Res.string.addon_template_list_delete_failed
+            NoteChange.NONE, NoteChange.RUNNING -> null
+        }
 
 @Composable
 fun NoteListContent(
     state: NoteListUiState,
     draft: TextFieldState,
-    onBack: () -> Unit,
     onSave: (NoteText) -> Unit,
     onDelete: (Note) -> Unit,
     onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Scaffold(topBar = { AddonTopBar(stringResource(Res.string.addon_template_name), onBack) }) { padding ->
-        when (state) {
-            NoteListUiState.Loading -> {}
+    when (state) {
+        NoteListUiState.Loading -> {}
 
-            NoteListUiState.Failed -> {
-                LoadFailed(onRetry, Modifier.padding(padding))
-            }
+        NoteListUiState.Failed -> {
+            LoadFailed(onRetry, modifier)
+        }
 
-            is NoteListUiState.Loaded -> {
-                LoadedNotes(state, draft, onSave, onDelete, Modifier.padding(padding))
-            }
+        is NoteListUiState.Loaded -> {
+            LoadedNotes(state, draft, onSave, onDelete, modifier)
         }
     }
 }
@@ -102,7 +124,7 @@ private fun LoadedNotes(
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
         modifier = modifier.fillMaxSize(),
     ) {
-        item { NewNote(state.change, draft, onSave) }
+        item { NewNote(draft, isEnabled = state.change != NoteChange.RUNNING, onSave = onSave) }
         if (state.notes.isEmpty()) {
             item { Text(stringResource(Res.string.addon_template_list_empty)) }
         }
@@ -123,8 +145,8 @@ private fun LoadedNotes(
 
 @Composable
 private fun NewNote(
-    change: NoteChange,
     draft: TextFieldState,
+    isEnabled: Boolean,
     onSave: (NoteText) -> Unit,
 ) {
     val text = NoteText.of(draft.text.toString())
@@ -144,13 +166,8 @@ private fun NewNote(
         AppButton(
             stringResource(Res.string.addon_template_list_save),
             onClick = { text?.let(onSave) },
-            enabled = text != null && change != NoteChange.RUNNING,
+            enabled = isEnabled && text != null,
         )
-        when (change) {
-            NoteChange.SAVE_FAILED -> Res.string.addon_template_list_save_failed
-            NoteChange.DELETE_FAILED -> Res.string.addon_template_list_delete_failed
-            NoteChange.NONE, NoteChange.RUNNING -> null
-        }?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
     }
 }
 

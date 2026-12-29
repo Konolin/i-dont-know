@@ -1,7 +1,9 @@
 package com.konolin.idontknow.core.storage
 
 import androidx.sqlite.SQLiteException
+import co.touchlab.kermit.LogWriter
 import co.touchlab.kermit.Logger
+import co.touchlab.kermit.Severity
 import co.touchlab.kermit.StaticConfig
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
@@ -35,6 +37,29 @@ class StorageFailureTest {
 
                 assertEquals(listOf("fine", "failed"), observed.answerStorageFailure(log, "test", "failed").toList())
             }
+        }
+
+    @Test
+    fun `a refusal is written to the log with what failed`() =
+        runTest {
+            val lines = mutableListOf<String>()
+            val writer =
+                object : LogWriter() {
+                    override fun log(
+                        severity: Severity,
+                        message: String,
+                        tag: String,
+                        throwable: Throwable?,
+                    ) {
+                        lines += message
+                    }
+                }
+            val written = Logger(StaticConfig(logWriterList = listOf(writer)))
+
+            answerStorageFailure(written, "test: save", failed = Unit) { throw expected.first() }
+            flow<Unit> { throw expected.last() }.answerStorageFailure(written, "test: read", Unit).toList()
+
+            assertEquals(listOf("test: save failed", "test: read failed"), lines)
         }
 
     @Test
