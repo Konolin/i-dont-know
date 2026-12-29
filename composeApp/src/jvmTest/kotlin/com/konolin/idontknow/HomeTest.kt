@@ -185,10 +185,6 @@ class HomeTest {
             top.assertIsDisplayed()
         }
 
-    @Test
-    fun `AC-37 rooms and the free place have a label and are large enough`() =
-        shellWithRooms(1) { assertTapTargetsAreAccessible() }
-
     /** Starts the app with these of the five [addons] added, in this order. */
     private fun shellWithRooms(
         vararg numbers: Int,

@@ -192,7 +192,7 @@ The sketch compiled for JVM and iOS in a throwaway project on 2026-12-28 (ADR-00
 
 - `composeApp` owns `AppShell` (top bar, bottom bar, menu drawer, quick add sheet, back stack), `HomeScreen` (the
   house), `TodayScreen`, `AddonsScreen` with `RemoveAddonDialog`, `SettingsScreen`, `ExportScreen` with
-  `ExportPassphraseDialog`, `RearrangeScreen`, `PrivacyScreen`, `AboutScreen`; each with
+  `PassphraseDialog`, `RearrangeScreen`, `PrivacyScreen`, `AboutScreen`; each with
   `<Screen>ViewModel` and `<Screen>UiState` per the `architecture` skill (screens that only show text need neither).
 - An addon's screen is on the back stack as `AddonRoute(addon id, the addon's route)`. The shell looks the route up only in
   that addon and wraps the screen in its room colour (AC-50), so no addon can open another one's screens.
@@ -211,7 +211,8 @@ The sketch compiled for JVM and iOS in a throwaway project on 2026-12-28 (ADR-00
   closed drawer stays in the tree beside the screen, where a screen reader would find it.
 - The house is a scrolling column of floor rows, two rooms each, with the roof above; no custom canvas layout. The
   room order is the stored list of added ids, so rearranging only rewrites that list (`AddedAddonsRepository.move`).
-- Labels and 48 dp targets are added with each screen (T4 to T9); T11 checks them all with UI tests (AC-37).
+- Labels and 48 dp targets are added with each screen; `AllScreensTest` walks through all of them, also with the text at twice its
+  size (AC-37). A new shell screen is added to it.
 
 ## Platform code
 

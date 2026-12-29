@@ -7,6 +7,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.unit.toSize
 import kotlin.test.assertTrue
 
 /** Less than a pixel is rounding, not an overlap. */
@@ -32,7 +33,7 @@ public fun ComposeUiTest.assertTapTargetsAreAccessible() {
     // it can be tapped.
     val screen = onAllNodes(!isRoot()).fetchSemanticsNodes().filter { it.window().id == window.id }
     val scrim = targets.indexOfLast { cover -> screen.all { cover.covers(it) } }
-    val buttons = targets.drop(scrim + 1)
+    val buttons = targets.drop(scrim + 1).filterNot { it.isPartlyScrolledAway() }
     buttons.forEachIndexed { index, target ->
         buttons.drop(index + 1).forEach { other ->
             val shared = target.touchBoundsInRoot.intersect(other.touchBoundsInRoot)
@@ -43,6 +44,11 @@ public fun ComposeUiTest.assertTapTargetsAreAccessible() {
         }
     }
 }
+
+/** Compose adds room to tap around what is left of it, also over the bar that covers the rest. */
+private fun SemanticsNode.isPartlyScrolledAway(): Boolean =
+    boundsInRoot.size != size.toSize() &&
+        generateSequence(parent) { it.parent }.any { SemanticsProperties.VerticalScrollAxisRange in it.config }
 
 private fun SemanticsNode.covers(other: SemanticsNode): Boolean =
     boundsInRoot.intersect(other.boundsInRoot) == other.boundsInRoot

@@ -1,7 +1,0 @@
-# The installed app starts and shows its name. 000 T11 replaces this with shell_tabs.yaml.
-appId: com.konolin.idontknow
----
-- launchApp:
-    clearState: true
-- assertVisible: iDontKnow
-- takeScreenshot: shell_start

@@ -88,7 +88,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Blocked by: T5, T9
   - Modules: `composeApp`, `core/storage` (`AddedAddonsRepository.move`)
   - Done when: tests for every AC listed, including a failed save while rearranging, an unregistered id in the stored list, and one, two and five rooms; `RearrangeFlowTest` passes.
-- [ ] T11: Accessibility check and shell smoke flow (#21) – covers AC-37
+- [x] T11: Accessibility check and shell smoke flow (#21) – covers AC-37
   - Blocked by: T6, T10, T12, T13
   - Modules: `composeApp`, `core/ui`, `maestro/shell/`
   - Done when: UI tests assert labels and 48 dp targets on every screen of this spec; a Maestro flow that

@@ -20,7 +20,6 @@ import androidx.compose.ui.test.performClick
 import androidx.navigation3.runtime.NavKey
 import com.konolin.idontknow.core.addonapi.RoomColor
 import com.konolin.idontknow.core.testing.FakeAddon
-import com.konolin.idontknow.core.testing.assertTapTargetsAreAccessible
 import com.konolin.idontknow.resources.Res
 import com.konolin.idontknow.resources.app_title
 import com.konolin.idontknow.resources.menu_open
@@ -220,12 +219,6 @@ class ShellTest {
             }
         }
     }
-
-    @Test
-    fun `AC-37 what can be tapped in the bars has a label and is large enough`() =
-        runShellTest {
-            launchApp { assertTapTargetsAreAccessible() }
-        }
 
     private suspend fun ComposeUiTest.barItem(label: StringResource): SemanticsNodeInteraction =
         onNode(isSelectable() and hasText(getString(label)))

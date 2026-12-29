@@ -1,0 +1,51 @@
+# The installed app opens its four tabs, quick add and the menu. No addon is registered yet, so the lists are empty; the
+# flow that adds and removes one comes with the first addon (001 T2).
+# Android reports "selected" on the tab and the label on the text inside it, so a selected tab is found by what it contains.
+appId: com.konolin.idontknow
+---
+- launchApp:
+    clearState: true
+- assertVisible: iDontKnow
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: Home
+- assertVisible: No addons yet.*
+- takeScreenshot: shell_home
+
+- tapOn: Today
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: Today
+- assertVisible: No addons yet.*
+- takeScreenshot: shell_today
+
+- tapOn: Settings
+- assertVisible: Export data
+- takeScreenshot: shell_settings
+
+- tapOn: Add
+- assertVisible: Quick add
+- takeScreenshot: shell_quick_add
+- tapOn: Browse addons
+- assertNotVisible: Quick add
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: Addons
+- takeScreenshot: shell_addons
+
+- tapOn: Open menu
+- assertVisible: Your house
+- assertVisible: Ground floor
+- takeScreenshot: shell_menu
+- tapOn: About
+# From the installed package, so an empty version would show here.
+- assertVisible: Version \d.*
+- takeScreenshot: shell_about
+- tapOn: Back
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: Addons
