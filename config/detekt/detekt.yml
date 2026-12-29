@@ -12,5 +12,6 @@ coroutines:
     excludes: ['**/*Test/**', '**/core/testing/**']
 style:
   UnusedImport:
-    # ktlint checks this. detekt's rule is wrong for an import that only one platform needs, such as okio.SYSTEM.
+    # ktlint's no-unused-imports checks this (.editorconfig). detekt's rule is wrong for an import that only one platform
+    # needs, such as okio.SYSTEM.
     active: false
