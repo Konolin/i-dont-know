@@ -10,12 +10,15 @@ import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
 import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
 import com.konolin.idontknow.addons.boweltracker.domain.ObserveShownDuckUseCase
 import com.konolin.idontknow.addons.boweltracker.domain.PlaceRepository
+import com.konolin.idontknow.addons.boweltracker.ui.detail.EntryDetailViewModel
+import com.konolin.idontknow.addons.boweltracker.ui.list.EntryListViewModel
 import com.konolin.idontknow.core.addonapi.AddonData
 import com.konolin.idontknow.core.addonapi.AddonId
 import com.konolin.idontknow.core.storage.AddonDatabaseHolder
 import com.konolin.idontknow.core.storage.addonDatabaseBuilder
 import kotlinx.datetime.TimeZoneContext
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
@@ -40,5 +43,16 @@ internal fun bowelTrackerModule(id: AddonId): Module =
         single<PlaceRepository> { RoomPlaceRepository(get(named(id.value)), clock = get(), log = get()) }
         single<BowelSettingsRepository> {
             RoomBowelSettingsRepository(get(named(id.value)), clock = get(), log = get())
+        }
+
+        viewModel { EntryListViewModel(repository = get(), clock = get(), TimeZoneContext.System::currentTimeZone) }
+        viewModel { parameters ->
+            EntryDetailViewModel(
+                id = parameters.get(),
+                repository = get(),
+                observeShownDuck = get(),
+                clock = get(),
+                currentTimeZone = TimeZoneContext.System::currentTimeZone,
+            )
         }
     }

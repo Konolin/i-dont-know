@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -45,19 +46,22 @@ internal fun DuckDrawing(
     facesLeft: Boolean = false,
 ) {
     val painter = painterResource(drawings.getValue(duck))
+    val eyeColor = bathroomColors.duckEye
     Canvas(modifier.aspectRatio(Body.width / Body.height)) {
         val unit = size.width / Body.width
         scale(scaleX = if (facesLeft) -1f else 1f, scaleY = 1f) {
             translate(-BodyInFrame.x * unit, -BodyInFrame.y * unit) {
                 with(painter) { draw(Frame * unit) }
             }
-            withTransform({ scale(unit, unit, Offset.Zero) }) { drawEye(mood) }
+            withTransform({ scale(unit, unit, Offset.Zero) }) { drawEye(mood, eyeColor) }
         }
     }
 }
 
-private fun DrawScope.drawEye(mood: DuckMood) {
-    val color = BathroomColors.duckEye
+private fun DrawScope.drawEye(
+    mood: DuckMood,
+    color: Color,
+) {
     val left = EyeCenter.x - EYE_WIDTH / 2
     val right = EyeCenter.x + EYE_WIDTH / 2
     when (mood) {

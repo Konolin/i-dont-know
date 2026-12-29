@@ -16,6 +16,65 @@
     <string name="bowel_type_label">What came out</string>
     <string name="bowel_type_none">Didn't look</string>
 
+    <!-- The room and the entry list. -->
+    <string name="bowel_pull">Pull to add entry</string>
+    <string name="bowel_all_entries">All entries</string>
+    <string name="bowel_list_empty">No entries yet. Pull the paper to add one.</string>
+    <string name="bowel_load_failed">Couldn't load your entries. Close the app and try again.</string>
+
+    <!-- An entry. -->
+    <string name="bowel_detail_when">%1$s, %2$s</string>
+    <string name="bowel_detail_kind">Kind</string>
+    <string name="bowel_detail_location_label">Location</string>
+    <string name="bowel_detail_description">Notes</string>
+    <string name="bowel_detail_no_tag">No place</string>
+    <string name="bowel_detail_no_kind">No kind picked</string>
+    <string name="bowel_detail_no_description">No notes</string>
+    <string name="bowel_detail_location">Saved (±%1$d m)</string>
+    <string name="bowel_detail_no_location">Not saved</string>
+    <string name="bowel_not_medical_advice">For your own records. Not medical advice.</string>
+    <string name="bowel_edit">Edit</string>
+    <string name="bowel_delete">Delete</string>
+
+    <!-- Kinds, places, times and dates. -->
+    <string name="bowel_kind_easy">Easy</string>
+    <string name="bowel_kind_hard">Hard</string>
+    <string name="bowel_kind_long">Long</string>
+    <string name="bowel_kind_quick">Quick</string>
+    <string name="bowel_kind_spicy">Spicy</string>
+    <string name="bowel_kind_emergency">Emergency</string>
+    <string name="bowel_kind_false_alarm">False alarm</string>
+    <string name="bowel_kind_round_two">Round two</string>
+    <string name="bowel_tag_label">Where</string>
+    <string name="bowel_tag_home">Home</string>
+    <string name="bowel_tag_work">Work</string>
+    <string name="bowel_tag_friends_home">Friend's home</string>
+    <string name="bowel_time_morning">Morning</string>
+    <string name="bowel_time_noon">Noon</string>
+    <string name="bowel_time_evening">Evening</string>
+    <string name="bowel_time_night">Night</string>
+    <string name="bowel_date_today">Today</string>
+    <string name="bowel_date_yesterday">Yesterday</string>
+    <string name="bowel_weekday_short_1">Mon</string>
+    <string name="bowel_weekday_short_2">Tue</string>
+    <string name="bowel_weekday_short_3">Wed</string>
+    <string name="bowel_weekday_short_4">Thu</string>
+    <string name="bowel_weekday_short_5">Fri</string>
+    <string name="bowel_weekday_short_6">Sat</string>
+    <string name="bowel_weekday_short_7">Sun</string>
+    <string name="bowel_month_short_1">Jan</string>
+    <string name="bowel_month_short_2">Feb</string>
+    <string name="bowel_month_short_3">Mar</string>
+    <string name="bowel_month_short_4">Apr</string>
+    <string name="bowel_month_short_5">May</string>
+    <string name="bowel_month_short_6">Jun</string>
+    <string name="bowel_month_short_7">Jul</string>
+    <string name="bowel_month_short_8">Aug</string>
+    <string name="bowel_month_short_9">Sep</string>
+    <string name="bowel_month_short_10">Oct</string>
+    <string name="bowel_month_short_11">Nov</string>
+    <string name="bowel_month_short_12">Dec</string>
+
     <!-- What the duck says. -->
     <string name="bowel_duck_classic_hello">Occupied. Oh, it's you.</string>
     <string name="bowel_rating_0">The whole roll. We don't talk about this one</string>
