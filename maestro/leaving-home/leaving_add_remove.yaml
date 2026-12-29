@@ -1,0 +1,32 @@
+# On the installed app: adds leaving home from the catalog, opens its room from Home, and removes it with its data.
+# The other addons are in the catalog too, so each button is found by the card above it.
+appId: com.konolin.idontknow
+---
+- launchApp:
+    clearState: true
+- tapOn: Addons
+- assertVisible: Leaving home
+- tapOn:
+    text: Add
+    below: Check your home and what to take before you go.
+- assertVisible: Added
+- takeScreenshot: leaving_added
+
+- tapOn: Home
+- assertVisible: .*Hall.*
+- takeScreenshot: leaving_house
+- tapOn: .*Hall.*
+- assertVisible: Leaving home
+- takeScreenshot: leaving_start
+
+- tapOn: Back
+- assertVisible: .*Hall.*
+
+- tapOn: Addons
+- tapOn: Remove
+- assertVisible: Remove Leaving home\?
+- tapOn: Delete data
+- assertNotVisible: Added
+
+- tapOn: Home
+- assertVisible: No addons yet.*

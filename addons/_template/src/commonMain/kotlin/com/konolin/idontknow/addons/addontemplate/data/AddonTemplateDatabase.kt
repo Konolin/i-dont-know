@@ -5,7 +5,6 @@ import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
-import com.konolin.idontknow.core.storage.DeletedRecordDao
 import com.konolin.idontknow.core.storage.DeletedRecordEntity
 import com.konolin.idontknow.core.storage.StorageConverters
 
@@ -15,7 +14,7 @@ import com.konolin.idontknow.core.storage.StorageConverters
 abstract class AddonTemplateDatabase : RoomDatabase() {
     abstract fun notes(): NoteDao
 
-    abstract fun deletedRecords(): DeletedRecordDao
+    abstract fun deletedRecords(): AddonTemplateDeletedRecordDao
 }
 
 /** Room writes the `actual` for every platform. */

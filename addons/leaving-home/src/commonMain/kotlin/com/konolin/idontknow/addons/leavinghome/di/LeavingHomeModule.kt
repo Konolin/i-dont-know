@@ -1,0 +1,40 @@
+package com.konolin.idontknow.addons.leavinghome.di
+
+import com.konolin.idontknow.addons.leavinghome.data.LeavingHomeAddonData
+import com.konolin.idontknow.addons.leavinghome.data.LeavingHomeDatabase
+import com.konolin.idontknow.addons.leavinghome.data.LeavingHomeDatabaseConstructor
+import com.konolin.idontknow.addons.leavinghome.data.RoomCheckHistoryRepository
+import com.konolin.idontknow.addons.leavinghome.data.RoomListRepository
+import com.konolin.idontknow.addons.leavinghome.domain.CheckHistoryRepository
+import com.konolin.idontknow.addons.leavinghome.domain.ListRepository
+import com.konolin.idontknow.addons.leavinghome.ui.hall.HallViewModel
+import com.konolin.idontknow.core.addonapi.AddonData
+import com.konolin.idontknow.core.addonapi.AddonId
+import com.konolin.idontknow.core.storage.AddonDatabaseHolder
+import com.konolin.idontknow.core.storage.addonDatabaseBuilder
+import kotlinx.datetime.TimeZoneContext
+import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.qualifier.named
+import org.koin.dsl.module
+
+/** Everything Koin builds for the addon with this [id]. The clock and the log come from the shell. */
+internal fun leavingHomeModule(id: AddonId): Module =
+    module {
+        single(named(id.value)) {
+            AddonDatabaseHolder<LeavingHomeDatabase>(id, files = get()) { path ->
+                addonDatabaseBuilder(path, LeavingHomeDatabaseConstructor::initialize)
+            }
+        }
+        single<AddonData>(named(id.value)) {
+            LeavingHomeAddonData(
+                database = get(named(id.value)),
+                clock = get(),
+                currentTimeZone = TimeZoneContext.System::currentTimeZone,
+                log = get(),
+            )
+        }
+        single<ListRepository> { RoomListRepository(get(named(id.value)), log = get()) }
+        single<CheckHistoryRepository> { RoomCheckHistoryRepository(get(named(id.value)), clock = get(), log = get()) }
+        viewModelOf(::HallViewModel)
+    }

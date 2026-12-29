@@ -20,7 +20,7 @@ Facts found before planning.
 
 | AC | Plan section | Task |
 | --- | --- | --- |
-| AC-8, AC-112, AC-114, AC-116, AC-117, AC-119, AC-121 | Storage; Export and delete | T1 |
+| AC-8, AC-112, AC-114, AC-116, AC-117, AC-119, AC-121 | Storage; Export and delete | T1 (AC-121 also in T3, T4, T9, T12 for what they delete) |
 | AC-9, AC-11 to AC-13, AC-15 to AC-21 | Screens | T3 |
 | AC-14, AC-22 to AC-34 | Screens | T4 |
 | AC-10, AC-35, AC-37 to AC-39, AC-41, AC-42, AC-44 to AC-52 | Screens | T5 |
@@ -60,7 +60,7 @@ Facts found before planning.
 
 | Table | Holds |
 | --- | --- |
-| `leaving_list` | name, position, day it is silent |
+| `leaving_list` | name, or the code of a starter list; position, day it is silent |
 | `leaving_item` | a thing on a list, or with no list a remembered setup: catalogue code or own id, check or take, name if changed, picture, kind, words, temperature, state, room, always a photo, only when nobody is home, only today, position |
 | `leaving_own` | the user's own things |
 | `leaving_reminder` | once or weekly, date or days, leaving time as clock minutes, minutes before, list, on, last date shown, time put off to |

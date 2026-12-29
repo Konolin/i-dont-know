@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp"
+    android:height="72dp"
+    android:viewportWidth="112"
+    android:viewportHeight="72">
+    <!-- A front door and a key rack with two keys, in the furniture colours of docs/design/direction.md. -->
+    <path
+        android:fillColor="#FFB58A64"
+        android:pathData="M14,6h36v66h-36z" />
+    <path
+        android:fillColor="#FF6D7C86"
+        android:pathData="M42,38m-2.5,0a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0 M62,22h36v5h-36z M69,27h2v9h-2z M87,27h2v9h-2z" />
+    <path
+        android:fillColor="#FFF4C86A"
+        android:pathData="M70,40m-5,0a5,5 0 1,0 10,0a5,5 0 1,0 -10,0 M68.5,44h3v14h-3z M71,53h3v3h-3z M88,40m-5,0a5,5 0 1,0 10,0a5,5 0 1,0 -10,0 M86.5,44h3v14h-3z M89,53h3v3h-3z" />
+</vector>

@@ -2,9 +2,13 @@ package com.konolin.idontknow
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.waitUntilNodeCount
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
 import com.konolin.idontknow.addons.boweltracker.domain.EntryDraft
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
@@ -46,7 +50,10 @@ class BowelTrackerAppTest {
                 waitUntilShown(BowelRes.string.bowel_name)
                 onNodeWithText(getString(BowelRes.string.bowel_description)).assertIsDisplayed()
                 onNodeWithText(getString(Res.string.addons_no_permissions)).assertIsDisplayed()
-                tap(Res.string.addons_add)
+                // Every addon's card has an "Add"; the bowel tracker is registered first, so its card is on top.
+                val add = getString(Res.string.addons_add)
+                waitUntilNodeCount(hasText(add), registeredAddons.size)
+                onAllNodesWithText(add).onFirst().performClick()
                 waitUntilShown(Res.string.addons_added)
             }
 
@@ -67,7 +74,7 @@ class BowelTrackerAppTest {
                 openTab(Res.string.nav_addons)
                 tap(Res.string.addons_remove)
                 tap(Res.string.remove_delete)
-                waitUntilShown(Res.string.addons_add)
+                waitUntilNodeCount(hasText(getString(Res.string.addons_add)), registeredAddons.size)
                 openTab(Res.string.nav_home)
                 waitUntilShown(Res.string.home_empty)
             }
