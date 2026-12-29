@@ -8,6 +8,7 @@ import com.konolin.idontknow.addons.boweltracker.data.RoomBowelSettingsRepositor
 import com.konolin.idontknow.addons.boweltracker.data.RoomPlaceRepository
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
 import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
+import com.konolin.idontknow.addons.boweltracker.domain.ObserveShownDuckUseCase
 import com.konolin.idontknow.addons.boweltracker.domain.PlaceRepository
 import com.konolin.idontknow.core.addonapi.AddonData
 import com.konolin.idontknow.core.addonapi.AddonId
@@ -35,6 +36,7 @@ internal fun bowelTrackerModule(id: AddonId): Module =
             )
         }
         single<BowelEntryRepository> { RoomBowelEntryRepository(get(named(id.value)), clock = get(), log = get()) }
+        factory { ObserveShownDuckUseCase() }
         single<PlaceRepository> { RoomPlaceRepository(get(named(id.value)), clock = get(), log = get()) }
         single<BowelSettingsRepository> {
             RoomBowelSettingsRepository(get(named(id.value)), clock = get(), log = get())
