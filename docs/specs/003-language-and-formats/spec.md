@@ -137,10 +137,10 @@ None. Text the system draws itself, such as permission prompts, the save dialog 
 
 ## Open questions
 
-Each has a proposed answer, which the criteria above already assume.
+Question 1 is answered. Each of the others has a proposed answer, which the criteria above already assume.
 
-1. When is this built? – blocks: planning. Proposed: after release 1. None of release 1's goals (`docs/product/vision.md`)
-   need it, and by then the wording has settled, so nothing is translated twice.
+1. When is this built? **Answered by Cata, 29 Dec 2026: after release 1.** None of release 1's goals
+   (`docs/product/vision.md`) need it, and by then the wording has settled, so nothing is translated twice.
 2. Which languages first? – blocks: AC-9. Proposed: only Romanian next to English; more later, one at a time.
 3. Who approves the Romanian wording, and where is it recorded? – blocks: AC-13. Proposed: Claude writes it straight into
    the string files, and Cata reads it in the pull request before merging, because no check can tell whether a translation
