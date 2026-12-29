@@ -31,8 +31,10 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,6 +106,8 @@ internal fun PayCard(
     pay: PaySettings,
     /** The last change here wasn't stored. */
     failed: Boolean,
+    /** How many changes here weren't stored, so that the field notices each one. */
+    failures: Int,
     actions: PayActions,
 ) {
     Card {
@@ -113,7 +117,7 @@ internal fun PayCard(
         }
         Currencies(pay.currency, actions)
         Periods(pay.period, actions.period)
-        Amount(pay, actions.amount)
+        Amount(pay, failures, actions.amount)
         if (pay.period == PayPeriod.MONTH) Hours(pay.hoursPerDay.value, actions.hours)
         if (failed) SaveFailed()
         WhatThatMakes(pay)
@@ -200,11 +204,13 @@ private fun Option(
 
 /**
  * The amount keeps the text the user typed while the field has the focus, and is stored at every change. It takes what
- * is stored when the period changes, which converts it, and when the user is not typing in it.
+ * is stored when the period changes, which converts it, when the user is not typing in it, and when a change wasn't
+ * stored (AC-96).
  */
 @Composable
 private fun Amount(
     pay: PaySettings,
+    failures: Int,
     onAmount: (PayAmount?) -> Unit,
 ) {
     val stored = pay.amount?.text().orEmpty()
@@ -213,15 +219,22 @@ private fun Amount(
     val focused by source.collectIsFocusedAsState()
     val latest by rememberUpdatedState(onAmount)
     val current by rememberUpdatedState(stored)
-    LaunchedEffect(pay.period) { field.setTextAndPlaceCursorAtEnd(current) }
+    // What the field held last. A text that the app puts there is not the user's, so it isn't stored again.
+    var known by remember { mutableStateOf(field.text.toString()) }
+
+    fun show(text: String) {
+        known = text
+        field.setTextAndPlaceCursorAtEnd(text)
+    }
+    LaunchedEffect(pay.period) { show(current) }
+    LaunchedEffect(failures) { show(current) }
     LaunchedEffect(stored, focused) {
-        if (!focused && PayAmount.of(field.text.toString()) != pay.amount) field.setTextAndPlaceCursorAtEnd(stored)
+        if (!focused && PayAmount.of(field.text.toString()) != pay.amount) show(stored)
     }
     LaunchedEffect(field) {
-        var typed = field.text.toString()
         snapshotFlow { field.text.toString() }.collect {
-            if (it != typed) {
-                typed = it
+            if (it != known) {
+                known = it
                 latest(PayAmount.of(it))
             }
         }

@@ -86,6 +86,17 @@ class PayTest {
 
     private val work = Place.BuiltIn(PlaceTag.WORK)
 
+    @Test
+    fun `AC-84 and AC-101 only a sitting with both a pay and minutes earned something`() {
+        val work = Place.BuiltIn(PlaceTag.WORK)
+        val pay = HourlyPay(120_000, Currency.EUR)
+        val tenMinutes = Minutes.of(10)
+
+        assertEquals("€2.00", entry(work, pay, tenMinutes).earned()?.text())
+        assertNull(entry(work, pay, minutes = null).earned())
+        assertNull(entry(work, pay = null, tenMinutes).earned())
+    }
+
     private fun hours(value: Int) = checkNotNull(HoursPerDay.of(value))
 
     private fun perHour(hundredths: Long) =
@@ -103,6 +114,7 @@ class PayTest {
     private fun entry(
         place: Place?,
         pay: HourlyPay?,
+        minutes: Minutes? = null,
     ) = BowelEntry(
         id = Uuid.random(),
         occurredAt = Instant.fromEpochMilliseconds(0),
@@ -110,7 +122,7 @@ class PayTest {
         rating = checkNotNull(Rating.ofHalfPoints(6)),
         kinds = emptySet(),
         stoolType = null,
-        minutes = null,
+        minutes = minutes,
         place = place,
         pay = pay,
         location = null,

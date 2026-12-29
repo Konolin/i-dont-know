@@ -159,7 +159,7 @@ internal fun BowelSettingsContent(
                     // Without a gap, so that the duck stands on the edge of the card.
                     Column {
                         Accountant()
-                        PayCard(state.pay, failed = state.saveFailed == Setting.PAY, pay)
+                        PayCard(state.pay, state.saveFailed == Setting.PAY, state.payFailures, pay)
                     }
                     Guess(state, onGuess)
                     Places(state, onAsk)

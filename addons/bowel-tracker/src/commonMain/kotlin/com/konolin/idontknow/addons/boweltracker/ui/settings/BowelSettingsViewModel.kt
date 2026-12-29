@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -68,6 +69,8 @@ sealed interface BowelSettingsUiState {
         val places: List<PlaceRow>,
         /** The card whose last change wasn't stored, if the last one wasn't (AC-96). */
         val saveFailed: Setting?,
+        /** How many changes of the pay weren't stored since the screen opened. */
+        val payFailures: Int,
         val dialog: SettingsDialog?,
     ) : BowelSettingsUiState {
         val placesFull: Boolean get() = places.count { it.place is Place.Own } >= MAX_OWN_PLACES
@@ -77,6 +80,7 @@ sealed interface BowelSettingsUiState {
 /** What the screen adds to what is stored. */
 private data class Asking(
     val saveFailed: Setting? = null,
+    val payFailures: Int = 0,
     val dialog: SettingsDialog? = null,
 )
 
@@ -95,6 +99,7 @@ class BowelSettingsViewModel(
                     pay = stored.value.pay,
                     places = rows(own.value, all.value),
                     saveFailed = asking.saveFailed,
+                    payFailures = asking.payFailures,
                     dialog = asking.dialog,
                 )
             } else {
@@ -142,7 +147,10 @@ class BowelSettingsViewModel(
         viewModelScope.launch {
             // Leaving the screen doesn't stop the write.
             val failed = withContext(NonCancellable) { settings.change(edit) != null }
-            asking.value = asking.value.copy(saveFailed = card.takeIf { failed })
+            val payFailed = failed && card == Setting.PAY
+            asking.update {
+                it.copy(saveFailed = card.takeIf { failed }, payFailures = it.payFailures + if (payFailed) 1 else 0)
+            }
         }
     }
 
