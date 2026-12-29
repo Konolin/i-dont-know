@@ -13,6 +13,11 @@ sealed interface DuckLine {
         val rating: Rating,
     ) : DuckLine
 
+    /** About how long the sitting took, said when the user changes it (AC-87). */
+    data class ForMinutes(
+        val minutes: Minutes,
+    ) : DuckLine
+
     /** About an entry without a kind (AC-71), as are all of the following with their kinds. */
     data object NoKind : DuckLine
 

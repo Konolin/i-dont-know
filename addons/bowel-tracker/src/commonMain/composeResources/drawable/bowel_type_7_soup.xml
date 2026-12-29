@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="66dp"
+    android:height="46dp"
+    android:viewportWidth="66"
+    android:viewportHeight="46">
+    <!-- docs/design/bathroom/art/type_7_soup.svg -->
+    <group
+        android:translateX="0"
+        android:translateY="7">
+        <path
+            android:fillColor="#8DBBD3"
+            android:pathData="M6 16H60C60 28 50 34 42 34H24C16 34 6 28 6 16Z" />
+        <path
+            android:fillColor="#8A5A3B"
+            android:pathData="M6,16A27,5.5 0 1 0 60,16A27,5.5 0 1 0 6,16Z" />
+        <path
+            android:strokeColor="#A9BFC8"
+            android:strokeWidth="3"
+            android:strokeLineCap="round"
+            android:pathData="M24 6q-4-5 0-9M34 6q-4-5 0-9M44 6q-4-5 0-9" />
+    </group>
+</vector>

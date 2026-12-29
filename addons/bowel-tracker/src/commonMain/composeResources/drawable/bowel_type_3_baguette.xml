@@ -1,0 +1,26 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="66dp"
+    android:height="46dp"
+    android:viewportWidth="66"
+    android:viewportHeight="46">
+    <!-- docs/design/bathroom/art/type_3_baguette.svg -->
+    <group
+        android:translateX="0"
+        android:translateY="7">
+        <path
+            android:fillColor="#C9D3D8"
+            android:pathData="M1,33A32,5 0 1 0 65,33A32,5 0 1 0 1,33Z" />
+        <path
+            android:fillColor="#E9EFF0"
+            android:pathData="M1,31A32,4.5 0 1 0 65,31A32,4.5 0 1 0 1,31Z" />
+        <path
+            android:fillColor="#8A5A3B"
+            android:pathData="M15,13h36a9,9 0 0 1 9,9v0a9,9 0 0 1 -9,9h-36a9,9 0 0 1 -9,-9v0a9,9 0 0 1 9,-9z" />
+        <path
+            android:fillColor="#000000"
+            android:strokeColor="#A8764F"
+            android:strokeWidth="4"
+            android:strokeLineCap="round"
+            android:pathData="M17 15l5 8M30 15l5 8M43 15l5 8" />
+    </group>
+</vector>
