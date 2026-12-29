@@ -1,19 +1,49 @@
 package com.konolin.idontknow
 
+import android.content.ActivityNotFoundException
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
+import com.konolin.idontknow.core.storage.DialogFileSaver
+import com.konolin.idontknow.core.storage.PickedDocument
+import com.konolin.idontknow.core.storage.SaveDialog
 
 class MainActivity : ComponentActivity() {
+    private val shell by lazy { (application as ShellApplication).shell }
+    private val fileSaver by lazy { shell.koin.get<DialogFileSaver>() }
+
+    // Always registered, so that Android can deliver a place that was picked while the app wasn't running. A type of
+    // its own would make some file apps add another ending to the name.
+    private val picker =
+        registerForActivityResult(CreateDocument("application/octet-stream")) { uri ->
+            fileSaver.onPicked(uri?.let { PickedDocument(contentResolver, it) })
+        }
+    private val saveDialog =
+        SaveDialog { name ->
+            try {
+                picker.launch(name)
+                true
+            } catch (_: ActivityNotFoundException) {
+                // smell-ok: false is the answer for a phone without a file app
+                false
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // AC-48: the list of recent apps shows no content. Before Android 13 only FLAG_SECURE could do that, and it
         // would also stop the user's own screenshots.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
-        val shell = (application as ShellApplication).shell
+        fileSaver.attach(saveDialog)
         setContent { App(shell) }
+    }
+
+    override fun onDestroy() {
+        fileSaver.detach(saveDialog, isGoneForGood = isFinishing)
+        super.onDestroy()
     }
 }
