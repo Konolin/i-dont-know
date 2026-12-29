@@ -1,8 +1,8 @@
 # 005 – Report a problem
 
-- Status: Draft
+- Status: Ready for planning
 - Addon / module: `composeApp`, `androidApp`, `core/logging`, `core/storage`
-- Related: ADR-0013 (local crash log), ADR-0014 (Kermit), spec 000 (About screen, on-device log), issue #34 (view or export the
+- Related: ADR-0013 (local crash log), ADR-0027 (sharing the report), ADR-0014 (Kermit), spec 000 (About screen, on-device log), issue #34 (view or export the
   log). Number 004 is kept for the leaving-home checklist.
 
 ## Problem
@@ -101,24 +101,21 @@ on Android 10 AC-17 does nothing.
 
 ## Open questions
 
-Each has a proposed answer, which the criteria above already assume.
+None. Cata answered all four on 29 Dec 2026, each as proposed.
 
-1. May the report leave the phone unencrypted? – blocks: AC-8. Constitution 1 says the only way data moves is an encrypted
-   export file, while ADR-0013 lets the user export the log. Proposed: yes, because it holds nothing the user entered, the
-   user reads it first, and a passphrase would only get in the way of whoever helps. Before planning, this then needs a new ADR
-   and a few words in constitution 1, which only Cata can change.
-2. Where should people send the report? – blocks: `problem_explanation` and the bug form. Proposed: privately to Cata, who tells
-   testers where; the app names no address. GitHub issues are public, and a report can show when someone used the bowel tracker, so
-   the bug form asks for the first four lines and the error, not the whole report.
-3. Should the app say after a crash that there is a report? – blocks: AC-11 to AC-13. Proposed: yes, once per crash.
-   Otherwise most people never find the screen.
-4. When is this built? – blocks: planning. Proposed: after spec 001 and before anyone besides Cata tests the app.
+## Decisions
+
+1. **The report leaves the phone unencrypted** (AC-8), after the user has read it and tapped share. It holds nothing the user
+   entered, and a passphrase would only get in the way of whoever helps (ADR-0027, constitution 1).
+2. **Reports go privately to Cata**, who tells testers where; the app names no address. GitHub issues are public, and a report can
+   show when someone used the bowel tracker, so the bug form asks for the first four lines and the error, not the whole report.
+3. **The app says once after a crash that there is a report** (AC-11 to AC-13). Otherwise most people never find the screen.
+4. **Built after spec 001 and before anyone besides Cata tests the app.**
 
 ## Notes for the plan
 
-- First: the ADR and the change to constitution 1 (question 1).
-- The pull requests that build this also change: spec 000 AC-19, AC-61, `privacy_text` and its row about the log; ADR-0013 (how the
-  log is shared); the bug form in `.github/ISSUE_TEMPLATE/bug.yml` (question 2); issue #34; and `ios-later.md`.
+- The pull requests that build this also change: spec 000 AC-19, AC-61, `privacy_text` and its row about the log; the bug form in
+  `.github/ISSUE_TEMPLATE/bug.yml` (decision 2); issue #34; and `ios-later.md`.
 - When the release build starts shortening class names (R8), the error types and places in the log become unreadable without
   that build's mapping file. Keep it with every release.
 - Check on a phone that the share sheet takes the longest report (AC-4).
@@ -126,6 +123,6 @@ Each has a proposed answer, which the criteria above already assume.
 ## Reviewer notes
 
 spec-reviewer findings (29 Dec 2026) applied: the log and report classed as health and deleted with an addon's data (AC-24), the ADR
-and constitution change (question 1), reports kept out of public issues (question 2), the loading state (AC-23), when a crash counts
+and constitution change (decision 1), reports kept out of public issues (decision 2), the loading state (AC-23), when a crash counts
 as told (AC-11, AC-13), Android's records (AC-17, AC-18), where crash noting starts (AC-14) and a fuller `problem_explanation`.
 Whether a freeze also shows the snackbar was settled as no, under Out of scope.

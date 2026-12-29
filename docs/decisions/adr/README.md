@@ -31,5 +31,6 @@ New libraries, Addon contract changes and platform choices need an ADR before th
 | [0024](0024-constitution-wording.md) | Constitution wording: GDPR term and what is enforced | Accepted |
 | [0025](0025-bundle-outfit-font.md) | Bundle the Outfit font | Accepted |
 | [0026](0026-mutation-testing-with-pit.md) | PIT for mutation testing of domain code | Accepted |
+| [0027](0027-shared-problem-report.md) | The user can share the problem report unencrypted | Accepted |
 
-0021 was planned for baseline libraries, which 0022 now covers, and stays unused. The next free number is 0027.
+0021 was planned for baseline libraries, which 0022 now covers, and stays unused. The next free number is 0028.
