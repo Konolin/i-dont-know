@@ -59,10 +59,11 @@ next free number is ADR-0032.
 | [DEC-0008](records/DEC-0008-work-tracking.md) | process | Specs are the source of truth; one GitHub issue per task | Accepted | Cata | no | A second contributor joins |
 | [DEC-0009](records/DEC-0009-decision-log.md) | process | This folder: every decision, with model review | Accepted | Cata; layout by Claude | no | ~100 rows |
 | [DEC-0010](records/DEC-0010-release-and-compliance.md) | release | Store declarations, privacy policy, signing only in a protected release environment | Accepted, updated 2026-12-22 | Claude | no | Before the first submission; yearly store rule changes |
-| [DEC-0011](records/DEC-0011-no-licence-for-now.md) | product | No licence for now: readable, not reusable | Accepted | Cata | no | Someone asks to reuse the code; a second contributor joins |
+| [DEC-0011](records/DEC-0011-no-licence-for-now.md) | product | No licence for now: readable, not reusable | Superseded by DEC-0015 | Cata | no | Someone asks to reuse the code; a second contributor joins |
 | [DEC-0012](records/DEC-0012-android-first.md) | release | Android is released first; iOS follows | Accepted, amended 2026-12-28 (DEC-0014) | Cata | no | Android is stable, or a Mac becomes available |
 | [DEC-0013](records/DEC-0013-testing-standard.md) | process | Flow tests on the real app, fakes only for phone features, tests must be able to fail | Accepted | Cata, from Claude's proposal | yes | Feature 001 ships; flow tests become slow or flaky |
 | [DEC-0014](records/DEC-0014-ios-skipped-until-release-1.md) | release | iOS is skipped until release 1 is fully developed; shared code stays portable | Accepted | Cata; how by Claude | no | Cata says release 1 is fully developed |
+| [DEC-0015](records/DEC-0015-all-rights-reserved.md) | product | All rights reserved: nobody may use, copy or sell the code or app without written permission | Accepted | Cata | no | Someone asks to use the code; a second contributor joins; before the first store release |
 
 ## Product (decided in specs)
 

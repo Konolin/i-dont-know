@@ -1,7 +1,7 @@
 # DEC-0011 – No licence for now
 
 - Type: product
-- Status: Accepted
+- Status: Superseded by DEC-0015
 - Date: 2026-12-28
 - Decided by: Cata
 - Model-sensitive: no
