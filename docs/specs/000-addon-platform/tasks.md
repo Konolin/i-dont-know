@@ -55,7 +55,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Blocked by: T2
   - Modules: `core/security`, `core/testing` (`FakeExportCipher`)
   - Done when: the file format in the plan is implemented; fixed test vector, round trip, wrong passphrase, tampered header and truncated file tests pass on JVM.
-- [ ] T8: User file saver (#18) – covers no AC directly (used by T10)
+- [x] T8: User file saver (#18) – covers no AC directly (used by T10)
   - Blocked by: T3
   - Modules: `core/storage` (`UserFileSaver` + Android implementation), `androidApp` (activity result wiring), `core/testing`
   - Done when: the Android implementation compiles and the fake covers picked, cancelled and failed. No screen opens the
@@ -71,6 +71,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Done when: tests for save, cancel, `export()` failure, write failure, copy failure, a save dialog that returns after
     a process restart, too large, snackbar texts and cleanup at start; `ExportFlowTest` passes with the real cipher and the template addon. Checked by hand on an Android phone: saving a
     short export over a longer file leaves only the new one.
+    `lostSaves` is collected from the start of the app, not only on the export screen.
 - [ ] T12: Today and quick add (#42) – covers AC-53 to AC-56, AC-62 to AC-65, AC-6 (back closes quick add)
   - Blocked by: T5
   - Modules: `composeApp`, `core/ui`

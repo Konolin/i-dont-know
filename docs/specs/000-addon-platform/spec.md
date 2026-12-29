@@ -86,7 +86,7 @@ Settings and export
 - AC-29: WHEN the temporary file is written THE app SHALL open the system save dialog with the file name `idontknow-<addon id>-<yyyy-MM-dd>.export` (the phone's local date), and the name SHALL contain nothing else.
 - AC-30: WHEN the user confirms the save dialog THE app SHALL replace the whole content of the chosen file with the export, delete the temporary file and show `export_done` in a snackbar. On Android THE app SHALL first check that the number of bytes written equals the temporary file's size.
 - AC-31: IF the user cancels the save dialog THEN THE app SHALL delete the temporary file and show nothing.
-- AC-32: IF `export()`, encryption, writing the temporary file or copying it to the chosen place fails, or the temporary file no longer exists when the save dialog returns, THEN THE app SHALL delete the temporary file, try to delete the incomplete file at the chosen place, and show `export_failed` in a snackbar.
+- AC-32: IF `export()`, encryption, writing the temporary file or copying it to the chosen place fails, or the temporary file no longer exists when the save dialog returns, THEN THE app SHALL delete the temporary file, try to delete the incomplete file at the chosen place (an older file there that wasn't touched yet stays), and show `export_failed` in a snackbar.
 - AC-33: WHEN the app process starts THE app SHALL delete any temporary export file left from an earlier run. A save-dialog result that arrives afterwards is a failed copy (AC-32).
 
 Privacy and accessibility

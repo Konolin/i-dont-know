@@ -212,7 +212,7 @@ The sketch compiled for JVM and iOS in a throwaway project on 2026-12-28 (ADR-00
 
 | Interface (commonMain) | Android | iOS |
 | --- | --- | --- |
-| `UserFileSaver` | `ActivityResultContracts.CreateDocument` with the activity result registry; the stream is opened with mode `"wt"` (`"w"` may keep the tail of a longer old file) | `UIDocumentPickerViewController(forExporting:asCopy: true)` presented from the root view controller. The system copies the file, so the app sees only picked or cancelled |
+| `UserFileSaver` | `DialogFileSaver`, with `ActivityResultContracts.CreateDocument` registered in `MainActivity`. A place picked after Android had stopped the app arrives as `lostSaves` (AC-33); the stream is opened with mode `"wt"` (`"w"` may keep the tail of a longer old file) | `UIDocumentPickerViewController(forExporting:asCopy: true)` presented from the root view controller. The system copies the file, so the app sees only picked or cancelled |
 | `ExportCipher` | per ADR-0019 | per ADR-0019 |
 | `ProtectedFiles` | app-private `filesDir`; nothing extra | file protection and backup exclusion on the root directory |
 | App-switcher hiding (AC-48) | `setRecentsScreenshotEnabled(false)` on Android 13+ | cover view on `sceneWillResignActive` |
@@ -220,8 +220,8 @@ The sketch compiled for JVM and iOS in a throwaway project on 2026-12-28 (ADR-00
 
 ## Test strategy
 
-- `commonTest` unit tests: ViewModels for Home (floors, order, ticks), Today, quick add, rearranging, Addons,
-  Remove dialog, Export flow (passphrase rules, cancel, failure, cleanup) with `FakeAddon` and `FakeUserFileSaver`;
+- Tests of the screens with their ViewModels, on the whole app (`jvmTest`): Home (floors, order, ticks), Today, quick add, rearranging, Addons,
+  Remove dialog, Export flow (passphrase rules, cancel, failure, cleanup) with `FakeAddon` and `FakeSaveDialog`;
   `FakeExportCipher` only where encryption has to fail.
 - `jvmTest`: `AddedAddonsRepository` on a real DataStore file (order, restart, unknown ids, corrupt file).
 - Flow tests (`jvmTest`, real Koin modules, DataStore, database files and cipher; only the save dialog, the clock and other phone
