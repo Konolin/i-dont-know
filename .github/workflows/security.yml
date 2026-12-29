@@ -16,7 +16,8 @@ jobs:
   dependency-review:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Longer than the wait for the snapshots below.
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,6 +26,9 @@ jobs:
         with:
           fail-on-severity: high
           comment-summary-in-pr: on-failure
+          # Right after a merge the snapshot of main isn't there yet, and every dependency would look new.
+          retry-on-snapshot-warnings: true
+          retry-on-snapshot-warnings-timeout: 480
     permissions:
       contents: read
       pull-requests: write
