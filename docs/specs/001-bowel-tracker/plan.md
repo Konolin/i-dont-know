@@ -49,7 +49,8 @@ Facts found before planning, each with its source.
 
 ## Addon contract changes
 
-None. Uses the contract from spec 000 as is: `roomName` `bowel_room`, `roomColor` teal, `quickAction` = `bowel_add` opening
+None. Uses the contract from spec 000 as is: `roomName` `bowel_room`, `roomColor` teal, `roomArt` the bath and toilet of
+`docs/design/home.png`, moved closer together to fit 112 dp, `quickAction` = `bowel_add` opening
 the form route (AC-52), and `today()` from the newest entry dated today in the device's time zone (AC-53).
 
 ## Storage

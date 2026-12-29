@@ -28,13 +28,12 @@ import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.ui.BarButton
 import com.konolin.idontknow.core.ui.TopBar
 import com.konolin.idontknow.core.ui.spacing
+import com.konolin.idontknow.home.floorName
 import com.konolin.idontknow.resources.Res
 import com.konolin.idontknow.resources.ic_close
 import com.konolin.idontknow.resources.menu_about
 import com.konolin.idontknow.resources.menu_backup
 import com.konolin.idontknow.resources.menu_close
-import com.konolin.idontknow.resources.menu_floor
-import com.konolin.idontknow.resources.menu_floor_ground
 import com.konolin.idontknow.resources.menu_house
 import com.konolin.idontknow.resources.menu_privacy
 import com.konolin.idontknow.resources.menu_rearrange
@@ -117,10 +116,6 @@ fun MenuContent(
         }
     }
 }
-
-@Composable
-private fun floorName(number: Int): String =
-    if (number == 0) stringResource(Res.string.menu_floor_ground) else stringResource(Res.string.menu_floor, number)
 
 @Composable
 private fun roomNames(addons: List<Addon>): String? =

@@ -31,8 +31,9 @@ public interface Addon {
     public val roomName: StringResource
 
     /**
-     * The one illustration in the addon's room. The shell draws it in the room's accent colour, so only its shape and
-     * transparency count: one file fits light and dark.
+     * The furniture in the addon's room, in the furniture colours of `docs/design/direction.md`, which fit light and
+     * dark. It stands on the lower edge of the drawing, where the shell draws the floor, and is up to 112 × 72 dp: in a
+     * room that is narrower the shell makes it smaller.
      */
     public val roomArt: DrawableResource
 

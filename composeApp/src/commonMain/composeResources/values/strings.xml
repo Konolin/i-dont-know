@@ -8,6 +8,17 @@
     <string name="nav_add">Add</string>
     <string name="nav_addons">Addons</string>
     <string name="nav_settings">Settings</string>
+    <string name="day_monday">Monday</string>
+    <string name="day_tuesday">Tuesday</string>
+    <string name="day_wednesday">Wednesday</string>
+    <string name="day_thursday">Thursday</string>
+    <string name="day_friday">Friday</string>
+    <string name="day_saturday">Saturday</string>
+    <string name="day_sunday">Sunday</string>
+    <string name="home_morning">%1$s morning</string>
+    <string name="home_afternoon">%1$s afternoon</string>
+    <string name="home_evening">%1$s evening</string>
+    <string name="home_night">%1$s night</string>
     <string name="home_add_room">Add room</string>
     <string name="home_empty">No addons yet. Add the ones you want from the Addons tab.</string>
     <string name="home_empty_action">Browse addons</string>

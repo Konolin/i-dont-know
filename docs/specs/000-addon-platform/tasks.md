@@ -93,3 +93,8 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `composeApp`, `core/ui`, `maestro/shell/`
   - Done when: UI tests assert labels and 48 dp targets on every screen of this spec; a Maestro flow that
     opens the four tabs and the menu runs on the Android emulator (add and remove: 001 T2).
+- [x] T14: Match the house to the mockup – covers AC-66, AC-67, and the look of AC-7, AC-9 and AC-51
+  - Blocked by: T11
+  - Modules: `composeApp`, `core/ui`, `core/addon-api` (`roomArt` keeps its own colours), `addons/_template`, `docs/design`
+  - Done when: Home with five rooms, light and dark, was compared with `docs/design/home.png` side by side; tests for AC-66 and AC-67,
+    the room widths, the furniture's colours and the free room's floor; readable with the text at twice its size.

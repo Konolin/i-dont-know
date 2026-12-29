@@ -16,7 +16,7 @@ The copying is done by a deterministic script; your job is filling in the specif
    (`addontemplate` → `<idwithoutdashes>`), class names and the module path, and
    adds `include(":addons:<addon-id>")` to `settings.gradle.kts`.
 3. Add the addon to `registeredAddons` in `composeApp` and add the module dependency there.
-4. If a spec number was given, fill in display name, description, room name, room colour, icon, room art and entity fields from the spec. Add
+4. If a spec number was given, fill in display name, description, room name, room colour, icon, room art (furniture, `docs/design/direction.md` → The house) and entity fields from the spec. Add
    capabilities and routes only if this task's entry in `tasks.md` covers them; later tasks add the rest.
 5. The template keeps short notes: one screen that saves, lists and deletes them. Replace the note with this addon's own record in
    `domain/`, `data/`, `ui/`, the strings and the tests, delete `schemas/` and build once so Room writes the new version 1.

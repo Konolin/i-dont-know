@@ -67,6 +67,7 @@ fun AppShell(
                 selectTab = shell::selectTab,
                 openQuickAdd = shell::openQuickAdd,
                 openMenu = { scope.launch { menu.open() } },
+                rearrange = shell::rearrange,
             )
         }
     val menuActions = remember(shell, menu) { shell.menuActions(closeMenu = { scope.launch { menu.close() } }) }
@@ -101,7 +102,7 @@ fun AppShell(
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
                 // Above the bottom bar, also on the screens without one: it stays put while the user moves on.
-                .padding(bottom = BOTTOM_BAR_HEIGHT),
+                .padding(bottom = BOTTOM_BAR_HEIGHT + ADD_BUTTON_RISE),
         )
     }
 }

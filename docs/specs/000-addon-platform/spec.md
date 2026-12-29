@@ -35,14 +35,16 @@ Shell and navigation
 - AC-6: WHEN the user taps the back button or uses system back THE app SHALL return to the previous screen (from an addon's screen, Export data, Privacy or About, the screen it was opened from). From Today, Addons or Settings, system back SHALL show Home; from Home it SHALL leave the app. WHILE the menu, quick add or rearranging is open, back SHALL only close it.
 
 Home
-- AC-7: THE Home screen SHALL show a house with one room per added addon, filled two to a floor from the ground floor up, left to right, in the room order: the order the addons were added until the user rearranges them (AC-59). Each room shows the addon's display name, room name and room illustration.
-- AC-51: WHILE at least one addon is added and at least one registered addon is not THE Home screen SHALL show one empty room `home_add_room` in the next free place, on a new floor if needed; tapping it shows the Addons screen.
+- AC-7: THE Home screen SHALL show a house with one room per added addon, filled two to a floor from the ground floor up, left to right, in the room order: the order the addons were added until the user rearranges them (AC-59). Each room shows the addon's display name, room name and furniture (`roomArt`, in its own colours). The house looks as in `docs/design/home.png`; `docs/design/direction.md` (The house) has the details.
+- AC-51: WHILE at least one addon is added and at least one registered addon is not THE Home screen SHALL show one empty room `home_add_room`, with the name of its floor as in the menu (AC-57), in the next free place, on a new floor if needed; tapping it shows the Addons screen.
 - AC-52: WHILE the house is taller than the screen THE Home screen SHALL scroll, and SHALL open at the ground floor, unless a floor was picked in the menu (AC-58).
 - AC-53: WHILE an added addon reports something done today THE app SHALL show a tick on its room, announced as `home_done_today`, and SHALL NOT show any value, rating or amount on Home. It SHALL ask the addons again each time Home or Today is shown and when the app returns to the foreground. A screen left open over midnight updates at the next of these.
 - AC-8: WHEN the user taps an addon's room THE app SHALL open that addon's start screen.
-- AC-9: WHILE no addon is added THE Home screen SHALL show the roof over an empty floor, `home_empty` and a button `home_empty_action`.
+- AC-9: WHILE no addon is added THE Home screen SHALL show the house with one empty floor, and on that floor `home_empty` and a button `home_empty_action`.
 - AC-10: WHEN the user taps `home_empty_action` THE app SHALL show the Addons screen.
 - AC-50: THE app SHALL show an addon's room and every screen of that addon in the addon's room colour (`docs/design/direction.md`).
+- AC-66: THE Home screen SHALL show the day of the week and the part of the day under the title: `home_morning` 05:00–11:59, `home_afternoon` 12:00–16:59, `home_evening` 17:00–21:59 or `home_night` 22:00–04:59, with the name of the day (`day_monday` to `day_sunday`) in the device's time zone. After midnight the night still has the name of the day before. It is updated each time Home is shown and when the app returns to the foreground.
+- AC-67: WHILE two or more addons are added THE top bar of the Home screen SHALL show a button `menu_rearrange` that does the same as that entry of the menu (AC-59).
 
 Today
 - AC-54: THE Today screen SHALL list every added addon, one row each with the addon's icon and display name: under `today_done` those that report something done today, each with `today_done_at` and the time of the latest one as hours and minutes on a 24-hour clock, then under `today_todo` the rest. Both groups are in room order. "Today" is the current date in the device's time zone. A heading with no addon under it is not shown.
@@ -132,6 +134,11 @@ that addon's classification and is covered by its `deleteAllData()`.
 | `menu_open` | Open menu | AC-1 (screen-reader label) |
 | `nav_today` | Today | AC-2 |
 | `nav_add` | Add | AC-2 |
+| `day_monday` … `day_sunday` | Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday | AC-66 |
+| `home_morning` | %1$s morning | AC-66 |
+| `home_afternoon` | %1$s afternoon | AC-66 |
+| `home_evening` | %1$s evening | AC-66 |
+| `home_night` | %1$s night | AC-66 |
 | `home_add_room` | Add room | AC-51 |
 | `home_done_today` | Done today | AC-53 (screen-reader label) |
 | `today_title` | Today | AC-1 |
@@ -140,9 +147,9 @@ that addon's classification and is covered by its `deleteAllData()`.
 | `today_done_at` | At %1$s | AC-54 |
 | `today_unknown` | Couldn't check. Open it to see. | AC-55 |
 | `menu_house` | Your house | AC-57 |
-| `menu_floor_ground` | Ground floor | AC-57 |
-| `menu_floor` | Floor %1$d | AC-57 |
-| `menu_rearrange` | Rearrange rooms | AC-57, AC-59 |
+| `menu_floor_ground` | Ground floor | AC-51, AC-57 |
+| `menu_floor` | Floor %1$d | AC-51, AC-57 |
+| `menu_rearrange` | Rearrange rooms | AC-57, AC-59, AC-67 (screen-reader label) |
 | `menu_backup` | Back up to a file | AC-57, AC-60 |
 | `menu_privacy` | Privacy | AC-57, AC-61 |
 | `menu_about` | About | AC-57, AC-61 |
@@ -215,7 +222,7 @@ permission.
 ## Open questions
 
 None. The first five decisions below were made on 7 Dec 2026, the rest on 22 Dec 2026 (model review), by Claude at
-Cata's request, except numbers 8 and 9. Numbers 10 to 13 are from 28 Dec 2026. Cata can override any of them.
+Cata's request, except numbers 8 and 9. Numbers 10 to 13 are from 28 Dec 2026, number 14 from 29 Dec 2026. Cata can override any of them.
 
 ## Decisions
 
@@ -246,6 +253,9 @@ Cata's request, except numbers 8 and 9. Numbers 10 to 13 are from 28 Dec 2026. C
     Today are the screens someone else is most likely to see. That the tick itself is visible there is accepted: it is in
     the design Cata agreed (`docs/design/direction.md`, principle 2).
 13. **Saving from quick add returns you to where you were**, not to the addon's list: it is the quick way in.
+14. **Decided by Cata, 29 Dec 2026:** the house looks like the approved mockup. The first build followed a short description of it
+    and lost the tiles, chimney, flag, grass, wooden floors, furniture colours, room widths, day line and rearrange button. The
+    hours of AC-66 are by Claude, the same as in spec 001.
 
 ## Reviewer notes
 

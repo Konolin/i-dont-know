@@ -2,6 +2,7 @@ package com.konolin.idontknow
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -17,6 +19,7 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.navigation3.runtime.NavKey
 import com.konolin.idontknow.core.addonapi.RoomColor
 import com.konolin.idontknow.core.testing.FakeAddon
@@ -28,6 +31,7 @@ import com.konolin.idontknow.resources.nav_addons
 import com.konolin.idontknow.resources.nav_home
 import com.konolin.idontknow.resources.nav_settings
 import com.konolin.idontknow.resources.nav_today
+import com.konolin.idontknow.resources.quick_add_title
 import com.konolin.idontknow.resources.today_title
 import com.konolin.idontknow.shell.AddonRoute
 import com.konolin.idontknow.shell.HomeRoute
@@ -80,6 +84,18 @@ class ShellTest {
                 items.forEach { item -> item.assertIsDisplayed() }
                 val lefts = items.map { item -> item.getBoundsInRoot().left }
                 assertEquals(lefts.sorted(), lefts)
+            }
+        }
+
+    @Test
+    fun `AC-62 a tap on the word under the Add button opens quick add too`() =
+        runShellTest {
+            launchApp {
+                onNodeWithContentDescription(getString(Res.string.nav_add)).performTouchInput {
+                    click(bottomCenter + Offset(0f, 14f))
+                }
+
+                waitUntilShown(Res.string.quick_add_title)
             }
         }
 

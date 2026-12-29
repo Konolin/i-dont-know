@@ -22,9 +22,13 @@ public fun AppTheme(
     roomColor: RoomColor = RoomColor.SLATE,
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalSpacing provides Spacing()) {
+    val isDark = isSystemInDarkTheme()
+    CompositionLocalProvider(
+        LocalSpacing provides Spacing(),
+        LocalHouseColors provides if (isDark) darkHouse else lightHouse,
+    ) {
         MaterialTheme(
-            colorScheme = roomColorScheme(roomColor, isDark = isSystemInDarkTheme()),
+            colorScheme = roomColorScheme(roomColor, isDark),
             shapes = appShapes,
             typography = appTypography(),
             content = content,

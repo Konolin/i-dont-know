@@ -42,6 +42,7 @@ Facts found before planning, each with its source.
 | AC-1 to AC-10, AC-44, AC-48, AC-50 to AC-52 | Shell screens, Platform code | T4 |
 | AC-53 to AC-56, AC-62 to AC-65 | Addon contract changes, Shell screens | T12 |
 | AC-57 to AC-61 | Shell screens | T13 |
+| AC-66, AC-67, and the look of AC-7, AC-9 and AC-51 | Shell screens | T14 |
 | AC-11 to AC-19, AC-21, AC-22, AC-24, AC-45 | Shell screens, Export and delete | T5 |
 | AC-20 | Addon contract, Storage | T6 |
 | AC-23 | Storage | T3 |
@@ -81,7 +82,7 @@ public interface Addon {
     public val description: StringResource
     public val icon: DrawableResource
     public val roomName: StringResource            // e.g. "Bathroom" (AC-7)
-    public val roomArt: DrawableResource           // the room's one illustration (AC-7)
+    public val roomArt: DrawableResource           // the room's furniture, in its own colours (AC-7)
     public val quickAction: QuickAction? get() = null  // label + NavKey for quick add (AC-62, AC-63)
     public val roomColor: RoomColor                // one of the named colours in docs/design/direction.md (AC-50)
     public val capabilities: List<AddonCapability> // label (shown in the catalog, AC-12) + rationale (shown by the feature that asks)
@@ -199,7 +200,9 @@ The sketch compiled for JVM and iOS in a throwaway project on 2026-12-28 (ADR-00
 - `House` (`composeApp`, `domain/`) is the one place that turns the stored ids into rooms, for every shell screen. Trying again
   after a failed read reaches all of them. `DoneToday` asks the addons what was done today, for Home and Today, each time their
   screen is resumed (AC-53).
-- `roomArt` is drawn in the room's accent colour, so one file fits light and dark; transparency makes lighter parts.
+- `roomArt` is furniture in the fixed colours of `docs/design/direction.md`, which fit every room, light and dark. The shell draws it on
+  the wooden floor of the room and makes it smaller where the room is narrow, never larger.
+- The time comes from the `Clock` in Koin, which `startShell` takes as a parameter, so a test can set it (AC-66).
 - The back stack is a list of keys in a shell ViewModel. It survives rotation and isn't restored after process death
   (out of scope in the spec), so route keys need no serializers.
 - Route keys: `HomeRoute`, `TodayRoute`, `AddonsRoute`, `SettingsRoute`, `ExportRoute`, `RearrangeRoute`, `PrivacyRoute`,
@@ -209,7 +212,7 @@ The sketch compiled for JVM and iOS in a throwaway project on 2026-12-28 (ADR-00
   Home, so closing it always shows the new order (AC-59).
 - The menu is Material's `ModalNavigationDrawer` around the back stack. Its content is only composed while it is open, because a
   closed drawer stays in the tree beside the screen, where a screen reader would find it.
-- The house is a scrolling column of floor rows, two rooms each, with the roof above; no custom canvas layout. The
+- The house is a scrolling column of floor rows, two rooms each, with the roof above and the ground below, both drawn on a canvas; no custom layout. The
   room order is the stored list of added ids, so rearranging only rewrites that list (`AddedAddonsRepository.move`).
 - Labels and 48 dp targets are added with each screen; `AllScreensTest` walks through all of them, also with the text at twice its
   size (AC-37). A new shell screen is added to it.

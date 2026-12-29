@@ -27,7 +27,7 @@ Option 2.
 | `Addon` | For |
 | --- | --- |
 | `id`, `displayName`, `description`, `icon`, `capabilities` | catalog and Home |
-| `roomColor`, `roomName`, `roomArt` | its room in the house |
+| `roomColor`, `roomName`, `roomArt` | its room in the house. Since 2026-12-29 `roomArt` is drawn in its own colours, as in the approved mockup, not in the accent colour; no addon had art yet |
 | `quickAction` (label and route, optional) | the Add button |
 | `shareable` (always off in v1) | ADR-0017 |
 | `koinModule`, `startRoute`, `entries(navigator)` | wiring and its screens |

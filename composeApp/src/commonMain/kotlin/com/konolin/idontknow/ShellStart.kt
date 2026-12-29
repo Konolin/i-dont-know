@@ -11,6 +11,7 @@ import okio.IOException
 import org.koin.core.KoinApplication
 import org.koin.core.module.Module
 import org.koin.dsl.koinApplication
+import kotlin.time.Clock
 
 /** Every addon in this version of the app, in catalog order. A new addon is one line here and its module dependency. */
 val registeredAddons: List<Addon> = emptyList()
@@ -19,7 +20,7 @@ val registeredAddons: List<Addon> = emptyList()
  * Builds everything the app needs, once per process and before the first screen. The caller keeps the result; there is
  * no global Koin, so a test can start the app twice.
  *
- * [files] is where everything is stored.
+ * [files] is where everything is stored. A test can set the time with [clock].
  *
  * Every addon in [addons] is loaded, added by the user or not (ADR-0020). Overrides are off: two bindings with the same
  * name stop the app here, instead of one addon quietly using another's data.
@@ -27,6 +28,7 @@ val registeredAddons: List<Addon> = emptyList()
 fun startShell(
     files: ProtectedFiles,
     addons: List<Addon> = registeredAddons,
+    clock: Clock = Clock.System,
 ): KoinApplication {
     try {
         files.prepare()
@@ -35,7 +37,7 @@ fun startShell(
     }
     return koinApplication {
         allowOverride(false)
-        modules(shellModules(files, addons))
+        modules(shellModules(files, addons, clock))
     }.also { it.koin.get<TemporaryExports>().deleteAll() }
 }
 
@@ -43,10 +45,11 @@ fun startShell(
 internal fun shellModules(
     files: ProtectedFiles,
     addons: List<Addon>,
+    clock: Clock = Clock.System,
 ): List<Module> =
     listOf(
         loggingModule(listOf(FileLogWriter(files.logs))),
         storageModule(files),
         securityModule(),
-        shellModule(addons),
+        shellModule(addons, clock),
     ) + addons.map { it.koinModule }
