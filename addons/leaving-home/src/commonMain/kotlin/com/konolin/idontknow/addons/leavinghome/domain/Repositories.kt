@@ -30,8 +30,41 @@ interface ListRepository {
     suspend fun delete(id: Uuid): LeavingHomeError?
 }
 
+/** The things the user made, under Yours. */
+interface OwnThingRepository {
+    /** In the order they were made. */
+    val ownThings: Flow<Outcome<List<OwnThing>>>
+
+    /** Makes a thing of [draft], which needs a name: it goes into Yours and onto the list (AC-32). */
+    suspend fun create(
+        listId: Uuid,
+        draft: ItemDraft,
+    ): LeavingHomeError?
+
+    /** Puts a thing from Yours onto a list, set up as when it was last removed (AC-13). */
+    suspend fun addToList(
+        listId: Uuid,
+        ownId: Uuid,
+    ): LeavingHomeError?
+
+    /** Changes it in Yours only (AC-22). */
+    suspend fun change(
+        ownId: Uuid,
+        draft: ItemDraft,
+    ): LeavingHomeError?
+
+    /** Deletes it from Yours and from every list (AC-34). */
+    suspend fun delete(ownId: Uuid): LeavingHomeError?
+}
+
 /** What is on the lists. */
 interface ItemRepository {
+    /** Changes it in its list only; a thing of the user's own changes in Yours too (AC-32). */
+    suspend fun change(
+        itemId: Uuid,
+        draft: ItemDraft,
+    ): LeavingHomeError?
+
     /** Puts a ready-made [thing] on the list, set up as it was when it was last removed (AC-13, AC-20). */
     suspend fun addThing(
         listId: Uuid,

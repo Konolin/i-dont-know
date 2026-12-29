@@ -122,8 +122,11 @@ private fun stateText(item: Item): String =
         null -> ""
         ItemState.TEMPERATURE -> stringResource(Res.string.leaving_degrees, item.temperature ?: 0)
         ItemState.WORDS -> item.wordReady ?: stringResource(Res.string.leaving_word_full)
-        else -> stringResource(stateWords.getValue(item.state))
+        else -> stringResource(stateWord(item.state))
     }
+
+/** The word for a state that has one of its own: not a temperature or the user's own words. */
+internal fun stateWord(state: ItemState): StringResource = stateWords.getValue(state)
 
 private val stateWords =
     mapOf(

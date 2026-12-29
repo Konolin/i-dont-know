@@ -9,6 +9,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingHomeError
 import com.konolin.idontknow.addons.leavinghome.domain.ListName
@@ -41,8 +45,11 @@ internal fun NameDialog(
 ) {
     val field = rememberTextFieldState(initial)
     val name = ListName.of(field.text.toString())
+    var askDiscard by rememberSaveable { mutableStateOf(false) }
+    // What was typed isn't thrown away without asking (AC-33).
+    val leave = { if (field.text.toString() == initial) onCancel() else askDiscard = true }
     AlertDialog(
-        onDismissRequest = onCancel,
+        onDismissRequest = leave,
         title = { Text(title) },
         text = {
             OutlinedTextField(
@@ -71,6 +78,7 @@ internal fun NameDialog(
                 Text(stringResource(Res.string.leaving_save))
             }
         },
-        dismissButton = { TextButton(onCancel) { Text(stringResource(Res.string.leaving_cancel)) } },
+        dismissButton = { TextButton(leave) { Text(stringResource(Res.string.leaving_cancel)) } },
     )
+    if (askDiscard) DiscardDialog(onDiscard = onCancel, onKeep = { askDiscard = false })
 }

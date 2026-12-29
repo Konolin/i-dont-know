@@ -27,7 +27,7 @@ class CollectionCountsTest {
                 val everyday = Uuid.parse("00000000-0000-4000-8000-000000001000")
                 items.addThing(everyday, ReadyThing.KEYS)
 
-                val viewModel = CollectionViewModel(everyday, lists, items)
+                val viewModel = CollectionViewModel(everyday, lists, ownThings, items)
 
                 val state = viewModel.state.filterIsInstance<CollectionUiState.Loaded>().first()
 

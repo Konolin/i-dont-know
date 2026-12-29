@@ -6,10 +6,13 @@ import com.konolin.idontknow.addons.leavinghome.data.LeavingHomeDatabaseConstruc
 import com.konolin.idontknow.addons.leavinghome.data.RoomCheckHistoryRepository
 import com.konolin.idontknow.addons.leavinghome.data.RoomItemRepository
 import com.konolin.idontknow.addons.leavinghome.data.RoomListRepository
+import com.konolin.idontknow.addons.leavinghome.data.RoomOwnThingRepository
 import com.konolin.idontknow.addons.leavinghome.domain.CheckHistoryRepository
 import com.konolin.idontknow.addons.leavinghome.domain.ItemRepository
 import com.konolin.idontknow.addons.leavinghome.domain.ListRepository
+import com.konolin.idontknow.addons.leavinghome.domain.OwnThingRepository
 import com.konolin.idontknow.addons.leavinghome.ui.collection.CollectionViewModel
+import com.konolin.idontknow.addons.leavinghome.ui.form.ItemFormViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.hall.HallViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.list.ListViewModel
 import com.konolin.idontknow.core.addonapi.AddonData
@@ -41,8 +44,14 @@ internal fun leavingHomeModule(id: AddonId): Module =
         }
         single<ListRepository> { RoomListRepository(get(named(id.value)), clock = get(), log = get()) }
         single<ItemRepository> { RoomItemRepository(get(named(id.value)), clock = get(), log = get()) }
+        single<OwnThingRepository> { RoomOwnThingRepository(get(named(id.value)), clock = get(), log = get()) }
         single<CheckHistoryRepository> { RoomCheckHistoryRepository(get(named(id.value)), clock = get(), log = get()) }
         viewModelOf(::HallViewModel)
         viewModel { parameters -> ListViewModel(parameters.get(), lists = get(), items = get()) }
-        viewModel { parameters -> CollectionViewModel(parameters.get(), lists = get(), items = get()) }
+        viewModel { parameters ->
+            CollectionViewModel(parameters.get(), lists = get(), ownThings = get(), items = get())
+        }
+        viewModel { parameters ->
+            ItemFormViewModel(parameters.get(), parameters.get(), lists = get(), items = get(), ownThings = get())
+        }
     }

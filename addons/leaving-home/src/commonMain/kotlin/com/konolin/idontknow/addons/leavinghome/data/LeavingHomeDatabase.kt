@@ -29,6 +29,8 @@ abstract class LeavingHomeDatabase : RoomDatabase() {
 
     abstract fun items(): ItemDao
 
+    abstract fun ownThings(): OwnThingDao
+
     abstract fun checks(): CheckDao
 
     abstract fun proofs(): ProofDao

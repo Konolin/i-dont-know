@@ -37,6 +37,8 @@ internal class HallColors(
      */
     val tile: Color,
     val chosenTile: Color,
+    /** The ring of the thermostat's dial. */
+    val dialTrack: Color,
     /** The row of a ticked thing, and its picture's tile. */
     val tickedRow: Color,
     val tickedTile: Color,
@@ -56,6 +58,9 @@ internal class HallColors(
     val lightWood = Color(0xFFB58A64)
     val metal = Color(0xFF6D7C86)
     val red = Color(0xFFC4604E)
+
+    /** The mark on the thermostat's dial. */
+    val dialKnob = Color(0xFF4F7690)
 
     /** The first key on the rack, darker than the gold so that it shows on the wall. */
     val brass = Color(0xFFD9A93F)
@@ -87,6 +92,7 @@ private val light =
         cream = Color(0xFFF4F1EA),
         tile = Color(0xFFE6EEDC),
         chosenTile = Color(0xFFD3E0C5),
+        dialTrack = Color(0xFFC9D3D8),
         tickedRow = Color(0xFFE6EEDC),
         tickedTile = Color(0xFFD3E0C5),
         skippedRow = Color(0xFFFBEBC4),
@@ -109,6 +115,7 @@ private val dark =
         cream = Color(0xFFDCE4E4),
         tile = Color(0xFF94A889),
         chosenTile = Color(0xFF7F9573),
+        dialTrack = Color(0xFF3F5568),
         tickedRow = Color(0xFF2E3D27),
         tickedTile = Color(0xFF3C4F33),
         skippedRow = Color(0xFF3F3117),

@@ -73,17 +73,27 @@ internal fun ListScreen(
     id: Uuid,
     onBack: () -> Unit,
     onAddItems: () -> Unit,
+    onOpenItem: (Uuid) -> Unit,
     viewModel: ListViewModel = koinViewModel { parametersOf(id) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state is ListUiState.Gone) {
         if (state is ListUiState.Gone) onBack()
     }
-    ListContent(state, viewModel, onBack) {
-        // An Undo belongs to what was just done here: it isn't offered again after the collection.
-        viewModel.messageShown()
-        onAddItems()
-    }
+    // An Undo belongs to what was just done here: it isn't offered again after another screen.
+    ListContent(
+        state,
+        viewModel,
+        onBack,
+        onOpenItem = {
+            viewModel.messageShown()
+            onOpenItem(it)
+        },
+        onAddItems = {
+            viewModel.messageShown()
+            onAddItems()
+        },
+    )
 }
 
 @Composable
@@ -91,6 +101,7 @@ private fun ListContent(
     state: ListUiState,
     events: ListEvents,
     onBack: () -> Unit,
+    onOpenItem: (Uuid) -> Unit,
     onAddItems: () -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -135,6 +146,7 @@ private fun ListContent(
                         loaded.failures,
                         events::reorder,
                         events::remove,
+                        onOpenItem,
                     )
                 }
             }

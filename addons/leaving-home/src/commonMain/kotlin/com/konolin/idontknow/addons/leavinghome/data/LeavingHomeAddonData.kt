@@ -44,9 +44,9 @@ class LeavingHomeAddonData(
     private suspend fun LeavingHomeDatabase.hasOwnLists(): Boolean {
         val storedLists = lists().lists()
         val storedItems = items().items()
-        if (storedLists.isEmpty() && storedItems.isEmpty()) return items().ownThings().isNotEmpty()
+        if (storedLists.isEmpty() && storedItems.isEmpty()) return ownThings().all().isNotEmpty()
         val starter = StarterRows()
-        return items().ownThings().isNotEmpty() ||
+        return ownThings().all().isNotEmpty() ||
             // The day a list is silent is not the user's data: it isn't exported (AC-91).
             storedLists.map { it.copy(silentOn = null) }.toSet() != starter.lists.toSet() ||
             storedItems.toSet() != starter.items.toSet()
@@ -68,7 +68,7 @@ class LeavingHomeAddonData(
             formatVersion = LeavingExportV1.FORMAT_VERSION,
             lists = lists().lists().map { it.toExport() },
             items = items().items().map { it.toExport() },
-            ownThings = items().ownThings().map { it.toExport() },
+            ownThings = ownThings().all().map { it.toExport() },
             reminders = reminders().all().map { it.toExport() },
             // An open check is left out: it is in the file once it has ended.
             checks =

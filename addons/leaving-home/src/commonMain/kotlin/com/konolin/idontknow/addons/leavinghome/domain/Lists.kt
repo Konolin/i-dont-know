@@ -18,10 +18,12 @@ value class ListName private constructor(
         const val MAX_LENGTH = 30
 
         /** [input] without the spaces around it, or null if that can't be a name. */
-        fun of(input: String): ListName? =
-            input.trim().takeIf { it.isNotEmpty() && it.codePointCount() <= MAX_LENGTH }?.let(::ListName)
+        fun of(input: String): ListName? = input.trimmedWithin(MAX_LENGTH)?.let(::ListName)
     }
 }
+
+/** This without the spaces around it, or null if that leaves nothing or more than [max] code points. */
+internal fun String.trimmedWithin(max: Int): String? = trim().takeIf { it.isNotEmpty() && it.codePointCount() <= max }
 
 /** Counts an emoji once: it is two characters of which the second is skipped. */
 private fun String.codePointCount(): Int =
@@ -47,6 +49,9 @@ data class Item(
     val id: Uuid,
     /** Null for a thing the user made. */
     val thing: ReadyThing?,
+    /** The thing under Yours that this is a copy of. */
+    val ownId: Uuid?,
+    val isTake: Boolean,
     /** Null while a ready-made thing still has its own name. */
     val name: String?,
     val picture: String,
@@ -54,12 +59,14 @@ data class Item(
     val kind: Kind?,
     val state: ItemState?,
     val temperature: Int?,
-    /** Null for the words of a ready-made thing. */
+    /** Null for the words of a ready-made thing, like [wordOther]. */
     val wordReady: String?,
+    val wordOther: String?,
     val room: Room?,
     /** A room the user typed. At most one of this and [room] is set. */
     val roomText: String?,
     val alwaysPhoto: Boolean,
+    val onlyWhenEmpty: Boolean,
 )
 
 /** A thing that was taken off a list, with what is needed to put it back (AC-12). */
