@@ -3,4 +3,16 @@
     <string name="bowel_name">Bowel tracker</string>
     <string name="bowel_room">Bathroom</string>
     <string name="bowel_description">Log when, how it went, and optionally where.</string>
+
+    <string name="bowel_add">Add entry</string>
+    <string name="bowel_date_change">Change date</string>
+    <string name="bowel_time_change">Change time</string>
+    <string name="bowel_picker_done">Done</string>
+    <string name="bowel_cancel">Cancel</string>
+    <string name="bowel_detail_rating">Roll left</string>
+    <string name="bowel_rating_left">Roll left: %1$s of 5</string>
+    <string name="bowel_rating_none">Not rated</string>
+    <string name="bowel_rating_value">%1$s of 5</string>
+    <string name="bowel_type_label">What came out</string>
+    <string name="bowel_type_none">Didn't look</string>
 </resources>
