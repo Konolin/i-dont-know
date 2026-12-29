@@ -25,7 +25,7 @@ Report screen
 - AC-1: THE About screen SHALL show the entry `problem_title` between `about_version` and `about_font_licence`.
 - AC-2: WHEN the user taps `problem_title` THE app SHALL show a screen titled `problem_title` with a back button and no bottom bar, holding `problem_explanation`, the button `problem_share` and below them the report.
 - AC-3: THE report SHALL start with these four lines, then an empty line, then the log lines, newest first: `App <version name> (<version code>)`, `Android <version>`, `Phone <manufacturer> <model>`, `Times are in UTC`.
-- AC-4: THE report, first lines included, SHALL hold at most 50,000 characters. IF the log is longer THEN THE app SHALL leave out the oldest lines, never part of a line, and end the report with the line `Older lines left out`. IF the newest line alone doesn't fit THEN THE app SHALL cut off its end.
+- AC-4: THE report SHALL hold at most 50,000 characters, counting everything that is shared: the first lines, line breaks and the closing line below. IF the whole log doesn't fit THEN THE app SHALL keep the newest lines that fit in full together with the closing line `Older lines left out`, and leave out all others. IF not even the newest line fits that way THEN THE app SHALL cut off its end so that the report has exactly 50,000 characters, closing line included.
 - AC-5: IF the log has no lines THEN THE app SHALL show the four first lines and `problem_empty` below the report, and `problem_share` SHALL still work.
 - AC-6: IF the log can't be read THEN THE app SHALL show the four first lines and `problem_load_failed` with the button `home_retry`, and `problem_share` SHALL still work.
 - AC-23: WHILE the log is being read THE app SHALL show the four first lines and disable `problem_share`.
@@ -35,12 +35,13 @@ Report screen
 - AC-10: THE report SHALL be in English whatever the app's language is.
 
 After a crash
-- AC-11: WHEN Home is first shown after a crash that the app noted (AC-14) THE app SHALL show `problem_crashed` in a snackbar with the action `problem_open`, until the user taps it or dismisses it, for at most 10 seconds. Once it has been shown, the crash counts as told and isn't shown again. Several crashes since the last time count as one.
+- AC-11: WHEN Home is first shown after a crash that the app stored as not told (AC-26) THE app SHALL show `problem_crashed` in a snackbar with the action `problem_open`, until the user taps it or dismisses it, for at most 10 seconds. Once it has been shown, the crash counts as told and isn't shown again. Several crashes since the last time count as one.
 - AC-12: WHEN the user taps `problem_open` THE app SHALL open the report screen; back from it returns to Home.
 - AC-13: IF the app can't store or read that it crashed THEN THE app SHALL start normally without the snackbar. IF it can't store that the user was told THEN the snackbar MAY return at the next start.
 
 What the log holds
 - AC-14: THE app SHALL start noting uncaught errors as the first step of its own start code, before it loads storage, the addons or any other part, and SHALL note each with the error types and the places in the code, and never the error's message (ADR-0013).
+- AC-26: WHEN an uncaught error is noted (AC-14) THE app SHALL also store, in a file of its own and without needing storage, Koin or the addons to be loaded, that the user hasn't been told. IF either the log line or this file can't be written THEN THE app SHALL still try the other, and SHALL let Android end the app as usual.
 - AC-15: WHEN the first line since the process started is written to the log THE app SHALL first write a line with the app version, its version code and the Android version. A start without any other line SHALL write nothing.
 - AC-16: WHEN a database error is logged THE app SHALL add SQLite's number for the error if it is known, and no other part of the error's message.
 - AC-17: WHEN the app starts on Android 11 or later THE app SHALL log each time, newer than the newest one already logged, that Android ended the app because it froze, crashed in native code, couldn't start or used too many resources, or ended it for lack of memory while it was on screen: the kind and Android's time of it, and nothing else that Android recorded. The first check covers every record Android still has. The line's place in the log is when it was written.
