@@ -60,6 +60,11 @@ for f in "${files[@]}"; do
       violation "$rel" "$n" testing-in-app "imports $imp. core/testing is only for test source sets."
     fi
 
+    # Only core/security handles cryptography, so there is one place to review (ADR-0019).
+    if [[ "$rel" != core/security/* ]] && [[ "$imp" =~ ^(dev\.whyoleg\.cryptography|javax\.crypto|java\.security)\. ]]; then
+      violation "$rel" "$n" crypto-outside-security "imports $imp. Use ExportCipher from core/security."
+    fi
+
     # 2. Common code stays platform-free.
     if [[ "$rel" == */src/commonMain/* ]] && [[ "$imp" =~ ^(java|javax|android|platform)\. ]]; then
       violation "$rel" "$n" platform-in-common "commonMain imports $imp. Put it behind a core interface or use kotlinx-* instead."

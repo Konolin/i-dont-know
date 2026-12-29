@@ -36,4 +36,7 @@ public sealed interface DecryptResult {
 
     /** The passphrase is wrong or the file was changed. Nothing can tell which. */
     public data object WrongPassphrase : DecryptResult
+
+    /** The phone's cryptography failed before the passphrase could be tried. */
+    public data object Failed : DecryptResult
 }

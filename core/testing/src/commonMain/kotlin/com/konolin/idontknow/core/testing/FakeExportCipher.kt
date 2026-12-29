@@ -16,5 +16,5 @@ public class FakeExportCipher : ExportCipher {
     override suspend fun decrypt(
         file: ByteArray,
         passphrase: Passphrase,
-    ): DecryptResult = DecryptResult.NotAnExport
+    ): DecryptResult = DecryptResult.Failed
 }

@@ -174,6 +174,8 @@ check_hits  check-code-smells.sh non-null-assertion androidApp/src/main/kotlin/M
 check_hits  check-code-smells.sh global-logger      "$A/data/J.kt" 'Logger.e(error) { "save failed" }'
 check_clean check-code-smells.sh                    "$A/data/J.kt" 'logger.e(error) { "save failed" }'
 check_hits  check-architecture.sh testing-in-app    "$A/data/J.kt" 'import com.konolin.idontknow.core.testing.FakeAddon'
+check_hits  check-architecture.sh crypto-outside-security "$A/data/J.kt" 'import dev.whyoleg.cryptography.CryptographyProvider'
+check_clean check-architecture.sh                   core/security/src/commonMain/kotlin/J.kt 'import dev.whyoleg.cryptography.CryptographyProvider'
 mime=$'val m = "${mime("image/*")}"\n'
 check_hits  check-architecture.sh no-globalscope    "$A/data/L.kt" "${mime}GlobalScope.launch {}"
 check_hits  check-code-smells.sh non-null-assertion "$A/data/L.kt" "${mime}val a = b!!"

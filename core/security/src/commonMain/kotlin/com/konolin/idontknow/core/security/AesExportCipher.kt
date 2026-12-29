@@ -42,11 +42,10 @@ internal class AesExportCipher(
     ): DecryptResult =
         withContext(dispatcher) {
             val parts = readExportFile(file) ?: return@withContext DecryptResult.NotAnExport
-            val json =
-                orNull("decrypt") {
-                    val key = key(passphrase, parts.salt, parts.iterations)
-                    key.cipher().decrypt(parts.encrypted, associatedData = parts.header)
-                }
+            val key =
+                orNull("make key") { key(passphrase, parts.salt, parts.iterations) }
+                    ?: return@withContext DecryptResult.Failed
+            val json = orNull("decrypt") { key.cipher().decrypt(parts.encrypted, associatedData = parts.header) }
             if (json == null) DecryptResult.WrongPassphrase else DecryptResult.Success(parts.addonId, json)
         }
 

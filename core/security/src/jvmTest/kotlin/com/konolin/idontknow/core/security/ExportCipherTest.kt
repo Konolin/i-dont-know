@@ -91,17 +91,25 @@ class ExportCipherTest {
     @Test
     fun `a changed file doesn't open`() =
         runTest {
-            val file = fixedFile()
-            val passphrase = passphrase("caf\u00e9 \u0219i ap\u0103 rece")
+            // Made here and not the fixed file, so that this fails when both sides forget to protect the header.
+            val file = encrypt()
 
             // Another addon in the header: the file would be read as that addon's data.
-            val renamed = withHeader(headerOf(file).replace("bowel-tracker", "sleep-tracker"), file)
+            val renamed = withHeader(headerOf(file).replace("fake-addon-1", "fake-addon-2"), encryptedPartOf(file))
             assertEquals(DecryptResult.WrongPassphrase, cipher().decrypt(renamed, passphrase))
 
             val changedEnd = file.copyOf().also { it[it.lastIndex] = (it.last() + 1).toByte() }
             assertEquals(DecryptResult.WrongPassphrase, cipher().decrypt(changedEnd, passphrase))
 
             assertEquals(DecryptResult.WrongPassphrase, cipher().decrypt(file.copyOf(file.size - 1), passphrase))
+        }
+
+    @Test
+    fun `a file that is no export is not blamed on the passphrase`() =
+        runTest {
+            val other = "Test file, not an export".encodeToByteArray()
+
+            assertEquals(DecryptResult.NotAnExport, cipher().decrypt(other, passphrase))
         }
 
     /** Runs the real module on the test's own dispatcher. */
@@ -132,5 +140,7 @@ class ExportCipherTest {
         return withHeader(header, nonce + cipher.doFinal(json.encodeToByteArray()))
     }
 
-    private fun nonceOf(file: ByteArray) = file.drop(4 + headerOf(file).length).take(12).toByteArray()
+    private fun encryptedPartOf(file: ByteArray) = file.copyOfRange(4 + headerOf(file).length, file.size)
+
+    private fun nonceOf(file: ByteArray) = encryptedPartOf(file).copyOf(12)
 }
