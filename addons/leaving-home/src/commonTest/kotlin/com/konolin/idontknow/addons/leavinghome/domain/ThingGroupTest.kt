@@ -14,7 +14,8 @@ class ThingGroupTest {
                 "WATER: tap washer main",
                 "PETS: pet bowl plants",
                 "SECURITY: alarm",
-                "TAKE: keys wallet phone charger medicine umbrella id headphones glasses bottle laptop lunch card backpack",
+                "TAKE: keys wallet phone charger medicine umbrella id headphones glasses bottle laptop lunch " +
+                    "card backpack",
             )
 
         assertEquals(
