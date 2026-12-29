@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="136" viewBox="-22 -32 170 136">
+  <path d="M8 40C8 18 22 8 34 8S60 18 60 40Z" fill="#C9D3D8"/>
+  <circle cx="34" cy="6" r="4" fill="#6D7C86"/>
+  <path d="M2 38H64V44H2z" fill="#6D7C86"/>
+  <path d="M22 18Q16 24 16 32" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M14 62C6 50 8 40 14 36C20 50 34 52 50 48C70 44 104 50 104 72C104 92 86 100 60 100C32 100 18 84 14 62Z" fill="#F4C86A"/>
+  <path d="M34 66C44 60 62 62 68 70C62 84 42 84 34 66Z" fill="#E5B24C"/>
+  <path d="M30 64H62V88L56 84L50 90L44 84L38 90L30 84Z" fill="#FFFFFF"/>
+  <path d="M34 72H58" stroke="#8FB9D6" stroke-width="3"/>
+  <circle cx="82" cy="34" r="24" fill="#F4C86A"/>
+  <path d="M103 32C114 32 120 36 120 40C114 45 106 45 101 43Z" fill="#C4604E"/>
+  <path d="M84 60L70 51V69ZM84 60L98 51V69Z" fill="#24303A"/>
+  <circle cx="84" cy="60" r="4" fill="#24303A"/>
+  <path d="M103 47Q96 53 89 47M103 47Q109 53 114 48" stroke="#24303A" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <g id="eyes">
+  <circle cx="90" cy="30" r="4" fill="#24303A"/></g>
+</svg>
