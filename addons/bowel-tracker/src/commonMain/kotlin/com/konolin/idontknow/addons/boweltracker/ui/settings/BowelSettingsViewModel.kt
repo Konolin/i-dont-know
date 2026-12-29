@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Which card a setting is on. */
@@ -77,6 +79,12 @@ sealed interface BowelSettingsUiState {
     }
 }
 
+/** A new pay, and the pay to bring back if the user switches the period back. */
+private data class PayChange(
+    val pay: PaySettings,
+    val beforeSwitch: PaySettings?,
+)
+
 /** What the screen adds to what is stored. */
 private data class Asking(
     val saveFailed: Setting? = null,
@@ -110,46 +118,64 @@ class BowelSettingsViewModel(
     /** The pay before the last change of its period, until the amount or the hours are changed (AC-98). */
     private var beforeSwitch: PaySettings? = null
 
+    /** One change at a time, so that the next one knows whether this one was stored. */
+    private val writes = Mutex()
+
     /** The switch shows what is stored, so after a failure it shows the old value again. */
     fun setGuess(on: Boolean) = store(Setting.GUESS) { it.copy(guessMinutes = on) }
 
     /** A change of currency keeps the number (AC-98). */
-    fun setCurrency(currency: Currency) = storePay { it.copy(currency = currency) }
+    fun setCurrency(currency: Currency) = storePay { pay, before -> PayChange(pay.copy(currency = currency), before) }
 
     /** Switching back without another change in between brings the earlier amount back (AC-98). */
     fun setPeriod(period: PayPeriod) =
-        storePay { pay ->
-            if (period == pay.period) return@storePay pay
-            val earlier = beforeSwitch?.takeIf { it.period == period }
-            beforeSwitch = pay
-            if (earlier == null) pay.paidPer(period) else pay.copy(period = period, amount = earlier.amount)
+        storePay { pay, before ->
+            if (period == pay.period) return@storePay PayChange(pay, before)
+            val earlier = before?.takeIf { it.period == period }
+            val switched =
+                if (earlier ==
+                    null
+                ) {
+                    pay.paidPer(period)
+                } else {
+                    pay.copy(period = period, amount = earlier.amount)
+                }
+            PayChange(switched, beforeSwitch = pay)
         }
 
     fun setAmount(amount: PayAmount?) =
-        storePay { pay ->
-            if (amount != pay.amount) beforeSwitch = null
-            pay.copy(amount = amount)
-        }
+        storePay { pay, before -> PayChange(pay.copy(amount = amount), before.takeIf { amount == pay.amount }) }
 
     fun changeHours(change: Int) =
-        storePay { pay ->
-            val hours = HoursPerDay.of(pay.hoursPerDay.value + change) ?: return@storePay pay
-            beforeSwitch = null
-            pay.copy(hoursPerDay = hours)
+        storePay { pay, before ->
+            val hours = HoursPerDay.of(pay.hoursPerDay.value + change) ?: return@storePay PayChange(pay, before)
+            PayChange(pay.copy(hoursPerDay = hours), beforeSwitch = null)
         }
 
-    private fun storePay(edit: (PaySettings) -> PaySettings) = store(Setting.PAY) { it.copy(pay = edit(it.pay)) }
+    /** What [edit] says to keep for switching back counts only once its pay is stored. */
+    private fun storePay(edit: (PaySettings, PaySettings?) -> PayChange) {
+        var keep: PaySettings? = null
+        store(Setting.PAY, stored = { beforeSwitch = keep }) { settings ->
+            val change = edit(settings.pay, beforeSwitch)
+            keep = change.beforeSwitch
+            settings.copy(pay = change.pay)
+        }
+    }
 
     private fun store(
         card: Setting,
+        stored: () -> Unit = {},
         edit: (BowelSettings) -> BowelSettings,
     ) {
         viewModelScope.launch {
-            // Leaving the screen doesn't stop the write.
-            val failed = withContext(NonCancellable) { settings.change(edit) != null }
-            val payFailed = failed && card == Setting.PAY
-            asking.update {
-                it.copy(saveFailed = card.takeIf { failed }, payFailures = it.payFailures + if (payFailed) 1 else 0)
+            writes.withLock {
+                // Leaving the screen doesn't stop the write.
+                val failed = withContext(NonCancellable) { settings.change(edit) != null }
+                if (!failed) stored()
+                val payFailed = failed && card == Setting.PAY
+                asking.update {
+                    it.copy(saveFailed = card.takeIf { failed }, payFailures = it.payFailures + if (payFailed) 1 else 0)
+                }
             }
         }
     }

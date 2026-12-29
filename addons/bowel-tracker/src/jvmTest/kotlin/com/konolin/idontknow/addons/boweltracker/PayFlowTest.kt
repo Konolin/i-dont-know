@@ -259,6 +259,30 @@ class PayFlowTest {
         }
 
     @Test
+    fun `AC-96 and AC-98 a switch that can't be saved doesn't lose the earlier amount`() =
+        runFlow {
+            launchApp { koin ->
+                openSettings()
+                tap(Res.string.bowel_pay_month)
+                amountField().performTextInput("3500")
+                shown("That is €20.19 an hour")
+                switchTo(Res.string.bowel_pay_hour, shows = "20.19")
+
+                changeDatabase(
+                    addon.id,
+                    "CREATE TRIGGER refuse BEFORE UPDATE ON bowel_settings BEGIN SELECT RAISE(ABORT, 'no'); END",
+                )
+                tap(Res.string.bowel_pay_month)
+                shown(Res.string.bowel_settings_failed)
+
+                changeDatabase(addon.id, "DROP TRIGGER refuse")
+                // Converted back from the hour it would be 3499.6.
+                switchTo(Res.string.bowel_pay_month, shows = "3500")
+                assertEquals(350_000, koin.storedAmount())
+            }
+        }
+
+    @Test
     fun `AC-97 and AC-98 the settings start in euro per hour and say who a pay counts for`() =
         runFlow {
             launchApp {
