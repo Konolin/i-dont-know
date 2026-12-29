@@ -88,3 +88,6 @@ enum class ReadyThing(
     CARD("card"),
     BACKPACK("backpack"),
 }
+
+/** The one picture without a ready-made thing: a thing of the user's can have it. */
+const val FISH_PICTURE = "fish"

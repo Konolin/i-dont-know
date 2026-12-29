@@ -78,6 +78,18 @@ class ThingsTest {
     }
 
     @Test
+    fun `AC-58 the codes that stamps are stored by don't change`() {
+        assertEquals(
+            (
+                "heron teapot lighthouse snail cactus moon sailboat mushroom pear whale balloon fox owl penguin " +
+                    "octopus bee hedgehog lemon tent rocket snowman bicycle umbrella cat"
+            ).split(" ").toSet(),
+            Stamp.entries.map { it.code }.toSet(),
+        )
+        assertEquals("fish", FISH_PICTURE)
+    }
+
+    @Test
     fun `AC-27 each kind offers its states with the one picked first in front`() {
         assertEquals(
             listOf(
