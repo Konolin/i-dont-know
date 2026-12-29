@@ -23,7 +23,6 @@ import com.konolin.idontknow.core.addonapi.AddonId
 import com.konolin.idontknow.core.storage.AddonDatabaseHolder
 import com.konolin.idontknow.core.storage.addonDatabaseBuilder
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.TimeZoneContext
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -36,7 +35,7 @@ import org.koin.dsl.module
  */
 internal fun bowelTrackerModule(
     id: AddonId,
-    worker: CoroutineDispatcher = Dispatchers.Default, // smell-ok: injected here
+    worker: CoroutineDispatcher,
 ): Module =
     module {
         single(named(id.value)) {

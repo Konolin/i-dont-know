@@ -275,7 +275,10 @@
     <string name="bowel_total_4">That is a working day. Nobody promoted you.</string>
     <string name="bowel_total_5">That is more than a day of your life. Time well spent.</string>
     <string name="bowel_paper">%1$s rolls used up</string>
-    <string name="bowel_paper_length">Next to each other: %1$s m, or %2$d ducks</string>
+    <plurals name="bowel_paper_length">
+        <item quantity="one">Next to each other: %1$s m, or %2$d duck</item>
+        <item quantity="other">Next to each other: %1$s m, or %2$d ducks</item>
+    </plurals>
     <string name="bowel_when">When you go</string>
     <string name="bowel_when_morning">%1$d of %2$d in the morning. A morning person, technically</string>
     <string name="bowel_when_noon">%1$d of %2$d at noon. Lunch has consequences</string>

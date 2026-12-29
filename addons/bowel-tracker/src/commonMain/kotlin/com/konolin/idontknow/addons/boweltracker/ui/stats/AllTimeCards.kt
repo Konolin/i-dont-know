@@ -75,6 +75,7 @@ import com.konolin.idontknow.core.ui.spacing
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val MINUTES_IN_AN_HOUR = 60
@@ -215,7 +216,7 @@ private fun PaperCard(
     val metres = oneDecimal(paper.tenthsOfAMetre)
     StatsCard(
         stringResource(Res.string.bowel_paper, rolls),
-        stringResource(Res.string.bowel_paper_length, metres, paper.ducks),
+        pluralStringResource(Res.plurals.bowel_paper_length, paper.ducks, metres, paper.ducks),
     ) {
         val shown = minOf(paper.tenthsOfARoll / 10f, MOST_ROLLS_DRAWN.toFloat())
         BoxWithConstraints(Modifier.picture().clearAndSetSemantics {}) {

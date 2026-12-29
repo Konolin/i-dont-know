@@ -183,6 +183,20 @@ class AllTimeStatsTest {
     }
 
     @Test
+    fun `AC-105 the strangest hour counts the minutes and lasts until 4 59`() {
+        assertEquals(59, strangest("2026-12-07T04:59")?.minute)
+        // Ten minutes from 3 is stranger than half an hour from it.
+        assertEquals(6, strangest("2026-12-07T03:30", "2026-12-06T02:50")?.day)
+        assertEquals(6, strangest("2026-12-07T02:30", "2026-12-06T03:05")?.day)
+        // Also when the closer one is the newer one.
+        assertEquals(7, strangest("2026-12-07T03:05", "2026-12-06T02:30")?.day)
+        assertEquals(6, strangest("2026-12-07T00:30", "2026-12-06T04:20")?.day)
+    }
+
+    private fun strangest(vararg newestFirst: String): LocalDateTime? =
+        stats(*newestFirst.map { entry(it) }.toTypedArray()).records.strangestHour?.at
+
+    @Test
     fun `AC-105 the average rating is rounded halves up to a decimal and to a half point`() {
         // 3 and 3 and 3 and 3 and 3 and 2 and a half.
         val records = stats(*Array(5) { entry(rating = 6) }, entry(rating = 5)).records

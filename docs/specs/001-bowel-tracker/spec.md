@@ -501,7 +501,7 @@ The time zone is stored so the time of day (AC-3) doesn't change when the user l
 | `bowel_total_4` | That is a working day. Nobody promoted you. | AC-105 |
 | `bowel_total_5` | That is more than a day of your life. Time well spent. | AC-105 |
 | `bowel_paper` | %1$s rolls used up | AC-105 |
-| `bowel_paper_length` | Next to each other: %1$s m, or %2$d ducks | AC-105 (metres with one decimal) |
+| `bowel_paper_length` | one: Next to each other: %1$s m, or %2$d duck; more: Next to each other: %1$s m, or %2$d ducks | AC-105 (plural by the ducks; metres with one decimal) |
 | `bowel_when` | When you go | AC-105 |
 | `bowel_when_morning` | %1$d of %2$d in the morning. A morning person, technically | AC-105 |
 | `bowel_when_noon` | %1$d of %2$d at noon. Lunch has consequences | AC-105 |
