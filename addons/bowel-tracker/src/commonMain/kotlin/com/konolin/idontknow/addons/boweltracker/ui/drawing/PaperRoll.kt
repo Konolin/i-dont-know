@@ -1,3 +1,6 @@
+// The measures of the roll, from the drawings in docs/design/bathroom.
+@file:Suppress("MagicNumber")
+
 package com.konolin.idontknow.addons.boweltracker.ui.drawing
 
 import androidx.compose.foundation.Canvas
@@ -10,16 +13,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.DrawStyle
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -73,6 +79,81 @@ internal fun PaperRoll(
     }
 }
 
+/** How far half a point of paper hangs, and how much hangs from a full roll that was pulled. */
+private const val PAPER_PER_HALF_POINT = 13f
+private const val PAPER_BELOW_A_FULL_ROLL = 45f
+private const val PAPER_WIDTH = 90f
+private const val NOT_RATED = 0.55f
+private const val TORN_SHEET_LENGTH = 20f
+
+/** Two short lines at the end of the paper, so far above it. */
+private val gripLines = listOf(16f, 10f)
+private const val GRIP_WIDTH = 26f
+
+/**
+ * The roll of the entry form, in its holder: the paper that hangs from it gets longer as the rating goes down, and
+ * follows the finger by [pulled]. Without a rating it is a full roll in a paler colour (AC-17). It is 170 wide and 260
+ * high in the units of the mockups.
+ */
+@Composable
+internal fun HangingRoll(
+    rating: Rating?,
+    pulled: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val colors = bathroomColors
+    val shown = rating ?: Rating.FULL
+    Canvas(modifier.alpha(if (rating == null) NOT_RATED else 1f)) {
+        val unit = size.width / WithFullRoll.width
+        scale(unit, Offset.Zero) {
+            drawBody(radii.last(), colors.fullRoll, colors.fullRoll)
+            box(colors.holder, Offset(0f, 69f), Size(170f, 12f), radius = 6f)
+            box(colors.holder, Offset(0f, 49f), Size(12f, 52f), radius = 5f)
+            drawRoll(shown, colors, halfSheet = false)
+            box(colors.holder, Offset(124f, 69f), Size(46f, 12f), radius = 6f)
+            box(colors.holder, Offset(158f, 49f), Size(12f, 52f), radius = 5f)
+            val used = Rating.FULL.halfPoints - shown.halfPoints
+            val follows = (pulled.toPx() / unit).coerceAtLeast(0f)
+            if (used > 0 || follows > 0f) {
+                drawHangingPaper(shown, PAPER_BELOW_A_FULL_ROLL + used * PAPER_PER_HALF_POINT + follows, colors)
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawHangingPaper(
+    rating: Rating,
+    length: Float,
+    colors: BathroomColors,
+) {
+    val left = LEFT - radii[rating.halfPoints / 2] * SIDE
+    val bottom = MIDDLE + length
+    box(colors.paper, Offset(left, MIDDLE), Size(PAPER_WIDTH, length))
+    drawLine(
+        colors.tearLine,
+        Offset(left, bottom - TEAR),
+        Offset(left + PAPER_WIDTH, bottom - TEAR),
+        TEAR,
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH, DASH_GAP)),
+    )
+    // Where a finger takes hold.
+    gripLines.forEach { up ->
+        val start = Offset(left + (PAPER_WIDTH - GRIP_WIDTH) / 2, bottom - up)
+        drawLine(colors.rollRing, start, start + Offset(GRIP_WIDTH, 0f), RING, StrokeCap.Round)
+    }
+    if (rating.halfPoints % 2 == 1) {
+        val halfSheet =
+            Path().apply {
+                moveTo(left, bottom)
+                relativeLineTo(SHEET_WIDTH, 0f)
+                relativeLineTo(0f, TORN_SHEET_LENGTH)
+                tearOff(SHEET_WIDTH, TOOTH_WIDTH, TOOTH_HEIGHT)
+                close()
+            }
+        drawPath(halfSheet, colors.paper)
+    }
+}
+
 /** A small roll for a list, on a tile, because white paper doesn't show on a white row. */
 @Composable
 internal fun RollTile(
@@ -106,6 +187,7 @@ private fun DrawScope.showing(
 private fun DrawScope.drawRoll(
     rating: Rating,
     colors: BathroomColors,
+    halfSheet: Boolean = true,
 ) {
     val points = rating.halfPoints / 2
     val radius = radii[points]
@@ -115,7 +197,7 @@ private fun DrawScope.drawRoll(
     } else {
         drawBody(radius, colors.paper, colors.paper)
     }
-    if (rating.halfPoints % 2 == 1) drawHalfSheet(left, bottom = MIDDLE + radius, colors)
+    if (halfSheet && rating.halfPoints % 2 == 1) drawHalfSheet(left, bottom = MIDDLE + radius, colors)
     if (rating == Rating.FULL) drawFold(left, colors.rollFold)
     if (points > 0) drawSide(radius, colors.rollSide)
     for (point in 1..points) drawSide(radii[point] - RING / 2, colors.rollRing, Stroke(RING))

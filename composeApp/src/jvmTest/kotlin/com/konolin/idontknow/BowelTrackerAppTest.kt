@@ -1,22 +1,34 @@
 package com.konolin.idontknow
 
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.waitUntilNodeCount
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
 import com.konolin.idontknow.addons.boweltracker.domain.EntryDraft
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_add
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_description
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_line_ask
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_list_empty
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_name
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_10
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_more
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_none
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_room
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_save
 import com.konolin.idontknow.core.ui.resources.nav_back
 import com.konolin.idontknow.resources.Res
 import com.konolin.idontknow.resources.addons_add
@@ -24,13 +36,19 @@ import com.konolin.idontknow.resources.addons_added
 import com.konolin.idontknow.resources.addons_no_permissions
 import com.konolin.idontknow.resources.addons_remove
 import com.konolin.idontknow.resources.home_empty
+import com.konolin.idontknow.resources.nav_add
 import com.konolin.idontknow.resources.nav_addons
 import com.konolin.idontknow.resources.nav_home
+import com.konolin.idontknow.resources.nav_settings
+import com.konolin.idontknow.resources.quick_add_title
 import com.konolin.idontknow.resources.remove_delete
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.TimeZone
 import okio.FileSystem
 import okio.SYSTEM
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import org.koin.core.Koin
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -65,7 +83,7 @@ class BowelTrackerAppTest {
                 onNodeWithContentDescription(getString(UiRes.string.nav_back)).performClick()
                 waitUntilShown(BowelRes.string.bowel_room)
 
-                // No screen adds an entry yet, so the data is made where the form will make it.
+                // The data is made without the form, which has its own tests below.
                 val draft = EntryDraft(occurredAt = Clock.System.now(), rating = checkNotNull(Rating.ofHalfPoints(6)))
                 assertIs<Outcome.Success<*>>(koin.get<BowelEntryRepository>().add(draft, TimeZone.UTC))
             }
@@ -81,4 +99,83 @@ class BowelTrackerAppTest {
             }
             assertEquals(emptyList(), FileSystem.SYSTEM.list(databases))
         }
+
+    @Test
+    fun `AC-52 and AC-22 quick add opens a new entry, and saving returns to where it was asked for`() =
+        runShellTest(*registeredAddons.toTypedArray()) {
+            launchApp { koin ->
+                koin.addToHouse(*registeredAddons.toTypedArray())
+                openTab(Res.string.nav_settings)
+
+                // Twice: the second form starts empty again.
+                repeat(2) {
+                    openNewEntry()
+                    onNodeWithContentDescription(getString(BowelRes.string.bowel_rating_more)).performClick()
+                    tap(BowelRes.string.bowel_save)
+                    waitUntilGone(BowelRes.string.bowel_save)
+                    onNode(isSelectable() and hasText(getString(Res.string.nav_settings))).assertIsSelected()
+                }
+            }
+
+            launchApp { koin -> assertEquals(2, koin.entryCount()) }
+        }
+
+    @Test
+    fun `AC-91 the drawing and the save button stay while the fields scroll`() =
+        runShellTest(*registeredAddons.toTypedArray()) {
+            launchApp { koin ->
+                koin.addToHouse(*registeredAddons.toTypedArray())
+                openNewEntry()
+                val save = onNodeWithText(getString(BowelRes.string.bowel_save))
+                val duckLine = onNodeWithText(getString(BowelRes.string.bowel_line_ask))
+                val before = listOf(save, duckLine).map { it.fetchSemanticsNode().positionInRoot }
+                onNode(hasSetTextAction()).assertIsNotDisplayed()
+
+                onNode(hasSetTextAction()).performScrollTo().assertIsDisplayed()
+
+                save.assertIsDisplayed()
+                duckLine.assertIsDisplayed()
+                assertEquals(before, listOf(save, duckLine).map { it.fetchSemanticsNode().positionInRoot })
+            }
+        }
+
+    @Test
+    fun `AC-91 with large text the whole form scrolls and can still be saved`() =
+        runShellTest(*registeredAddons.toTypedArray(), fontScale = 2f) {
+            launchApp { koin ->
+                koin.addToHouse(*registeredAddons.toTypedArray())
+                openNewEntry()
+                val save = onNodeWithText(getString(BowelRes.string.bowel_save))
+                save.assertIsNotDisplayed()
+                onNodeWithContentDescription(getString(BowelRes.string.bowel_rating_more))
+                    .performScrollTo()
+                    .performClick()
+
+                save.performScrollTo().assertIsDisplayed()
+                onNodeWithText(getString(BowelRes.string.bowel_rating_10)).assertIsNotDisplayed()
+                save.performClick()
+                waitUntilGone(BowelRes.string.bowel_save)
+            }
+
+            launchApp { koin -> assertEquals(1, koin.entryCount()) }
+        }
+
+    /** Opens the form with the quick action, as Home's button does. */
+    private suspend fun ComposeUiTest.openNewEntry() {
+        onNodeWithContentDescription(getString(Res.string.nav_add)).performClick()
+        waitUntilShown(Res.string.quick_add_title)
+        waitForIdle()
+        tap(BowelRes.string.bowel_add)
+        waitUntilShown(BowelRes.string.bowel_rating_none)
+    }
+
+    private suspend fun ComposeUiTest.waitUntilGone(text: StringResource) {
+        val shown = hasText(getString(text))
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(shown).fetchSemanticsNodes().isEmpty() }
+    }
+
+    private suspend fun Koin.entryCount(): Int {
+        val entries = get<BowelEntryRepository>().entries.first()
+        return assertIs<Outcome.Success<List<*>>>(entries).value.size
+    }
 }

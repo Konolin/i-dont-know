@@ -76,12 +76,13 @@ private val ActionHeight = 56.dp
 internal fun EntryDetailScreen(
     id: Uuid,
     onBack: () -> Unit,
+    onEdit: () -> Unit,
     viewModel: EntryDetailViewModel = koinViewModel { parametersOf(id) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isGone = state == EntryDetailUiState.Gone
     LaunchedEffect(isGone) { if (isGone) onBack() }
-    EntryDetailContent(state, onBack)
+    EntryDetailContent(state, onBack, onEdit)
 }
 
 /** One entry on a sheet of paper that was torn off the strip. */
@@ -89,13 +90,14 @@ internal fun EntryDetailScreen(
 internal fun EntryDetailContent(
     state: EntryDetailUiState,
     onBack: () -> Unit,
+    onEdit: () -> Unit,
 ) {
     when (state) {
         is EntryDetailUiState.Loaded -> {
             val time = state.time.asHoursAndMinutes()
             val timeOfDay = stringResource(TimeOfDay.of(state.time).label).lowercase()
             WallScreen(state.date.text(), onBack, stringResource(Res.string.bowel_detail_when, time, timeOfDay)) {
-                LoadedEntry(state)
+                LoadedEntry(state, onEdit)
             }
         }
 
@@ -112,9 +114,12 @@ internal fun EntryDetailContent(
 }
 
 @Composable
-private fun LoadedEntry(entry: EntryDetailUiState.Loaded) {
+private fun LoadedEntry(
+    entry: EntryDetailUiState.Loaded,
+    onEdit: () -> Unit,
+) {
     Sheet(below = {
-        Actions(onEdit = null, onDelete = null) // 001 T5 and T7
+        Actions(onEdit = onEdit, onDelete = null) // 001 T7
         NotMedicalAdvice()
     }) {
         DetailDrawing(entry)

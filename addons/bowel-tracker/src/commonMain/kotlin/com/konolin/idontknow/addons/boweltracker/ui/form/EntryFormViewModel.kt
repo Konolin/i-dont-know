@@ -1,0 +1,289 @@
+package com.konolin.idontknow.addons.boweltracker.ui.form
+
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.konolin.idontknow.addons.boweltracker.domain.BowelEntry
+import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
+import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
+import com.konolin.idontknow.addons.boweltracker.domain.DateLabel
+import com.konolin.idontknow.addons.boweltracker.domain.Duck
+import com.konolin.idontknow.addons.boweltracker.domain.DuckLine
+import com.konolin.idontknow.addons.boweltracker.domain.EntryDescription
+import com.konolin.idontknow.addons.boweltracker.domain.EntryDraft
+import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
+import com.konolin.idontknow.addons.boweltracker.domain.ObserveShownDuckUseCase
+import com.konolin.idontknow.addons.boweltracker.domain.Outcome
+import com.konolin.idontknow.addons.boweltracker.domain.Place
+import com.konolin.idontknow.addons.boweltracker.domain.PlaceRepository
+import com.konolin.idontknow.addons.boweltracker.domain.Rating
+import com.konolin.idontknow.addons.boweltracker.domain.entryTime
+import com.konolin.idontknow.addons.boweltracker.domain.kindLine
+import com.konolin.idontknow.addons.boweltracker.domain.timeZone
+import com.konolin.idontknow.addons.boweltracker.ui.STOP_AFTER_MILLIS
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
+
+/** What the user can change on the form, apart from the description. */
+data class FormValues(
+    val date: LocalDate,
+    /** Hours and minutes. */
+    val time: LocalTime,
+    val rating: Rating? = null,
+    /** In the order they were picked (AC-71). */
+    val kinds: List<EntryKind> = emptyList(),
+    val place: Place? = null,
+)
+
+sealed interface EntryFormUiState {
+    /** Only until what the form starts with is read. */
+    data object Loading : EntryFormUiState
+
+    /** Something the form needs can't be read (AC-50). */
+    data object Failed : EntryFormUiState
+
+    /** The entry that was to be edited isn't there any more. */
+    data object Gone : EntryFormUiState
+
+    data class Editing(
+        val values: FormValues,
+        val dateLabel: DateLabel,
+        /** The values differ from those the form opened with. The description is not part of this. */
+        val changed: Boolean,
+        val openedDescription: String,
+        val ownPlaces: List<Place.Own>,
+        val duck: Duck,
+        val line: DuckLine,
+        val timeInFuture: Boolean,
+        val saving: Boolean,
+        val saveFailed: Boolean,
+        /** The entry is stored: the form has nothing left to do. */
+        val saved: Boolean,
+    ) : EntryFormUiState {
+        val canSave: Boolean get() = values.rating != null && !saving
+    }
+}
+
+/** What the form opened with, which stays, and what is on it now. */
+private data class Form(
+    val entry: BowelEntry?,
+    val openedAt: Instant,
+    val timeZone: TimeZone,
+    val opened: FormValues,
+    val openedDescription: String,
+    val values: FormValues = opened,
+    val line: DuckLine,
+    val timeInFuture: Boolean = false,
+    val saving: Boolean = false,
+    val saveFailed: Boolean = false,
+    val saved: Boolean = false,
+)
+
+private sealed interface Loaded {
+    data object Not : Loaded
+
+    data object Failed : Loaded
+
+    data object Gone : Loaded
+
+    data class Yes(
+        val form: Form,
+    ) : Loaded
+}
+
+/** The entry form, for a new entry, or for the entry with [id]. */
+@Suppress("LongParameterList") // One for each thing the form reads or writes.
+class EntryFormViewModel(
+    private val id: Uuid?,
+    private val repository: BowelEntryRepository,
+    places: PlaceRepository,
+    settings: BowelSettingsRepository,
+    observeShownDuck: ObserveShownDuckUseCase,
+    private val clock: Clock,
+    private val currentTimeZone: () -> TimeZone,
+) : ViewModel() {
+    /** The field's own state, so that typing never waits for the rest of the screen. */
+    val description = TextFieldState()
+
+    private val loaded = MutableStateFlow<Loaded>(Loaded.Not)
+
+    val state: StateFlow<EntryFormUiState> =
+        combine(loaded, places.places, observeShownDuck()) { loaded, own, duck ->
+            when {
+                loaded is Loaded.Failed || own is Outcome.Failure -> EntryFormUiState.Failed
+                loaded is Loaded.Gone -> EntryFormUiState.Gone
+                loaded is Loaded.Yes && own is Outcome.Success -> loaded.form.toState(own.value, duck)
+                else -> EntryFormUiState.Loading
+            }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), EntryFormUiState.Loading)
+
+    init {
+        viewModelScope.launch {
+            // The pay of an entry at Work comes from the settings, so nothing is saved while they can't be read.
+            loaded.value =
+                when {
+                    settings.settings.first() is Outcome.Failure -> Loaded.Failed
+                    id == null -> Loaded.Yes(newForm(clock.now(), currentTimeZone()))
+                    else -> load(id)
+                }
+        }
+    }
+
+    fun pickDate(date: LocalDate) = change { copy(values = values.copy(date = date), timeInFuture = false) }
+
+    fun pickTime(time: LocalTime) = change { copy(values = values.copy(time = time), timeInFuture = false) }
+
+    fun rate(rating: Rating) = change { copy(values = values.copy(rating = rating), line = DuckLine.ForRating(rating)) }
+
+    fun toggle(kind: EntryKind) =
+        change {
+            val kinds = if (kind in values.kinds) values.kinds - kind else values.kinds + kind
+            copy(values = values.copy(kinds = kinds), line = kindLine(kinds))
+        }
+
+    /** Picks [place], or no place if it is the picked one (AC-19). */
+    fun toggle(place: Place) = change { copy(values = values.copy(place = place.takeUnless { it == values.place })) }
+
+    fun save() {
+        val form = (loaded.value as? Loaded.Yes)?.form
+        val rating = form?.values?.rating
+        if (rating == null || form.saving || form.saved) return
+        // Kept to the second as long as the user leaves date and time alone, and not checked then (AC-49).
+        val untouched = form.values.date == form.opened.date && form.values.time == form.opened.time
+        val picked = LocalDateTime(form.values.date, form.values.time)
+        val occurredAt = if (untouched) form.openedAt else entryTime(picked, form.timeZone)
+        if (!untouched && occurredAt > clock.now()) {
+            change { copy(timeInFuture = true) }
+        } else {
+            store(form, form.draft(occurredAt, rating))
+        }
+    }
+
+    private fun store(
+        form: Form,
+        draft: EntryDraft,
+    ) {
+        change { copy(saving = true, saveFailed = false) }
+        viewModelScope.launch {
+            // Leaving the form doesn't stop the write.
+            val failed =
+                withContext(NonCancellable) {
+                    if (id == null) {
+                        repository.add(draft, form.timeZone) is Outcome.Failure
+                    } else {
+                        repository.update(id, draft) != null
+                    }
+                }
+            change { copy(saving = false, saveFailed = failed, saved = !failed) }
+        }
+    }
+
+    private fun change(edit: Form.() -> Form) =
+        loaded.update { if (it is Loaded.Yes) Loaded.Yes(it.form.edit()) else it }
+
+    private suspend fun load(id: Uuid): Loaded =
+        when (val entries = repository.entries.first()) {
+            is Outcome.Failure -> {
+                Loaded.Failed
+            }
+
+            is Outcome.Success -> {
+                val entry = entries.value.find { it.id == id }
+                if (entry == null) Loaded.Gone else Loaded.Yes(formOf(entry, currentTimeZone(), description))
+            }
+        }
+
+    /** What the form doesn't show yet (001 T6, T11) stays as the entry has it. */
+    private fun Form.draft(
+        occurredAt: Instant,
+        rating: Rating,
+    ) = EntryDraft(
+        occurredAt = occurredAt,
+        rating = rating,
+        kinds = values.kinds.toSet(),
+        stoolType = entry?.stoolType,
+        minutes = entry?.minutes,
+        place = values.place,
+        location = entry?.location,
+        // The field takes no more than fits.
+        description = checkNotNull(EntryDescription.of(description.text.toString())),
+    )
+
+    private fun Form.toState(
+        ownPlaces: List<Place.Own>,
+        duck: Duck,
+    ) = EntryFormUiState.Editing(
+        values = values,
+        // "Today" is the day it is where the phone is, also for an entry logged somewhere else (AC-47).
+        dateLabel = DateLabel.of(values.date, today = clock.now().toLocalDateTime(currentTimeZone()).date),
+        changed = values.copy(kinds = values.kinds.sorted()) != opened,
+        openedDescription = openedDescription,
+        ownPlaces = ownPlaces,
+        duck = duck,
+        line = line,
+        timeInFuture = timeInFuture,
+        saving = saving,
+        saveFailed = saveFailed,
+        saved = saved,
+    )
+}
+
+private fun newForm(
+    now: Instant,
+    timeZone: TimeZone,
+): Form {
+    val local = now.toLocalDateTime(timeZone)
+    return Form(
+        entry = null,
+        openedAt = now,
+        timeZone = timeZone,
+        opened = FormValues(local.date, local.time.toMinutes()),
+        openedDescription = "",
+        line = DuckLine.Ask,
+    )
+}
+
+/** The form for [entry], with its notes put into [description]. */
+private fun formOf(
+    entry: BowelEntry,
+    deviceTimeZone: TimeZone,
+    description: TextFieldState,
+): Form {
+    val timeZone = entry.timeZone(deviceTimeZone)
+    val local = entry.occurredAt.toLocalDateTime(timeZone)
+    val text = entry.description.value
+    description.edit { replace(0, length, text) }
+    return Form(
+        entry = entry,
+        openedAt = entry.occurredAt,
+        timeZone = timeZone,
+        opened =
+            FormValues(
+                date = local.date,
+                time = local.time.toMinutes(),
+                rating = entry.rating,
+                kinds = entry.kinds.sorted(),
+                place = entry.place,
+            ),
+        openedDescription = text,
+        line = DuckLine.ForRating(entry.rating),
+    )
+}
+
+private fun LocalTime.toMinutes() = LocalTime(hour, minute)
