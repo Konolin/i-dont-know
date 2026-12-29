@@ -1,0 +1,328 @@
+package com.konolin.idontknow.addons.leavinghome
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.waitUntilDoesNotExist
+import androidx.compose.ui.test.waitUntilExactlyOneExists
+import androidx.compose.ui.unit.dp
+import com.konolin.idontknow.addons.leavinghome.resources.Res
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_add_items
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_coll_done
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_coll_done_added
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_coll_in_list
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_delete
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_delete_failed
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_delete
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_empty
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_everyday
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_menu
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_name_taken
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_new
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_order
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_rename
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_load_failed
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_move
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_move_down
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_remove
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_removed
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_save
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_save_failed
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_tab_take
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_hob
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_keys
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_lights
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_oven
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_window
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_undo
+import com.konolin.idontknow.core.testing.FlowTest
+import com.konolin.idontknow.core.testing.assertTapTargetsAreAccessible
+import com.konolin.idontknow.core.testing.changeDatabase
+import com.konolin.idontknow.core.testing.runAddonFlowTest
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+private const val WAIT = 5_000L
+
+/** The journeys of the lists and the collection (004 T3), from a tap to the database file. */
+@OptIn(ExperimentalTestApi::class)
+class ListFlowTest {
+    private val addon = LeavingHomeAddon()
+
+    private fun flow(test: FlowTest.() -> Unit) = runAddonFlowTest(addon, test = test)
+
+    @Test
+    fun `AC-15 AC-19 to AC-21 a list built from the collection is there after a restart`() =
+        flow {
+            launchApp {
+                tapText(Res.string.leaving_list_new)
+                waitUntilShown(Res.string.leaving_save)
+                onNode(hasText(getString(Res.string.leaving_save)) and hasClickAction()).assertIsNotEnabled()
+                onNode(hasSetTextAction()).performTextInput("  Gym  ")
+                tapText(Res.string.leaving_save)
+                waitUntilShown(Res.string.leaving_list_empty)
+                waitUntilShown("Gym")
+                waitUntilShown(Res.string.leaving_list_order)
+
+                tapText(Res.string.leaving_add_items)
+                val oven = getString(Res.string.leaving_thing_oven)
+                tapDescription(oven)
+                waitUntilDescribed(getString(Res.string.leaving_coll_in_list, oven, 1))
+                tapDescription(getString(Res.string.leaving_coll_in_list, oven, 1))
+                waitUntilDescribed(getString(Res.string.leaving_coll_in_list, oven, 2))
+                tapDescription(getString(Res.string.leaving_thing_hob))
+                waitUntilShown(getString(Res.string.leaving_coll_done_added, 3))
+                assertTapTargetsAreAccessible()
+
+                tapText(Res.string.leaving_tab_take)
+                tapDescription(getString(Res.string.leaving_thing_keys))
+                waitUntilShown(getString(Res.string.leaving_coll_done_added, 4))
+                onNodeText(getString(Res.string.leaving_coll_done_added, 4)).performClick()
+
+                waitUntilShown(Res.string.leaving_add_items)
+                waitUntilCount(getString(Res.string.leaving_thing_oven), 2)
+                assertTapTargetsAreAccessible()
+            }
+            launchApp {
+                tapText("Gym")
+                waitUntilCount(getString(Res.string.leaving_thing_oven), 2)
+                waitUntilShown(getString(Res.string.leaving_thing_hob))
+                waitUntilCount("Kitchen, off", 3)
+                // What is taken isn't among the checks.
+                onNodeWithTextCount(getString(Res.string.leaving_thing_keys), 0)
+
+                // Opened again, the collection says what the list holds, and nothing was added yet.
+                tapText(Res.string.leaving_add_items)
+                waitUntilShown(Res.string.leaving_coll_done)
+                waitUntilDescribed(
+                    getString(Res.string.leaving_coll_in_list, getString(Res.string.leaving_thing_oven), 2),
+                )
+                pressBack()
+                waitUntilShown(Res.string.leaving_add_items)
+            }
+        }
+
+    @Test
+    fun `AC-12 a removed thing comes back with Undo, and stays removed without it`() =
+        flow {
+            launchApp {
+                openEveryday()
+                val oven = getString(Res.string.leaving_thing_oven)
+                tapDescription(getString(Res.string.leaving_remove, oven))
+                waitUntilShown(getString(Res.string.leaving_removed, oven))
+                waitUntilDoesNotExist(hasText(oven), WAIT)
+                tapText(Res.string.leaving_undo)
+                waitUntilShown(oven)
+
+                val hob = getString(Res.string.leaving_thing_hob)
+                tapDescription(getString(Res.string.leaving_remove, hob))
+                waitUntilDoesNotExist(hasText(hob), WAIT)
+            }
+            launchApp {
+                openEveryday()
+                val oven = getString(Res.string.leaving_thing_oven)
+                waitUntilShown(oven)
+                onNodeWithTextCount(getString(Res.string.leaving_thing_hob), 0)
+                assertEquals(oven, order(handles()).first())
+            }
+        }
+
+    @Test
+    fun `AC-11 the order changes by dragging a handle and by a screen reader action`() =
+        flow {
+            launchApp {
+                openEveryday()
+                val (oven, hob, window, lights) = everydayNames()
+                val handles = handles()
+                assertEquals(listOf(oven, hob, window, lights), order(handles))
+
+                // A screen reader's "Move down" on the first row.
+                val handle = hasContentDescription(getString(Res.string.leaving_move, oven))
+                val down = getString(Res.string.leaving_move_down)
+                val actions = onNode(handle).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+                runOnUiThread { actions.single { it.label == down }.action() }
+                waitUntil(timeoutMillis = WAIT) { order(handles) == listOf(hob, oven, window, lights) }
+
+                // A finger drags the last row two rows up.
+                val rowHeight = 68
+                onNode(hasContentDescription(getString(Res.string.leaving_move, lights))).performTouchInput {
+                    down(center)
+                    repeat(20) { moveBy(Offset(0f, -rowHeight.dp.toPx() / 10)) }
+                    up()
+                }
+                waitUntil(timeoutMillis = WAIT) { order(handles) == listOf(hob, lights, oven, window) }
+            }
+            launchApp {
+                openEveryday()
+                val (oven, hob, window, lights) = everydayNames()
+                val handles = handles()
+                waitUntil(timeoutMillis = WAIT) { order(handles) == listOf(hob, lights, oven, window) }
+            }
+        }
+
+    @Test
+    fun `AC-16 AC-18 renaming refuses a taken name, and deleting returns to the hall`() =
+        flow {
+            launchApp {
+                openEveryday()
+                openMenu(Res.string.leaving_list_rename)
+                waitUntilShown(Res.string.leaving_save)
+                onNode(hasSetTextAction()).performTextReplacement("away FOR days")
+                tapText(Res.string.leaving_save)
+                waitUntilShown(Res.string.leaving_list_name_taken)
+                onNode(hasSetTextAction()).performTextReplacement("Workdays")
+                tapText(Res.string.leaving_save)
+                waitUntilDoesNotExist(hasSetTextAction(), WAIT)
+                waitUntilShown("Workdays")
+
+                openMenu(Res.string.leaving_list_delete)
+                tapText(Res.string.leaving_delete)
+                waitUntilShown(Res.string.leaving_list_new)
+                waitUntilDoesNotExist(hasText("Workdays"), WAIT)
+            }
+            launchApp {
+                waitUntilShown(Res.string.leaving_list_new)
+                onNodeWithTextCount("Workdays", 0)
+                onNodeWithTextCount(getString(Res.string.leaving_list_everyday), 0)
+                // The only list left can't be deleted (AC-18).
+                tapText("Away for days")
+                waitUntilShown(Res.string.leaving_add_items)
+                onNode(hasContentDescription(getString(Res.string.leaving_list_menu))).performClick()
+                waitUntilShown(Res.string.leaving_list_rename)
+                onNodeWithTextCount(getString(Res.string.leaving_list_delete), 0)
+            }
+        }
+
+    @Test
+    fun `AC-109 AC-110 what can't be stored is said, and nothing is lost`() =
+        flow {
+            launchApp { openEveryday() }
+            changeDatabase(
+                addon.id,
+                "CREATE TRIGGER no_rename BEFORE UPDATE ON leaving_list BEGIN SELECT RAISE(ABORT, 'no'); END",
+            )
+            changeDatabase(
+                addon.id,
+                "CREATE TRIGGER no_delete BEFORE DELETE ON leaving_item BEGIN SELECT RAISE(ABORT, 'no'); END",
+            )
+            launchApp {
+                openEveryday()
+                openMenu(Res.string.leaving_list_rename)
+                waitUntilShown(Res.string.leaving_save)
+                onNode(hasSetTextAction()).performTextReplacement("Workdays")
+                tapText(Res.string.leaving_save)
+                // The dialog stays, with what was typed.
+                waitUntilShown(Res.string.leaving_save_failed)
+                waitUntilShown("Workdays")
+                pressBack()
+
+                openMenu(Res.string.leaving_list_delete)
+                tapText(Res.string.leaving_delete)
+                waitUntilShown(Res.string.leaving_delete_failed)
+
+                val oven = getString(Res.string.leaving_thing_oven)
+                tapDescription(getString(Res.string.leaving_remove, oven))
+                waitUntilShown(Res.string.leaving_save_failed)
+                waitUntilShown(oven)
+            }
+        }
+
+    @Test
+    fun `AC-108 lists that can't be read say so`() =
+        flow {
+            launchApp { openEveryday() }
+            changeDatabase(addon.id, "DROP TABLE leaving_item")
+
+            launchApp { waitUntilShown(Res.string.leaving_load_failed) }
+        }
+
+    private suspend fun ComposeUiTest.openEveryday() {
+        tapText(Res.string.leaving_list_everyday)
+        waitUntilShown(Res.string.leaving_add_items)
+        waitUntilShown(Res.string.leaving_list_order)
+    }
+
+    private suspend fun ComposeUiTest.openMenu(entry: StringResource) {
+        // In the bar, which doesn't scroll.
+        val menu = hasContentDescription(getString(Res.string.leaving_list_menu))
+        waitUntilExactlyOneExists(menu, WAIT)
+        onNode(menu).performClick()
+        tapText(entry)
+    }
+
+    private suspend fun everydayNames(): List<String> =
+        listOf(
+            Res.string.leaving_thing_oven,
+            Res.string.leaving_thing_hob,
+            Res.string.leaving_thing_window,
+            Res.string.leaving_thing_lights,
+        ).map { getString(it) }
+
+    /** The names of everyday's things, under what their handles say. */
+    private suspend fun handles(): Map<String, String> =
+        everydayNames().associateBy { getString(Res.string.leaving_move, it) }
+
+    /** The names of the rows, from the top, as their handles say them. */
+    private fun ComposeUiTest.order(handles: Map<String, String>): List<String> {
+        val isHandle =
+            SemanticsMatcher("is a drag handle") { node ->
+                node.config
+                    .getOrNull(SemanticsProperties.ContentDescription)
+                    .orEmpty()
+                    .any { it in handles }
+            }
+        return onAllNodes(isHandle)
+            .fetchSemanticsNodes()
+            .sortedBy { it.positionInRoot.y }
+            .map { handles.getValue(it.config[SemanticsProperties.ContentDescription].single()) }
+    }
+
+    private fun ComposeUiTest.onNodeText(text: String) = onNode(hasText(text) and hasClickAction())
+
+    private fun ComposeUiTest.onNodeWithTextCount(
+        text: String,
+        count: Int,
+    ) = assertEquals(count, onAllNodes(hasText(text)).fetchSemanticsNodes().size, text)
+
+    private fun ComposeUiTest.waitUntilCount(
+        text: String,
+        count: Int,
+    ) = waitUntil(timeoutMillis = WAIT) { onAllNodes(hasText(text)).fetchSemanticsNodes().size == count }
+
+    private fun ComposeUiTest.waitUntilShown(text: String) = waitUntilExactlyOneExists(hasText(text), WAIT)
+
+    private suspend fun ComposeUiTest.waitUntilShown(text: StringResource) = waitUntilShown(getString(text))
+
+    private fun ComposeUiTest.waitUntilDescribed(label: String) =
+        waitUntilExactlyOneExists(hasContentDescription(label), WAIT)
+
+    private fun ComposeUiTest.tapText(text: String) {
+        val way = hasText(text) and hasClickAction()
+        waitUntilExactlyOneExists(way, WAIT)
+        onNode(way).performClick()
+    }
+
+    private suspend fun ComposeUiTest.tapText(text: StringResource) = tapText(getString(text))
+
+    private fun ComposeUiTest.tapDescription(label: String) {
+        val way = hasContentDescription(label) and hasClickAction()
+        waitUntilExactlyOneExists(way, WAIT)
+        onNode(way).performScrollTo().performClick()
+    }
+}

@@ -27,7 +27,11 @@ import com.konolin.idontknow.core.storage.StorageConverters
 abstract class LeavingHomeDatabase : RoomDatabase() {
     abstract fun lists(): ListDao
 
+    abstract fun items(): ItemDao
+
     abstract fun checks(): CheckDao
+
+    abstract fun proofs(): ProofDao
 
     abstract fun reminders(): ReminderDao
 

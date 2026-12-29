@@ -76,6 +76,15 @@ data class ProofEntity(
     val updatedAt: Instant,
 )
 
+/** The proof of checked things. */
+@Dao
+interface ProofDao {
+    @Query(
+        "DELETE FROM leaving_proof WHERE checkItemId IN (SELECT id FROM leaving_check_item WHERE checkId = :checkId)",
+    )
+    suspend fun deleteProofOf(checkId: Uuid)
+}
+
 @Dao
 interface CheckDao {
     @Insert
@@ -86,6 +95,10 @@ interface CheckDao {
 
     @Query("SELECT * FROM leaving_check WHERE id = :id")
     suspend fun find(id: Uuid): CheckEntity?
+
+    /** The checks of a list that haven't ended. */
+    @Query("SELECT * FROM leaving_check WHERE listId = :listId AND endedAt IS NULL")
+    suspend fun openOf(listId: Uuid): List<CheckEntity>
 
     @Query("SELECT * FROM leaving_check WHERE endedAt IS NOT NULL ORDER BY endedAt, id")
     suspend fun ended(): List<CheckEntity>
@@ -105,11 +118,6 @@ interface CheckDao {
         start: Instant,
         end: Instant,
     ): Instant?
-
-    @Query(
-        "DELETE FROM leaving_proof WHERE checkItemId IN (SELECT id FROM leaving_check_item WHERE checkId = :checkId)",
-    )
-    suspend fun deleteProofOf(checkId: Uuid)
 
     @Query("DELETE FROM leaving_check_item WHERE checkId = :checkId")
     suspend fun deleteItemsOf(checkId: Uuid)

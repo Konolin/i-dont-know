@@ -4,16 +4,21 @@ import com.konolin.idontknow.addons.leavinghome.data.LeavingHomeAddonData
 import com.konolin.idontknow.addons.leavinghome.data.LeavingHomeDatabase
 import com.konolin.idontknow.addons.leavinghome.data.LeavingHomeDatabaseConstructor
 import com.konolin.idontknow.addons.leavinghome.data.RoomCheckHistoryRepository
+import com.konolin.idontknow.addons.leavinghome.data.RoomItemRepository
 import com.konolin.idontknow.addons.leavinghome.data.RoomListRepository
 import com.konolin.idontknow.addons.leavinghome.domain.CheckHistoryRepository
+import com.konolin.idontknow.addons.leavinghome.domain.ItemRepository
 import com.konolin.idontknow.addons.leavinghome.domain.ListRepository
+import com.konolin.idontknow.addons.leavinghome.ui.collection.CollectionViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.hall.HallViewModel
+import com.konolin.idontknow.addons.leavinghome.ui.list.ListViewModel
 import com.konolin.idontknow.core.addonapi.AddonData
 import com.konolin.idontknow.core.addonapi.AddonId
 import com.konolin.idontknow.core.storage.AddonDatabaseHolder
 import com.konolin.idontknow.core.storage.addonDatabaseBuilder
 import kotlinx.datetime.TimeZoneContext
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -34,7 +39,10 @@ internal fun leavingHomeModule(id: AddonId): Module =
                 log = get(),
             )
         }
-        single<ListRepository> { RoomListRepository(get(named(id.value)), log = get()) }
+        single<ListRepository> { RoomListRepository(get(named(id.value)), clock = get(), log = get()) }
+        single<ItemRepository> { RoomItemRepository(get(named(id.value)), clock = get(), log = get()) }
         single<CheckHistoryRepository> { RoomCheckHistoryRepository(get(named(id.value)), clock = get(), log = get()) }
         viewModelOf(::HallViewModel)
+        viewModel { parameters -> ListViewModel(parameters.get(), lists = get(), items = get()) }
+        viewModel { parameters -> CollectionViewModel(parameters.get(), lists = get(), items = get()) }
     }

@@ -3,6 +3,7 @@ package com.konolin.idontknow.addons.leavinghome
 import com.konolin.idontknow.addons.leavinghome.data.CheckEntity
 import com.konolin.idontknow.addons.leavinghome.data.LeavingHomeDatabase
 import com.konolin.idontknow.addons.leavinghome.domain.CheckHistoryRepository
+import com.konolin.idontknow.addons.leavinghome.domain.ItemRepository
 import com.konolin.idontknow.addons.leavinghome.domain.ListRepository
 import com.konolin.idontknow.core.storage.AddonDatabaseHolder
 import com.konolin.idontknow.core.testing.AddonContractTests
@@ -24,6 +25,7 @@ internal class LeavingHomeUnderTest(
     val clock: FakeClock,
 ) : StoredAddonUnderTest(LeavingHomeAddon(), clock) {
     val lists = koin.get<ListRepository>()
+    val items = koin.get<ItemRepository>()
     val history = koin.get<CheckHistoryRepository>()
     val database = koin.get<AddonDatabaseHolder<LeavingHomeDatabase>>(named(addon.id.value))
 

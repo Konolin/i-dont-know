@@ -175,6 +175,7 @@ decided and what was dropped. Exact sizes are in `hall/screens/*.html`.
 | Door frame, skirting | `#FFFFFF` | `#DCE4E4` |
 | Card in the picture frame, strings of the sign | `#F4F1EA` | `#DCE4E4` |
 | Dashed key of a new list | `#4B5862` | `#9FB3C2` |
+| Tile behind a picture, and behind one that is chosen already | `#E6EEDC`, `#D3E0C5` | `#94A889`, `#7F9573` |
 
 Text on these colours is at least 4.5:1, light and dark (checked 2026-12-29). Pictures of the collection and stamps start from the furniture colours above and add their own; each is
 one drawing, the same in light and dark. There was no mockup of the hall at night; Claude chose the dark column, and the task that builds the hall shows it to Cata.
