@@ -65,7 +65,7 @@ Facts found before planning, each with its source.
 | `core/security` | New: `ExportCipher` (passphrase-based encryption of export files) |
 | `core/ui` | New: app theme, shared top bar and button, bundled Outfit font. The house is drawn in `composeApp`, because no addon needs it |
 | `core/logging` | New: Kermit setup writing to the on-device log |
-| `core/testing` | New: `FakeAddon`, fakes for the phone features, `AddonContractTests` (shared suite every addon runs), `runFlowTest` (starts and restarts real parts on a temporary directory; DEC-0013) |
+| `core/testing` | New: `FakeAddon`, fakes for the phone features, `AddonContractTests` (shared suite every addon runs), `runFlowTest` (starts and restarts real parts on a temporary directory; DEC-0013), `runAddonFlowTest` and `StoredAddonUnderTest` for one addon |
 | `addons/_template` | New: minimal addon used by `/new-addon`; not in `registeredAddons` |
 
 ## Addon contract changes

@@ -10,10 +10,13 @@ import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import kotlin.time.Clock
 
 /** The shell's own parts, for the [addons] of this version of the app. */
 internal fun shellModule(addons: List<Addon>): Module =
     module {
+        // The addons read the time from here, so a test can set it.
+        single<Clock> { Clock.System }
         single<AddonDataSource> { AddonDataSource { addon -> get(named(addon.id.value)) } }
         single { House(addons, get(), get(), get()) }
         viewModelOf(::ShellViewModel)

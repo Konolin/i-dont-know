@@ -22,8 +22,12 @@ kotlin {
             api(libs.compose.uiTest)
             api(libs.kotlin.testJunit)
             api(projects.core.storage)
+            implementation(libs.koin.composeViewmodel)
             implementation(libs.lifecycle.viewmodelCompose)
+            implementation(libs.lifecycle.viewmodelNavigation3)
+            implementation(libs.navigation3.ui)
             implementation(libs.navigationevent.compose)
+            implementation(libs.sqlite.bundled)
         }
     }
 }

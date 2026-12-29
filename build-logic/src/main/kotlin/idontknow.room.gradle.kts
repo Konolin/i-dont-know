@@ -5,6 +5,13 @@ plugins {
     id("androidx.room3")
 }
 
+kotlin {
+    compilerOptions {
+        // Room's database constructor is an `expect object`, which Kotlin still warns about.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+}
+
 room3 {
     // Committed: migrations are generated from and tested against these files (kmp-conventions, Storage).
     schemaDirectory("$projectDir/schemas")

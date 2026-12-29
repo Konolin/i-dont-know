@@ -34,10 +34,10 @@ Screens with many states (location denied, blocked, off) also get UI tests of th
 ## Flow tests
 
 Each user journey in the spec gets one, and so does each failure that could lose data. Use `runFlowTest` in
-`core/testing`: each `launchApp { }` starts the real Koin modules on the same temporary directory, and ends like a stopped process.
+`core/testing` (`runAddonFlowTest` for one addon without the shell): each `launchApp { }` starts the real Koin modules on the same temporary directory, and ends like a stopped process.
 
 - Act through the screen (tap, type), then check what the user sees **after a restart**. That proves the data was stored.
-- To make storage fail, let SQLite refuse the write, no fake needed:
+- To make storage fail, let SQLite refuse the write, no fake needed (`changeDatabase` between two launches):
   `CREATE TRIGGER refuse BEFORE INSERT ON entry BEGIN SELECT RAISE(ABORT, 'refused'); END`.
 - ViewModels need a main dispatcher on the JVM. `runFlowTest` sets one; other tests of a ViewModel call
   `Dispatchers.setMain(UnconfinedTestDispatcher())` before and `resetMain()` after.
@@ -83,6 +83,7 @@ Each user journey in the spec gets one, and so does each failure that could lose
 ## What every addon must test
 
 - Domain logic for each AC, and a flow test per journey.
+- `AddonContractTests`, with `StoredAddonUnderTest` for the real files.
 - `export()` covers every record, from spec 002 on an export then import round trip, and `deleteAllData()` leaving no rows or files.
 - Room migrations for each schema version bump, in the addon's `jvmTest` with `room3-testing`'s (`androidx.room3.testing`)
   `MigrationTestHelper` (schema directory, a temp database file, `BundledSQLiteDriver()`, the database

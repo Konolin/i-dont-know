@@ -4,6 +4,9 @@ naming:
     # Composables are PascalCase. Tests are sentences; detekt skips test source sets, but not the suites in core/testing.
     ignoreAnnotated: ['Composable', 'Test']
 complexity:
+  LongParameterList:
+    # Composables take their state and one function per event, and callers name them (architecture skill, Screens).
+    ignoreAnnotated: ['Composable']
   TooManyFunctions:
     ignoreAnnotatedFunctions: ['Test']
 coroutines:

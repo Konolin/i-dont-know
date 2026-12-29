@@ -20,6 +20,11 @@ dependencyResolutionManagement {
     }
 }
 
+// The smallest complete addon, which /new-addon copies. Only tests use it; the app never has it. Under a name of its
+// own, because Gradle's `projects.…` can't start with an underscore.
+include(":addons:addon-template")
+project(":addons:addon-template").projectDir = file("addons/_template")
+
 include(":androidApp")
 include(":composeApp")
 include(":core:addon-api")

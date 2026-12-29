@@ -31,6 +31,8 @@ kotlin {
             implementation(projects.core.testing)
         }
         jvmTest.dependencies {
+            // A real addon for the shell's tests. The app itself doesn't have it.
+            implementation(projects.addons.addonTemplate)
             implementation(libs.koin.test)
         }
     }
