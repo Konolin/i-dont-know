@@ -37,9 +37,10 @@ Last updated: 2026-12-29.
 | [ADR-0025](adr/0025-bundle-outfit-font.md) | Bundle the Outfit font (OFL 1.1) | Accepted | Claude; Cata chose the look that uses it | no | A second script or language is wanted |
 | [ADR-0026](adr/0026-mutation-testing-with-pit.md) | PIT for mutation testing of domain code, as a report | Accepted | Cata, from Claude's proposal | yes: AI-written tests need a check that they can fail | A mutation tool with multiplatform support appears |
 | [ADR-0027](adr/0027-shared-problem-report.md) | The user can share the problem report unencrypted | Accepted | Cata, from Claude's proposal | no | A report holds something the user entered; opt-in sharing is planned |
+| [ADR-0028](adr/0028-temporary-photos-not-exported.md) | Photos and clips that delete themselves may stay out of the export | Accepted | Cata, from Claude's proposal | no | An addon keeps photos for good; users ask to take proof to a new phone |
 
 ADR-0021 stays unused (ADR-0022 covers it). The
-next free number is ADR-0028.
+next free number is ADR-0029.
 
 ## Process, AI setup, tooling, release
 

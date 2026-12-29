@@ -1,6 +1,6 @@
 # 004 – Leaving home
 
-- Status: Draft
+- Status: Ready for planning
 - Addon / module: `addons/leaving-home`, `core/notifications` (new), `core/media` (new), and changes to `core/addon-api`, `composeApp` and `androidApp`
 - Look: the [approved mockups and decisions](../../design/hall/README.md), which are binding, and `docs/design/direction.md` → The hall
 - Related: spec 000 (addon platform), spec 002 (import), ADR-0011 (offline, no location triggers), ADR-0014 (own camera wrappers, Coil), ADR-0017
@@ -175,7 +175,7 @@ The addon in the app
 - AC-116: THE app SHALL NOT log names, rooms, notes, pictures, file names, leaving times or what was ticked.
 
 Export, import and delete
-- AC-117: THE addon's `export()` SHALL write the lists, their things, the remembered setups (AC-13), Yours, the reminders, the settings and all checks that are not open, each reminder without its day-to-day state (AC-90), with every field marked "yes" under Data classification and a top-level `formatVersion` of 1. It SHALL leave out photos and clips. (That last sentence waits for open question 1.)
+- AC-117: THE addon's `export()` SHALL write the lists, their things, the remembered setups (AC-13), Yours, the reminders, the settings and all checks that are not open, each reminder without its day-to-day state (AC-90), with every field marked "yes" under Data classification and a top-level `formatVersion` of 1. It SHALL leave out photos and clips. ADR-0028 allows this.
 - AC-118: WHEN the user picks this addon on the Export data screen THE app SHALL show `leaving_export_note` in the passphrase dialog, above `export_passphrase_warning` (spec 000 AC-38).
 - AC-119: WHILE there is nothing but the starter lists and things of AC-8, unchanged, THE addon SHALL NOT be exportable (spec 000 AC-26).
 - AC-120: THE addon's `deleteAllData()` SHALL cancel every reminder and notification, and remove every row, every photo and clip, the remembered setups, the settings, every record of something deleted, and the database file (spec 000 AC-19 to AC-21).
@@ -577,13 +577,12 @@ snowman, bicycle, umbrella, cat.
 
 ## Open questions
 
-Each has a proposed answer, which the criteria above already assume.
+Both answered by Cata on 29 December 2026.
 
-1. May principle 2 of the constitution get one more sentence? – blocks: AC-117. Cata agreed on 29 December that photos and clips stay out of the export,
-   but principle 2 asks every addon for a complete export, and only Cata can have the constitution changed. Proposed: principle 2 ends with "Photos and clips
-   that delete themselves may be left out of the export if the app says so (spec 004)." An ADR records it.
-2. When is this built? – blocks: planning. Proposed: after the bowel tracker (spec 001), because both change the same shell files, and as part of release 1. It would
-   be built in three steps that each work alone: lists and checks, then reminders, then photos and clips.
+1. May principle 2 of the constitution get one more sentence? **Yes:** "Photos and clips that delete themselves may be left out of the export if the app says so."
+   ADR-0028 records it.
+2. When is this built? **After the bowel tracker (spec 001), as part of release 1**, in three steps that each work alone: lists and checks, then reminders, then
+   photos and clips.
 
 ## Decisions
 
@@ -608,11 +607,11 @@ Each has a proposed answer, which the criteria above already assume.
 ## Notes for the plan
 
 - Records needed first: an ADR for reminders and `core/notifications`; one for proof and `core/media` (files, sizes, how a clip is recorded and played without a new
-  library where Android's own player is enough, and which CameraX parts ADR-0014 covers); and the change of question 1.
+  library where Android's own player is enough, and which CameraX parts ADR-0014 covers).
 - The addon contract (ADR-0020) lacks four things: being told that the addon was added or removed (AC-102), being called when the app starts, the phone
   restarts or an alarm goes off (AC-95, AC-78), opening one of its screens from a notification (AC-115), and a note for the export dialog (AC-118).
 - The pull requests that build this also change: spec 000 AC-17 and AC-38, spec 002 (this addon's import and the "photo addon" remark on the size limit), ADR-0020,
-  the store declarations of DEC-0010, `docs/product/vision.md` if release 1 grows, and `ios-later.md`.
+  the store declarations of DEC-0010, and `ios-later.md`. This addon changes `core/*`, while a goal in `docs/product/vision.md` says a second addon needs no change there.
 - `leaving_item_line` and the other joined texts have to survive translation (spec 003), so words like "off" are whole texts of their own. Spec 003 also lets
   the user choose how dates and times are written, which then replaces AC-68.
 - Try on a real phone early: whether an exact alarm and the daily deletion still come after a night of battery saving, and whether the key can be dragged where Android's back
