@@ -69,12 +69,12 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Modules: `core/media`, `core/testing`, `composeApp` (Koin module), `androidApp`, `gradle/libs.versions.toml`
   - Done when: CameraX builds with our Compose version; a camera interface bound in Koin with a fake; photo without position, clip without sound and at most 10 s, checked on the emulator; `check-offline.sh --classpath` passes.
 - [ ] T16: Taking photos and clips (#117) – covers AC-43, AC-69 to AC-75, AC-77
-  - Blocked by: T5, T15
-  - Modules: `addons/leaving-home`, `core/storage`
+  - Blocked by: T5, T7, T15
+  - Modules: `addons/leaving-home`, `core/storage`, `core/media` (Coil, clip player), `gradle/libs.versions.toml`
   - Done when: `ProofFlowTest`: a photo ticks the item and is there after a restart; denied, missing and failing camera tested; compared with `camera-photo` and `camera-clip`; the sheet and the summary show photo and clip.
 - [ ] T17: Looking at proof and deleting it (#118) – covers AC-76, AC-78 to AC-80, AC-107, AC-103 (proof), AC-106 (proof), and AC-120 for files
   - Blocked by: T16, T9, T13
-  - Modules: `addons/leaving-home`, `core/media` (Coil, clip player), `gradle/libs.versions.toml`
+  - Modules: `addons/leaving-home`
   - Done when: deletion by days tested with a fixed clock and after a failed file delete; `ProofFlowTest` finds the photo gone after its days.
 - [ ] T18: Accessibility and whole journeys (#119) – covers AC-126, AC-127, and a check of AC-108 to AC-110 on every screen
   - Blocked by: T14, T17
