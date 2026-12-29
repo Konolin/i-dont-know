@@ -1,6 +1,5 @@
 plugins {
     id("idontknow.compose")
-    id("idontknow.room")
 }
 
 kotlin {
@@ -20,15 +19,11 @@ kotlin {
         commonMain.dependencies {
             // `api`: the platform entry points start the shell and pass addons and Koin types through.
             api(projects.core.addonApi)
-            implementation(projects.core.logging)
+            api(projects.core.storage)
+            api(projects.core.logging)
         }
         commonTest.dependencies {
             implementation(projects.core.testing)
-        }
-        jvmTest.dependencies {
-            // Only proves that Room 3 compiles and runs; moves to core/storage with 000 T3.
-            implementation(libs.room.runtime)
-            implementation(libs.sqlite.bundled)
         }
     }
 }

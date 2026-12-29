@@ -17,10 +17,16 @@ room = "3.0.3"
 sqlite = "2.7.1"
 coroutines = "1.11.0"
 activityCompose = "1.13.1"
+datastore = "1.3.0"
 datetime = "0.9.1"
 kermit = "2.2.1"
 koin = "4.2.2"
+lifecycle = "2.11.0"
 navigation3 = "1.2.0"
+# Comes with DataStore; keep the version it asks for.
+okio = "3.17.0"
+serialization = "1.13.0"
+turbine = "1.2.1"
 
 detekt = "2.0.0-alpha.8"
 ktlint = "1.8.0"
@@ -45,17 +51,23 @@ compose-resources = { module = "org.jetbrains.compose.components:components-reso
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
 compose-uiTest = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
+coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+datastore-okio = { module = "androidx.datastore:datastore-core-okio", version.ref = "datastore" }
 datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
+lifecycle-viewmodelCompose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
+okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 pitest = { module = "org.pitest:pitest-command-line", version.ref = "pitest" }
 room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room" }
 room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }
+serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 
 # Gradle plugins as libraries, for the convention plugins in build-logic.
 gradle-android = { module = "com.android.tools.build:gradle", version.ref = "agp" }

@@ -76,6 +76,8 @@ Make invalid states impossible to build, so the rules live in one place a reader
 - One Room database per addon: its own `@Database` class and file in the addon module, built with the
   `core/storage` factory (bundled SQLite driver, app-private path, file protection, backup exclusion).
   `core/storage` never references addon entities.
+- A repository takes the `AddonDatabaseHolder` and calls `read(empty)`, `write` and `observe(empty)`; it never keeps the
+  database or a DAO. Only `write` creates the file, so asking an unused addon leaves no trace.
 - Every persisted entity is sync-ready [ADR-0017], so imports merge safely now and sharing stays possible later:
   - `id`: `Uuid` stored as text, generated in the app. Never `autoGenerate = true` **(checked)**.
   - `createdAt` and `updatedAt`: UTC epoch milliseconds from `kotlin.time.Clock` (injected, so tests fix

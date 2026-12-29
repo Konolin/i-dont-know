@@ -6,3 +6,11 @@ naming:
 complexity:
   TooManyFunctions:
     ignoreAnnotatedFunctions: ['Test']
+coroutines:
+  InjectDispatcher:
+    # A test is where the dispatcher is chosen.
+    excludes: ['**/*Test/**']
+style:
+  UnusedImport:
+    # ktlint checks this. detekt's rule is wrong for an import that only one platform needs, such as okio.SYSTEM.
+    active: false

@@ -24,7 +24,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Done when: the contract from ADR-0020 compiles with KDoc on every public declaration; `FakeAddon` can set every member, including
     `quickAction` and each `today()` result, and passes `AddonContractTests`, which cover `today()` (it creates no file);
     Koin starts with `allowOverride(false)`. The log's file writer comes in T3, under the protected directory.
-- [ ] T3: Storage core (#13) – covers AC-23 (AC-36 is iOS only and waits)
+- [x] T3: Storage core (#13) – covers AC-23 (AC-36 is iOS only and waits)
   - Blocked by: T2
   - Modules: `core/storage`, `core/logging` (file writer), `core/testing`, `build-logic` (coverage floor), `composeApp` (prepares the protected directory at start)
   - Done when: `DeletedRecordEntity` and its DAO exist (ADR-0023); `AddedAddonsRepository` keeps order across restarts and tells a corrupt list from an
