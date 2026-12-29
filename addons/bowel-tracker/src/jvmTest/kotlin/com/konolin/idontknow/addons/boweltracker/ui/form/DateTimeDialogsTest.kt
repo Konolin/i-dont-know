@@ -127,9 +127,8 @@ class DateTimeDialogsTest {
         }
     }
 
-    private fun ComposeUiTest.showDate(
-        date: LocalDate,
-    ) = setContent { DateDialog(date, onPick = { dates += it }, onDismiss = { dismissed++ }) }
+    private fun ComposeUiTest.showDate(date: LocalDate) =
+        setContent { DateDialog(date, onPick = { dates += it }, onDismiss = { dismissed++ }) }
 
     private fun ComposeUiTest.showTime(time: LocalTime) =
         setContent { TimeDialog(time, onPick = { times += it }, onDismiss = { dismissed++ }) }

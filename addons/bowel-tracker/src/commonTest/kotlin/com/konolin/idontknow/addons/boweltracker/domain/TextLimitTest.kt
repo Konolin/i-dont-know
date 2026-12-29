@@ -32,7 +32,7 @@ class TextLimitTest {
     @Test
     fun `AC-21 pasted text that looks like the text around it is still what is cut`() {
         assertEquals("ababc", paste("abXY", after = "abc"))
-        assertEquals("abab" + "c", paste("abab", before = "ab", after = "c"))
+        assertEquals("ababc", paste("abab", before = "ab", after = "c"))
     }
 
     @Test
