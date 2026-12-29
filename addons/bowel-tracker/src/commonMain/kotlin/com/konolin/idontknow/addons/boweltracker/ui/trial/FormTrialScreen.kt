@@ -34,11 +34,11 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_none
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_time_change
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_label
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_none
+import com.konolin.idontknow.addons.boweltracker.ui.asNumber
 import com.konolin.idontknow.addons.boweltracker.ui.form.AnchoredPopover
 import com.konolin.idontknow.addons.boweltracker.ui.form.DateDialog
 import com.konolin.idontknow.addons.boweltracker.ui.form.RollRatingInput
 import com.konolin.idontknow.addons.boweltracker.ui.form.TimeDialog
-import com.konolin.idontknow.addons.boweltracker.ui.form.asNumber
 import com.konolin.idontknow.core.ui.AddonTopBar
 import com.konolin.idontknow.core.ui.AppButton
 import com.konolin.idontknow.core.ui.spacing

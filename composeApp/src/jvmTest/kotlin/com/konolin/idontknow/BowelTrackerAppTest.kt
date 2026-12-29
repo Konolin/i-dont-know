@@ -14,6 +14,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.EntryDraft
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_description
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_list_empty
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_name
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_room
 import com.konolin.idontknow.core.ui.resources.nav_back
@@ -60,7 +61,7 @@ class BowelTrackerAppTest {
             launchApp { koin ->
                 waitUntilShown(BowelRes.string.bowel_room)
                 tap(BowelRes.string.bowel_name)
-                waitUntilShown(BowelRes.string.bowel_description)
+                waitUntilShown(BowelRes.string.bowel_list_empty)
                 onNodeWithContentDescription(getString(UiRes.string.nav_back)).performClick()
                 waitUntilShown(BowelRes.string.bowel_room)
 

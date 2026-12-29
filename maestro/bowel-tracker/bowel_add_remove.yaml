@@ -17,7 +17,7 @@ appId: com.konolin.idontknow
 - assertVisible: .*Bathroom.*
 - takeScreenshot: bowel_house
 - tapOn: .*Bathroom.*
-- assertVisible: Log when, how it went, and optionally where.
+- assertVisible: No entries yet. Pull the paper to add one.
 - takeScreenshot: bowel_start
 
 - tapOn: Back

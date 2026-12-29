@@ -32,7 +32,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `addons/bowel-tracker` (`ui/drawing`, `domain/`)
   - Done when: `DuckDrawing` draws the Classic duck in all moods, facing both ways, with its bubble; `DuckLine` and `kindLine` with their texts, tested for 0 to 8 kinds and all 28
     pairs; `ObserveShownDuckUseCase` answers Classic; the drawing compared side by side with `all-ducks.png` and the lines with `duck-lines.png`.
-- [ ] T4: Entry list and detail screens (#26) – covers AC-1, AC-2, AC-7 to AC-11, AC-47, AC-51, AC-61 (and the list's part of AC-4, AC-5, AC-50)
+- [x] T4: Entry list and detail screens (#26) – covers AC-1, AC-2, AC-7 to AC-11, AC-47, AC-51, AC-61 (and the list's part of AC-4, AC-5, AC-50)
   - Blocked by: T19
   - Modules: `addons/bowel-tracker` (`ui/list`, `ui/detail`, `ui/drawing`)
   - Done when: UI and ViewModel tests for every AC listed, using seeded entries; both screens compared side by side with `entries` and `detail`, light and

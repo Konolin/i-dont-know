@@ -13,6 +13,7 @@ import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
 import org.koin.test.verify.verify
 import kotlin.test.Test
+import kotlin.uuid.Uuid
 
 class KoinGraphTest {
     /** What our modules create themselves, inside a definition, instead of asking Koin for it. */
@@ -24,6 +25,10 @@ class KoinGraphTest {
             // An addon's database holder: whose it is, and the function that makes Room's builder.
             AddonId::class,
             Function1::class,
+            // A screen's time zone: asked of the phone each time, so it is a function too.
+            Function0::class,
+            // What a screen is opened with, such as the entry to show: its route passes it in.
+            Uuid::class,
         )
 
     @OptIn(KoinExperimentalAPI::class)
