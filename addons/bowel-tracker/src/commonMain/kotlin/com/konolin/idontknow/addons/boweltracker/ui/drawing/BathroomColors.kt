@@ -36,6 +36,13 @@ internal class BathroomColors(
     val money: Color,
     /** The smaller words on [money]. */
     val moneyNote: Color,
+    /** The calendar's tiles: by the number of entries, and for a day that is still to come. */
+    val dayNone: Color,
+    val dayOne: Color,
+    val dayTwo: Color,
+    val dayMany: Color,
+    val onDayMany: Color,
+    val dayLater: Color,
 ) {
     /** The dashes between two sheets. */
     val tearLine = Color(0xFFBCD0D1)
@@ -55,6 +62,10 @@ internal class BathroomColors(
     /** The light on the top of the mirror. */
     val mirrorShine = Color(0xFFDCE7EB)
     val towel = Color(0xFFC4604E)
+
+    /** What the rolls of the stats stand on, and the ring on the end of one. */
+    val shelf = Color(0xFF8A5A3B)
+    val rollEndRing = Color(0xFF8FB0B3)
 }
 
 private val light =
@@ -73,6 +84,12 @@ private val light =
         mirrorGlass = Color(0xFFB9CDD6),
         money = Color(0xFFF6E3BC),
         moneyNote = Color(0xFF5E4A20),
+        dayNone = Color(0xFFFFFFFF),
+        dayOne = Color(0xFFA9CDCD),
+        dayTwo = Color(0xFF7DB0B2),
+        dayMany = Color(0xFF24575A),
+        onDayMany = Color(0xFFFFFFFF),
+        dayLater = Color(0xFFD9E6E6),
     )
 
 private val dark =
@@ -91,6 +108,12 @@ private val dark =
         mirrorGlass = Color(0xFF3F5568),
         money = Color(0xFF3F3117),
         moneyNote = Color(0xFFD9C28E),
+        dayNone = Color(0xFF1E262E),
+        dayOne = Color(0xFF2C5558),
+        dayTwo = Color(0xFF4A8083),
+        dayMany = Color(0xFF8FCFD1),
+        onDayMany = Color(0xFF141A20),
+        dayLater = Color(0xFF1C2D32),
     )
 
 internal val bathroomColors: BathroomColors

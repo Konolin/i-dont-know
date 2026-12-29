@@ -10,24 +10,33 @@ import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
 import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
 import com.konolin.idontknow.addons.boweltracker.domain.ObserveShownDuckUseCase
 import com.konolin.idontknow.addons.boweltracker.domain.PlaceRepository
+import com.konolin.idontknow.addons.boweltracker.domain.stats.ObserveStatsEntriesUseCase
 import com.konolin.idontknow.addons.boweltracker.ui.bathroom.BathroomViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.detail.EntryDetailViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.form.EntryFormViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.list.EntryListViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.place.PlaceDialogViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.settings.BowelSettingsViewModel
+import com.konolin.idontknow.addons.boweltracker.ui.stats.StatsViewModel
 import com.konolin.idontknow.core.addonapi.AddonData
 import com.konolin.idontknow.core.addonapi.AddonId
 import com.konolin.idontknow.core.storage.AddonDatabaseHolder
 import com.konolin.idontknow.core.storage.addonDatabaseBuilder
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.datetime.TimeZoneContext
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
-/** Everything Koin builds for the addon with this [id]. The clock and the log come from the shell. */
-internal fun bowelTrackerModule(id: AddonId): Module =
+/**
+ * Everything Koin builds for the addon with this [id]. The clock and the log come from the shell. Work that takes a
+ * while is done on [worker].
+ */
+internal fun bowelTrackerModule(
+    id: AddonId,
+    worker: CoroutineDispatcher,
+): Module =
     module {
         single(named(id.value)) {
             AddonDatabaseHolder<BowelTrackerDatabase>(id, files = get()) { path ->
@@ -44,40 +53,55 @@ internal fun bowelTrackerModule(id: AddonId): Module =
         }
         single<BowelEntryRepository> { RoomBowelEntryRepository(get(named(id.value)), clock = get(), log = get()) }
         factory { ObserveShownDuckUseCase() }
+        factory { ObserveStatsEntriesUseCase(entries = get(), places = get(), settings = get()) }
         single<PlaceRepository> { RoomPlaceRepository(get(named(id.value)), clock = get(), log = get()) }
         single<BowelSettingsRepository> {
             RoomBowelSettingsRepository(get(named(id.value)), clock = get(), log = get())
         }
 
-        viewModel {
-            BathroomViewModel(
-                repository = get(),
-                observeShownDuck = get(),
-                clock = get(),
-                currentTimeZone = TimeZoneContext.System::currentTimeZone,
-            )
-        }
-        viewModel { EntryListViewModel(repository = get(), clock = get(), TimeZoneContext.System::currentTimeZone) }
-        viewModel { PlaceDialogViewModel(repository = get()) }
-        viewModel { BowelSettingsViewModel(settings = get(), places = get(), entries = get()) }
-        viewModel { parameters ->
-            EntryFormViewModel(
-                id = parameters.getOrNull(),
-                repository = get(),
-                places = get(),
-                settings = get(),
-                observeShownDuck = get(),
-                clock = get(),
-                currentTimeZone = TimeZoneContext.System::currentTimeZone,
-            )
-        }
-        viewModel { parameters ->
-            EntryDetailViewModel(
-                id = parameters.get(),
-                repository = get(),
-                observeShownDuck = get(),
-                clock = get(),
-                currentTimeZone = TimeZoneContext.System::currentTimeZone,
-            )
-        }
+        screens(worker)
     }
+
+/** The view model of each screen. */
+private fun Module.screens(worker: CoroutineDispatcher) {
+    viewModel {
+        BathroomViewModel(
+            repository = get(),
+            observeShownDuck = get(),
+            clock = get(),
+            currentTimeZone = TimeZoneContext.System::currentTimeZone,
+        )
+    }
+    viewModel { EntryListViewModel(repository = get(), clock = get(), TimeZoneContext.System::currentTimeZone) }
+    viewModel { PlaceDialogViewModel(repository = get()) }
+    viewModel {
+        StatsViewModel(
+            observeEntries = get(),
+            observeShownDuck = get(),
+            clock = get(),
+            currentTimeZone = TimeZoneContext.System::currentTimeZone,
+            worker = worker,
+        )
+    }
+    viewModel { BowelSettingsViewModel(settings = get(), places = get(), entries = get()) }
+    viewModel { parameters ->
+        EntryFormViewModel(
+            id = parameters.getOrNull(),
+            repository = get(),
+            places = get(),
+            settings = get(),
+            observeShownDuck = get(),
+            clock = get(),
+            currentTimeZone = TimeZoneContext.System::currentTimeZone,
+        )
+    }
+    viewModel { parameters ->
+        EntryDetailViewModel(
+            id = parameters.get(),
+            repository = get(),
+            observeShownDuck = get(),
+            clock = get(),
+            currentTimeZone = TimeZoneContext.System::currentTimeZone,
+        )
+    }
+}

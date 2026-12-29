@@ -5,6 +5,18 @@ import com.konolin.idontknow.addons.boweltracker.domain.DateLabel
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_date_today
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_date_yesterday
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_1
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_10
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_11
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_12
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_2
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_3
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_4
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_5
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_6
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_7
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_8
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_9
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_short_1
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_short_10
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_short_11
@@ -50,7 +62,7 @@ internal fun LocalTime.asHoursAndMinutes(): String = "${hour.twoDigits()}:${minu
 
 private fun Int.twoDigits() = toString().padStart(2, '0')
 
-private val DayOfWeek.shortName: StringResource
+internal val DayOfWeek.shortName: StringResource
     get() = weekdays[ordinal]
 
 /** From Monday. */
@@ -65,7 +77,7 @@ private val weekdays =
         Res.string.bowel_weekday_short_7,
     )
 
-private val Month.shortName: StringResource
+internal val Month.shortName: StringResource
     get() = months[ordinal]
 
 private val months =
@@ -82,4 +94,21 @@ private val months =
         Res.string.bowel_month_short_10,
         Res.string.bowel_month_short_11,
         Res.string.bowel_month_short_12,
+    )
+
+/** From January. */
+internal val monthNames =
+    listOf(
+        Res.string.bowel_month_1,
+        Res.string.bowel_month_2,
+        Res.string.bowel_month_3,
+        Res.string.bowel_month_4,
+        Res.string.bowel_month_5,
+        Res.string.bowel_month_6,
+        Res.string.bowel_month_7,
+        Res.string.bowel_month_8,
+        Res.string.bowel_month_9,
+        Res.string.bowel_month_10,
+        Res.string.bowel_month_11,
+        Res.string.bowel_month_12,
     )

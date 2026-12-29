@@ -68,7 +68,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Done when: tests for every AC listed, including a dot and a comma, switching hour and month, and every way an entry can come to or leave Work;
     `PayFlowTest` passes, with a raise that leaves the old entry as it was; no pay in a log; the accountant is in the app; settings, form and detail compared side by side with
     `settings-full`, `form-full-at-work` and `detail`. The list of currencies has no mockup: show it to Cata.
-- [ ] T13: Stats: calendar and numbers (#80) – covers AC-102 to AC-105 (and the mirror of AC-54, and its part of AC-50)
+- [x] T13: Stats: calendar and numbers (#80) – covers AC-102 to AC-105 (and the mirror of AC-54, and its part of AC-50)
   - Blocked by: T18
   - Modules: `addons/bowel-tracker` (`ui/stats`, `ui/bathroom`, `ui/drawing`, `domain/stats/`)
   - Done when: the whole mirror opens the stats; tests for every AC listed, including no entries, loading failed, one entry, equal numbers, a month across a change of the clocks and

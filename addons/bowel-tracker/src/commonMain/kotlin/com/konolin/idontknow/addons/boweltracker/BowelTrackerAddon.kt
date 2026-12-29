@@ -18,9 +18,16 @@ import com.konolin.idontknow.core.addonapi.AddonId
 import com.konolin.idontknow.core.addonapi.AddonNavigator
 import com.konolin.idontknow.core.addonapi.QuickAction
 import com.konolin.idontknow.core.addonapi.RoomColor
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 
-/** A private log of bowel movements: when, how it went, and optionally where (spec 001). */
-class BowelTrackerAddon : Addon {
+/**
+ * A private log of bowel movements: when, how it went, and optionally where (spec 001). Work that takes a while is
+ * done on [worker].
+ */
+class BowelTrackerAddon(
+    worker: CoroutineDispatcher = Dispatchers.Default, // smell-ok: injected here, and tests pass their own
+) : Addon {
     override val id = AddonId("bowel-tracker")
     override val displayName = Res.string.bowel_name
     override val description = Res.string.bowel_description
@@ -29,7 +36,7 @@ class BowelTrackerAddon : Addon {
     override val roomArt = Res.drawable.bowel_room
     override val roomColor = RoomColor.TEAL
     override val capabilities = emptyList<AddonCapability>()
-    override val koinModule = bowelTrackerModule(id)
+    override val koinModule = bowelTrackerModule(id, worker)
     override val startRoute = BathroomRoute
     override val quickAction = QuickAction(Res.string.bowel_add, EntryFormRoute())
 
