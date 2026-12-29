@@ -21,14 +21,14 @@ class StartFlowTest {
             val database = root / "databases" / "fake-addon-1.db"
             launchApp { koin ->
                 koin.addToHouse(addon)
-                waitForText(addon.displayName)
+                waitUntilShown(addon.displayName)
             }
             FileSystem.SYSTEM.write(database) { writeUtf8("Test record 1") }
             FileSystem.SYSTEM.write(root / "added-addons.json") { writeUtf8("[\"fake-") }
 
             launchApp {
-                waitForText(Res.string.home_list_reset)
-                waitForText(Res.string.home_empty)
+                waitUntilShown(Res.string.home_list_reset)
+                waitUntilShown(Res.string.home_empty)
             }
 
             assertEquals("Test record 1", FileSystem.SYSTEM.read(database) { readUtf8() })

@@ -18,14 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.konolin.idontknow.core.addonapi.Addon
-import com.konolin.idontknow.core.ui.AppButton
 import com.konolin.idontknow.core.ui.spacing
 import com.konolin.idontknow.resources.Res
 import com.konolin.idontknow.resources.home_empty
 import com.konolin.idontknow.resources.home_empty_action
 import com.konolin.idontknow.resources.home_list_reset
-import com.konolin.idontknow.resources.home_load_failed
-import com.konolin.idontknow.resources.home_retry
+import com.konolin.idontknow.shell.LoadFailed
+import com.konolin.idontknow.shell.MessageWithButton
 import com.konolin.idontknow.shell.Tab
 import com.konolin.idontknow.shell.TabScaffold
 import org.jetbrains.compose.resources.stringResource
@@ -70,24 +69,27 @@ fun HomeContent(
                 HomeUiState.Loading -> {}
 
                 HomeUiState.Failed -> {
-                    Message(stringResource(Res.string.home_load_failed))
-                    AppButton(stringResource(Res.string.home_retry), onRetry)
+                    LoadFailed(onRetry)
                 }
 
                 is HomeUiState.Loaded -> {
                     House(state.addons, state.hasFreeRoom, onOpen, onBrowseAddons)
-                    if (state.wasReset) Message(stringResource(Res.string.home_list_reset))
+                    if (state.wasReset) {
+                        Text(
+                            stringResource(Res.string.home_list_reset),
+                            style = MaterialTheme.typography.bodyLarge,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                     if (state.addons.isEmpty()) {
-                        Message(stringResource(Res.string.home_empty))
-                        AppButton(stringResource(Res.string.home_empty_action), onBrowseAddons)
+                        MessageWithButton(
+                            message = stringResource(Res.string.home_empty),
+                            button = stringResource(Res.string.home_empty_action),
+                            onClick = onBrowseAddons,
+                        )
                     }
                 }
             }
         }
     }
-}
-
-@Composable
-private fun Message(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
 }

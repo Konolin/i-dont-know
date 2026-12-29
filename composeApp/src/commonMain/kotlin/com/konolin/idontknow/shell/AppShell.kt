@@ -18,6 +18,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.konolin.idontknow.catalog.AddonsScreen
 import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.addonapi.AddonNavigator
 import com.konolin.idontknow.core.ui.AppTheme
@@ -69,9 +70,9 @@ private fun shellEntries(
                 onSelectTab = shell::selectTab,
             )
         }
-        // TODO(#42): what was done today. TODO(#15): the catalog. TODO(#19): the settings.
+        // TODO(#42): what was done today. TODO(#19): the settings.
         entry<TodayRoute> { TabScaffold(Tab.TODAY, shell::selectTab) {} }
-        entry<AddonsRoute> { TabScaffold(Tab.ADDONS, shell::selectTab) {} }
+        entry<AddonsRoute> { AddonsScreen(shell::selectTab) }
         entry<SettingsRoute> { TabScaffold(Tab.SETTINGS, shell::selectTab) {} }
     }
 }

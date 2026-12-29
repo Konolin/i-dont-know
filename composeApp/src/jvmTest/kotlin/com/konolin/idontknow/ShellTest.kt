@@ -90,7 +90,7 @@ class ShellTest {
         runShellTest {
             launchApp {
                 barItem(Res.string.nav_home).assertIsSelected()
-                waitForText(Res.string.home_empty)
+                waitUntilShown(Res.string.home_empty)
 
                 listOf(Res.string.nav_settings, Res.string.nav_today, Res.string.nav_addons).forEach { item ->
                     barItem(item).performClick()
@@ -100,7 +100,7 @@ class ShellTest {
                     onNodeWithText(getString(Res.string.home_empty)).assertDoesNotExist()
                 }
                 barItem(Res.string.nav_home).performClick()
-                waitForText(Res.string.home_empty)
+                waitUntilShown(Res.string.home_empty)
 
                 // Home isn't open twice, so one step back leaves the app (AC-6).
                 pressBack()
@@ -113,7 +113,7 @@ class ShellTest {
         runShellTest(addon) {
             launchApp { koin ->
                 koin.addToHouse(addon)
-                waitForText(addon.displayName)
+                waitUntilShown(addon.displayName)
 
                 onNodeWithText(getString(addon.displayName)).performClick()
                 onNodeWithText(getString(FakeAddon.openDetailLabel)).performClick()
@@ -170,7 +170,7 @@ class ShellTest {
         runShellTest(amber) {
             launchApp { koin ->
                 koin.addToHouse(amber)
-                waitForText(amber.displayName)
+                waitUntilShown(amber.displayName)
                 onNodeWithText(getString(amber.displayName)).performClick()
                 waitForIdle()
 
@@ -188,7 +188,7 @@ class ShellTest {
         runShellTest(first, second) {
             launchApp { koin ->
                 koin.addToHouse(first, second)
-                waitForText(second.displayName)
+                waitUntilShown(second.displayName)
 
                 onNodeWithText(getString(second.displayName)).performClick()
                 waitForIdle()
@@ -206,7 +206,7 @@ class ShellTest {
         runShellTest(amber) {
             launchApp { koin ->
                 koin.addToHouse(amber)
-                waitForText(amber.displayName)
+                waitUntilShown(amber.displayName)
                 onNodeWithText(getString(amber.displayName)).performClick()
                 onNodeWithText(getString(FakeAddon.openDetailLabel)).performClick()
                 waitForIdle()

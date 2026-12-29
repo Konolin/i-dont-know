@@ -60,7 +60,7 @@ Quick add
 - AC-62: WHEN the user taps `nav_add` THE app SHALL show a sheet titled `quick_add_title` with one button per added addon that declares a quick action, in room order, showing the action's label and the addon's name.
 - AC-63: WHEN the user taps a quick-add button THE app SHALL open that action's screen; back from it, or saving what was added, returns to the screen the sheet was opened on.
 - AC-64: IF no added addon declares a quick action THEN THE sheet SHALL show `quick_add_empty` and `home_empty_action`.
-- AC-65: IF the list of added addons can't be read (AC-44) THEN the Today screen, quick add and the menu's floors SHALL show `home_load_failed` with `home_retry` instead of their content, and `menu_rearrange` SHALL NOT be shown.
+- AC-65: IF the list of added addons can't be read (AC-44) THEN the Today and Addons screens, quick add and the menu's floors SHALL show `home_load_failed` with `home_retry` instead of their content, and `menu_rearrange` SHALL NOT be shown.
 
 Addons catalog
 - AC-11: THE Addons screen SHALL list every addon registered in the app, each with its icon, display name and short description (from the addon's own spec).

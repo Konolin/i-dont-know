@@ -71,7 +71,7 @@ class HomeTest {
     fun `AC-9 and AC-10 without addons Home invites the user to the catalog`() =
         runShellTest(*addons.toTypedArray()) {
             launchApp {
-                waitForText(Res.string.home_empty)
+                waitUntilShown(Res.string.home_empty)
                 onNodeWithText(getString(Res.string.home_add_room)).assertDoesNotExist()
 
                 onNodeWithText(getString(Res.string.home_empty_action)).performClick()
@@ -86,7 +86,7 @@ class HomeTest {
             launchApp { koin ->
                 koin.addToHouse(addons[2], addons[0])
 
-                waitForText(addons[0].displayName)
+                waitUntilShown(addons[0].displayName)
 
                 // It takes no place either: the first room is on the left.
                 assertTrue(room(1).right < onNodeWithText(getString(Res.string.home_add_room)).getBoundsInRoot().left)
@@ -104,7 +104,7 @@ class HomeTest {
             FileSystem.SYSTEM.createDirectory(list)
 
             launchApp {
-                waitForText(Res.string.home_load_failed)
+                waitUntilShown(Res.string.home_load_failed)
                 onNodeWithText(getString(Res.string.home_empty)).assertDoesNotExist()
                 assertTapTargetsAreAccessible()
 
@@ -112,7 +112,7 @@ class HomeTest {
                 FileSystem.SYSTEM.write(list) { write(stored) }
                 onNodeWithText(getString(Res.string.home_retry)).performClick()
 
-                waitForText(addons[0].displayName)
+                waitUntilShown(addons[0].displayName)
                 onNodeWithText(getString(Res.string.home_load_failed)).assertDoesNotExist()
             }
         }
@@ -123,7 +123,7 @@ class HomeTest {
         runShellTest(lilac) {
             launchApp { koin ->
                 koin.addToHouse(lilac)
-                waitForText(lilac.displayName)
+                waitUntilShown(lilac.displayName)
                 waitForIdle()
 
                 val pixels = onNodeWithText(getString(lilac.displayName)).captureToImage().toPixelMap()
@@ -191,7 +191,7 @@ class HomeTest {
     ) = runShellTest(*addons.toTypedArray()) {
         launchApp { koin ->
             koin.addToHouse(*numbers.map { addons[it - 1] }.toTypedArray())
-            waitForText(addons[numbers.last() - 1].displayName)
+            waitUntilShown(addons[numbers.last() - 1].displayName)
             waitForIdle()
             test()
         }

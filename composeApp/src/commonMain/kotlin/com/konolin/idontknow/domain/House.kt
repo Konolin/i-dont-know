@@ -1,8 +1,12 @@
 package com.konolin.idontknow.domain
 
+import co.touchlab.kermit.Logger
 import com.konolin.idontknow.core.addonapi.Addon
+import com.konolin.idontknow.core.addonapi.AddonData
+import com.konolin.idontknow.core.addonapi.DeleteResult
 import com.konolin.idontknow.core.storage.AddedAddons
 import com.konolin.idontknow.core.storage.AddedAddonsRepository
+import com.konolin.idontknow.core.storage.SaveResult
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,11 +30,32 @@ sealed interface Rooms {
     data object Unavailable : Rooms
 }
 
+/** How a change of the house ended. */
+sealed interface HouseChange {
+    /** It is on disk. */
+    data object Saved : HouseChange
+
+    sealed interface Failure : HouseChange
+
+    /** The list couldn't be stored. The house is as it was (AC-45). */
+    data object NotSaved : Failure
+
+    /** The addon couldn't delete everything, so it is still added (AC-21). Deleting again finishes the job. */
+    data object DataNotDeleted : Failure
+}
+
+/** Finds what an addon registered in Koin for its data. */
+fun interface AddonDataSource {
+    fun of(addon: Addon): AddonData
+}
+
 /** The addons the user has added, for every screen of the shell. There is one per app, so a retry reaches them all. */
 class House(
     /** Every addon of this version of the app, in catalog order. */
     val registered: List<Addon>,
-    added: AddedAddonsRepository,
+    private val added: AddedAddonsRepository,
+    private val data: AddonDataSource,
+    private val log: Logger,
 ) {
     private val attempts = MutableStateFlow(0)
 
@@ -40,6 +65,31 @@ class House(
 
     /** Reads the list again after [Rooms.Unavailable]. */
     fun loadAgain() = attempts.update { it + 1 }
+
+    /** Gives [addon] the last room (AC-14). Data it kept from before is there again (AC-18). */
+    suspend fun add(addon: Addon): HouseChange = added.add(addon.id).toChange()
+
+    /** Takes the room of [addon] away and leaves its data alone (AC-17). */
+    suspend fun removeAndKeepData(addon: Addon): HouseChange = added.remove(addon.id).toChange()
+
+    /** Deletes the data of [addon], and only then takes its room away (AC-19). */
+    suspend fun removeAndDeleteData(addon: Addon): HouseChange =
+        when (val result = data.of(addon).deleteAllData()) {
+            DeleteResult.Deleted -> {
+                removeAndKeepData(addon)
+            }
+
+            is DeleteResult.Failure -> {
+                log.e { "${addon.id}: delete failed: ${result.reason}" }
+                HouseChange.DataNotDeleted
+            }
+        }
+
+    private fun SaveResult.toChange(): HouseChange =
+        when (this) {
+            SaveResult.SAVED -> HouseChange.Saved
+            SaveResult.FAILED -> HouseChange.NotSaved
+        }
 
     private fun AddedAddons.toRooms(): Rooms =
         when (this) {
