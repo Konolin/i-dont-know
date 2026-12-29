@@ -1,6 +1,6 @@
 # 002 – Import data from an export file
 
-- Status: Draft
+- Status: Ready for planning
 - Addon / module: `composeApp`, `core/addon-api`, `core/security`, `core/storage`, every addon (first: `addons/bowel-tracker`)
 - Related: spec 000 (export, AC-38 to AC-43), spec 001 (bowel tracker fields), ADR-0012 (export and import),
   ADR-0017 (UUIDs and timestamps make merging safe), ADR-0019 and ADR-0020 (planned in 000 T0), `kmp-conventions` → Input safety
