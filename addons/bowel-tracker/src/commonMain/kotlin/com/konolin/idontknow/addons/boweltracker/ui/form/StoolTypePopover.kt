@@ -31,12 +31,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.addons.boweltracker.domain.StoolType
 import com.konolin.idontknow.addons.boweltracker.resources.Res
@@ -55,6 +59,7 @@ import org.jetbrains.compose.resources.stringResource
 
 // The popover, measured in docs/design/bathroom/screens/form-what-came-out.html.
 private val ButtonHeight = 52.dp
+private val ChevronSize = 18.dp
 private val PopoverMaxWidth = 350.dp
 private val PopoverShape = RoundedCornerShape(20.dp)
 private val WaiterWidth = 143.dp
@@ -66,6 +71,11 @@ private val ArrowWidth = 28.dp
 private val ArrowHeight = 16.dp
 private val ArrowFromEnd = 40.dp
 private val Separator = 2.dp
+private const val SEPARATOR = 0.5f
+
+/** The point of the waiter's bubble, out of its right edge. */
+private val TailWidth = 13.dp
+private val TailHeight = 20.dp
 
 /** The button that says what came out, and the popover in which it is picked (AC-89, AC-90). */
 @Composable
@@ -101,19 +111,23 @@ private fun TypeButton(
         // Wraps with large text: what is picked goes below the question then.
         FlowRow(
             horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.Center,
             itemVerticalAlignment = Alignment.CenterVertically,
             modifier =
                 Modifier
                     .heightIn(min = ButtonHeight)
                     .padding(horizontal = MaterialTheme.spacing.large, vertical = MaterialTheme.spacing.small),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.tiny)) {
-                Text(stringResource(Res.string.bowel_type_label))
-                Text(
-                    stringResource(Res.string.bowel_type_optional),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            val label = stringResource(Res.string.bowel_type_label)
+            val optional = stringResource(Res.string.bowel_type_optional)
+            val muted = MaterialTheme.colorScheme.onSurfaceVariant
+            Text(
+                buildAnnotatedString {
+                    append(label)
+                    append(' ')
+                    withStyle(SpanStyle(color = muted)) { append(optional) }
+                },
+            )
             Row(
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
                 verticalAlignment = Alignment.CenterVertically,
@@ -127,6 +141,7 @@ private fun TypeButton(
                     painterResource(Res.drawable.bowel_arrow_down),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(ChevronSize),
                 )
             }
         }
@@ -178,6 +193,7 @@ private fun TypeList(
 /** The waiter stands on the edge of the list, and says something about what is picked. */
 @Composable
 private fun Waiter(picked: StoolType?) {
+    val paper = MaterialTheme.colorScheme.surfaceContainer
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) {
             Text(
@@ -186,8 +202,17 @@ private fun Waiter(picked: StoolType?) {
                 fontWeight = FontWeight.SemiBold,
                 modifier =
                     Modifier
-                        .background(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.shapes.medium)
-                        .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
+                        .background(paper, MaterialTheme.shapes.medium)
+                        .drawBehind {
+                            val tail =
+                                Path().apply {
+                                    moveTo(size.width, (size.height - TailHeight.toPx()) / 2)
+                                    lineTo(size.width + TailWidth.toPx(), size.height / 2)
+                                    lineTo(size.width, (size.height + TailHeight.toPx()) / 2)
+                                    close()
+                                }
+                            drawPath(tail, paper)
+                        }.padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
             )
         }
         Image(
@@ -213,7 +238,7 @@ private fun TypeRow(
             Modifier
                 .fillMaxWidth()
                 .background(if (selected) colors.primaryContainer else colors.surfaceContainer)
-                .tearLine(colors.outlineVariant, width = Separator)
+                .tearLine(colors.outlineVariant.copy(alpha = SEPARATOR), width = Separator)
                 .selectable(selected = selected, role = Role.RadioButton, onClick = onPick)
                 .heightIn(min = RowHeight)
                 .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.tiny),
