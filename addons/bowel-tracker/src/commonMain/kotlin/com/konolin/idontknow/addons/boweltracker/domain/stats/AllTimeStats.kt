@@ -58,7 +58,9 @@ data class Weekdays(
 ) {
     /** Null if several days have the most entries. */
     val busiest: DayOfWeek? =
-        counts.indices.filter { counts[it] == counts.max() }.singleOrNull()?.let { DayOfWeek.entries[it] }
+        counts.indices
+            .singleOrNull { counts[it] == counts.max() }
+            ?.let { DayOfWeek.entries[it] }
 
     /** How many entries one roll of a stack stands for, so that no stack is higher than eight. */
     val visitsPerRoll: Int = divideUp(counts.max(), MOST_ROLLS_IN_A_STACK).coerceAtLeast(1)

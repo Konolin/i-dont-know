@@ -91,7 +91,7 @@ internal fun StatsContent(
                         Modifier
                             .fillMaxWidth()
                             .verticalScroll(rememberScrollState())
-                            .padding(MaterialTheme.spacing.screen),
+                            .padding(vertical = MaterialTheme.spacing.screen),
                 ) {
                     Tab(state.tab, content, calendar)
                 }
@@ -103,27 +103,32 @@ internal fun StatsContent(
 @Composable
 private fun Tab(
     tab: StatsTab,
-    content: StatsContent,
+    content: StatsData,
     calendar: CalendarActions,
 ) {
+    val inset = Modifier.padding(horizontal = MaterialTheme.spacing.screen)
     when (content) {
-        StatsContent.Loading -> {}
+        StatsData.Loading -> {}
 
-        StatsContent.Failed -> {
-            Card { Text(stringResource(Res.string.bowel_load_failed)) }
+        StatsData.Failed -> {
+            Card(inset) { Text(stringResource(Res.string.bowel_load_failed)) }
         }
 
-        is StatsContent.Loaded -> {
+        is StatsData.Loaded -> {
             if (tab == StatsTab.CALENDAR) {
-                CalendarCard(content.calendar, content.duck, calendar)
-                content.allTime?.let { AllTimeCards(it, content.duck, content.today) }
-                Text(
-                    stringResource(Res.string.bowel_not_medical_advice),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                // Closer to the edges than the other cards: see CalendarCard.
+                val wide = Modifier.padding(horizontal = MaterialTheme.spacing.tiny)
+                CalendarCard(content.calendar, content.duck, calendar, wide)
+                Column(inset, verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)) {
+                    content.allTime?.let { AllTimeCards(it, content.duck, content.today) }
+                    Text(
+                        stringResource(Res.string.bowel_not_medical_advice),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         }
     }
@@ -131,10 +136,10 @@ private fun Tab(
 
 /** "29 entries since 21 Nov" (AC-102). */
 @Composable
-private fun StatsContent.subtitle(): String? = if (this is StatsContent.Loaded) since() else null
+private fun StatsData.subtitle(): String? = if (this is StatsData.Loaded) since() else null
 
 @Composable
-private fun StatsContent.Loaded.since(): String {
+private fun StatsData.Loaded.since(): String {
     val oldest = since ?: return stringResource(Res.string.bowel_stats_empty)
     val date = if (oldest.year == today.year) oldest.dayAndMonth() else "${oldest.dayAndMonth()} ${oldest.year}"
     return pluralStringResource(Res.plurals.bowel_stats_since, entries, entries, date)

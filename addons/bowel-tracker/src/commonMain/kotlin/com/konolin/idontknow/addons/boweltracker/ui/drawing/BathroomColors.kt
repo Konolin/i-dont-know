@@ -108,12 +108,12 @@ private val dark =
         mirrorGlass = Color(0xFF3F5568),
         money = Color(0xFF3F3117),
         moneyNote = Color(0xFFD9C28E),
-        dayNone = Color(0xFF2A4A4D),
-        dayOne = Color(0xFF3B6669),
-        dayTwo = Color(0xFF4F8588),
+        dayNone = Color(0xFF1E262E),
+        dayOne = Color(0xFF2C5558),
+        dayTwo = Color(0xFF4A8083),
         dayMany = Color(0xFF8FCFD1),
-        onDayMany = Color(0xFF24303A),
-        dayLater = Color(0xFF1E3638),
+        onDayMany = Color(0xFF141A20),
+        dayLater = Color(0xFF1C2D32),
     )
 
 internal val bathroomColors: BathroomColors

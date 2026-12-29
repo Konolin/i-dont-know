@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -66,12 +67,10 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_when_night
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_when_noon
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.DuckDrawing
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.bathroomColors
-import com.konolin.idontknow.addons.boweltracker.ui.drawing.text
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.tornEdge
 import com.konolin.idontknow.addons.boweltracker.ui.hasLargeText
 import com.konolin.idontknow.addons.boweltracker.ui.label
 import com.konolin.idontknow.addons.boweltracker.ui.shortName
-import com.konolin.idontknow.addons.boweltracker.ui.text
 import com.konolin.idontknow.core.ui.spacing
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -347,7 +346,8 @@ private fun WeekdaysCard(weekdays: Weekdays) {
                 names.zip(weekdays.rolls).forEach { (name, rolls) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(name, modifier = Modifier.widthIn(min = WeekdayName))
-                        repeat(rolls) { RollEnd(StackedRoll) }
+                        // A long stack goes on in a second line instead of being squeezed.
+                        FlowRow(Modifier.weight(1f)) { repeat(rolls) { RollEnd(StackedRoll) } }
                     }
                 }
             } else {

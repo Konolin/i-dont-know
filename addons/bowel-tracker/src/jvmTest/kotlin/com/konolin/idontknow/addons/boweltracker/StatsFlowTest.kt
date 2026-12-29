@@ -96,7 +96,9 @@ class StatsFlowTest {
                 shown("Sun 6 Dec: 1")
                 shown(Res.string.bowel_calendar_1)
                 onNodeWithContentDescription(getString(Res.string.bowel_calendar_after)).assertIsNotEnabled()
-                onNodeWithContentDescription(getString(Res.string.bowel_calendar_before)).performScrollTo().performClick()
+                onNodeWithContentDescription(
+                    getString(Res.string.bowel_calendar_before),
+                ).performScrollTo().performClick()
                 shown("November 2026")
                 shown("1 on 1 day")
                 shown("Sat 7 Nov: 1")
@@ -190,6 +192,5 @@ class StatsFlowTest {
 
     private suspend fun ComposeUiTest.shown(text: StringResource) = shown(getString(text))
 
-    private fun ComposeUiTest.shown(text: String) =
-        waitUntilExactlyOneExists(hasText(text), timeoutMillis = 5_000)
+    private fun ComposeUiTest.shown(text: String) = waitUntilExactlyOneExists(hasText(text), timeoutMillis = 5_000)
 }

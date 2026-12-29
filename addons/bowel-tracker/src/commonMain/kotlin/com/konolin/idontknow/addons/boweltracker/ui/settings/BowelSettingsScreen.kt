@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.konolin.idontknow.addons.boweltracker.domain.Place
@@ -211,12 +212,14 @@ private fun Accountant() {
 @Composable
 internal fun Card(
     modifier: Modifier = Modifier,
+    /** The space beside the content. */
+    inside: Dp = MaterialTheme.spacing.large,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(shape = CardShape, color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxWidth()) {
         Column(
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-            modifier = Modifier.padding(MaterialTheme.spacing.large),
+            modifier = Modifier.padding(horizontal = inside, vertical = MaterialTheme.spacing.large),
             content = content,
         )
     }

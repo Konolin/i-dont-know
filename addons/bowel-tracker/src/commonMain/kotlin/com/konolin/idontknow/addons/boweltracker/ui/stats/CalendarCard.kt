@@ -51,11 +51,11 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_calendar_month
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_calendar_picked
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_after
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_month_before
-import com.konolin.idontknow.addons.boweltracker.ui.monthNames
 import com.konolin.idontknow.addons.boweltracker.ui.dayAndMonth
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.DuckDrawing
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.bathroomColors
 import com.konolin.idontknow.addons.boweltracker.ui.hasLargeText
+import com.konolin.idontknow.addons.boweltracker.ui.monthNames
 import com.konolin.idontknow.addons.boweltracker.ui.settings.Card
 import com.konolin.idontknow.addons.boweltracker.ui.shortName
 import com.konolin.idontknow.core.ui.spacing
@@ -76,6 +76,9 @@ private val TileShape = RoundedCornerShape(6.dp)
 private val GridShape = RoundedCornerShape(10.dp)
 private val ButtonShape = RoundedCornerShape(14.dp)
 private val TileGap = 3.dp
+
+/** Half of the gap around each day; the whole of it can be tapped. */
+private val TileInset = TileGap / 2
 private val TileHeight = 48.dp
 
 /** As wide as the tiles become when large text makes the month scroll sideways. */
@@ -96,11 +99,15 @@ internal fun CalendarCard(
     calendar: CalendarMonth,
     duck: Duck,
     actions: CalendarActions,
+    modifier: Modifier = Modifier,
 ) {
-    Card {
-        Header(calendar, actions)
+    // The month reaches further out than the texts, so that each day is wide enough to tap (AC-46).
+    val inside = MaterialTheme.spacing.small
+    Card(modifier, inside = inside) {
+        val texts = Modifier.padding(horizontal = inside)
+        Header(calendar, actions, texts)
         Month(calendar, actions.pick)
-        Picked(calendar.picked, duck)
+        Picked(calendar.picked, duck, texts)
     }
 }
 
@@ -108,11 +115,13 @@ internal fun CalendarCard(
 private fun Header(
     calendar: CalendarMonth,
     actions: CalendarActions,
+    modifier: Modifier,
 ) {
     val month = stringResource(monthNames[calendar.month.month.ordinal])
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+        modifier = modifier,
     ) {
         Column(Modifier.weight(1f)) {
             Text(
@@ -166,12 +175,15 @@ private fun Month(
     onPick: (LocalDate) -> Unit,
 ) {
     val large = hasLargeText()
-    val width = if (large) Modifier.width((LargeTileWidth + TileGap) * DAYS_IN_A_WEEK) else Modifier.fillMaxWidth()
-    val blanks = calendar.days.first().date.dayOfWeek.ordinal
+    val width = if (large) Modifier.width(LargeTileWidth * DAYS_IN_A_WEEK) else Modifier.fillMaxWidth()
+    val blanks =
+        calendar.days
+            .first()
+            .date.dayOfWeek.ordinal
     val cells = List(blanks) { null } + calendar.days
     Box(if (large) Modifier.horizontalScroll(rememberScrollState()) else Modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.tiny), modifier = width) {
-            Row(Modifier.padding(horizontal = TileGap), Arrangement.spacedBy(TileGap)) {
+            Row {
                 DayOfWeek.entries.forEach { day ->
                     Text(
                         stringResource(day.shortName),
@@ -182,16 +194,9 @@ private fun Month(
                     )
                 }
             }
-            Column(
-                verticalArrangement = Arrangement.spacedBy(TileGap),
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .background(bathroomColors.grout, GridShape)
-                        .padding(TileGap),
-            ) {
+            Column(Modifier.fillMaxWidth().background(bathroomColors.grout, GridShape)) {
                 cells.chunked(DAYS_IN_A_WEEK).forEach { week ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(TileGap)) {
+                    Row {
                         week.forEach { day ->
                             if (day == null) {
                                 Spacer(Modifier.weight(1f))
@@ -230,13 +235,14 @@ private fun Tile(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier =
             modifier
+                .selectable(selected = picked, enabled = day.canBePicked, role = Role.Button) { onPick(day.date) }
+                .semantics { contentDescription = description }
+                .padding(TileInset)
                 .heightIn(min = TileHeight)
                 .alpha(if (day.afterToday && day.entries > 0) LATER_WITH_ENTRIES else 1f)
                 .clip(TileShape)
                 .background(background)
                 .then(if (picked) Modifier.border(PickedBorder, colors.towel, TileShape) else Modifier)
-                .selectable(selected = picked, enabled = day.canBePicked, role = Role.Button) { onPick(day.date) }
-                .semantics { contentDescription = description }
                 .padding(MaterialTheme.spacing.tiny),
     ) {
         Text(
@@ -262,6 +268,7 @@ private fun LocalDate.dayAndMonthInFull(): String = "$day ${stringResource(month
 private fun Picked(
     day: CalendarDay,
     duck: Duck,
+    modifier: Modifier,
 ) {
     val date = "${stringResource(day.date.dayOfWeek.shortName)} ${day.date.dayAndMonth()}"
     val line =
@@ -274,6 +281,7 @@ private fun Picked(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+        modifier = modifier,
     ) {
         DuckDrawing(duck, Modifier.width(PickedDuck))
         Column {

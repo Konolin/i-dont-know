@@ -152,8 +152,20 @@ class AllTimeStatsTest {
                 entry("2026-12-04T09:00", minutes = 30),
             ).records
 
-        assertEquals(6, records.longest?.at?.date?.day)
-        assertEquals(7, records.fastest?.at?.date?.day)
+        assertEquals(
+            6,
+            records.longest
+                ?.at
+                ?.date
+                ?.day,
+        )
+        assertEquals(
+            7,
+            records.fastest
+                ?.at
+                ?.date
+                ?.day,
+        )
     }
 
     @Test
@@ -161,7 +173,13 @@ class AllTimeStatsTest {
         assertNull(stats(entry("2026-12-07T05:00"), entry("2026-12-06T23:59")).records.strangestHour)
 
         val records = stats(entry("2026-12-07T04:59"), entry("2026-12-06T01:30"), entry("2026-12-05T00:00")).records
-        assertEquals(6, records.strangestHour?.at?.date?.day)
+        assertEquals(
+            6,
+            records.strangestHour
+                ?.at
+                ?.date
+                ?.day,
+        )
     }
 
     @Test

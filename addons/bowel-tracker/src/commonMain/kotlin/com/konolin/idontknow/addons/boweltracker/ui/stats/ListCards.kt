@@ -7,12 +7,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,36 +25,21 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
-import com.konolin.idontknow.addons.boweltracker.domain.DuckLine
+import androidx.compose.ui.zIndex
+import com.konolin.idontknow.addons.boweltracker.domain.StoolType
 import com.konolin.idontknow.addons.boweltracker.domain.stats.Kinds
-import com.konolin.idontknow.addons.boweltracker.domain.stats.Records
-import com.konolin.idontknow.addons.boweltracker.domain.stats.Sit
 import com.konolin.idontknow.addons.boweltracker.domain.stats.Types
 import com.konolin.idontknow.addons.boweltracker.resources.Res
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_minutes
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_value
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_record_average
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_record_average_line
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_record_fastest
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_record_fastest_line
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_record_hour
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_record_longest
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_records
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_signature
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_stats_kinds
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_types_count
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_types_most
-import com.konolin.idontknow.addons.boweltracker.ui.asHoursAndMinutes
-import com.konolin.idontknow.addons.boweltracker.ui.dayAndMonth
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.bathroomColors
-import com.konolin.idontknow.addons.boweltracker.ui.drawing.text
 import com.konolin.idontknow.addons.boweltracker.ui.hasLargeText
 import com.konolin.idontknow.addons.boweltracker.ui.label
 import com.konolin.idontknow.addons.boweltracker.ui.settings.Card
-import com.konolin.idontknow.addons.boweltracker.ui.text
 import com.konolin.idontknow.addons.boweltracker.ui.texts
 import com.konolin.idontknow.core.ui.spacing
-import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -62,6 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 private val KindName = 92.dp
 private val KindRoll = 24.dp
 private val Strip = 22.dp
+private val RollOverStrip = 10.dp
 private val ShortestStrip = 32.dp
 
 /** A strip pulled off a roll, as long as [count] is beside [most], with the number at its end. */
@@ -73,8 +59,13 @@ internal fun Bar(
 ) {
     val large = hasLargeText()
     val strip: @Composable (Modifier) -> Unit = { modifier ->
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
-            RollEnd(KindRoll)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(-RollOverStrip),
+            modifier = modifier,
+        ) {
+            // The roll lies on the start of its strip.
+            RollEnd(KindRoll, Modifier.zIndex(1f), paper = bathroomColors.rollSide)
             BoxWithConstraints(Modifier.weight(1f)) {
                 val width = ShortestStrip + (maxWidth - ShortestStrip) * (count.toFloat() / most)
                 Box(
@@ -162,113 +153,34 @@ internal fun TypesCard(types: Types) {
         stringResource(Res.string.bowel_types_most, stringResource(types.most.texts.name).lowercase()),
         stringResource(Res.string.bowel_types_count, types.mostCount, types.looked),
     ) {
-        Row(Modifier.fillMaxWidth()) {
-            types.counts.forEach { (type, count) ->
-                val name = stringResource(type.texts.name)
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = "$name $count" },
-                ) {
-                    Image(painterResource(type.texts.drawing), contentDescription = null)
-                    Text("$count", fontWeight = FontWeight.Bold)
-                }
+        // With large text the counts would break in the middle, so the drawings take more than one line.
+        if (hasLargeText()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                types.counts.forEach { (type, count) -> TypeCount(type, count) }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth()) {
+                types.counts.forEach { (type, count) -> TypeCount(type, count, Modifier.weight(1f)) }
             }
         }
     }
 }
 
-/** "12 Dec", with the year if it isn't this one (AC-67). */
 @Composable
-private fun LocalDate.short(today: LocalDate): String =
-    if (year == today.year) dayAndMonth() else "${dayAndMonth()} $year"
-
-/** The date of a record, and its place if it has one. */
-@Composable
-private fun Sit.whenAndWhere(today: LocalDate): String {
-    val date = at.date.short(today)
-    return place?.let { "$date, ${it.text()}" } ?: date
-}
-
-/** A record: what it is, when and where it was, and its number. */
-private data class Record(
-    val name: String,
-    val detail: String,
-    val value: String,
-)
-
-@Composable
-internal fun RecordsCard(
-    records: Records,
-    today: LocalDate,
+private fun TypeCount(
+    type: StoolType,
+    count: Int,
+    modifier: Modifier = Modifier,
 ) {
-    StatsCard(stringResource(Res.string.bowel_records), line = null) {
-        val rows = records.rows(today)
-        Column {
-            rows.forEachIndexed { index, row ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
-                RecordRow(row)
-            }
-        }
-    }
-}
-
-/** A record without an entry to hold it has no row. */
-@Composable
-private fun Records.rows(today: LocalDate): List<Record> =
-    listOfNotNull(
-        longest?.let {
-            Record(
-                stringResource(Res.string.bowel_record_longest),
-                it.whenAndWhere(today),
-                stringResource(Res.string.bowel_minutes, it.minutes ?: 0),
-            )
-        },
-        fastest?.let {
-            Record(
-                stringResource(Res.string.bowel_record_fastest),
-                stringResource(Res.string.bowel_record_fastest_line, it.whenAndWhere(today)),
-                stringResource(Res.string.bowel_minutes, it.minutes ?: 0),
-            )
-        },
-        strangestHour?.let {
-            Record(
-                stringResource(Res.string.bowel_record_hour),
-                it.whenAndWhere(today),
-                it.at.time.asHoursAndMinutes(),
-            )
-        },
-        average(),
-    )
-
-@Composable
-private fun Records.average(): Record {
-    val line = stringResource(DuckLine.ForRating(averageRating).text)
-    return Record(
-        stringResource(Res.string.bowel_record_average),
-        stringResource(Res.string.bowel_record_average_line, line),
-        stringResource(Res.string.bowel_rating_value, oneDecimal(averageTenths)),
-    )
-}
-
-@Composable
-private fun RecordRow(record: Record) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .semantics(mergeDescendants = true) {}
-                .padding(vertical = MaterialTheme.spacing.small),
+    val name = stringResource(type.texts.name)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.clearAndSetSemantics { contentDescription = "$name $count" },
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(record.name)
-            Text(
-                record.detail,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        Text(record.value, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+        Image(painterResource(type.texts.drawing), contentDescription = null)
+        Text("$count", fontWeight = FontWeight.Bold)
     }
 }

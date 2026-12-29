@@ -28,10 +28,11 @@ private fun DrawScope.rollEnd(
     topLeft: Offset,
     diameter: Float,
     colors: BathroomColors,
+    paper: Color = Color.White,
 ) {
     val centre = topLeft + Offset(diameter / 2, diameter / 2)
     val unit = diameter / 24
-    drawCircle(Color.White, 11 * unit, centre)
+    drawCircle(paper, 11 * unit, centre)
     drawCircle(colors.rollEndRing, 7.5f * unit, centre, style = Stroke(1.5f * unit))
     drawCircle(colors.tube, 4.5f * unit, centre)
     drawCircle(colors.tubeHole, 2.8f * unit, centre)
@@ -41,9 +42,11 @@ private fun DrawScope.rollEnd(
 internal fun RollEnd(
     diameter: Dp,
     modifier: Modifier = Modifier,
+    /** White, unless it stands on white. */
+    paper: Color = Color.White,
 ) {
     val colors = bathroomColors
-    Canvas(modifier.size(diameter)) { rollEnd(Offset.Zero, size.width, colors) }
+    Canvas(modifier.size(diameter)) { rollEnd(Offset.Zero, size.width, colors, paper) }
 }
 
 /** [rolls] roll ends beside each other, the last one cut where the number ends. */
