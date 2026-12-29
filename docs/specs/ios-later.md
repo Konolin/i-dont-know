@@ -17,7 +17,7 @@ keep their iOS design; it is still the starting point.
 | 000 T2, T4 | `MainViewController` calls `startShell()`, as `ShellApplication` does on Android. It takes the shell as a parameter now, so `ContentView.swift` doesn't compile until then |
 | 000 T3 | AC-36: `ProtectedFiles` with complete file protection and backup exclusion on the root directory. Test on a simulator: after two DataStore writes and a Room write, every file under the root reports complete protection and the root is excluded from backup (read through `NSURL` resource values) |
 | 000 T4 | AC-48: hide the content in the app switcher, checked by hand before the first iOS release |
-| 000 T7 | `ExportCipher` with the CryptoKit and CommonCrypto providers; the fixed test vector and the other cipher tests pass on iOS (ADR-0019) |
+| 000 T7 | `ExportCipher` with the CryptoKit and CommonCrypto providers (`cryptography-provider-apple` and `-cryptokit` in `libs.versions.toml` and `iosMain` of `core/security`); move `ExportCipherTest`'s fixed file to `commonTest`; the fixed test vector and the other cipher tests pass on iOS (ADR-0019) |
 | 000 T8 | `UserFileSaver` with the document picker |
 | 000 T11 | The shell Maestro flow on a simulator |
 | 001 T1 | `core/location` with Core Location, and the normal `LocationButton` |

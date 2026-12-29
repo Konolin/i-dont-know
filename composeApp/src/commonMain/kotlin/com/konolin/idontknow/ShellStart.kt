@@ -3,6 +3,7 @@ package com.konolin.idontknow
 import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.logging.FileLogWriter
 import com.konolin.idontknow.core.logging.loggingModule
+import com.konolin.idontknow.core.security.securityModule
 import com.konolin.idontknow.core.storage.ProtectedFiles
 import com.konolin.idontknow.core.storage.storageModule
 import okio.IOException
@@ -42,5 +43,9 @@ internal fun shellModules(
     files: ProtectedFiles,
     addons: List<Addon>,
 ): List<Module> =
-    listOf(loggingModule(listOf(FileLogWriter(files.logs))), storageModule(files), shellModule(addons)) +
-        addons.map { it.koinModule }
+    listOf(
+        loggingModule(listOf(FileLogWriter(files.logs))),
+        storageModule(files),
+        securityModule(),
+        shellModule(addons),
+    ) + addons.map { it.koinModule }

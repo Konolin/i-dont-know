@@ -51,7 +51,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Done when: the template compiles, has one screen that saves and lists a record, passes `AddonContractTests` on Room and its own
     flow test (save, restart, still listed); `RemoveAddonFlowTest` passes with it in `composeApp`; it is not in `registeredAddons`, and
     `/new-addon` can copy it.
-- [ ] T7: Export cipher (#17) – covers AC-42, AC-43
+- [x] T7: Export cipher (#17) – covers AC-42, AC-43
   - Blocked by: T2
   - Modules: `core/security`, `core/testing` (`FakeExportCipher`)
   - Done when: the file format in the plan is implemented; fixed test vector, round trip, wrong passphrase, tampered header and truncated file tests pass on JVM.

@@ -5,8 +5,8 @@ internal addons: leaving-home checklist, meal tracking, accounting, bowel tracke
 The app is fully offline: user data never leaves the device. Principles: `docs/constitution.md`.
 
 > Status: the shell is being built (`docs/specs/000-addon-platform/tasks.md` says how far); the only addon is
-> `addons/_template`, which `/new-addon` copies. `core/addon-api`, `core/logging`, `core/storage`, `core/testing` and `core/ui` exist; the rest of the module map is the target layout; correct
-> this file when the real one differs.
+> `addons/_template`, which `/new-addon` copies. `core/media` and `core/notifications` don't exist yet:
+> the module map is the target layout. Correct this file when the real one differs.
 
 ## Commands
 
