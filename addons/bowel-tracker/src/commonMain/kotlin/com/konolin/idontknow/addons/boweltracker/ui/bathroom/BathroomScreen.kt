@@ -4,6 +4,7 @@
 package com.konolin.idontknow.addons.boweltracker.ui.bathroom
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +28,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
@@ -45,6 +50,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_last_seen_yeste
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_name
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_pull
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_settings
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_stats
 import com.konolin.idontknow.addons.boweltracker.ui.EntrySummary
 import com.konolin.idontknow.addons.boweltracker.ui.asHoursAndMinutes
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.BathroomDrawing
@@ -76,10 +82,11 @@ internal fun BathroomScreen(
     onAdd: () -> Unit,
     onList: () -> Unit,
     onSettings: () -> Unit,
+    onStats: () -> Unit,
     viewModel: BathroomViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    BathroomContent(state, onBack, onAdd, onList, onSettings)
+    BathroomContent(state, onBack, onAdd, onList, onSettings, onStats)
 }
 
 /** The bathroom seen from the front, with the latest entry on its floor. */
@@ -90,6 +97,7 @@ internal fun BathroomContent(
     onAdd: () -> Unit,
     onList: () -> Unit,
     onSettings: () -> Unit,
+    onStats: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -108,14 +116,14 @@ internal fun BathroomContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                 ) {
-                    Furnished(state, byWidth, onAdd)
+                    Furnished(state, byWidth, onAdd, onStats)
                     Floor(state, onList)
                 }
             } else {
                 Column(Modifier.fillMaxSize()) {
                     // The card takes the height that it needs, and the drawing gets the rest.
                     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-                        Furnished(state, minOf(byWidth, maxHeight / BathroomHeight), onAdd)
+                        Furnished(state, minOf(byWidth, maxHeight / BathroomHeight), onAdd, onStats)
                     }
                     Floor(state, onList)
                 }
@@ -155,10 +163,12 @@ private fun Furnished(
     state: BathroomUiState,
     scale: Float,
     onAdd: () -> Unit,
+    onStats: () -> Unit,
 ) {
     val loaded = state as? BathroomUiState.Loaded
     Box(Modifier.size(BathroomWidth * scale, BathroomHeight * scale)) {
         BathroomDrawing(scale, Modifier.fillMaxSize())
+        Mirror(scale, onStats)
         DuckDrawing(
             loaded?.duck ?: Duck.CLASSIC,
             Modifier.offset(108.dp * scale, 318.dp * scale).width(124.dp * scale),
@@ -179,6 +189,30 @@ private fun Furnished(
         }
         // A full roll while there is nothing to go by (AC-58).
         WallRoll(loaded?.latest?.rating ?: Rating.FULL, scale, onAdd)
+    }
+}
+
+/** The mirror, which opens the stats (AC-102). */
+@Composable
+private fun Mirror(
+    scale: Float,
+    onStats: () -> Unit,
+) {
+    Box(
+        contentAlignment = Alignment.BottomCenter,
+        modifier =
+            Modifier
+                .offset(22.dp * scale, 6.dp * scale)
+                .size(132.dp * scale, 150.dp * scale)
+                .clip(RoundedCornerShape(16.dp * scale))
+                .clickable(role = Role.Button, onClick = onStats)
+                .padding(bottom = 19.dp * scale),
+    ) {
+        Text(
+            stringResource(Res.string.bowel_stats),
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+            maxLines = 1,
+        )
     }
 }
 

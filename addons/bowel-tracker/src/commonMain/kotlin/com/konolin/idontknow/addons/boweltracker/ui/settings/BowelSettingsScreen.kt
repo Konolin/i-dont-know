@@ -209,8 +209,11 @@ private fun Accountant() {
 }
 
 @Composable
-internal fun Card(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = CardShape, color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxWidth()) {
+internal fun Card(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(shape = CardShape, color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxWidth()) {
         Column(
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
             modifier = Modifier.padding(MaterialTheme.spacing.large),
