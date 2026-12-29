@@ -3,11 +3,14 @@ package com.konolin.idontknow
 import com.konolin.idontknow.catalog.AddonsViewModel
 import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.domain.AddonDataSource
+import com.konolin.idontknow.domain.Exporter
 import com.konolin.idontknow.domain.House
+import com.konolin.idontknow.export.ExportOutcomeViewModel
 import com.konolin.idontknow.export.ExportViewModel
 import com.konolin.idontknow.home.HomeViewModel
 import com.konolin.idontknow.shell.ShellViewModel
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -20,8 +23,10 @@ internal fun shellModule(addons: List<Addon>): Module =
         single<Clock> { Clock.System }
         single<AddonDataSource> { AddonDataSource { addon -> get(named(addon.id.value)) } }
         single { House(addons, get(), get(), get()) }
+        singleOf(::Exporter)
         viewModelOf(::ShellViewModel)
         viewModelOf(::HomeViewModel)
         viewModelOf(::AddonsViewModel)
         viewModelOf(::ExportViewModel)
+        viewModelOf(::ExportOutcomeViewModel)
     }

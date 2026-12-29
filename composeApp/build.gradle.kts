@@ -23,6 +23,7 @@ kotlin {
             api(projects.core.logging)
             implementation(projects.core.security)
             implementation(projects.core.ui)
+            implementation(libs.datetime)
             implementation(libs.koin.composeViewmodel)
             implementation(libs.lifecycle.runtimeCompose)
             implementation(libs.lifecycle.viewmodelNavigation3)

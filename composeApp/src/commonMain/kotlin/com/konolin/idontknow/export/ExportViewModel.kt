@@ -8,11 +8,15 @@ import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.addonapi.Exportable
 import com.konolin.idontknow.core.security.Passphrase
 import com.konolin.idontknow.domain.AddonDataSource
+import com.konolin.idontknow.domain.ExportState
+import com.konolin.idontknow.domain.Exporter
 import com.konolin.idontknow.domain.House
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class ExportUiState(
@@ -20,6 +24,8 @@ data class ExportUiState(
     val addons: List<Addon>? = null,
     /** The dialog, while it is open. */
     val dialog: PassphraseDialogState? = null,
+    /** What the last export is doing. While it runs no other one can be started (AC-47). */
+    val export: ExportState = ExportState.None,
 )
 
 /**
@@ -50,21 +56,35 @@ class PassphraseDialogState(
 class ExportViewModel(
     house: House,
     data: AddonDataSource,
+    private val exporter: Exporter,
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(ExportUiState())
-    val state: StateFlow<ExportUiState> = mutableState.asStateFlow()
-
-    init {
-        viewModelScope.launch {
+    private val addons =
+        flow {
             // All registered ones, because a removed addon may have kept its data (AC-26). One that can't tell is
             // listed too: leaving it out would look as if its data were gone (AC-46).
-            val addons = house.registered.filter { data.of(it).exportable() != Exportable.NOTHING }
-            mutableState.update { it.copy(addons = addons) }
+            emit(house.registered.filter { data.of(it).exportable() != Exportable.NOTHING })
         }
-    }
+    private val dialog = MutableStateFlow<PassphraseDialogState?>(null)
+
+    val state: StateFlow<ExportUiState> =
+        combine(addons, dialog, exporter.state) { addons, dialog, export ->
+            ExportUiState(addons, dialog, export)
+        }
+            // Not only while the screen is visible: a dialog that is closed in the meantime takes its passphrase along.
+            .stateIn(viewModelScope, SharingStarted.Eagerly, ExportUiState())
 
     /** Asks for a passphrase first (AC-38). */
-    fun choose(addon: Addon) = mutableState.update { it.copy(dialog = PassphraseDialogState(addon)) }
+    fun choose(addon: Addon) {
+        dialog.value = PassphraseDialogState(addon)
+    }
 
-    fun closeDialog() = mutableState.update { it.copy(dialog = null) }
+    fun closeDialog() {
+        dialog.value = null
+    }
+
+    /** Exports the addon the dialog is about. The dialog stays open until the file is ready (AC-47). */
+    fun export(passphrase: Passphrase) {
+        val addon = dialog.value?.addon ?: return
+        viewModelScope.launch { exporter.export(addon, passphrase, onPrepared = ::closeDialog) }
+    }
 }

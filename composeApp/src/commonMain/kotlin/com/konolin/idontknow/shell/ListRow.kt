@@ -12,11 +12,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.core.ui.spacing
 import com.konolin.idontknow.resources.Res
 import com.konolin.idontknow.resources.ic_open
 import org.jetbrains.compose.resources.painterResource
+
+/** What Material uses for the content of anything disabled. */
+private const val DISABLED_ALPHA = 0.38f
 
 /** A row of a list that opens something. */
 @Composable
@@ -24,10 +28,12 @@ fun ListRow(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isEnabled: Boolean = true,
     icon: @Composable () -> Unit = {},
 ) {
     Surface(
         onClick = onClick,
+        enabled = isEnabled,
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.medium,
         modifier = modifier.fillMaxWidth(),
@@ -35,7 +41,11 @@ fun ListRow(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-            modifier = Modifier.heightIn(min = 56.dp).padding(MaterialTheme.spacing.large),
+            modifier =
+                Modifier
+                    .alpha(if (isEnabled) 1f else DISABLED_ALPHA)
+                    .heightIn(min = 56.dp)
+                    .padding(MaterialTheme.spacing.large),
         ) {
             icon()
             Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

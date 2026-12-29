@@ -5,6 +5,7 @@ import com.konolin.idontknow.core.logging.FileLogWriter
 import com.konolin.idontknow.core.logging.loggingModule
 import com.konolin.idontknow.core.security.securityModule
 import com.konolin.idontknow.core.storage.ProtectedFiles
+import com.konolin.idontknow.core.storage.TemporaryExports
 import com.konolin.idontknow.core.storage.storageModule
 import okio.IOException
 import org.koin.core.KoinApplication
@@ -35,7 +36,7 @@ fun startShell(
     return koinApplication {
         allowOverride(false)
         modules(shellModules(files, addons))
-    }
+    }.also { it.koin.get<TemporaryExports>().deleteAll() }
 }
 
 /** Every Koin module of the app, for [startShell] and the test that checks them. */

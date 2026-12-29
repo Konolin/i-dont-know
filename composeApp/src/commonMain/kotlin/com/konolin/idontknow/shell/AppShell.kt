@@ -4,12 +4,20 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -22,6 +30,7 @@ import com.konolin.idontknow.catalog.AddonsScreen
 import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.addonapi.AddonNavigator
 import com.konolin.idontknow.core.ui.AppTheme
+import com.konolin.idontknow.export.ExportOutcomeSnackbar
 import com.konolin.idontknow.export.ExportScreen
 import com.konolin.idontknow.home.HomeScreen
 import com.konolin.idontknow.settings.SettingsScreen
@@ -38,20 +47,29 @@ fun AppShell(
     val backStack by shell.backStack.collectAsStateWithLifecycle()
     val entries = remember(addons, shell) { shellEntries(addons, shell) }
     val fade = fadeIn(tween(FADE_MILLIS)) togetherWith fadeOut(tween(FADE_MILLIS))
-    NavDisplay(
-        backStack = backStack,
-        onBack = shell::back,
-        entryDecorators =
-            listOf(
-                rememberSaveableStateHolderNavEntryDecorator(),
-                // Each open screen has its own ViewModels, and closing the screen ends them.
-                rememberViewModelStoreNavEntryDecorator(),
-            ),
-        transitionSpec = { fade },
-        popTransitionSpec = { fade },
-        predictivePopTransitionSpec = { fade },
-        entryProvider = entries,
-    )
+    Box {
+        NavDisplay(
+            backStack = backStack,
+            onBack = shell::back,
+            entryDecorators =
+                listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    // Each open screen has its own ViewModels, and closing the screen ends them.
+                    rememberViewModelStoreNavEntryDecorator(),
+                ),
+            transitionSpec = { fade },
+            popTransitionSpec = { fade },
+            predictivePopTransitionSpec = { fade },
+            entryProvider = entries,
+        )
+        ExportOutcomeSnackbar(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                // Above the bottom bar, also on the screens without one: it stays put while the user moves on.
+                .padding(bottom = BOTTOM_BAR_HEIGHT),
+        )
+    }
 }
 
 private fun shellEntries(

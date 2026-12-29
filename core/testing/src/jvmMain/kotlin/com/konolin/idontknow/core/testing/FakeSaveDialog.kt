@@ -17,6 +17,7 @@ import okio.Sink
  */
 public class FakeSaveDialog : SaveDialog {
     /** The name suggested in the open dialog, or null if none is open. */
+    @Volatile
     public var openWith: String? = null
         private set
 

@@ -47,6 +47,9 @@ import org.jetbrains.compose.resources.stringResource
 /** The largest text in the bottom bar. Five items share the width, so a larger label would be cut off. */
 private const val MAX_BAR_FONT_SCALE = 1.3f
 
+/** With the phone's usual text size; larger text makes the bar a little higher. */
+val BOTTOM_BAR_HEIGHT = 72.dp
+
 /** One of the four screens with the top bar and the bottom bar (AC-1, AC-2). */
 @Composable
 fun TabScaffold(
@@ -80,7 +83,7 @@ private fun BottomBar(
                 Modifier
                     .windowInsetsPadding(
                         WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
-                    ).heightIn(min = 72.dp)
+                    ).heightIn(min = BOTTOM_BAR_HEIGHT)
                     .selectableGroup(),
         ) {
             val (before, after) = Tab.entries.partition { it <= Tab.TODAY }

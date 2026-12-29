@@ -22,6 +22,7 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.konolin.idontknow.core.storage.ProtectedFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -30,8 +31,13 @@ import okio.Path.Companion.toOkioPath
 import org.koin.core.Koin
 import org.koin.core.KoinApplication
 import java.nio.file.Files
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
+
+private const val DISK_THREADS = 4
+private const val DISK_SECONDS = 10L
 
 /**
  * Tests one user journey on the real parts of the app: its Koin modules, storage and screens, on files in a temporary
@@ -80,7 +86,8 @@ public class FlowTest internal constructor(
     @OptIn(ExperimentalTestApi::class)
     public fun launchApp(use: suspend ComposeUiTest.(Koin) -> Unit) {
         runComposeUiTest {
-            val files = ProtectedFiles(root, Dispatchers.IO)
+            val disk = Executors.newFixedThreadPool(DISK_THREADS)
+            val files = ProtectedFiles(root, disk.asCoroutineDispatcher())
             val app = start(files)
             val process = Process(onLeave = { hasLeftApp = true })
             hasLeftApp = false
@@ -105,6 +112,9 @@ public class FlowTest internal constructor(
                 process.viewModelStore.clear()
                 files.close()
                 app.close()
+                // What was still reading ends now. Later it would look for the main dispatcher, and fail another test.
+                disk.shutdown()
+                check(disk.awaitTermination(DISK_SECONDS, TimeUnit.SECONDS)) { "Something still uses the files" }
             }
         }
     }

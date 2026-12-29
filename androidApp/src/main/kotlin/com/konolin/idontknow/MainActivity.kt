@@ -38,12 +38,22 @@ class MainActivity : ComponentActivity() {
         // AC-48: the list of recent apps shows no content. Before Android 13 only FLAG_SECURE could do that, and it
         // would also stop the user's own screenshots.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
-        fileSaver.attach(saveDialog)
         setContent { App(shell) }
     }
 
+    override fun onStart() {
+        super.onStart()
+        fileSaver.attach(saveDialog)
+    }
+
+    override fun onStop() {
+        fileSaver.detach(saveDialog)
+        super.onStop()
+    }
+
     override fun onDestroy() {
-        fileSaver.detach(saveDialog, isGoneForGood = isFinishing)
+        // Closed for good and not only turned, so an open save dialog has nobody left to answer.
+        if (isFinishing) fileSaver.onPicked(null)
         super.onDestroy()
     }
 }
