@@ -30,6 +30,9 @@ public class FakeAddonData(
     /** Forces the answer of [deleteAllData]. Nothing is deleted while it is a failure. */
     public var deleteAnswer: DeleteResult.Failure? = null
 
+    /** Runs before anything is deleted. Suspend in it to look at the app while that takes long. */
+    public var onDelete: suspend () -> Unit = {}
+
     /** Forces the answer of [today]. */
     public var todayAnswer: TodayStatus? = null
 
@@ -59,6 +62,7 @@ public class FakeAddonData(
         exportAnswer ?: ExportResult.Success(recordsAsJson().encodeToByteArray())
 
     override suspend fun deleteAllData(): DeleteResult {
+        onDelete()
         deleteAnswer?.let { return it }
         records.clear()
         deleted.clear()

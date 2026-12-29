@@ -15,4 +15,15 @@
     <string name="home_load_failed">Couldn't load your addons.</string>
     <string name="home_retry">Try again</string>
     <string name="today_title">Today</string>
+    <string name="addons_no_permissions">Needs no permissions.</string>
+    <string name="addons_add">Add</string>
+    <string name="addons_added">Added</string>
+    <string name="addons_remove">Remove</string>
+    <string name="addons_change_failed">Couldn't save the change. Check there's free space and try again.</string>
+    <string name="remove_dialog_title">Remove %1$s?</string>
+    <string name="remove_dialog_body">Keep its data to get it back if you add it again, or delete everything it stored. Deleting can't be undone.</string>
+    <string name="remove_keep">Keep data</string>
+    <string name="remove_delete">Delete data</string>
+    <string name="remove_cancel">Cancel</string>
+    <string name="remove_delete_failed">Couldn't delete the data. The addon is still added. Try again.</string>
 </resources>

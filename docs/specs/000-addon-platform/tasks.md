@@ -40,7 +40,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
     real addons need no test of their own); `StartFlowTest` (plan, Test strategy) and Koin `verify()` pass;
     app-switcher hiding checked by hand on an Android 13+ phone (below).
   - [ ] By hand (Cata), Android 13 or later: open the app, then open the list of recent apps. The app's card shows no content.
-- [ ] T5: Addons catalog, add and remove (#15) – covers AC-11 to AC-19, AC-21, AC-22, AC-24, AC-45
+- [x] T5: Addons catalog, add and remove (#15) – covers AC-11 to AC-19, AC-21, AC-22, AC-24, AC-45
   - Blocked by: T4
   - Modules: `composeApp`
   - Done when: tests for every AC listed, including delete failure and retry; unknown ids skipped; `AddAddonFlowTest` and the refused
