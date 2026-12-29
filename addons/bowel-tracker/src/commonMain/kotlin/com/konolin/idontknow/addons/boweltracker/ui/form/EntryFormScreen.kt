@@ -3,10 +3,9 @@ package com.konolin.idontknow.addons.boweltracker.ui.form
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -26,7 +25,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
@@ -88,7 +86,7 @@ internal fun EntryFormScreen(
                 save = viewModel::save,
             )
         }
-    EntryFormContent(state, viewModel.description, actions, onBack = back)
+    EntryFormContent(isNew = id == null, state, viewModel.description, actions, onBack = back)
     if (askDiscard) {
         DiscardDialog(
             onDiscard = {
@@ -102,19 +100,15 @@ internal fun EntryFormScreen(
 
 @Composable
 internal fun EntryFormContent(
+    isNew: Boolean,
     state: EntryFormUiState,
     description: TextFieldState,
     actions: FormActions,
     onBack: () -> Unit,
 ) {
-    val title =
-        if ((state as? EntryFormUiState.Editing)?.isNew == false) {
-            Res.string.bowel_form_edit_title
-        } else {
-            Res.string.bowel_form_add_title
-        }
+    val title = if (isNew) Res.string.bowel_form_add_title else Res.string.bowel_form_edit_title
     Scaffold(topBar = { AddonTopBar(stringResource(title), onBack) }) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        Column(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize()) {
             when (state) {
                 EntryFormUiState.Failed -> {
                     Text(
@@ -143,27 +137,21 @@ private fun FormLayout(
     description: TextFieldState,
     actions: FormActions,
 ) {
-    BoxWithConstraints {
+    // Measured above the keyboard, which leaves less room like a low screen does.
+    BoxWithConstraints(Modifier.imePadding()) {
         val fixed = !hasLargeText() && maxHeight >= headerHeight(maxWidth) + SaveButtonRoom + LeastForTheFields
-        // While something is typed, the keyboard takes the drawing's room.
-        val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
         val header: @Composable () -> Unit = {
             FormHeader(state.values.rating, state.duck, state.line, onRate = actions.rate)
         }
-        if (fixed) {
-            Column(Modifier.fillMaxSize().imePadding()) {
-                if (!typing) header()
-                Column(
-                    Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                ) { FormFields(state, description, actions) }
-                SaveButton(state, onSave = actions.save)
-            }
-        } else {
-            Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())) {
-                header()
+        // The fields keep their place in the tree either way, so the notes keep the keyboard when the room changes.
+        Column(Modifier.fillMaxSize()) {
+            if (fixed) header()
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                if (!fixed) header()
                 FormFields(state, description, actions)
-                SaveButton(state, onSave = actions.save)
+                if (!fixed) SaveButton(state, onSave = actions.save)
             }
+            if (fixed) SaveButton(state, onSave = actions.save)
         }
     }
 }

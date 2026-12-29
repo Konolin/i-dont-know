@@ -21,6 +21,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.entryTime
 import com.konolin.idontknow.addons.boweltracker.domain.kindLine
 import com.konolin.idontknow.addons.boweltracker.domain.timeZone
 import com.konolin.idontknow.addons.boweltracker.ui.STOP_AFTER_MILLIS
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -60,7 +62,6 @@ sealed interface EntryFormUiState {
     data object Gone : EntryFormUiState
 
     data class Editing(
-        val isNew: Boolean,
         val values: FormValues,
         val dateLabel: DateLabel,
         /** The values differ from those the form opened with. The description is not part of this. */
@@ -180,11 +181,14 @@ class EntryFormViewModel(
     ) {
         change { copy(saving = true, saveFailed = false) }
         viewModelScope.launch {
+            // Leaving the form doesn't stop the write.
             val failed =
-                if (id == null) {
-                    repository.add(draft, form.timeZone) is Outcome.Failure
-                } else {
-                    repository.update(id, draft) != null
+                withContext(NonCancellable) {
+                    if (id == null) {
+                        repository.add(draft, form.timeZone) is Outcome.Failure
+                    } else {
+                        repository.update(id, draft) != null
+                    }
                 }
             change { copy(saving = false, saveFailed = failed, saved = !failed) }
         }
@@ -225,9 +229,9 @@ class EntryFormViewModel(
         ownPlaces: List<Place.Own>,
         duck: Duck,
     ) = EntryFormUiState.Editing(
-        isNew = entry == null,
         values = values,
-        dateLabel = DateLabel.of(values.date, today = clock.now().toLocalDateTime(timeZone).date),
+        // "Today" is the day it is where the phone is, also for an entry logged somewhere else (AC-47).
+        dateLabel = DateLabel.of(values.date, today = clock.now().toLocalDateTime(currentTimeZone()).date),
         changed = values.copy(kinds = values.kinds.sorted()) != opened,
         openedDescription = openedDescription,
         ownPlaces = ownPlaces,
