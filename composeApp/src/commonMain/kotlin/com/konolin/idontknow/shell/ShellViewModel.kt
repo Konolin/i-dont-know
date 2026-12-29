@@ -14,15 +14,31 @@ import kotlinx.coroutines.flow.update
 class ShellViewModel : ViewModel() {
     private val screens = MutableStateFlow<List<NavKey>>(listOf(HomeRoute))
 
+    private val quickAdd = MutableStateFlow(false)
+
     val backStack: StateFlow<List<NavKey>> = screens.asStateFlow()
+    val isQuickAddOpen: StateFlow<Boolean> = quickAdd.asStateFlow()
 
     /** Shows [tab] with only Home behind it, so that back shows Home and then leaves the app (AC-6). */
     fun selectTab(tab: Tab) {
+        closeQuickAdd()
         screens.value = listOf(HomeRoute, tab.route).distinct()
     }
 
     /** Shows [route] on top of the current screen. A second tap on what opened it does nothing. */
-    fun open(route: NavKey) = screens.update { if (it.last() == route) it else it + route }
+    fun open(route: NavKey) {
+        closeQuickAdd()
+        screens.update { if (it.last() == route) it else it + route }
+    }
 
     fun back() = screens.update { if (it.size > 1) it.dropLast(1) else it }
+
+    /** Shows quick add over the current screen (AC-62). */
+    fun openQuickAdd() {
+        quickAdd.value = true
+    }
+
+    fun closeQuickAdd() {
+        quickAdd.value = false
+    }
 }

@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,11 +38,14 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.core.addonapi.Addon
+import com.konolin.idontknow.core.addonapi.AddonId
 import com.konolin.idontknow.core.ui.AppTheme
 import com.konolin.idontknow.core.ui.spacing
 import com.konolin.idontknow.resources.Res
 import com.konolin.idontknow.resources.home_add_room
+import com.konolin.idontknow.resources.home_done_today
 import com.konolin.idontknow.resources.ic_add
+import com.konolin.idontknow.resources.ic_done
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -58,10 +63,11 @@ private sealed interface Place {
     data object Empty : Place
 }
 
-/** A house with a room for each of [addons], in order, from the ground floor up (AC-7). */
+/** A house with a room for each of [addons], in order, from the ground floor up (AC-7), ticked if in [doneToday]. */
 @Composable
 fun House(
     addons: List<Addon>,
+    doneToday: Set<AddonId>,
     hasFreeRoom: Boolean,
     onOpen: (Addon) -> Unit,
     onAddRoom: () -> Unit,
@@ -74,9 +80,22 @@ fun House(
                 floor.forEach { place ->
                     val inRow = Modifier.weight(1f).fillMaxHeight().heightIn(min = 132.dp)
                     when (place) {
-                        is Place.Room -> Room(place.addon, onClick = { onOpen(place.addon) }, inRow)
-                        Place.Free -> FreeRoom(onAddRoom, inRow)
-                        Place.Empty -> Box(inRow.dashedOutline(MaterialTheme.colorScheme.outline))
+                        is Place.Room -> {
+                            Room(
+                                place.addon,
+                                place.addon.id in doneToday,
+                                onClick = { onOpen(place.addon) },
+                                inRow,
+                            )
+                        }
+
+                        Place.Free -> {
+                            FreeRoom(onAddRoom, inRow)
+                        }
+
+                        Place.Empty -> {
+                            Box(inRow.dashedOutline(MaterialTheme.colorScheme.outline))
+                        }
                     }
                 }
             }
@@ -112,6 +131,7 @@ private fun Floor(places: @Composable RowScope.() -> Unit) {
 @Composable
 private fun Room(
     addon: Addon,
+    isDoneToday: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -128,7 +148,9 @@ private fun Room(
             ) {
                 Text(stringResource(addon.displayName), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(addon.roomName), style = MaterialTheme.typography.bodyMedium)
-                Box(contentAlignment = Alignment.BottomEnd, modifier = Modifier.fillMaxWidth().weight(1f)) {
+                Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    if (isDoneToday) DoneTick()
+                    Spacer(Modifier.weight(1f))
                     Image(
                         painterResource(addon.roomArt),
                         contentDescription = null,
@@ -138,6 +160,18 @@ private fun Room(
                 }
             }
         }
+    }
+}
+
+/** Says only that something was done, never what or how much: other people may see the house (AC-53). */
+@Composable
+private fun DoneTick() {
+    Surface(color = MaterialTheme.colorScheme.primary, shape = CircleShape) {
+        Icon(
+            painterResource(Res.drawable.ic_done),
+            contentDescription = stringResource(Res.string.home_done_today),
+            modifier = Modifier.size(24.dp),
+        )
     }
 }
 

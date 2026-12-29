@@ -54,7 +54,7 @@ val BOTTOM_BAR_HEIGHT = 72.dp
 @Composable
 fun TabScaffold(
     tab: Tab,
-    onSelectTab: (Tab) -> Unit,
+    bars: BarActions,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -65,7 +65,7 @@ fun TabScaffold(
                 BarButton(Res.drawable.ic_menu, label = stringResource(Res.string.menu_open), onClick = {})
             }
         },
-        bottomBar = { BottomBar(tab, onSelectTab) },
+        bottomBar = { BottomBar(tab, bars) },
         snackbarHost = { SnackbarHost(snackbar) },
         content = content,
     )
@@ -74,7 +74,7 @@ fun TabScaffold(
 @Composable
 private fun BottomBar(
     selected: Tab,
-    onSelectTab: (Tab) -> Unit,
+    bars: BarActions,
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(
@@ -87,16 +87,15 @@ private fun BottomBar(
                     .selectableGroup(),
         ) {
             val (before, after) = Tab.entries.partition { it <= Tab.TODAY }
-            before.forEach { TabItem(it, isSelected = it == selected, onClick = { onSelectTab(it) }) }
-            // TODO(#42): open quick add.
+            before.forEach { TabItem(it, isSelected = it == selected, onClick = { bars.selectTab(it) }) }
             FilledIconButton(
-                onClick = {},
+                onClick = bars.openQuickAdd,
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.size(56.dp),
             ) {
                 Icon(painterResource(Res.drawable.ic_add), contentDescription = stringResource(Res.string.nav_add))
             }
-            after.forEach { TabItem(it, isSelected = it == selected, onClick = { onSelectTab(it) }) }
+            after.forEach { TabItem(it, isSelected = it == selected, onClick = { bars.selectTab(it) }) }
         }
     }
 }

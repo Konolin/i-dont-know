@@ -14,7 +14,14 @@
     <string name="home_list_reset">Your list of addons was reset. Your data is still here: add an addon again to see it.</string>
     <string name="home_load_failed">Couldn't load your addons.</string>
     <string name="home_retry">Try again</string>
+    <string name="home_done_today">Done today</string>
     <string name="today_title">Today</string>
+    <string name="today_done">Done today</string>
+    <string name="today_todo">Not yet today</string>
+    <string name="today_done_at">At %1$s</string>
+    <string name="today_unknown">Couldn't check. Open it to see.</string>
+    <string name="quick_add_title">Quick add</string>
+    <string name="quick_add_empty">None of your addons has a quick add yet.</string>
     <string name="addons_no_permissions">Needs no permissions.</string>
     <string name="addons_add">Add</string>
     <string name="addons_added">Added</string>

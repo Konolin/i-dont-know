@@ -80,7 +80,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
     3. Start an export, and in the save dialog press back. No file is made and the app shows no message.
     4. Tap Export and press Home at once. Come back to the app: the save dialog opens then, or was already open.
     5. If you use a cloud drive app: save an export there too. The file in the drive isn't empty.
-- [ ] T12: Today and quick add (#42) – covers AC-53 to AC-56, AC-62 to AC-65, AC-6 (back closes quick add)
+- [x] T12: Today and quick add (#42) – covers AC-53 to AC-56, AC-62 to AC-65, AC-6 (back closes quick add)
   - Blocked by: T5
   - Modules: `composeApp`, `core/ui`
   - Done when: tests with `FakeAddon` for every AC listed, including unknown status, a change of date and no quick action.
