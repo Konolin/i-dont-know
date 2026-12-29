@@ -39,24 +39,28 @@ Language
 - AC-9: THE language setting SHALL offer `settings_same_as_phone` (the default), `language_english` and `language_romanian`. Each language's name is written in that language, whatever language the app is in.
 - AC-10: WHILE the language is `settings_same_as_phone` THE app SHALL use the first language in the phone's language list that the app offers, or English if it offers none of them.
 - AC-11: THE app SHALL keep the chosen language only in its own storage, and SHALL NOT hand it to Android's app-language setting (question 6).
-- AC-12: WHEN the phone's language changes while the app is open and the language setting is `settings_same_as_phone` THE app SHALL show the new language when it is next in the foreground, and, unless Android has ended the app in the meantime, on the screen that was open with everything typed there kept. A passphrase SHALL still never be written to storage (spec 000 AC-42); its fields may be emptied.
+- AC-12: WHEN the phone's language changes while the app is open and the language setting is `settings_same_as_phone` THE app SHALL show the new language when it is next in the foreground.
+- AC-30: WHILE Android hasn't ended the app, a change of language SHALL leave the open screen open and keep what the user typed there, except a passphrase (AC-31).
+- AC-31: WHEN the language changes while a passphrase dialog is open THE app SHALL empty its passphrase fields, and SHALL NOT write a passphrase to storage or saved screen state (spec 000 AC-42).
 - AC-13: THE app SHALL show every text of the shell and of every addon in the chosen language. Text the user typed, the app's name and the font's licence text (spec 000 AC-61) stay as they are.
 - AC-14: THE CI checks SHALL fail when a language misses a text or a plural form it needs, has a text that English doesn't, or uses different placeholders in one.
 - AC-15: WHERE a text counts things THE app SHALL use the plural forms of the chosen language (Romanian has three: "1 intrare", "2 intrări", "20 de intrări"). A text with several counts, such as `import_done` (spec 002 AC-18), is built from one plural text per count.
 - AC-16: THE app SHALL show the bottom bar's labels on one line without cutting them off, in every language, on a 360 dp wide screen at font scale 1.3.
 
 Dates
-- AC-17: THE date setting SHALL offer the five formats in the table below, each shown as 31 December 2026 written in that format. The first is the default.
+- AC-17: THE date setting SHALL offer the five formats in the table below, each shown as in the column "Shown in the setting", which is always 31 December 2026: a day above 12 shows which number is the day. The first is the default.
 - AC-18: THE app SHALL write every date it shows in the chosen format, using the "with weekday" form where a spec asks for a date without the year (spec 001 AC-47). "Today" and "Yesterday" stay words.
 - AC-19: THE app SHALL take the short names of months and weekdays from its own texts in the chosen language, so a date looks the same on every phone.
 
-| Format | Full date | With weekday, without year |
-| --- | --- | --- |
-| Day, month name, year | 7 Dec 2026 | Mon 7 Dec |
-| Day.month.year | 07.12.2026 | Mon 07.12 |
-| Day/month/year | 07/12/2026 | Mon 07/12 |
-| Month/day/year | 12/07/2026 | Mon 12/07 |
-| Year-month-day | 2026-12-07 | Mon 12-07 |
+The last two columns show 7 December 2026 as an example.
+
+| Format | Shown in the setting | Full date | With weekday, without year |
+| --- | --- | --- | --- |
+| Day, month name, year | 31 Dec 2026 | 7 Dec 2026 | Mon 7 Dec |
+| Day.month.year | 31.12.2026 | 07.12.2026 | Mon 07.12 |
+| Day/month/year | 31/12/2026 | 07/12/2026 | Mon 07/12 |
+| Month/day/year | 12/31/2026 | 12/07/2026 | Mon 12/07 |
+| Year-month-day | 2026-12-31 | 2026-12-07 | Mon 12-07 |
 
 Times
 - AC-20: THE time setting SHALL offer `settings_same_as_phone` (the default), `time_24_hour` and `time_12_hour`.
@@ -169,6 +173,7 @@ Each has a proposed answer, which the criteria above already assume.
 
 ## Reviewer notes
 
-spec-reviewer findings (29 Dec 2026) applied: ended app and passphrase fields (AC-12), no overwriting
-after a failed read (AC-8), dialog on a failed save (AC-6), texts that stay in English (AC-13), plural forms in the check and in `import_done` (AC-14, AC-15), when the week start is read (AC-23), every date in the picker (AC-24),
+spec-reviewer findings (29 Dec 2026) applied: ended app and passphrase fields (AC-30, AC-31),
+no overwriting after a failed read (AC-8), dialog on a failed save (AC-6), texts that stay in English (AC-13), plural
+forms in the check and in `import_done` (AC-14, AC-15), when the week start is read (AC-23), every date in the picker (AC-24),
 Android's own backup of the language (AC-11, question 6), and the full list of specs to change.
