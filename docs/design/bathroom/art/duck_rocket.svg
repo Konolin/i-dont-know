@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="136" viewBox="-22 -32 170 136">
+  <path d="M14 62C6 50 8 40 14 36C20 50 34 52 50 48C70 44 104 50 104 72C104 92 86 100 60 100C32 100 18 84 14 62Z" fill="#F4C86A"/>
+  <path d="M34 66C44 60 62 62 68 70C62 84 42 84 34 66Z" fill="#E5B24C"/>
+  <path d="M6 60L-20 70L6 80Z" fill="#C4604E"/>
+  <path d="M6 64L-8 70L6 76Z" fill="#F4C86A"/>
+  <path d="M14 56L4 44V96L14 84Z" fill="#C4604E"/>
+  <rect x="6" y="56" width="58" height="28" rx="6" fill="#E4E9ED"/>
+  <path d="M62 56Q84 60 86 70Q84 80 62 84Z" fill="#C4604E"/>
+  <circle cx="46" cy="70" r="7" fill="#4F7690"/>
+  <path d="M26 54V86" stroke="#6D7C86" stroke-width="5"/>
+  <circle cx="82" cy="34" r="24" fill="#F4C86A"/>
+  <path d="M103 32C114 32 120 36 120 40C114 45 106 45 101 43Z" fill="#C4604E"/>
+  <g id="eyes">
+  <circle cx="90" cy="30" r="4" fill="#24303A"/></g>
+  <path d="M59 24Q82 8 106 20" stroke="#6E4A2F" stroke-width="6" fill="none"/>
+  <circle cx="90" cy="12" r="10" fill="#8FB9D6" stroke="#6E4A2F" stroke-width="4"/>
+</svg>

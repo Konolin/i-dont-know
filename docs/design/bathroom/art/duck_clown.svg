@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="136" viewBox="-22 -32 170 136">
+  <circle cx="58" cy="36" r="13" fill="#C4604E"/>
+  <circle cx="58" cy="17" r="14" fill="#4F7690"/>
+  <circle cx="70" cy="2" r="14" fill="#5F8761"/>
+  <circle cx="88" cy="-2" r="14" fill="#C4604E"/>
+  <circle cx="102" cy="10" r="11" fill="#4F7690"/>
+  <path d="M14 62C6 50 8 40 14 36C20 50 34 52 50 48C70 44 104 50 104 72C104 92 86 100 60 100C32 100 18 84 14 62Z" fill="#F4C86A"/>
+  <path d="M34 66C44 60 62 62 68 70C62 84 42 84 34 66Z" fill="#E5B24C"/>
+  <circle cx="82" cy="34" r="24" fill="#F4C86A"/>
+  <path d="M103 32C114 32 120 36 120 40C114 45 106 45 101 43Z" fill="#E5903F"/>
+  <circle cx="120" cy="38" r="8" fill="#C4604E"/>
+  <circle cx="58" cy="54" r="8" fill="#C4604E"/>
+  <circle cx="69" cy="60" r="8" fill="#FFFFFF"/>
+  <circle cx="81" cy="62" r="8" fill="#C4604E"/>
+  <circle cx="93" cy="60" r="8" fill="#FFFFFF"/>
+  <circle cx="103" cy="54" r="8" fill="#C4604E"/>
+  <g id="eyes">
+  <circle cx="90" cy="30" r="4" fill="#24303A"/></g>
+</svg>

@@ -60,15 +60,22 @@ Merging
 
 Bowel tracker validation (the first addon to support import)
 - AC-21: THE bowel tracker's import SHALL reject a record whose id is not a valid UUID.
-- AC-33: THE bowel tracker's import SHALL reject a record whose `ratingHalfStars` is missing or outside 0–10.
-- AC-34: THE bowel tracker's import SHALL reject a record whose tag is not `HOME`, `WORK`, `FRIENDS_HOME` or null.
+- AC-33: THE bowel tracker's import SHALL reject a record whose `ratingHalfPoints` is missing or outside 0–10.
+- AC-34: THE bowel tracker's import SHALL reject a record whose tag is not `HOME`, `WORK`, `FRIENDS_HOME` or null, whose `placeId` is neither null nor the id of a place in the same file, or that has both.
+- AC-49: THE bowel tracker's import SHALL reject a record whose `stoolType` is neither null nor 1–7, or whose `minutes` is neither null nor 1–180.
+- AC-50: THE bowel tracker's import SHALL reject a record that has only one of `payPerHourTenThousandths` and `payCurrency`, has them without the tag `WORK`, whose pay is not from 1 to the highest one spec 001 AC-97 allows for an hour, or whose currency is not in the list of spec 001 (plan, Time sat, type, settings and pay).
+- AC-51: THE bowel tracker's import SHALL reject a file whose `places` is missing, or that has a place whose id is not a valid UUID, whose name breaks spec 001 AC-95 (spaces around it, empty or longer than 30 code points), whose times break AC-22 or AC-38, or whose name another place in the file or a built-in place has, whatever its capitals.
+- AC-46: THE bowel tracker's import SHALL reject a record whose `kinds` is missing, holds a value that is not one of the eight kinds of spec 001 AC-62, or holds the same one twice.
+- AC-47: THE bowel tracker's import SHALL reject a file whose `settings` is missing, or is neither null nor an object with a valid UUID, a duck that is null or one of the 24 ducks of spec 001 (Text of the ducks, written as in its AC-42), an amount that is null or within spec 001 AC-97, a currency of the list, `HOUR` or `MONTH`, 1 to 16 hours, true or false for the guess, and times within AC-22 and AC-38.
+- AC-48: WHEN the import writes the records and the file has settings THE import SHALL store them as a whole, in the same transaction, if this phone has none or if the file's `updatedAt` is later. The file's id and times replace those on the phone; the old id isn't recorded as deleted, because settings are replaced and never deleted. IF the phone's settings are the later ones THEN they stay, but a duck or a pay that they don't have is taken from the file, so that a choice made on a new phone before the import doesn't cost the user the rest. Settings are not counted in `import_done`, and they change the pay of no entry.
+- AC-52: WHEN the import writes the records THE import SHALL write the places of the file by the rules of AC-15 and AC-16, in the same transaction and before the entries. IF a place that is not on this phone has the name of another own place on it, whatever its capitals, THEN THE import SHALL use the phone's place for its entries and not add a second one; IF a newer name of a place would be the same as another one's THEN that place keeps the name it has. More than 30 places are kept. Places are not counted in `import_done`.
 - AC-35: THE bowel tracker's import SHALL reject a record whose description is longer than 500 code points.
 - AC-36: THE bowel tracker's import SHALL reject a record that has only some of latitude, longitude and accuracy, or where latitude is outside −90 to 90, longitude outside −180 to 180, accuracy negative, or any of them NaN or infinite.
 - AC-37: THE bowel tracker's import SHALL reject a record whose time zone id is empty or longer than 64 characters.
 - AC-38: THE bowel tracker's import SHALL reject a record whose `createdAt` is later than its `updatedAt`.
 - AC-22: THE bowel tracker's import SHALL reject a record whose entry time, `createdAt` or `updatedAt` is before 1 Jan 1970 or after 31 Dec 2100.
 - AC-39: THE bowel tracker's import SHALL accept every file its own `export()` can produce, tested by exporting edge-case entries and importing them into an empty database.
-- AC-23: THE bowel tracker's import SHALL reject a file that has the same id twice.
+- AC-23: THE bowel tracker's import SHALL reject a file that has the same id twice, among the entries or among the places.
 - AC-24: THE bowel tracker's import SHALL accept a time zone id the device doesn't know and show the entry per spec 001 AC-45.
 
 Accessibility

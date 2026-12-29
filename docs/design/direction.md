@@ -1,9 +1,11 @@
 # Design direction
 
-Agreed with Cata on 2026-12-28; the house was brought back in line with the mockup on 2026-12-29. The `ui-design` skill says how to apply it. Change it with Cata, not in a screen.
+Agreed with Cata on 2026-12-28; the house was brought back in line with the mockup and the bathroom was added on 2026-12-29. The `ui-design` skill says how to apply it. Change it with Cata, not in a screen.
 Mockups: [six directions](https://claude.ai/artifact/D8AvEGq4uzP6rWJugLzTM6), then
-[G2, the clean dollhouse, refined](https://claude.ai/artifact/RNyDs2PQm7ByuWnsiRGHhC) (private to Cata). Its Home screen is copied here, because a description loses
-details: [home.png](home.png) is how the house looks, and this page only adds what a picture can't say.
+[G2, the clean dollhouse, refined](https://claude.ai/artifact/RNyDs2PQm7ByuWnsiRGHhC), and for the bowel tracker
+[the bathroom](https://claude.ai/artifact/Je3p6rcKs4n1AQQCwyXi88) (all private to Cata). The chosen screens are copied here, because a
+description loses details: [home.png](home.png) is how the house looks, [bathroom/](bathroom/README.md) how every screen of the bathroom looks, with
+what was decided about it, and this page only adds what a picture can't say.
 
 ## Subject
 
@@ -50,7 +52,9 @@ and surface, and "on accent" on every accent are all at least 4.5:1, light and d
 ## How a room colour is applied
 
 - An addon **names** one room colour; it defines no colours of its own (`Addon.roomColor`, in the
-  [000 plan](../specs/000-addon-platform/plan.md)).
+  [000 plan](../specs/000-addon-platform/plan.md)). Only an addon that is drawn as a room has a table of drawing colours on this page, as
+  the bathroom does. They colour the drawing and the few texts that are part of it (words on the paper, on a
+  shelf or on a rarity colour), never buttons, cards or ordinary text.
 - `core/ui` turns that name into a Material 3 colour scheme: `primary` = accent, `primaryContainer` = tint.
   The shell wraps the addon's screens in it, so screens keep using theme tokens only.
 - Two added addons may share a colour once the free ones run out.
@@ -90,6 +94,67 @@ without outlines, only in these colours: white `#FFFFFF`, metal `#6D7C86`, light
 red `#C4604E`, lamp yellow `#F4C86A`, blue `#4F7690`, leaf `#5F8761`, clay pot `#A8664A`. The five rooms in home.png are the
 examples: bath and toilet, desk and lamp, cooker and table, plant and door, bed and lamp.
 
+## The bathroom
+
+The bowel tracker is one room drawn large (spec 001). The [approved mockups](bathroom/README.md) are the reference for every screen, with the list of what
+Cata decided and what was dropped. Exact sizes are in `bathroom/screens/*.html`.
+
+- **The room** is the addon's start screen: tint wall above, tiles below, wooden floor, and the big toilet on the left with the duck sitting
+  on its seat. The duck and the roll are the two things to look at, so nothing else moves or talks.
+- **The roll** is the rating, always from the front ([ratings.png](bathroom/ratings.png)). Six sizes for the full points, one ring per full
+  point. A half point is as large as the full point below it and has half a torn sheet hanging off, so it stands out without being wider. A full roll
+  has its paper folded to a point, like in a hotel. On the form the shape of a full roll stays visible behind it; in lists it stands on a tint tile,
+  because white paper doesn't show on a white row. The number is written next to it or below it, except on the small card in the room.
+- **The duck** speaks in one bubble that points at it. It turns to the wall below 1.5, looks unimpressed below 3 and happy at 5. Costumes are
+  drawn over the same body, so every duck sits in the same place and turns the same way.
+- **The entry list** is one long strip of paper with a tear line between entries.
+- **Trophies** stand in a cabinet of wooden shelves with their name on the edge; **ducks** swim in a bath. [all-trophies.png](bathroom/all-trophies.png)
+  and [all-ducks.png](bathroom/all-ducks.png) have all of them, and [bathroom/art/](bathroom/art/) the drawings as SVG files. What isn't found yet is an
+  outline in one flat colour.
+- **The stats** hang on the same tiles: tabs are towels on a rail, company time is a receipt, and every chart is made of rolls, paper, ducks or food. Numbers are always written out too.
+- **The staff** are three more ducks that can't be unlocked: the waiter asks what came out, the accountant counts the pay, the judge ranks the places. Each has
+  one bubble on its screen.
+- **Finding something** is the one loud screen: accent background, slow rays, one large drawing. The rays stand still when the phone is set to reduce motion.
+- On a wide screen the drawing stays 480 dp wide, in the middle, like the house.
+- The addon's own screens may be drawn like this; Home and Today keep showing only the room and the tick.
+
+| Part | Light | Dark |
+| --- | --- | --- |
+| Tiles, grout, line above them | `#C3DBDB`, `#B1CECE`, `#FFFFFF` | `#24474A`, `#1A3436`, `#3B6669` |
+| Toilet, paper | `#FFFFFF` | `#DCE4E4` |
+| Their shaded side, seat | `#E4E9ED`, `#C9D3D8` | `#C3CED1`, `#A9B7BC` |
+| Rings on the roll, a full roll behind it | `#8FAFB1`, `#BAD5D6` | `#6E9295`, `#2C5558` |
+| Roll in a list: paper, dashed circle | `#6FA5A8`, `#8FB0B3` | `#8FCFD1`, `#5E8386` |
+| Tube, its hole | `#B58A64`, `#6E4A2F` | the same |
+| Duck, wing, beak, eye | `#F4C86A`, `#E5B24C`, `#C4604E`, `#24303A` | the same |
+| Mirror glass, its frame and the roll holder | `#B9CDD6`, `#6D7C86` | `#3F5568`, `#6D7C86` |
+| Wooden floor | `#C7A785` | `#7A6149` |
+| Cabinet inside, its frame, shelves | `#C6D6DD`, `#6D7C86`, `#8A5A3B` | `#3F5568`, `#6D7C86`, `#8A5A3B` |
+| Bath water | `#8DBBD3` | `#3E6478` |
+| Calendar tile with 0, 1, 2, 3 or more | `#FFFFFF`, `#A9CDCD`, `#7DB0B2`, `#24575A` | `#1E262E`, `#2C5558`, `#4A8083`, `#8FCFD1` |
+| Tiers S, A, B, C, D, F | `#EFA08F`, `#F4C86A`, `#F0E28A`, `#B7D3A4`, `#A9C6E0`, `#C9BCE6` | the same |
+| Box with what was earned | `#F6E3BC` | `#3F3117` |
+| Outline of what isn't found yet | black, 21% | white, 28% |
+| Common, Rare, Epic, Legendary, Cursed | `#A9BFC8`, `#7FB0D0`, `#BBA5E3`, `#3D5468`, `#9CC08D` | the same |
+
+Text on the paper keeps the light accent `#2F6B6E` in the dark theme too, because the paper stays light. Text on a rarity or a tier colour is the light ink, and white on Legendary.
+Text on a calendar tile is ink, on the darkest one white in the light theme and `#141A20` in the dark one. Trophies and
+ducks start from the furniture colours above and add their own; each is one drawing, the same in light and dark. There was no mockup of the bathroom at night; Claude chose the dark column, and task 001 T8 shows it to Cata.
+
+Colours that aren't in the table (the towel, the floor's lines, a single trophy) are in the mockup's HTML or SVG file and are the same in light and dark.
+
+## Humour
+
+Only the bowel tracker is funny, and only inside its own screens (spec 001). For someone who grew up on the internet, it has to be:
+
+- **Deadpan.** The duck is unimpressed and says it in one short sentence. No exclamation marks, no emoji, no "oops", no puns on every noun.
+- **Rare.** One joke per screen. Buttons, labels and titles say what they do; "Flush and save" still says save.
+- **Never where it hurts.** Errors, deleting, the location texts and the medical note are plain.
+- **Never pushy.** No streaks, no goals, no reminders to go, no praise for going more, and nothing about weight or health. The calendar and the stats
+  count what was logged and leave it at that: Cata asked for them. Ducks for the total number of
+  entries are fine: Cata asked for them, and they can't be lost by going less.
+- **Private.** Home, Today, the export screens and anything another person may see stay neutral.
+
 ## Type
 
 One typeface: **Outfit** (SIL Open Font License 1.1, bundled as a Compose resource, weights 400, 500, 600, 700;
@@ -114,7 +179,7 @@ Sizes are `sp` and must survive 200% font scale: rooms grow downwards and the ho
 ## Shown in the mockups, not specified
 
 The house, the menu, the bottom bar, Today and quick add are in [spec 000](../specs/000-addon-platform/spec.md).
-These are not, so nobody builds them: calendar and patterns tabs, the zoomed-out whole-house view, adding empty or
+These are not, so nobody builds them: calendar and patterns tabs for the whole app (the bowel tracker has its own calendar), the zoomed-out whole-house view, adding empty or
 named floors, and choosing what the bottom bar or quick add holds. On what the
 app does, the spec wins over a mockup. On how it looks, the mockup wins: where a screen has to differ, tell Cata and write the
 reason here.

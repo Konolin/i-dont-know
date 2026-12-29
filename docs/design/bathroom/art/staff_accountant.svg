@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="136" viewBox="-22 -32 170 136">
+  <path d="M14 62C6 50 8 40 14 36C20 50 34 52 50 48C70 44 104 50 104 72C104 92 86 100 60 100C32 100 18 84 14 62Z" fill="#F4C86A"/>
+  <path d="M34 66C44 60 62 62 68 70C62 84 42 84 34 66Z" fill="#E5B24C"/>
+  <rect x="26" y="58" width="30" height="36" rx="4" fill="#3D5468"/>
+  <rect x="31" y="63" width="20" height="8" fill="#CFE3C0"/>
+  <path d="M32 78h4M40 78h4M48 78h4M32 86h4M40 86h4M48 86h4" stroke="#FFFFFF" stroke-width="4"/>
+  <circle cx="82" cy="34" r="24" fill="#F4C86A"/>
+  <path d="M103 32C114 32 120 36 120 40C114 45 106 45 101 43Z" fill="#C4604E"/>
+  <path d="M58 22Q82 8 106 20" stroke="#3F6336" stroke-width="8" fill="none"/>
+  <path d="M80 14Q104 8 124 24Q104 24 84 24Z" fill="#5F8761"/>
+  <path d="M56 34L72 2" stroke="#E5B24C" stroke-width="7"/>
+  <path d="M72 2l5-10 2 13z" fill="#24303A"/>
+  <g id="eyes">
+  <circle cx="90" cy="30" r="4" fill="#24303A"/></g>
+</svg>
