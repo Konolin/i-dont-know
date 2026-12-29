@@ -80,7 +80,7 @@ internal fun FormTrialScreen(onBack: () -> Unit) {
     }
     when (open) {
         Open.DATE -> {
-            DateDialog(date, Today, onPick = {
+            DateDialog(date, onPick = {
                 date = it
                 open = null
             }, onDismiss = { open = null })

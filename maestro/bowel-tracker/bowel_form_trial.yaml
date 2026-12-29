@@ -15,7 +15,6 @@ appId: com.konolin.idontknow
 - assertVisible: Not rated
 - takeScreenshot: bowel_trial_start
 
-# The page would move by as much if it took the pull for itself, and "Change date" with it.
 - swipe:
     from: Roll left
     direction: DOWN

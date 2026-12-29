@@ -6,6 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SelectableDates
@@ -33,24 +34,21 @@ import kotlin.time.Instant
 /** A day later than 1 Jan 1970, so that an entry is never before 1970 in UTC, wherever it was logged (AC-13). */
 private val FirstDate = LocalDate(1970, 1, 2)
 
-/** Lets the user pick a date from 2 Jan 1970 up to [today]. */
+/** Lets the user pick a date from 2 Jan 1970 on. A date that is still to come is refused on saving (AC-15). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DateDialog(
     date: LocalDate,
-    today: LocalDate,
     onPick: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val lastDate = maxOf(today, date)
     val state =
         rememberDatePickerState(
             initialSelectedDateMillis = date.toPickerMillis(),
-            yearRange = FirstDate.year..lastDate.year,
+            yearRange = FirstDate.year..DatePickerDefaults.YearRange.last,
             selectableDates =
                 object : SelectableDates {
-                    override fun isSelectableDate(utcTimeMillis: Long) =
-                        utcTimeMillis.toPickedDate() in FirstDate..lastDate
+                    override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis.toPickedDate() >= FirstDate
                 },
         )
     DatePickerDialog(
