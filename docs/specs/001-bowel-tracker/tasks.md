@@ -44,7 +44,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
     the duck for each kind of change; `AddEntryFlowTest` and `EditEntryFlowTest` (plan, Test strategy) pass; the form compared side by side with
     `form-good`, `form-bad`, `form-kinds` and `ratings.png`, at 360 × 640 dp and at 200% text size too. The minutes and the type come with T11, "New place" with T12,
     the pay with T18, and what an entry brought with T9 and T10.
-- [ ] T8: The room (#73) – covers AC-4, AC-5, AC-54 to AC-59 (and its part of AC-50)
+- [x] T8: The room (#73) – covers AC-4, AC-5, AC-54 to AC-59 (and its part of AC-50)
   - Blocked by: T5
   - Modules: `addons/bowel-tracker` (`ui/bathroom`, `ui/drawing`, `navigation/`)
   - Done when: the addon opens in the room with the Classic duck; tests for every AC listed, including a pull that is too short, no entries, loading failed, and

@@ -4,7 +4,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.konolin.idontknow.addons.boweltracker.di.bowelTrackerModule
 import com.konolin.idontknow.addons.boweltracker.navigation.EntryFormRoute
-import com.konolin.idontknow.addons.boweltracker.navigation.EntryListRoute
+import com.konolin.idontknow.addons.boweltracker.navigation.RoomRoute
 import com.konolin.idontknow.addons.boweltracker.navigation.bowelTrackerEntries
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_add
@@ -30,7 +30,7 @@ class BowelTrackerAddon : Addon {
     override val roomColor = RoomColor.TEAL
     override val capabilities = emptyList<AddonCapability>()
     override val koinModule = bowelTrackerModule(id)
-    override val startRoute = EntryListRoute
+    override val startRoute = RoomRoute
     override val quickAction = QuickAction(Res.string.bowel_add, EntryFormRoute())
 
     override fun EntryProviderScope<NavKey>.entries(navigator: AddonNavigator) = bowelTrackerEntries(navigator)

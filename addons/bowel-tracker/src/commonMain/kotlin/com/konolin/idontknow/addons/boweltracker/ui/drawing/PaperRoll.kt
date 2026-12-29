@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
-import kotlin.math.roundToInt
 
 // Everything is measured in the drawings of docs/design/bathroom, which are 170 wide.
 
@@ -51,10 +50,7 @@ private const val RING = 3f
 private const val HOLE_WIDTH = 3.5f
 private const val HOLE_HEIGHT = 9f
 
-private const val SHEET_WIDTH = 50f
 private const val SHEET_LENGTH = 16f
-private const val TOOTH_WIDTH = 10f
-private const val TOOTH_HEIGHT = 6f
 private const val TEAR = 2.5f
 private const val DASH = 5f
 private const val DASH_GAP = 4f
@@ -82,9 +78,7 @@ internal fun PaperRoll(
 /** How far half a point of paper hangs, and how much hangs from a full roll that was pulled. */
 private const val PAPER_PER_HALF_POINT = 13f
 private const val PAPER_BELOW_A_FULL_ROLL = 45f
-private const val PAPER_WIDTH = 90f
 private const val NOT_RATED = 0.55f
-private const val TORN_SHEET_LENGTH = 20f
 
 /** Two short lines at the end of the paper, so far above it. */
 private val gripLines = listOf(16f, 10f)
@@ -100,6 +94,7 @@ internal fun HangingRoll(
     rating: Rating?,
     pulled: Dp,
     modifier: Modifier = Modifier,
+    paper: Boolean = true,
 ) {
     val colors = bathroomColors
     val shown = rating ?: Rating.FULL
@@ -114,7 +109,7 @@ internal fun HangingRoll(
             box(colors.holder, Offset(158f, 49f), Size(12f, 52f), radius = 5f)
             val used = Rating.FULL.halfPoints - shown.halfPoints
             val follows = (pulled.toPx() / unit).coerceAtLeast(0f)
-            if (used > 0 || follows > 0f) {
+            if (paper && (used > 0 || follows > 0f)) {
                 drawHangingPaper(shown, PAPER_BELOW_A_FULL_ROLL + used * PAPER_PER_HALF_POINT + follows, colors)
             }
         }
@@ -172,6 +167,9 @@ internal fun RollTile(
         }
     }
 }
+
+/** Where the paper of a roll in its holder hangs, from the left edge and from the top of [HangingRoll]'s drawing. */
+internal fun paperStart(rating: Rating): Offset = Offset(LEFT - radii[rating.halfPoints / 2] * SIDE, MIDDLE)
 
 private fun DrawScope.showing(
     part: Rect,
@@ -252,15 +250,6 @@ private fun DrawScope.drawHalfSheet(
         TEAR,
         pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH, DASH_GAP)),
     )
-}
-
-/** Draws the torn edge of paper to the left: teeth that are [toothWidth] from tip to notch, for [width] in all. */
-internal fun Path.tearOff(
-    width: Float,
-    toothWidth: Float,
-    toothHeight: Float,
-) = repeat((width / toothWidth).roundToInt()) { tooth ->
-    relativeLineTo(-toothWidth, if (tooth % 2 == 0) toothHeight else -toothHeight)
 }
 
 /** The end of a new roll is folded to a point, like in a hotel. */

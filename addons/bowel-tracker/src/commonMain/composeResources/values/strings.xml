@@ -17,6 +17,10 @@
     <string name="bowel_type_none">Didn't look</string>
 
     <!-- The room and the entry list. -->
+    <string name="bowel_last_seen_today">Last seen today, %1$s</string>
+    <string name="bowel_last_seen_yesterday">Last seen yesterday, %1$s</string>
+    <string name="bowel_last_seen_date">Last seen %1$s</string>
+    <string name="bowel_last_seen_never">Not seen yet</string>
     <string name="bowel_pull">Pull to add entry</string>
     <string name="bowel_all_entries">All entries</string>
     <string name="bowel_list_empty">No entries yet. Pull the paper to add one.</string>

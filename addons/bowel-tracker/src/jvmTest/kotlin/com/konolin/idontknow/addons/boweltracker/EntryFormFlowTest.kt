@@ -145,7 +145,10 @@ class EntryFormFlowTest {
                 clock.time -= 1.hours
                 button(Res.string.bowel_save).performClick()
                 shown(Res.string.bowel_all_entries)
-                waitUntilExactlyOneExists(hasText("4.5 of 5") and hasClickAction(), timeoutMillis = 5_000)
+                waitUntilExactlyOneExists(
+                    hasContentDescription("4.5 of 5") and hasClickAction(),
+                    timeoutMillis = 5_000,
+                )
             }
 
             launchApp { koin ->
@@ -157,6 +160,7 @@ class EntryFormFlowTest {
                 assertEquals("Test note", entry.description.value)
 
                 // And after the restart the list and the detail show what was filled in.
+                openList()
                 val row = hasText("Today") and hasClickAction()
                 waitUntilExactlyOneExists(row, timeoutMillis = 5_000)
                 onNode(row).assertTextContains("Morning, Home").performClick()
@@ -312,6 +316,7 @@ class EntryFormFlowTest {
     fun `AC-6 a pull of 60 dp on the list opens the form, a shorter one doesn't`() =
         runFlow {
             launchApp {
+                openList()
                 shown(Res.string.bowel_list_empty)
                 // The paper goes back up after each, so two short pulls don't add up.
                 repeat(2) { pull(dp = 40) }
@@ -639,7 +644,8 @@ class EntryFormFlowTest {
         shown(Res.string.bowel_rating_none)
     }
 
-    private fun ComposeUiTest.openDetail(date: String = "Today") {
+    private suspend fun ComposeUiTest.openDetail(date: String = "Today") {
+        openList()
         val row = hasText(date) and hasClickAction()
         waitUntilExactlyOneExists(row, timeoutMillis = 5_000)
         onNode(row).performClick()
