@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -15,30 +16,42 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import com.konolin.idontknow.core.addonapi.RoomColor
 import com.konolin.idontknow.core.testing.FakeAddon
+import com.konolin.idontknow.core.testing.FakeClock
 import com.konolin.idontknow.core.testing.assertTapTargetsAreAccessible
 import com.konolin.idontknow.home.HomeContent
 import com.konolin.idontknow.home.HomeUiState
 import com.konolin.idontknow.resources.Res
+import com.konolin.idontknow.resources.day_monday
 import com.konolin.idontknow.resources.home_add_room
 import com.konolin.idontknow.resources.home_empty
 import com.konolin.idontknow.resources.home_empty_action
+import com.konolin.idontknow.resources.home_evening
 import com.konolin.idontknow.resources.home_load_failed
+import com.konolin.idontknow.resources.home_night
 import com.konolin.idontknow.resources.home_retry
+import com.konolin.idontknow.resources.menu_floor
+import com.konolin.idontknow.resources.menu_rearrange
 import com.konolin.idontknow.resources.nav_addons
+import com.konolin.idontknow.resources.rearrange_done
 import okio.FileSystem
 import okio.SYSTEM
 import org.jetbrains.compose.resources.getString
+import java.util.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 /** The house. */
 @OptIn(ExperimentalTestApi::class)
@@ -56,6 +69,32 @@ class HomeTest {
             assertEquals(first.top, second.top)
             assertEquals(first.left, upstairs.left)
             assertTrue(upstairs.bottom < first.top)
+        }
+
+    @Test
+    fun `AC-7 the large room is on the right on the ground floor and on the left above it`() =
+        shellWithRooms(1, 2, 3, 4) {
+            assertTrue(room(1).width < room(2).width)
+            assertTrue(room(3).width > room(4).width)
+        }
+
+    @Test
+    fun `AC-7 with larger text the rooms of a floor are as wide so that a name has space`() =
+        shellWithRooms(1, 2, fontScale = 1.3f) {
+            assertEquals(room(1).width.value, room(2).width.value, absoluteTolerance = 1f)
+        }
+
+    @Test
+    fun `AC-7 the furniture has its own colours and stands on a wooden floor`() =
+        shellWithRooms(1) {
+            val room = onNodeWithText(getString(addons[0].displayName)).captureToImage().toPixelMap()
+            // From the bottom of the room up, in the middle.
+            val column = (room.height - 1 downTo 0).map { y -> room[room.width / 2, y].toHex() }
+
+            val floor = column.takeWhile { it == 0xFFC7A785 }.size
+            assertEquals(12, floor)
+            // The one colour of the made-up furniture.
+            assertEquals(0xFFC4604E, column[floor + 1])
         }
 
     @Test
@@ -118,7 +157,7 @@ class HomeTest {
         }
 
     @Test
-    fun `AC-50 a room has the tint and the accent of its colour`() {
+    fun `AC-50 a room has the tint of its colour`() {
         val lilac = FakeAddon(roomColor = RoomColor.LILAC)
         runShellTest(lilac) {
             launchApp { koin ->
@@ -139,7 +178,6 @@ class HomeTest {
                         .key
                         .toHex(),
                 )
-                assertContains(colors.map { it.toHex() }, 0xFF5C4A85)
             }
         }
     }
@@ -151,6 +189,7 @@ class HomeTest {
             // Both places on the ground floor are taken, so it is on a floor of its own.
             assertTrue(free.getBoundsInRoot().bottom < room(1).top)
             assertEquals(room(1).left, free.getBoundsInRoot().left)
+            free.assert(hasText(getString(Res.string.menu_floor, 1)))
 
             free.performClick()
 
@@ -185,11 +224,52 @@ class HomeTest {
             top.assertIsDisplayed()
         }
 
+    @Test
+    fun `AC-66 the line under the title names the day and its part and is right again after coming back`() {
+        val zone = TimeZone.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kathmandu"))
+        try {
+            // 21:59 on Monday in Kathmandu.
+            val clock = FakeClock(Instant.parse("2026-12-28T16:14:00Z"))
+            runShellTest(addons[0], clock = clock) {
+                launchApp {
+                    val monday = getString(Res.string.day_monday)
+                    onNodeWithText(getString(Res.string.home_evening, monday)).assertIsDisplayed()
+
+                    leaveApp()
+                    clock.time += 1.minutes
+                    returnToApp()
+
+                    onNodeWithText(getString(Res.string.home_night, monday)).assertIsDisplayed()
+                }
+            }
+        } finally {
+            TimeZone.setDefault(zone)
+        }
+    }
+
+    @Test
+    fun `AC-67 the button in the top bar opens rearranging and back shows Home`() =
+        shellWithRooms(1, 2) {
+            onNodeWithContentDescription(getString(Res.string.menu_rearrange)).performClick()
+
+            waitUntilShown(Res.string.rearrange_done)
+            tap(Res.string.rearrange_done)
+            waitUntilShown(addons[0].roomName)
+        }
+
+    @Test
+    fun `AC-67 with one room there is nothing to rearrange`() =
+        shellWithRooms(1) {
+            onNodeWithContentDescription(getString(Res.string.menu_rearrange)).assertDoesNotExist()
+        }
+
     /** Starts the app with these of the five [addons] added, in this order. */
     private fun shellWithRooms(
         vararg numbers: Int,
+        fontScale: Float = 1f,
         test: suspend ComposeUiTest.() -> Unit,
-    ) = runShellTest(*addons.toTypedArray()) {
+    ) = runShellTest(*addons.toTypedArray(), fontScale = fontScale) {
         launchApp { koin ->
             koin.addToHouse(*numbers.map { addons[it - 1] }.toTypedArray())
             waitUntilShown(addons[numbers.last() - 1].displayName)

@@ -5,4 +5,5 @@ class BarActions(
     val selectTab: (Tab) -> Unit,
     val openQuickAdd: () -> Unit,
     val openMenu: () -> Unit,
+    val rearrange: () -> Unit,
 )

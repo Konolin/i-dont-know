@@ -1,5 +1,6 @@
 package com.konolin.idontknow.core.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -45,14 +46,17 @@ public fun AddonTopBar(
 }
 
 /**
- * A bar with a [title] after the buttons in [leading]. Unlike Material's own bar it grows with the text, so nothing is
- * cut off when the phone's font is set to twice its size.
+ * A bar with a [title], and an optional [subtitle] under it, between the buttons in [leading] and those in [trailing].
+ * Unlike Material's own bar it grows with the text, so nothing is cut off when the phone's font is set to twice its
+ * size.
  */
 @Composable
 public fun TopBar(
     title: String,
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.background,
+    subtitle: String? = null,
+    trailing: @Composable RowScope.() -> Unit = {},
     leading: @Composable RowScope.() -> Unit,
 ) {
     Surface(color = containerColor, modifier = modifier.fillMaxWidth()) {
@@ -63,18 +67,24 @@ public fun TopBar(
                     .windowInsetsPadding(
                         WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                     ).heightIn(min = 64.dp)
-                    .padding(start = MaterialTheme.spacing.small),
+                    .padding(horizontal = MaterialTheme.spacing.small),
         ) {
             leading()
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineMedium,
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .padding(start = MaterialTheme.spacing.small)
-                        .semantics { heading() },
-            )
+            Column(Modifier.weight(1f).padding(start = MaterialTheme.spacing.small)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            trailing()
         }
     }
 }

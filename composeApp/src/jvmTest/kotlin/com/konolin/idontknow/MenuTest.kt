@@ -1,6 +1,5 @@
 package com.konolin.idontknow
 
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -87,7 +86,8 @@ class MenuTest {
         runShellTest(*addons.toTypedArray()) {
             launchApp { koin ->
                 koin.addToHouse(addons[0])
-                waitUntilShown(addons[0].displayName)
+                // Home names a floor too, in its free room.
+                openTab(Res.string.nav_settings)
                 openMenu()
                 waitUntilShown(Res.string.menu_floor_ground)
                 onNode(menuRow(Res.string.menu_rearrange)).assertDoesNotExist()
@@ -114,10 +114,12 @@ class MenuTest {
         val waysToClose =
             listOf<suspend FlowTest.(ComposeUiTest) -> Unit>(
                 { it.onNodeWithContentDescription(getString(Res.string.menu_close)).performClick() },
+                // The last item of the bottom bar is beside the menu.
                 {
-                    it.onNode(hasText(getString(Res.string.app_title))).performTouchInput {
-                        click(centerRight - Offset(5f, 0f))
-                    }
+                    it
+                        .onNode(
+                            isSelectable() and hasText(getString(Res.string.nav_settings)),
+                        ).performTouchInput { click() }
                 },
                 { pressBack() },
             )

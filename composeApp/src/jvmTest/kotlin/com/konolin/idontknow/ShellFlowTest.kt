@@ -17,6 +17,7 @@ import com.konolin.idontknow.core.testing.runFlowTest
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.koin.core.Koin
+import kotlin.time.Clock
 
 /** What the tests say is installed. */
 const val APP_VERSION = "1.2.3"
@@ -28,9 +29,10 @@ const val APP_VERSION = "1.2.3"
 fun runShellTest(
     vararg addons: Addon,
     fontScale: Float = 1f,
+    clock: Clock = Clock.System,
     test: FlowTest.() -> Unit,
 ) = runFlowTest(
-    start = { files -> startShell(files, addons.toList()) },
+    start = { files -> startShell(files, addons.toList(), clock) },
     screen = { shell ->
         val density = LocalDensity.current.density
         CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {

@@ -1,59 +1,56 @@
 package com.konolin.idontknow.home
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.addonapi.AddonId
-import com.konolin.idontknow.core.ui.AppTheme
-import com.konolin.idontknow.core.ui.spacing
+import com.konolin.idontknow.core.ui.houseColors
 import com.konolin.idontknow.resources.Res
-import com.konolin.idontknow.resources.home_add_room
-import com.konolin.idontknow.resources.home_done_today
-import com.konolin.idontknow.resources.ic_add
-import com.konolin.idontknow.resources.ic_done
-import org.jetbrains.compose.resources.painterResource
+import com.konolin.idontknow.resources.menu_floor
+import com.konolin.idontknow.resources.menu_floor_ground
 import org.jetbrains.compose.resources.stringResource
 
 const val ROOMS_PER_FLOOR = 2
+
+/** The widths of the two rooms on the ground floor, as in the mockup: a small one and a large one. */
+private val groundFloorWidths = listOf(0.42f, 0.58f)
+
+/** Upstairs the large room is on the left, so the walls between the rooms don't form one line. */
+private val upstairsWidths = listOf(0.62f, 0.38f)
+
+private val equalWidths = listOf(0.5f, 0.5f)
+
+/** On a tablet or a phone on its side a wider house would be all roof. */
+private val MAX_HOUSE_WIDTH = 480.dp
+
+/** The eaves reach further than the walls. */
+private val WALL_FROM_EDGE = 18.dp
+
+/** Between the rooms and around them. */
+private val WALL_THICKNESS = 6.dp
+
+internal val ROOM_HEIGHT = 150.dp
 
 /** What is in one place of the house. */
 private sealed interface Place {
@@ -82,33 +79,83 @@ fun House(
     onFloorShown: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxWidth()) {
-        Roof()
+    HouseFrame(modifier) {
         floors(addons, hasFreeRoom).withIndex().reversed().forEach { (number, places) ->
-            Floor(Modifier.scrolledTo(isWanted = number == floorToShow, onFloorShown)) {
-                places.forEach { place ->
-                    val inRow = Modifier.weight(1f).fillMaxHeight().heightIn(min = 132.dp)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(WALL_THICKNESS),
+                modifier =
+                    Modifier
+                        .scrolledTo(isWanted = number == floorToShow, onFloorShown)
+                        .padding(WALL_THICKNESS)
+                        .height(IntrinsicSize.Min),
+            ) {
+                places.zip(roomWidths(number)).forEach { (place, width) ->
+                    val inRow = Modifier.weight(width).fillMaxHeight().heightIn(min = ROOM_HEIGHT)
                     when (place) {
                         is Place.Room -> {
-                            Room(
-                                place.addon,
-                                place.addon.id in doneToday,
-                                onClick = { onOpen(place.addon) },
-                                inRow,
-                            )
+                            Room(place.addon, place.addon.id in doneToday, onClick = { onOpen(place.addon) }, inRow)
                         }
 
                         Place.Free -> {
-                            FreeRoom(onAddRoom, inRow)
+                            FreeRoom(floorName(number), onAddRoom, inRow)
                         }
 
                         Place.Empty -> {
-                            Box(inRow.dashedOutline(MaterialTheme.colorScheme.outline))
+                            Box(inRow.freePlace())
                         }
                     }
                 }
             }
         }
+    }
+}
+
+/** The same house before anything is added: one floor without walls, with [content] in it (AC-9). */
+@Composable
+fun EmptyHouse(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    HouseFrame(modifier) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier =
+                Modifier
+                    .padding(WALL_THICKNESS)
+                    .fillMaxWidth()
+                    .heightIn(min = ROOM_HEIGHT)
+                    .freePlace(),
+            content = content,
+        )
+    }
+}
+
+/** What the user reads for floor [number], which is 0 for the ground floor. */
+@Composable
+internal fun floorName(number: Int): String =
+    if (number == 0) stringResource(Res.string.menu_floor_ground) else stringResource(Res.string.menu_floor, number)
+
+/** The roof, the walls around [floors], and the ground under them. */
+@Composable
+private fun HouseFrame(
+    modifier: Modifier = Modifier,
+    floors: @Composable ColumnScope.() -> Unit,
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.widthIn(max = MAX_HOUSE_WIDTH)) {
+            Roof()
+            Column(
+                // The ceiling and the floor above it are together as thick as in the mockup.
+                verticalArrangement = Arrangement.spacedBy(WALL_THICKNESS),
+                modifier =
+                    Modifier
+                        .padding(horizontal = WALL_FROM_EDGE)
+                        .background(MaterialTheme.houseColors.wall),
+                content = floors,
+            )
+        }
+        Ground()
     }
 }
 
@@ -122,6 +169,15 @@ private fun floors(
         List(ROOMS_PER_FLOOR) { floor.getOrElse(it) { Place.Empty } }
     }
 }
+
+/** Larger text needs the space more than the drawing does, so then both rooms are as wide. */
+@Composable
+private fun roomWidths(floor: Int): List<Float> =
+    when {
+        LocalDensity.current.fontScale > 1f -> equalWidths
+        floor == 0 -> groundFloorWidths
+        else -> upstairsWidths
+    }
 
 @Composable
 private fun Modifier.scrolledTo(
@@ -140,100 +196,3 @@ private fun Modifier.scrolledTo(
     }
     return bringIntoViewRequester(place)
 }
-
-@Composable
-private fun Floor(
-    modifier: Modifier = Modifier,
-    places: @Composable RowScope.() -> Unit,
-) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier) {
-        Column {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-                modifier = Modifier.padding(MaterialTheme.spacing.small).height(IntrinsicSize.Min),
-                content = places,
-            )
-            HorizontalDivider(thickness = 6.dp, color = roofSlate())
-        }
-    }
-}
-
-@Composable
-private fun Room(
-    addon: Addon,
-    isDoneToday: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    AppTheme(addon.roomColor) {
-        Surface(
-            onClick = onClick,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            shape = MaterialTheme.shapes.small,
-            modifier = modifier.semantics { role = Role.Button },
-        ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.tiny),
-                modifier = Modifier.padding(MaterialTheme.spacing.medium),
-            ) {
-                Text(stringResource(addon.displayName), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(addon.roomName), style = MaterialTheme.typography.bodyMedium)
-                Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.fillMaxWidth().weight(1f)) {
-                    if (isDoneToday) DoneTick()
-                    Spacer(Modifier.weight(1f))
-                    Image(
-                        painterResource(addon.roomArt),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.size(56.dp),
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** Says only that something was done, never what or how much: other people may see the house (AC-53). */
-@Composable
-private fun DoneTick() {
-    Surface(color = MaterialTheme.colorScheme.primary, shape = CircleShape) {
-        Icon(
-            painterResource(Res.drawable.ic_done),
-            contentDescription = stringResource(Res.string.home_done_today),
-            modifier = Modifier.size(24.dp),
-        )
-    }
-}
-
-@Composable
-private fun FreeRoom(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.tiny, Alignment.CenterVertically),
-        modifier =
-            modifier
-                .clip(MaterialTheme.shapes.small)
-                .clickable(role = Role.Button, onClick = onClick)
-                .dashedOutline(MaterialTheme.colorScheme.outline)
-                .padding(MaterialTheme.spacing.medium),
-    ) {
-        Icon(painterResource(Res.drawable.ic_add), contentDescription = null)
-        Text(stringResource(Res.string.home_add_room), style = MaterialTheme.typography.labelMedium)
-    }
-}
-
-private fun Modifier.dashedOutline(color: Color): Modifier =
-    drawBehind {
-        val line = 1.5.dp.toPx()
-        val dash = 6.dp.toPx()
-        drawRoundRect(
-            color,
-            topLeft = Offset(line / 2, line / 2),
-            size = Size(size.width - line, size.height - line),
-            cornerRadius = CornerRadius(8.dp.toPx()),
-            style = Stroke(line, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))),
-        )
-    }

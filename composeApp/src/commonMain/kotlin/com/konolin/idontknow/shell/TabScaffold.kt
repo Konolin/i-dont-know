@@ -1,13 +1,17 @@
 package com.konolin.idontknow.shell
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -15,6 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,8 +34,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -50,22 +59,38 @@ private const val MAX_BAR_FONT_SCALE = 1.3f
 /** With the phone's usual text size; larger text makes the bar a little higher. */
 val BOTTOM_BAR_HEIGHT = 72.dp
 
+/** How far the Add button reaches above the bar. */
+val ADD_BUTTON_RISE = 18.dp
+
+private val ADD_BUTTON_SIZE = 52.dp
+
+/** The ring around the Add button, which parts it from what is behind it. */
+private val ADD_BUTTON_RING = 4.dp
+
+/** What an icon of the bar takes with its background. */
+private val ICON_HEIGHT = 32.dp
+
+/** As round as the button, seen from the same centre. */
+private val addButtonRingShape = RoundedCornerShape(20.dp)
+
 /** One of the four screens with the top bar and the bottom bar (AC-1, AC-2). */
 @Composable
 fun TabScaffold(
     tab: Tab,
     bars: BarActions,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
+    subtitle: String? = null,
+    trailing: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
         topBar = {
-            TopBar(stringResource(tab.title)) {
+            TopBar(stringResource(tab.title), subtitle = subtitle, trailing = trailing) {
                 BarButton(Res.drawable.ic_menu, label = stringResource(Res.string.menu_open), onClick = bars.openMenu)
             }
         },
         bottomBar = { BottomBar(tab, bars) },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = ADD_BUTTON_RISE)) },
         content = content,
     )
 }
@@ -75,27 +100,60 @@ private fun BottomBar(
     selected: Tab,
     bars: BarActions,
 ) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier =
-                Modifier
-                    .windowInsetsPadding(
-                        WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
-                    ).heightIn(min = BOTTOM_BAR_HEIGHT)
-                    .selectableGroup(),
-        ) {
-            val (before, after) = Tab.entries.partition { it <= Tab.TODAY }
-            before.forEach { TabItem(it, isSelected = it == selected, onClick = { bars.selectTab(it) }) }
-            FilledIconButton(
-                onClick = bars.openQuickAdd,
-                shape = MaterialTheme.shapes.large,
-                modifier = Modifier.size(56.dp),
+    Box(contentAlignment = Alignment.TopCenter) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier =
+                    Modifier
+                        .windowInsetsPadding(barInsets())
+                        .heightIn(min = BOTTOM_BAR_HEIGHT)
+                        .selectableGroup(),
             ) {
-                Icon(painterResource(Res.drawable.ic_add), contentDescription = stringResource(Res.string.nav_add))
+                val (before, after) = Tab.entries.partition { it <= Tab.TODAY }
+                before.forEach { TabItem(it, isSelected = it == selected, onClick = { bars.selectTab(it) }) }
+                AddLabel(Modifier.weight(1f))
+                after.forEach { TabItem(it, isSelected = it == selected, onClick = { bars.selectTab(it) }) }
             }
-            after.forEach { TabItem(it, isSelected = it == selected, onClick = { bars.selectTab(it) }) }
         }
+        // Beside the bar and not in it: the bar would cut off what reaches above it.
+        AddButton(
+            bars.openQuickAdd,
+            Modifier.windowInsetsPadding(barInsets().only(WindowInsetsSides.Horizontal)).offset(y = -ADD_BUTTON_RISE),
+        )
+    }
+}
+
+@Composable
+private fun barInsets(): WindowInsets =
+    WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+
+@Composable
+private fun AddButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(color = MaterialTheme.colorScheme.background, shape = addButtonRingShape, modifier = modifier) {
+        FilledIconButton(
+            onClick = onClick,
+            shape = MaterialTheme.shapes.large,
+            modifier = Modifier.padding(ADD_BUTTON_RING).size(ADD_BUTTON_SIZE),
+        ) {
+            Icon(painterResource(Res.drawable.ic_add), contentDescription = stringResource(Res.string.nav_add))
+        }
+    }
+}
+
+/** The word under the Add button, in line with the other labels. The button says it to a screen reader. */
+@Composable
+private fun AddLabel(modifier: Modifier = Modifier) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.tiny),
+        modifier = modifier.padding(vertical = MaterialTheme.spacing.small).clearAndSetSemantics {},
+    ) {
+        Spacer(Modifier.height(ICON_HEIGHT))
+        BarLabel(stringResource(Res.string.nav_add), MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -106,7 +164,7 @@ private fun RowScope.TabItem(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val color = if (isSelected) colors.primary else colors.onSurfaceVariant
+    val color = if (isSelected) colors.onSurface else colors.onSurfaceVariant
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.tiny),
@@ -119,7 +177,7 @@ private fun RowScope.TabItem(
         // The filled background says which one is selected, not only the colour.
         Surface(
             color = if (isSelected) colors.primaryContainer else colors.surfaceContainer,
-            shape = MaterialTheme.shapes.medium,
+            shape = CircleShape,
         ) {
             Icon(
                 painterResource(tab.icon),
@@ -129,17 +187,27 @@ private fun RowScope.TabItem(
                     Modifier.padding(horizontal = MaterialTheme.spacing.large, vertical = MaterialTheme.spacing.tiny),
             )
         }
-        val density = LocalDensity.current
-        CompositionLocalProvider(
-            LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(MAX_BAR_FONT_SCALE)),
-        ) {
-            Text(
-                text = stringResource(tab.label),
-                color = color,
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        BarLabel(stringResource(tab.label), color, weight = if (isSelected) FontWeight.Bold else null)
+    }
+}
+
+@Composable
+private fun BarLabel(
+    text: String,
+    color: Color,
+    weight: FontWeight? = null,
+) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(
+        LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(MAX_BAR_FONT_SCALE)),
+    ) {
+        Text(
+            text = text,
+            color = color,
+            fontWeight = weight,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

@@ -1,9 +1,10 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:width="112dp"
+    android:height="72dp"
+    android:viewportWidth="112"
+    android:viewportHeight="72">
+    <!-- One block as large as room art may be, in a colour that is nowhere else, so a test can find it. -->
     <path
-        android:fillColor="#FF000000"
-        android:pathData="M4,4h16v16h-16z" />
+        android:fillColor="#FFC4604E"
+        android:pathData="M0,0h112v72h-112z" />
 </vector>
