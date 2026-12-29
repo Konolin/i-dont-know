@@ -11,6 +11,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
 import com.konolin.idontknow.addons.boweltracker.domain.ObserveShownDuckUseCase
 import com.konolin.idontknow.addons.boweltracker.domain.PlaceRepository
 import com.konolin.idontknow.addons.boweltracker.ui.detail.EntryDetailViewModel
+import com.konolin.idontknow.addons.boweltracker.ui.form.EntryFormViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.list.EntryListViewModel
 import com.konolin.idontknow.core.addonapi.AddonData
 import com.konolin.idontknow.core.addonapi.AddonId
@@ -46,6 +47,17 @@ internal fun bowelTrackerModule(id: AddonId): Module =
         }
 
         viewModel { EntryListViewModel(repository = get(), clock = get(), TimeZoneContext.System::currentTimeZone) }
+        viewModel { parameters ->
+            EntryFormViewModel(
+                id = parameters.getOrNull(),
+                repository = get(),
+                places = get(),
+                settings = get(),
+                observeShownDuck = get(),
+                clock = get(),
+                currentTimeZone = TimeZoneContext.System::currentTimeZone,
+            )
+        }
         viewModel { parameters ->
             EntryDetailViewModel(
                 id = parameters.get(),
