@@ -49,7 +49,8 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `addons/bowel-tracker` (`ui/bathroom`, `ui/drawing`, `navigation/`)
   - Done when: the addon opens in the room with the Classic duck; tests for every AC listed, including a pull that is too short, no entries, loading failed, and
     more than 5 s on the form; `AddEntryFlowTest` starts from the room; the screen compared side by side with `room` and `room-after-saving`, and its dark version
-    shown to Cata. The gear comes with T12, the mirror's button with T13, the shelf with T9 and tapping the duck with T10.
+    shown to Cata. The gear comes with T12, the mirror's button with T13, the shelf with T9 and tapping the duck with T10. So does the part of AC-59 where
+    choosing another duck ends the line about a saved entry: until then there is only the Classic one.
 - [ ] T11: Time sat and what came out (#77) – covers AC-83 to AC-87, AC-89, AC-90
   - Blocked by: T8
   - Modules: `addons/bowel-tracker` (`ui/form`, `ui/detail`, `ui/drawing`, `domain/`)
@@ -99,7 +100,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Blocked by: T9, T17
   - Modules: `addons/bowel-tracker` (`ui/ducks`, `ui/found`, `ui/bathroom`, `ui/form`, `domain/`, `data/`)
   - Done when: tests for each duck's unlock, for the chosen duck being locked again, for a failed store and for leaving the found screen right after choosing;
-    `DucksFlowTest` passes; compared side by side with `ducks`, `ducks-locked`, `found-duck`, `found-trophy` and `room-another-duck`.
+    a duck chosen after saving an entry says its own hello line in the room, not the line about that entry (AC-59); `DucksFlowTest` passes; compared side by side with `ducks`, `ducks-locked`, `found-duck`, `found-trophy` and `room-another-duck`.
 - [ ] T7: Delete and accessibility check (#29) – covers AC-39 to AC-41, AC-46, AC-60, AC-69
   - Blocked by: T10, T14, T15, 000 T10
   - Modules: `addons/bowel-tracker`, `composeApp` (tests only), `maestro/bowel-tracker/`
