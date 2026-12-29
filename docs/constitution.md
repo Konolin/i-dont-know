@@ -4,7 +4,8 @@ The principles every spec, plan and change in this project follows. Changing thi
 and is done by Cata only (on the PC a Claude Code hook blocks edits).
 
 1. **Data never leaves the device.** No network access, no backend, no sync, no analytics, crash or ads
-   SDKs, no OS cloud backup. The only way data moves is an encrypted export file the user moves themselves.
+   SDKs, no OS cloud backup. Data moves only by the user's own hand: as an encrypted
+   export file, or as a problem report without user content that they have read and choose to share.
 2. **Privacy by default.** Health, financial, location and photo data are all treated with the care
    GDPR asks for special categories. Store the minimum, classify every field in the spec, never log user
    content, and give every addon complete export and delete.

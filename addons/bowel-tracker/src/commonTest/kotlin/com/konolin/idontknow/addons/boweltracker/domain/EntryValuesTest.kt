@@ -95,4 +95,13 @@ class EntryValuesTest {
             assertNull(EntryLocation.of(latitude, longitude, accuracy), "$latitude, $longitude, $accuracy")
         }
     }
+
+    @Test
+    fun `AC-16 and AC-17 a rating changes by half points between its ends and starts from a full roll`() {
+        assertEquals(Rating.ofHalfPoints(7), Rating.ofHalfPoints(6).changedBy(1))
+        assertEquals(Rating.ofHalfPoints(0), Rating.ofHalfPoints(1).changedBy(-2))
+        assertEquals(Rating.FULL, Rating.FULL.changedBy(1))
+        assertEquals(Rating.FULL, null.changedBy(1))
+        assertEquals(Rating.ofHalfPoints(9), null.changedBy(-1))
+    }
 }
