@@ -80,6 +80,8 @@ internal fun EntryFormScreen(
             FormActions(
                 rate = viewModel::rate,
                 toggleKind = viewModel::toggle,
+                pickType = viewModel::pickType,
+                changeMinutes = viewModel::changeMinutes,
                 togglePlace = viewModel::toggle,
                 pickDate = viewModel::pickDate,
                 pickTime = viewModel::pickTime,

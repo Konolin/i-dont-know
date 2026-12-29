@@ -56,7 +56,7 @@ class AnchoredPopoverTest {
                 AppTheme {
                     Box(Modifier.fillMaxSize())
                     AnchoredPopover(anchorTop, onDismiss = { closed++ }) {
-                        Box(Modifier.size(100.dp).testTag(BOX))
+                        Box(Modifier.size(100.dp).testTag(BOX).keepsTaps())
                     }
                 }
             }

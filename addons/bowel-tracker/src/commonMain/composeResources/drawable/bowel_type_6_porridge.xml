@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="66dp"
+    android:height="46dp"
+    android:viewportWidth="66"
+    android:viewportHeight="46">
+    <!-- docs/design/bathroom/art/type_6_porridge.svg -->
+    <group
+        android:translateX="0"
+        android:translateY="7">
+        <path
+            android:fillColor="#8DBBD3"
+            android:pathData="M6 18H60C60 28 50 34 42 34H24C16 34 6 28 6 18Z" />
+        <path
+            android:fillColor="#8A5A3B"
+            android:pathData="M8 18C10 10 18 14 22 10C28 5 33 12 39 9C45 7 48 13 52 12C57 12 59 15 58 18Z" />
+    </group>
+</vector>

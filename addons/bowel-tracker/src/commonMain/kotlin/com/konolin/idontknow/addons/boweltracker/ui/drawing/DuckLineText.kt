@@ -2,6 +2,7 @@ package com.konolin.idontknow.addons.boweltracker.ui.drawing
 
 import com.konolin.idontknow.addons.boweltracker.domain.DuckLine
 import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
+import com.konolin.idontknow.addons.boweltracker.domain.Minutes
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_duck_classic_hello
@@ -56,6 +57,12 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_6
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_7
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_8
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_9
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_sat_line_10
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_sat_line_15
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_sat_line_2
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_sat_line_25
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_sat_line_5
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_sat_line_more
 import org.jetbrains.compose.resources.StringResource
 
 /** The text of this line in the spec's table. */
@@ -65,12 +72,26 @@ internal val DuckLine.text: StringResource
             DuckLine.Hello -> Res.string.bowel_duck_classic_hello
             DuckLine.Ask -> Res.string.bowel_line_ask
             is DuckLine.ForRating -> rating.line
+            is DuckLine.ForMinutes -> minutes.line
             DuckLine.NoKind -> Res.string.bowel_line_none
             is DuckLine.OneKind -> kind.line
             is DuckLine.TwoKinds -> pairLines.getValue(first to second)
             DuckLine.ManyKinds -> Res.string.bowel_line_many
             DuckLine.AllKinds -> Res.string.bowel_line_all
         }
+
+/** Up to how many minutes each line is said, and the line (AC-87). */
+private val minuteLines =
+    listOf(
+        2 to Res.string.bowel_sat_line_2,
+        5 to Res.string.bowel_sat_line_5,
+        10 to Res.string.bowel_sat_line_10,
+        15 to Res.string.bowel_sat_line_15,
+        25 to Res.string.bowel_sat_line_25,
+    )
+
+private val Minutes.line: StringResource
+    get() = minuteLines.firstOrNull { (upTo, _) -> value <= upTo }?.second ?: Res.string.bowel_sat_line_more
 
 /** In the order of the half points, from 0. */
 private val ratingLines =

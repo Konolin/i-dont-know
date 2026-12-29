@@ -34,7 +34,9 @@ value class Minutes private constructor(
     val value: Int,
 ) {
     companion object {
-        private val range = 1..180
+        const val MOST = 180
+
+        private val range = 1..MOST
 
         /** Null outside 1 to 180. */
         fun of(value: Int): Minutes? = value.takeIf { it in range }?.let(::Minutes)

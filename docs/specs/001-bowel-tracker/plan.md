@@ -213,7 +213,7 @@ The form's state is sealed: editing, saving, found, done. Save does nothing unle
 ## Time sat, type, settings and pay
 
 - `guessMinutes(kinds)` in `domain` holds the table of AC-86. The form's state has the minutes and whether the user changed them; only an unchanged one follows the kinds.
-- Holding − or + repeats after 400 ms, every 80 ms. The queue is one `Canvas` with one duck drawing repeated. The food drawings are the seven files `art/type_*.svg`.
+- Holding − or + repeats after 400 ms, every 80 ms. The queue is a row of that many duck drawings. The food drawings are the seven files `art/type_*.svg`.
 - `StoolTypePopover` is a `Dialog` that fills the screen, because a dialog keeps screen readers and back inside it (AC-90). It draws the dimming itself, with a tap on it closing the popover. The box stands
   above the button: the button's position on the screen minus the position of the dialog's own root, as the two windows may start at different heights. Where that leaves no room it stands in the middle, and its
   rows scroll (AC-60). T3 tries this on the debug screen.
