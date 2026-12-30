@@ -83,7 +83,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `addons/bowel-tracker` (`ui/stats`, `ui/drawing`, `domain/stats/`)
   - Done when: tests for every AC listed, including loading failed, each tier at its limit and just below, 2 and 3 entries, equal averages and a deleted place; its part of
     `StatsFlowTest` passes; the judge is in the app; the tab compared side by side with `stats-tier-list` and `stats-tier-list-not-ranked`.
-- [ ] T16: Drawings of the trophies (#83) – covers AC-73 (its drawings)
+- [x] T16: Drawings of the trophies (#83) – covers AC-73 (its drawings)
   - Blocked by: T8
   - Modules: `addons/bowel-tracker` (`composeResources/drawable`, `ui/drawing`)
   - Done when: all 18 are in the app, made from `docs/design/bathroom/art/`, also as an outline; one sheet of the built ones compared side by side with `all-trophies.png`.

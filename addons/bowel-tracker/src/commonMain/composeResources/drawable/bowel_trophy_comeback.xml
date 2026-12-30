@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- docs/design/bathroom/art/trophy_comeback.svg -->
+    <path
+        android:fillColor="#C4604E"
+        android:pathData="M31 24C26 6 6 4 6 18c0 12 12 16 24 14zM33 24C38 6 58 4 58 18c0 12-12 16-24 14z" />
+    <path
+        android:fillColor="#F4C86A"
+        android:pathData="M31 32C20 32 12 38 15 47c3 8 14 3 16-9zM33 32c11 0 19 6 16 15-3 8-14 3-16-9z" />
+    <path
+        android:fillColor="#F4C86A"
+        android:pathData="M13,19A4,4 0 1 0 21,19A4,4 0 1 0 13,19Z" />
+    <path
+        android:fillColor="#F4C86A"
+        android:pathData="M43,19A4,4 0 1 0 51,19A4,4 0 1 0 43,19Z" />
+    <path
+        android:fillColor="#000000"
+        android:strokeColor="#24303A"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M32 17V46" />
+    <path
+        android:fillColor="#000000"
+        android:strokeColor="#24303A"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M32 17l-6-8M32 17l6-8" />
+    <path
+        android:fillColor="#B58A64"
+        android:pathData="M25,48h14v16h-14z" />
+    <path
+        android:fillColor="#6E4A2F"
+        android:pathData="M25,48A7,2.5 0 1 0 39,48A7,2.5 0 1 0 25,48Z" />
+</vector>

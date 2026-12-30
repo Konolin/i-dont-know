@@ -1,0 +1,31 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- docs/design/bathroom/art/trophy_side_quest.svg -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M15,42h34a5,5 0 0 1 5,5v12a5,5 0 0 1 -5,5h-34a5,5 0 0 1 -5,-5v-12a5,5 0 0 1 5,-5z" />
+    <path
+        android:fillColor="#E4E9ED"
+        android:pathData="M10,43A22,6.5 0 1 0 54,43A22,6.5 0 1 0 10,43Z" />
+    <path
+        android:fillColor="#6E4A2F"
+        android:pathData="M23,43A9,3 0 1 0 41,43A9,3 0 1 0 23,43Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M27 12h10v31l-5 1-5-1z" />
+    <path
+        android:fillColor="#8895A0"
+        android:pathData="M32 12h5v31l-5 1z" />
+    <path
+        android:fillColor="#E5B24C"
+        android:pathData="M15 9h34v6H15z" />
+    <path
+        android:fillColor="#C4604E"
+        android:pathData="M29 -3h6v12h-6z" />
+    <path
+        android:fillColor="#E5B24C"
+        android:pathData="M28,-4A4,4 0 1 0 36,-4A4,4 0 1 0 28,-4Z" />
+</vector>

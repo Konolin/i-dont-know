@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- docs/design/bathroom/art/trophy_quick_sync.svg -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M6,20h52a4,4 0 0 1 4,4v36a4,4 0 0 1 -4,4h-52a4,4 0 0 1 -4,-4v-36a4,4 0 0 1 4,-4z" />
+    <path
+        android:fillColor="#E4E9ED"
+        android:pathData="M2 24l30 24 30-24v-2a4 4 0 0 0-4-2H6a4 4 0 0 0-4 2z" />
+    <path
+        android:strokeColor="#A9BFC8"
+        android:strokeWidth="3"
+        android:pathData="M3 23l29 23 29-23" />
+    <path
+        android:fillColor="#C4604E"
+        android:pathData="M38,16A13,13 0 1 0 64,16A13,13 0 1 0 38,16Z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M51 9v7l5 3" />
+</vector>

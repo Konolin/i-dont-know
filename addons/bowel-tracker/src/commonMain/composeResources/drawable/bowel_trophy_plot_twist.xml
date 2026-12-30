@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- docs/design/bathroom/art/trophy_plot_twist.svg -->
+    <path
+        android:fillColor="#F4C86A"
+        android:pathData="M14 6h36v14a18 18 0 0 1-36 0z" />
+    <path
+        android:strokeColor="#E5B24C"
+        android:strokeWidth="4"
+        android:pathData="M14 10H5c0 10 4 15 11 16M50 10h9c0 10-4 15-11 16" />
+    <path
+        android:fillColor="#E5B24C"
+        android:pathData="M28 38h8v12h-8z" />
+    <path
+        android:fillColor="#8A5A3B"
+        android:pathData="M18 50h28v14H18z" />
+    <path
+        android:strokeColor="#A8BFC8"
+        android:strokeWidth="3.5"
+        android:pathData="M34 4l-7 11 9 6-7 9 4 8" />
+    <path
+        android:fillColor="#F4C86A"
+        android:pathData="M52 52l8 12H48z" />
+</vector>
