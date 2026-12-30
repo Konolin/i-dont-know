@@ -250,6 +250,27 @@
         <item quantity="other">%1$d entries since %2$s</item>
     </plurals>
     <string name="bowel_stats_empty">No entries yet</string>
+    <string name="bowel_company_line">Deductible? Don't ask me.</string>
+    <string name="bowel_company_paid">Your boss has paid you</string>
+    <string name="bowel_company_time">to sit for %1$s</string>
+    <string name="bowel_company_sittings">Sittings</string>
+    <string name="bowel_company_average">Average</string>
+    <string name="bowel_company_best">Best paid, %1$s</string>
+    <string name="bowel_company_only">Your pay</string>
+    <string name="bowel_company_until">Until %1$s</string>
+    <string name="bowel_company_from_to">%1$s to %2$s</string>
+    <string name="bowel_company_since">Since %1$s</string>
+    <string name="bowel_company_hour">%1$s an hour</string>
+    <string name="bowel_company_year">A year at this pace</string>
+    <string name="bowel_company_total">Total</string>
+    <string name="bowel_company_refund">No refunds. Keep this for your records, not theirs.</string>
+    <string name="bowel_company_keeps">Every entry keeps the pay it was saved with.</string>
+    <string name="bowel_company_settings">You can change your pay in Settings.</string>
+    <string name="bowel_company_empty">Nothing to count yet. Add your pay, then an entry at Work.</string>
+    <plurals name="bowel_company_skipped">
+        <item quantity="one">Not counted: %1$d entry without pay or minutes</item>
+        <item quantity="other">Not counted: %1$d entries without pay or minutes</item>
+    </plurals>
     <string name="bowel_stats_calendar">Calendar</string>
     <string name="bowel_stats_company">Company time</string>
     <string name="bowel_stats_tiers">Tier list</string>

@@ -115,7 +115,9 @@ private fun Tab(
         }
 
         is StatsData.Loaded -> {
-            if (tab == StatsTab.CALENDAR) {
+            if (tab == StatsTab.COMPANY) {
+                CompanyTimeReceipt(content.company, content.today)
+            } else if (tab == StatsTab.CALENDAR) {
                 // Closer to the edges than the other cards: see CalendarCard.
                 val wide = Modifier.padding(horizontal = MaterialTheme.spacing.tiny)
                 CalendarCard(content.calendar, content.duck, calendar, wide)

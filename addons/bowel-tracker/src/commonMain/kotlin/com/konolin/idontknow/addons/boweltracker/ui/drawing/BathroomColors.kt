@@ -36,6 +36,8 @@ internal class BathroomColors(
     val money: Color,
     /** The smaller words on [money]. */
     val moneyNote: Color,
+    /** Behind what the receipt always says about the pay, on the paper. */
+    val keptNote: Color,
     /** The calendar's tiles: by the number of entries, and for a day that is still to come. */
     val dayNone: Color,
     val dayOne: Color,
@@ -84,6 +86,7 @@ private val light =
         mirrorGlass = Color(0xFFB9CDD6),
         money = Color(0xFFF6E3BC),
         moneyNote = Color(0xFF5E4A20),
+        keptNote = Color(0xFFD3E6E6),
         dayNone = Color(0xFFFFFFFF),
         dayOne = Color(0xFFA9CDCD),
         dayTwo = Color(0xFF7DB0B2),
@@ -108,6 +111,7 @@ private val dark =
         mirrorGlass = Color(0xFF3F5568),
         money = Color(0xFF3F3117),
         moneyNote = Color(0xFFD9C28E),
+        keptNote = Color(0xFFBDD3D4),
         dayNone = Color(0xFF1E262E),
         dayOne = Color(0xFF2C5558),
         dayTwo = Color(0xFF4A8083),

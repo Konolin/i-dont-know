@@ -73,7 +73,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `addons/bowel-tracker` (`ui/stats`, `ui/bathroom`, `ui/drawing`, `domain/stats/`)
   - Done when: the whole mirror opens the stats; tests for every AC listed, including no entries, loading failed, one entry, equal numbers, a month across a change of the clocks and
     an entry logged in another time zone; its part of `StatsFlowTest` passes; the tab compared side by side with `stats-calendar-full`, at 360 dp wide and at 200% text size too.
-- [ ] T14: Stats: company time (#81) – covers AC-106, AC-109 to AC-111 (and its part of AC-50)
+- [x] T14: Stats: company time (#81) – covers AC-106, AC-109 to AC-111 (and its part of AC-50)
   - Blocked by: T13
   - Modules: `addons/bowel-tracker` (`ui/stats`, `domain/stats/`)
   - Done when: tests for every AC listed, including loading failed, no pay, one pay, more than five, two currencies, entries that aren't counted, and 13 and 14 days;

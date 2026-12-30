@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.painter.Painter
 import com.konolin.idontknow.addons.boweltracker.domain.Duck
 import com.konolin.idontknow.addons.boweltracker.domain.DuckMood
 import com.konolin.idontknow.addons.boweltracker.resources.Res
@@ -21,7 +22,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_duck_classic
 import org.jetbrains.compose.resources.painterResource
 
 /** The room that the duck itself takes. A costume may stand out of it, so that it never moves the duck. */
-private val Body = Size(width = 124f, height = 132f)
+internal val DuckBody = Size(width = 124f, height = 132f)
 
 /** The whole drawing, the same for every duck, and where the body starts in it. */
 private val Frame = Size(width = 170f, height = 136f)
@@ -47,14 +48,20 @@ internal fun DuckDrawing(
 ) {
     val painter = painterResource(drawings.getValue(duck))
     val eyeColor = bathroomColors.duckEye
-    Canvas(modifier.aspectRatio(Body.width / Body.height)) {
-        val unit = size.width / Body.width
+    Canvas(modifier.aspectRatio(DuckBody.width / DuckBody.height)) {
+        val unit = size.width / DuckBody.width
         scale(scaleX = if (facesLeft) -1f else 1f, scaleY = 1f) {
-            translate(-BodyInFrame.x * unit, -BodyInFrame.y * unit) {
-                with(painter) { draw(Frame * unit) }
-            }
+            drawDuckFrame(painter)
             withTransform({ scale(unit, unit, Offset.Zero) }) { drawEye(mood, eyeColor) }
         }
+    }
+}
+
+/** Draws a duck so that its body fills the width. What it wears may stand out of it. */
+internal fun DrawScope.drawDuckFrame(painter: Painter) {
+    val unit = size.width / DuckBody.width
+    translate(-BodyInFrame.x * unit, -BodyInFrame.y * unit) {
+        with(painter) { draw(Frame * unit) }
     }
 }
 
