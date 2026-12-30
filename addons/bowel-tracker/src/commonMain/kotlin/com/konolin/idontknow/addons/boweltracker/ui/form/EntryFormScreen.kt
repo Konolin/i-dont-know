@@ -84,7 +84,7 @@ internal fun EntryFormScreen(
     val saved = editing?.saved == true
     val brought = editing?.brought
     // What a new entry brought is shown first (AC-74).
-    val done = (saved && brought == null) || state == EntryFormUiState.Gone
+    val done = (saved && brought == null) || editing?.duckChosen == true || state == EntryFormUiState.Gone
     LaunchedEffect(done) { if (done) close() }
 
     NavigationBackHandler(
@@ -106,7 +106,7 @@ internal fun EntryFormScreen(
             )
         }
     if (brought != null) {
-        FoundScreen(brought, onDone = onClose)
+        FoundScreen(brought, editing.duckFailed, onUseDuck = viewModel::useDuck, onDone = onClose)
     } else {
         EntryFormContent(isNew = id == null, state, viewModel.description, actions, onBack = back)
     }

@@ -45,7 +45,7 @@ class TrophyScreensTest {
         runComposeUiTest {
             var done = 0
             val found = NewTrophies(Trophy.FREQUENT_FLYER, listOf(Trophy.SEQUEL, Trophy.SIDE_QUEST), 12)
-            showLarge { FoundScreen(found, onDone = { done++ }) }
+            showLarge { FoundScreen(found, duckFailed = false, onUseDuck = {}, onDone = { done++ }) }
 
             val others = hasText("Also found: The sequel, Side quest")
             waitUntilExactlyOneExists(others, timeoutMillis = 5_000)

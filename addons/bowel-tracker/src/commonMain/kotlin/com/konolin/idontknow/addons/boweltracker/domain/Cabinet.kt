@@ -37,14 +37,25 @@ data class Completion(
     val at: LocalDateTime,
 )
 
-/** What a new entry brought (AC-74). */
+/** What a new entry brought. */
+sealed interface Brought
+
+/** At least one trophy, and the ducks that came with it (AC-74). */
 data class NewTrophies(
     /** The rarest of them. */
     val best: Trophy,
     val others: List<Trophy>,
     /** How many are found with it. */
     val number: Int,
-)
+    /** In the order of the collection. */
+    val ducks: List<Duck> = emptyList(),
+) : Brought
+
+/** A duck that moved in by the number of [entries], without a trophy (AC-75). */
+data class NewDuck(
+    val duck: Duck,
+    val entries: Int,
+) : Brought
 
 /** The trophies that the entries make now. */
 data class Cabinet(
@@ -71,15 +82,24 @@ data class Cabinet(
             .sortedWith(compareByDescending<Trophy> { it.rarity }.thenBy { it })
 
     companion object {
-        /** What the entry with [id] brought: what is found in [entries] and wouldn't be without it. */
+        /** What the entry with [id] brought: what [entries] unlock and wouldn't without it. */
         fun broughtBy(
             id: Uuid,
             entries: List<BowelEntry>,
             deviceTimeZone: TimeZone,
-        ): NewTrophies? {
+        ): Brought? {
             val now = of(entries, deviceTimeZone)
-            val new = now.newSince(of(entries.filterNot { it.id == id }, deviceTimeZone))
-            return new.firstOrNull()?.let { NewTrophies(it, new.drop(1), now.found) }
+            val others = entries.filterNot { it.id == id }
+            val before = of(others, deviceTimeZone)
+            val trophies = now.newSince(before)
+            val ducks = (unlockedDucks(entries.size, now) - unlockedDucks(others.size, before)).sorted()
+            val best = trophies.firstOrNull()
+            return if (best != null) {
+                NewTrophies(best, trophies.drop(1), now.found, ducks)
+            } else {
+                // Without a new trophy only the number of entries can have brought a duck.
+                ducks.firstOrNull()?.let { duck -> duck.entriesNeeded?.let { NewDuck(duck, it) } }
+            }
         }
 
         /** [deviceTimeZone] is only for an entry whose own zone this phone doesn't know. */

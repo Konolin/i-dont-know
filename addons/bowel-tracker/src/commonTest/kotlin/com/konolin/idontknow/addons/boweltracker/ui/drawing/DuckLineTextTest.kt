@@ -1,5 +1,6 @@
 package com.konolin.idontknow.addons.boweltracker.ui.drawing
 
+import com.konolin.idontknow.addons.boweltracker.domain.Duck
 import com.konolin.idontknow.addons.boweltracker.domain.DuckLine
 import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
 import com.konolin.idontknow.addons.boweltracker.domain.Minutes
@@ -29,7 +30,9 @@ class DuckLineTextTest {
 
     @Test
     fun `AC-59 and AC-71 the lines that no kind or rating names have their own text`() {
-        assertEquals("bowel_duck_classic_hello", DuckLine.Hello.text.key)
+        // Each duck has a greeting of its own.
+        val hellos = Duck.entries.map { "bowel_duck_${it.name.lowercase()}_hello" }
+        assertEquals(hellos, Duck.entries.map { DuckLine.Hello(it).text.key })
         assertEquals("bowel_line_ask", DuckLine.Ask.text.key)
         assertEquals("bowel_line_none", DuckLine.NoKind.text.key)
         assertEquals("bowel_line_many", DuckLine.ManyKinds.text.key)

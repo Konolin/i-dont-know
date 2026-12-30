@@ -96,7 +96,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Blocked by: T8
   - Modules: `addons/bowel-tracker` (`composeResources/drawable`, `ui/drawing`)
   - Done when: the other 23 are in the app, made from `docs/design/bathroom/art/`, in all four moods and as an outline; one sheet of the built ones compared side by side with `all-ducks.png`.
-- [ ] T10: Ducks (#75) – covers AC-50, AC-74 to AC-82
+- [x] T10: Ducks (#75) – covers AC-50, AC-74 to AC-82
   - Blocked by: T9, T17
   - Modules: `addons/bowel-tracker` (`ui/ducks`, `ui/found`, `ui/bathroom`, `ui/form`, `domain/`, `data/`)
   - Done when: tests for each duck's unlock, for the chosen duck being locked again, for a failed store and for leaving the found screen right after choosing;

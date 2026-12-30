@@ -189,7 +189,7 @@ class CabinetTest {
         val new =
             entry(halves = 0, kinds = setOf(EntryKind.FALSE_ALARM, EntryKind.ROUND_TWO))
 
-        val brought = Cabinet.broughtBy(new.id, listOf(before, new), TimeZone.UTC)
+        val brought = Cabinet.broughtBy(new.id, listOf(before, new), TimeZone.UTC) as? NewTrophies
 
         assertEquals(Trophy.ROCK_BOTTOM, brought?.best)
         assertEquals(listOf(Trophy.PLOT_TWIST, Trophy.SEQUEL, Trophy.NOTHING_BURGER), brought?.others)
@@ -212,7 +212,7 @@ class CabinetTest {
 
         val brought = Cabinet.broughtBy(new.id, listOf(old, new), TimeZone.UTC)
 
-        assertEquals(NewTrophies(Trophy.PERFECTLY_MID, emptyList(), 2), brought)
+        assertEquals(NewTrophies(Trophy.PERFECTLY_MID, emptyList(), 2, listOf(Duck.ZEN)), brought)
     }
 
     @Test
@@ -228,7 +228,7 @@ class CabinetTest {
                 zone = "Europe/Bucharest",
             )
 
-        val brought = Cabinet.broughtBy(new.id, listOf(before, new), TimeZone.UTC)
+        val brought = Cabinet.broughtBy(new.id, listOf(before, new), TimeZone.UTC) as? NewTrophies
 
         assertEquals(Trophy.ROCK_BOTTOM, brought?.best)
         // Of the two rare ones the one that comes first in the cabinet is first.
