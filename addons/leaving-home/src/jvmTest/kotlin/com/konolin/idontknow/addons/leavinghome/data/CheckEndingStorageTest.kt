@@ -332,6 +332,18 @@ class CheckEndingStorageTest {
         }
 
     @Test
+    fun `AC-40 AC-59 a check of 12 hours ago is not asked about any more`() =
+        storageTest {
+            lists.ensureStarterLists()
+            checks.tick(EVERYDAY, OVEN)
+
+            clock.time = NOW + 12.hours - 1.milliseconds
+            assertEquals(Outcome.Success(EVERYDAY), openList())
+            clock.time = NOW + 12.hours
+            assertEquals(Outcome.Success(null), openList())
+        }
+
+    @Test
     fun `AC-36 AC-59 a closed check leaves what is only today on the list`() =
         storageTest {
             lists.ensureStarterLists()

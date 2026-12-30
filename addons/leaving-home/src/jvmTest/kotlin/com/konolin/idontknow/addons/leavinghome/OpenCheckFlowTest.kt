@@ -216,6 +216,20 @@ class OpenCheckFlowTest {
         }
 
     @Test
+    fun `AC-59 a check screen left in the background for 13 hours starts over`() =
+        flow {
+            launchApp {
+                tickOven()
+                leaveApp()
+                clock.time = LEAVING + 13.hours
+                returnToApp()
+                waitUntilShown(left(7, of = 7))
+                onNode(thingCalled(getString(Res.string.leaving_thing_oven))).assertIsOff()
+            }
+            assertEquals(1, databaseNumber(addon.id, CLOSED))
+        }
+
+    @Test
     fun `AC-59 a check left for 12 hours is closed when the addon is opened again`() =
         flow {
             launchApp { tickOven() }

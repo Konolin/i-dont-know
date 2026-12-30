@@ -172,6 +172,7 @@ private fun KeyTrack(
                     .align(Alignment.CenterStart)
                     .offset { IntOffset((way.value * travel).roundToInt(), 0) }
                     .size(width = KeyWidth, height = TrackHeight)
+                    .keptFromBackGesture()
                     .draggable(
                         drag,
                         Orientation.Horizontal,

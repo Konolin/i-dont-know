@@ -24,9 +24,15 @@ class RoomCheckEndingRepository(
 ) : CheckEndingRepository {
     override val openList: Flow<Outcome<Uuid?>> =
         database
-            .observe(empty = null) { rows -> rows.openChecks().observeOpen().map { it.firstOrNull()?.listId } }
+            .observe(empty = null) { rows -> rows.openChecks().observeOpen().map(::stillOpen) }
             .map<_, Outcome<Uuid?>> { Outcome.Success(it) }
             .answerStorageFailure(log, "check: read open", failed = Outcome.Failure(LeavingHomeError.StorageFailed))
+
+    /** The list of the check that is open. One of 12 hours ago is about to be closed, and isn't asked about. */
+    private fun stillOpen(open: List<CheckEntity>): Uuid? {
+        val now = clock.now()
+        return open.firstOrNull { now - it.startedAt < CLOSES_AFTER }?.listId
+    }
 
     override suspend fun finish(listId: Uuid): LeavingHomeError? =
         database.change(log, "check: finish") { rows ->
