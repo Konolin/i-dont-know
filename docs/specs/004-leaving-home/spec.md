@@ -204,7 +204,7 @@ user and can also say something about health, such as a medicine; they are treat
 | Yours: id and the fields of a thing, createdAt, updatedAt | personal | `leaving_own` | yes | AC-34 | removed |
 | Reminders: id, once or weekly, date or days, leaving time, minutes before, list, on or off, last date shown and time put off to (AC-95, AC-90; both not exported), createdAt, updatedAt | personal (when the home is empty) | `leaving_reminder` | yes | AC-84, AC-85, AC-92 | removed |
 | Finished and closed checks: id, list's name and id, time zone, started, left or closed, stamp, summary put away (AC-62), createdAt, updatedAt | personal (when the home was empty) | `leaving_check` | yes | AC-67, AC-105 | removed |
-| What was in a check: id, which thing of the list and which ready-made or own thing it was, the copy of AC-57, tick with its time, skip, note (≤ 200 characters), createdAt, updatedAt | personal | `leaving_check_item` | yes | with its check | removed |
+| What was in a check: id, which thing of the list and which ready-made or own thing it was, the copy of AC-57, tick with its time and the state it was ticked for (not exported), skip, note (≤ 200 characters), createdAt, updatedAt | personal | `leaving_check_item` | yes | with its check | removed |
 | The open check with its items | personal | the same two tables | no, until it ends | AC-59, AC-18 | removed |
 | Whether someone stays home in a check, and when it was last changed and nudged | personal | `leaving_check` | no | with its check | removed |
 | Photos and clips, and their small pictures | photo | app-private files | no (AC-117) | AC-78, AC-76, AC-107, AC-67 | removed |

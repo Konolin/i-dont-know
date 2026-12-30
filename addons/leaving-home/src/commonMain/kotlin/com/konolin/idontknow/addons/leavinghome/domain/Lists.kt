@@ -67,6 +67,8 @@ data class Item(
     val roomText: String?,
     val alwaysPhoto: Boolean,
     val onlyWhenEmpty: Boolean,
+    /** A thing to take that leaves the list once the user has left (AC-36). */
+    val onlyToday: Boolean,
 )
 
 /** A thing that was taken off a list, with what is needed to put it back (AC-12). */

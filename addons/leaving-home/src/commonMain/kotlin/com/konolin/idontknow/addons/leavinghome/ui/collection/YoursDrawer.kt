@@ -22,10 +22,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -38,6 +34,7 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_own_manage
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_own_new
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_plus
 import com.konolin.idontknow.addons.leavinghome.ui.PictureTile
+import com.konolin.idontknow.addons.leavinghome.ui.dashedOutline
 import com.konolin.idontknow.addons.leavinghome.ui.form.FormTarget
 import com.konolin.idontknow.core.ui.spacing
 import org.jetbrains.compose.resources.painterResource
@@ -99,15 +96,7 @@ private fun MakeYourOwn(
         modifier = modifier.clickable(role = Role.Button, onClick = onClick),
     ) {
         Box(
-            Modifier.size(66.dp).drawBehind {
-                val width = 2.dp.toPx()
-                val dash = 6.dp.toPx()
-                drawRoundRect(
-                    outline,
-                    cornerRadius = CornerRadius(12.dp.toPx()),
-                    style = Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))),
-                )
-            },
+            Modifier.size(66.dp).dashedOutline(outline, 12.dp),
             Alignment.Center,
         ) {
             Icon(

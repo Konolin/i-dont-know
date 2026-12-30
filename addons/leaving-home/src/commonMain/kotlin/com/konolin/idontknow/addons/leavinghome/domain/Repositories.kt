@@ -39,12 +39,14 @@ interface OwnThingRepository {
     suspend fun create(
         listId: Uuid,
         draft: ItemDraft,
+        onlyToday: Boolean = false,
     ): LeavingHomeError?
 
     /** Puts a thing from Yours onto a list, set up as when it was last removed (AC-13). */
     suspend fun addToList(
         listId: Uuid,
         ownId: Uuid,
+        onlyToday: Boolean = false,
     ): LeavingHomeError?
 
     /** Changes it in Yours only (AC-22). */
@@ -65,10 +67,14 @@ interface ItemRepository {
         draft: ItemDraft,
     ): LeavingHomeError?
 
-    /** Puts a ready-made [thing] on the list, set up as it was when it was last removed (AC-13, AC-20). */
+    /**
+     * Puts a ready-made [thing] on the list, set up as it was when it was last removed (AC-13, AC-20). Only a thing to
+     * take can be [onlyToday].
+     */
     suspend fun addThing(
         listId: Uuid,
         thing: ReadyThing,
+        onlyToday: Boolean = false,
     ): LeavingHomeError?
 
     /** Takes a thing off its list and remembers how it was set up (AC-12, AC-13). */
@@ -82,6 +88,46 @@ interface ItemRepository {
         listId: Uuid,
         itemIds: List<Uuid>,
     ): LeavingHomeError?
+}
+
+/** The check of a list while it is open. Every change is stored at once (AC-38). */
+interface CheckRepository {
+    /** The open check of a list now and after every change, null while nothing of one is stored. */
+    fun open(listId: Uuid): Flow<Outcome<OpenCheck?>>
+
+    /** Ticks a thing with the present time, also one that was skipped (AC-42). */
+    suspend fun tick(
+        listId: Uuid,
+        itemId: Uuid,
+    ): LeavingHomeError?
+
+    /** Takes the tick away and keeps the note (AC-42). */
+    suspend fun untick(
+        listId: Uuid,
+        itemId: Uuid,
+    ): LeavingHomeError?
+
+    /** Marks a thing as skipped, which takes its tick away, or takes that mark away (AC-45). */
+    suspend fun setSkipped(
+        listId: Uuid,
+        itemId: Uuid,
+        isSkipped: Boolean,
+    ): LeavingHomeError?
+
+    /** Stores the note of a thing, or removes it with null (AC-46). */
+    suspend fun setNote(
+        listId: Uuid,
+        itemId: Uuid,
+        note: CheckNote?,
+    ): LeavingHomeError?
+
+    suspend fun setStayHome(
+        listId: Uuid,
+        stayHome: Boolean,
+    ): LeavingHomeError?
+
+    /** Deletes what the open check holds about things that are off the list for good (AC-52). */
+    suspend fun tidy(listId: Uuid): LeavingHomeError?
 }
 
 /** The checks that have ended. */

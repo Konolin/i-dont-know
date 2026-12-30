@@ -10,6 +10,7 @@ import com.konolin.idontknow.addons.leavinghome.domain.Outcome
 import com.konolin.idontknow.addons.leavinghome.domain.ReadyThing
 import com.konolin.idontknow.addons.leavinghome.domain.Removal
 import com.konolin.idontknow.addons.leavinghome.domain.Room
+import com.konolin.idontknow.addons.leavinghome.domain.shouldBe
 import com.konolin.idontknow.core.storage.AddonDatabaseHolder
 import com.konolin.idontknow.core.storage.DeletedRecordEntity
 import kotlin.time.Clock
@@ -24,10 +25,11 @@ class RoomItemRepository(
     override suspend fun addThing(
         listId: Uuid,
         thing: ReadyThing,
+        onlyToday: Boolean,
     ): LeavingHomeError? =
         database.change(log, "items: add") { rows ->
             val now = clock.now()
-            rows.addCopy(listId, rows.items().remembered(thing.code), now) { thing.asNew(now) }
+            rows.addCopy(listId, rows.items().remembered(thing.code), now, onlyToday) { thing.asNew(now) }
         }
 
     override suspend fun change(
@@ -42,6 +44,7 @@ class RoomItemRepository(
             if (changed != item) {
                 val now = clock.now()
                 rows.items().updateItem(changed.copy(updatedAt = later(now, item.updatedAt)))
+                if (changed.toDomain().shouldBe != item.toDomain().shouldBe) rows.dropTick(changed, now)
                 item.ownId?.let { rows.takeOver(it, item, changed, now) }
             }
             null
@@ -202,12 +205,13 @@ private suspend fun LeavingHomeDatabase.storeOwn(
 
 /**
  * Puts a copy of a thing onto a list: as it was set up when last removed, which is then forgotten (AC-13), or as
- * [fresh] has it.
+ * [fresh] has it. A thing to take can be [onlyToday] (AC-20).
  */
 internal suspend fun LeavingHomeDatabase.addCopy(
     listId: Uuid,
     remembered: List<ItemEntity>,
     now: Instant,
+    onlyToday: Boolean,
     fresh: () -> ItemEntity,
 ): LeavingHomeError? {
     val items = items().itemsOf(listId)
@@ -220,7 +224,13 @@ internal suspend fun LeavingHomeDatabase.addCopy(
     if (refusal == null) {
         val setUp = remembered.maxByOrNull { it.updatedAt } ?: fresh()
         val item =
-            setUp.copy(id = Uuid.random(), listId = listId, onlyToday = false, createdAt = now, updatedAt = now)
+            setUp.copy(
+                id = Uuid.random(),
+                listId = listId,
+                onlyToday = onlyToday && setUp.isTake,
+                createdAt = now,
+                updatedAt = now,
+            )
         remembered.forEach { forget(it, now) }
         insertInItsPlace(item, items.filter { it.isTake == item.isTake }, now)
     }

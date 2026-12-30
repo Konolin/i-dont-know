@@ -47,6 +47,8 @@ sealed interface CollectionUiState {
 
 class CollectionViewModel(
     private val id: Uuid,
+    /** Whether a thing to take that is added here leaves the list again after today. */
+    private val onlyToday: Boolean,
     lists: ListRepository,
     private val ownThings: OwnThingRepository,
     private val items: ItemRepository,
@@ -86,9 +88,9 @@ class CollectionViewModel(
         )
     }
 
-    fun add(thing: ReadyThing) = adding { items.addThing(id, thing) }
+    fun add(thing: ReadyThing) = adding { items.addThing(id, thing, onlyToday) }
 
-    fun addOwn(ownId: Uuid) = adding { ownThings.addToList(id, ownId) }
+    fun addOwn(ownId: Uuid) = adding { ownThings.addToList(id, ownId, onlyToday) }
 
     private fun adding(write: suspend () -> LeavingHomeError?) {
         viewModelScope.launch {

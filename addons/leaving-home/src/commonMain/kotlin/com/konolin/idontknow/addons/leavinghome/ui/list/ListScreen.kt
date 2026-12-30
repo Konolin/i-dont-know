@@ -11,17 +11,20 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.konolin.idontknow.addons.leavinghome.resources.Res
@@ -49,6 +53,7 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_more
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_name
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_removed
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_save_failed
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_start
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_undo
 import com.konolin.idontknow.addons.leavinghome.ui.NameDialog
 import com.konolin.idontknow.addons.leavinghome.ui.itemName
@@ -74,48 +79,58 @@ internal fun ListScreen(
     onBack: () -> Unit,
     onAddItems: () -> Unit,
     onOpenItem: (Uuid) -> Unit,
+    onStart: () -> Unit,
+    onTake: () -> Unit,
     viewModel: ListViewModel = koinViewModel { parametersOf(id) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state is ListUiState.Gone) {
         if (state is ListUiState.Gone) onBack()
     }
+
     // An Undo belongs to what was just done here: it isn't offered again after another screen.
-    ListContent(
-        state,
-        viewModel,
-        onBack,
-        onOpenItem = {
-            viewModel.messageShown()
-            onOpenItem(it)
-        },
-        onAddItems = {
-            viewModel.messageShown()
-            onAddItems()
-        },
-    )
+    fun leave(to: () -> Unit) {
+        viewModel.messageShown()
+        to()
+    }
+    val navigation =
+        ListNavigation(
+            onBack = onBack,
+            onAddItems = { leave(onAddItems) },
+            onOpenItem = { leave { onOpenItem(it) } },
+            onStart = { leave(onStart) },
+            onTake = { leave(onTake) },
+        )
+    ListContent(state, viewModel, navigation)
 }
+
+/** Where a list leads to. */
+private class ListNavigation(
+    val onBack: () -> Unit,
+    val onAddItems: () -> Unit,
+    val onOpenItem: (Uuid) -> Unit,
+    val onStart: () -> Unit,
+    val onTake: () -> Unit,
+)
 
 @Composable
 private fun ListContent(
     state: ListUiState,
     events: ListEvents,
-    onBack: () -> Unit,
-    onOpenItem: (Uuid) -> Unit,
-    onAddItems: () -> Unit,
+    navigation: ListNavigation,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val loaded = state as? ListUiState.Loaded
     ListMessages(loaded?.message, snackbar, events)
     Scaffold(
-        topBar = { ListBar(loaded, onBack, events::open) },
+        topBar = { ListBar(loaded, navigation, events::open) },
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if (loaded != null) {
                 AppButton(
                     stringResource(Res.string.leaving_add_items),
-                    onAddItems,
+                    navigation.onAddItems,
                     Modifier
                         .windowInsetsPadding(
                             WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
@@ -146,8 +161,9 @@ private fun ListContent(
                         loaded.failures,
                         events::reorder,
                         events::remove,
-                        onOpenItem,
+                        navigation.onOpenItem,
                     )
+                    TakeCard(loaded.list.takes, navigation.onTake)
                 }
             }
         }
@@ -158,11 +174,11 @@ private fun ListContent(
 @Composable
 private fun ListBar(
     state: ListUiState.Loaded?,
-    onBack: () -> Unit,
+    navigation: ListNavigation,
     onOpen: (ListDialog) -> Unit,
 ) {
     if (state == null) {
-        AddonTopBar(stringResource(Res.string.leaving_name), onBack)
+        AddonTopBar(stringResource(Res.string.leaving_name), navigation.onBack)
         return
     }
     var isMenuOpen by remember { mutableStateOf(false) }
@@ -171,33 +187,55 @@ private fun ListBar(
         isMenuOpen = false
         onOpen(dialog)
     }
-    TopBar(
-        title = listName(state.list.name, state.list.starter),
-        subtitle = stringResource(Res.string.leaving_list_order),
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
-        trailing = {
-            Box {
-                BarButton(
-                    Res.drawable.leaving_more,
-                    stringResource(Res.string.leaving_list_menu),
-                    { isMenuOpen = true },
-                )
-                DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.leaving_list_rename)) },
-                        onClick = { choose(ListDialog.Rename()) },
+    Column {
+        TopBar(
+            title = listName(state.list.name, state.list.starter),
+            subtitle = stringResource(Res.string.leaving_list_order),
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            trailing = {
+                Box {
+                    BarButton(
+                        Res.drawable.leaving_more,
+                        stringResource(Res.string.leaving_list_menu),
+                        { isMenuOpen = true },
                     )
-                    if (state.canDelete) {
+                    DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.leaving_list_delete)) },
-                            onClick = { choose(ListDialog.ConfirmDelete) },
+                            text = { Text(stringResource(Res.string.leaving_list_rename)) },
+                            onClick = { choose(ListDialog.Rename()) },
                         )
+                        if (state.canDelete) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(Res.string.leaving_list_delete)) },
+                                onClick = { choose(ListDialog.ConfirmDelete) },
+                            )
+                        }
                     }
                 }
-            }
-        },
-    ) {
-        BarButton(CoreRes.drawable.ic_back, stringResource(CoreRes.string.nav_back), onBack)
+            },
+        ) {
+            BarButton(CoreRes.drawable.ic_back, stringResource(CoreRes.string.nav_back), navigation.onBack)
+        }
+        StartRow(navigation.onStart)
+    }
+}
+
+/**
+ * The bar's second row, under the list's name: beside it, the words of the button would break the name apart on a
+ * narrow screen or with large text.
+ */
+@Composable
+private fun StartRow(onStart: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onStart,
+            Modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .padding(horizontal = MaterialTheme.spacing.screen, vertical = MaterialTheme.spacing.tiny)
+                .wrapContentWidth(Alignment.Start),
+        ) {
+            Text(stringResource(Res.string.leaving_start))
+        }
     }
 }
 

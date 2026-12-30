@@ -11,11 +11,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import com.konolin.idontknow.addons.leavinghome.domain.WINDOWS
 import com.konolin.idontknow.core.ui.HouseColors
 import com.konolin.idontknow.core.ui.houseColors
-
-/** How many windows the house front always has. */
-internal const val WINDOWS = 5
 
 /** The house front on top of the check: a roof, five windows of which the first [litWindows] are lit, and a door. */
 @Composable

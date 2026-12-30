@@ -61,6 +61,7 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_coll_done
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_coll_done_added
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_coll_in_list
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_coll_sub
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_coll_sub_today
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_collection
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_full
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_load_failed
@@ -75,6 +76,7 @@ import com.konolin.idontknow.addons.leavinghome.ui.nameResource
 import com.konolin.idontknow.core.ui.AddonTopBar
 import com.konolin.idontknow.core.ui.AppButton
 import com.konolin.idontknow.core.ui.spacing
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -93,20 +95,34 @@ private val InsideShape = RoundedCornerShape(5.dp)
 @Composable
 internal fun CollectionScreen(
     id: Uuid,
+    opensOnTake: Boolean,
+    onlyToday: Boolean,
     onBack: () -> Unit,
     onOpenForm: (FormTarget) -> Unit,
-    viewModel: CollectionViewModel = koinViewModel { parametersOf(id) },
+    viewModel: CollectionViewModel = koinViewModel { parametersOf(id, onlyToday) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state is CollectionUiState.Gone) {
         if (state is CollectionUiState.Gone) onBack()
     }
-    CollectionContent(state, onBack, viewModel::add, viewModel::addOwn, onOpenForm, viewModel::errorShown)
+    CollectionContent(
+        state,
+        opensOnTake,
+        subtitle = if (onlyToday) Res.string.leaving_coll_sub_today else Res.string.leaving_coll_sub,
+        onBack,
+        viewModel::add,
+        viewModel::addOwn,
+        // A new thing made here is only for today too.
+        { onOpenForm(if (it is FormTarget.New) it.copy(onlyToday = onlyToday && it.isTake) else it) },
+        viewModel::errorShown,
+    )
 }
 
 @Composable
 private fun CollectionContent(
     state: CollectionUiState,
+    opensOnTake: Boolean,
+    subtitle: StringResource,
     onBack: () -> Unit,
     onAdd: (ReadyThing) -> Unit,
     onAddOwn: (Uuid) -> Unit,
@@ -114,7 +130,7 @@ private fun CollectionContent(
     onErrorShown: () -> Unit,
 ) {
     val loaded = state as? CollectionUiState.Loaded
-    var isTake by rememberSaveable { mutableStateOf(false) }
+    var isTake by rememberSaveable { mutableStateOf(opensOnTake) }
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(loaded?.error) {
         val error = loaded?.error ?: return@LaunchedEffect
@@ -125,11 +141,11 @@ private fun CollectionContent(
     }
     Scaffold(
         topBar = {
-            val subtitle = loaded?.let { listName(it.list.name, it.list.starter) }
+            val list = loaded?.let { listName(it.list.name, it.list.starter) }
             AddonTopBar(
                 stringResource(Res.string.leaving_collection),
                 onBack,
-                subtitle = subtitle?.let { stringResource(Res.string.leaving_coll_sub, it) },
+                subtitle = list?.let { stringResource(subtitle, it) },
             )
         },
         containerColor = MaterialTheme.colorScheme.primaryContainer,

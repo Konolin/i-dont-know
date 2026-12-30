@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.konolin.idontknow.addons.leavinghome.domain.Item
+import com.konolin.idontknow.addons.leavinghome.domain.isTurnedAround
 import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_handle
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_minus
@@ -206,7 +207,7 @@ private fun ItemRow(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.weight(1f).clickable(role = Role.Button, onClick = onOpen).heightIn(min = 48.dp),
             ) {
-                PictureTile(item.picture, item.temperature, 44.dp)
+                PictureTile(item.picture, item.temperature, 44.dp, isReady = !item.isTurnedAround)
                 Column(Modifier.padding(start = MaterialTheme.spacing.medium)) {
                     Text(name, fontWeight = FontWeight.Bold)
                     Text(

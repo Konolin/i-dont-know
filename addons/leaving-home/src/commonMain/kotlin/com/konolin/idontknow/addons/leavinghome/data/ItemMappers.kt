@@ -45,6 +45,7 @@ internal fun ItemEntity.toDomain() =
         roomText = roomText,
         alwaysPhoto = alwaysPhoto,
         onlyWhenEmpty = onlyWhenEmpty,
+        onlyToday = onlyToday,
     )
 
 internal fun OwnThingEntity.toDomain() =

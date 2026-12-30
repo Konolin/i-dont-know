@@ -23,6 +23,8 @@ class KoinGraphTest {
             LoggerConfig::class,
             Path::class,
             CoroutineDispatcher::class,
+            // Whether a screen adds things only for today: passed when it is opened.
+            Boolean::class,
             // An addon's database holder: whose it is, and the function that makes Room's builder.
             AddonId::class,
             Function1::class,

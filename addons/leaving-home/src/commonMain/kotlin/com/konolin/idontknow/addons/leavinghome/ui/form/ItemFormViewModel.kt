@@ -30,6 +30,8 @@ sealed interface FormTarget {
     /** A new thing of the user's, for a list (AC-23). */
     data class New(
         val isTake: Boolean,
+        /** Made from the things to take only today, so the copy on the list leaves it again. */
+        val onlyToday: Boolean = false,
     ) : FormTarget
 
     /** A thing on a list (AC-14). */
@@ -143,7 +145,7 @@ class ItemFormViewModel(
         val draft = draftOf(editing, typed(), opened.defaults) ?: return
         write({ it.copy(error = this) }) {
             when (target) {
-                is FormTarget.New -> ownThings.create(listId, draft)
+                is FormTarget.New -> ownThings.create(listId, draft, target.onlyToday)
                 is FormTarget.OnList -> items.change(target.itemId, draft)
                 is FormTarget.Own -> ownThings.change(target.ownId, draft)
             }
