@@ -9,6 +9,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.localDateTime
 import com.konolin.idontknow.addons.boweltracker.domain.stats.AllTimeStats
 import com.konolin.idontknow.addons.boweltracker.domain.stats.CalendarMonth
+import com.konolin.idontknow.addons.boweltracker.domain.stats.CompanyTime
 import com.konolin.idontknow.addons.boweltracker.domain.stats.LocalEntry
 import com.konolin.idontknow.addons.boweltracker.domain.stats.ObserveStatsEntriesUseCase
 import com.konolin.idontknow.addons.boweltracker.domain.stats.movedBy
@@ -45,6 +46,7 @@ sealed interface StatsData {
         val today: LocalDate,
         val duck: Duck,
         val calendar: CalendarMonth,
+        val company: CompanyTime,
         /** Null without entries. */
         val allTime: AllTimeStats?,
     ) : StatsData
@@ -67,6 +69,7 @@ private data class Worked(
     val since: LocalDate?,
     val today: LocalDate,
     val allTime: AllTimeStats?,
+    val company: CompanyTime,
 )
 
 class StatsViewModel(
@@ -108,12 +111,14 @@ class StatsViewModel(
     private fun work(entries: List<BowelEntry>): Worked {
         val zone = currentTimeZone()
         val local = entries.map { LocalEntry(it, it.localDateTime(zone)) }
+        val today = clock.now().toLocalDateTime(zone).date
         return Worked(
             dates = local.map { it.at.date },
             // They are newest first.
             since = local.lastOrNull()?.at?.date,
-            today = clock.now().toLocalDateTime(zone).date,
+            today = today,
             allTime = AllTimeStats.of(local),
+            company = CompanyTime.of(local, today, zone),
         )
     }
 
@@ -131,6 +136,7 @@ class StatsViewModel(
                 today = worked.today,
                 duck = duck,
                 calendar = CalendarMonth.of(worked.dates, worked.today, looking.month, looking.day),
+                company = worked.company,
                 allTime = worked.allTime,
             )
         }

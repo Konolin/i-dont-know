@@ -33,6 +33,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.EntryDraft
 import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
 import com.konolin.idontknow.addons.boweltracker.domain.Minutes
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
+import com.konolin.idontknow.addons.boweltracker.domain.PayAmount
 import com.konolin.idontknow.addons.boweltracker.domain.Place
 import com.konolin.idontknow.addons.boweltracker.domain.PlaceRepository
 import com.konolin.idontknow.addons.boweltracker.domain.StoolType
@@ -43,6 +44,13 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_calendar_2
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_calendar_after
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_calendar_before
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_calendar_many
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_empty
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_keeps
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_paid
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_refund
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_settings
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_total
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_year
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_load_failed
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_not_medical_advice
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_records
@@ -443,6 +451,58 @@ class StatsFlowTest {
             }
         }
 
+    @Test
+    fun `AC-106 AC-109 the company time tab is a receipt with a row for each pay`() =
+        runFlow {
+            launchApp { koin ->
+                koin.payPerHour("18")
+                koin.add(entry(back = 2.hours, minutes = 10).copy(place = AT_WORK))
+                koin.payPerHour("20")
+                koin.add(entry(back = 1.hours, minutes = 30).copy(place = AT_WORK))
+            }
+
+            launchApp {
+                openStats()
+                onNode(tab(Res.string.bowel_stats_company)).performClick()
+                shown(Res.string.bowel_company_paid)
+                shown("Deductible? Don't ask me.")
+                shown("to sit for 40 min")
+                assertRow("Sittings", "2")
+                assertRow("Average", "20 min, €6.50")
+                assertRow("Best paid, 7 Dec", "30 min, €10.00")
+                assertRow("Until 7 Dec", "€18.00 an hour")
+                assertRow("Since 7 Dec", "€20.00 an hour")
+                assertRow("Total", "€13.00")
+                shown(Res.string.bowel_company_refund)
+                assertRow(
+                    getString(Res.string.bowel_company_keeps),
+                    getString(Res.string.bowel_company_settings),
+                )
+                onNodeWithText(getString(Res.string.bowel_company_year)).assertDoesNotExist()
+                onNodeWithText(getString(Res.string.bowel_company_empty)).assertDoesNotExist()
+            }
+        }
+
+    @Test
+    fun `AC-106 AC-111 without a counted sitting the receipt says so and names what is left out`() =
+        runFlow {
+            // At Work without a pay.
+            launchApp { koin -> koin.add(entry(back = 1.hours, minutes = 10).copy(place = AT_WORK)) }
+
+            launchApp {
+                openStats()
+                onNode(tab(Res.string.bowel_stats_company)).performClick()
+                shown(Res.string.bowel_company_empty)
+                shown("Not counted: 1 entry without pay or minutes")
+                assertRow(
+                    getString(Res.string.bowel_company_keeps),
+                    getString(Res.string.bowel_company_settings),
+                )
+                onNodeWithText(getString(Res.string.bowel_company_paid)).assertDoesNotExist()
+                onNodeWithText(getString(Res.string.bowel_company_total)).assertDoesNotExist()
+            }
+        }
+
     private fun runFlow(
         phone: String = "UTC",
         now: Instant = NOW,
@@ -485,6 +545,11 @@ class StatsFlowTest {
         zone: TimeZone = TimeZone.UTC,
     ) {
         assertIs<Outcome.Success<*>>(get<BowelEntryRepository>().add(draft, zone))
+    }
+
+    private suspend fun Koin.payPerHour(amount: String) {
+        val pay = checkNotNull(PayAmount.of(amount))
+        assertNull(get<BowelSettingsRepository>().change { it.copy(pay = it.pay.copy(amount = pay)) })
     }
 
     private suspend fun ComposeUiTest.openStats() {

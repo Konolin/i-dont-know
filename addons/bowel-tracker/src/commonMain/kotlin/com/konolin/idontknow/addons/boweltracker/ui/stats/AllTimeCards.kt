@@ -129,7 +129,7 @@ internal fun AllTimeCards(
 internal fun oneDecimal(tenths: Int): String = "${tenths / TENTHS}.${tenths % TENTHS}"
 
 @Composable
-private fun hoursAndMinutes(minutes: Int): String =
+internal fun hoursAndMinutes(minutes: Int): String =
     if (minutes < MINUTES_IN_AN_HOUR) {
         stringResource(Res.string.bowel_minutes, minutes)
     } else {

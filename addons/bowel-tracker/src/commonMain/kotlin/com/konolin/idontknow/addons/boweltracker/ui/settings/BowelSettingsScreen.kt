@@ -1,6 +1,5 @@
 package com.konolin.idontknow.addons.boweltracker.ui.settings
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -27,8 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -62,12 +58,11 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_settings
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_settings_failed
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_settings_guess
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_settings_guess_hint
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_staff_accountant
+import com.konolin.idontknow.addons.boweltracker.ui.drawing.Accountant
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.WallScreen
 import com.konolin.idontknow.addons.boweltracker.ui.place.PlaceDialog
 import com.konolin.idontknow.addons.boweltracker.ui.text
 import com.konolin.idontknow.core.ui.spacing
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -75,11 +70,7 @@ import org.koin.compose.viewmodel.koinViewModel
 // Measured in docs/design/bathroom/screens/settings.html.
 private val PageMaxWidth = 440.dp
 private val CardShape = RoundedCornerShape(20.dp)
-private val AccountantWidth = 120.dp
-private val AccountantHeight = 96.dp
 private val RowHeight = 52.dp
-private val TailWidth = 13.dp
-private val TailHalf = 8.dp
 private const val SEPARATOR = 0.2f
 
 @Composable
@@ -159,7 +150,12 @@ internal fun BowelSettingsContent(
                 is BowelSettingsUiState.Loaded -> {
                     // Without a gap, so that the duck stands on the edge of the card.
                     Column {
-                        Accountant()
+                        // It stands on the edge of the first card.
+                        Accountant(
+                            stringResource(Res.string.bowel_pay_line),
+                            paper = MaterialTheme.colorScheme.surfaceContainer,
+                            ink = MaterialTheme.colorScheme.onSurface,
+                        )
                         PayCard(state.pay, state.saveFailed == Setting.PAY, state.payFailures, pay)
                     }
                     Guess(state, onGuess)
@@ -174,38 +170,6 @@ internal fun BowelSettingsContent(
                 }
             }
         }
-    }
-}
-
-/** The duck that counts the pay, standing on the edge of the first card. */
-@Composable
-private fun Accountant() {
-    val paper = MaterialTheme.colorScheme.surfaceContainer
-    Row(horizontalArrangement = Arrangement.spacedBy(TailWidth)) {
-        Image(
-            painterResource(Res.drawable.bowel_staff_accountant),
-            contentDescription = null,
-            modifier = Modifier.size(AccountantWidth, AccountantHeight),
-        )
-        Text(
-            stringResource(Res.string.bowel_pay_line),
-            color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.SemiBold,
-            modifier =
-                Modifier
-                    .background(paper, MaterialTheme.shapes.medium)
-                    .drawBehind {
-                        // The point of the bubble, towards the duck.
-                        val tail =
-                            Path().apply {
-                                moveTo(0f, size.height / 2 - TailHalf.toPx())
-                                lineTo(-TailWidth.toPx(), size.height / 2 + TailHalf.toPx())
-                                lineTo(0f, size.height / 2 + TailHalf.toPx())
-                                close()
-                            }
-                        drawPath(tail, paper)
-                    }.padding(horizontal = MaterialTheme.spacing.large, vertical = MaterialTheme.spacing.medium),
-        )
     }
 }
 
