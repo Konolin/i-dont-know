@@ -64,10 +64,12 @@ internal fun EntryFormScreen(
     val changed =
         editing != null && (editing.changed || viewModel.description.text.toString() != editing.openedDescription)
     var askDiscard by rememberSaveable { mutableStateOf(false) }
-    // While it is being stored there is nothing left to discard, and leaving would lose what it brought.
+    // While something is being stored there is nothing left to discard, and the screen closes by itself once it is
+    // stored. Left before that, it would close twice and take the screen below with it.
+    val storing = editing != null && (editing.saving || editing.choosingDuck)
     val back = {
         when {
-            editing?.saving == true -> {}
+            storing -> {}
 
             changed -> {
                 askDiscard = true
@@ -89,7 +91,7 @@ internal fun EntryFormScreen(
 
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = changed && !saved && !done,
+        isBackEnabled = storing || (changed && !saved && !done),
         onBackCompleted = back,
     )
     val actions =

@@ -39,6 +39,7 @@ import com.konolin.idontknow.core.testing.runAddonFlowTest
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.time.Duration.Companion.days
 
 /** The ducks, on entries and settings that are really stored. It is 7 Dec 2026, 10:00. */
@@ -125,6 +126,41 @@ class DucksFlowTest {
         }
 
     @Test
+    fun `AC-79 and AC-80 the card starts with the chosen duck and another choice replaces it`() =
+        runFlow {
+            launchApp { koin -> repeat(12) { koin.add(entry(back = (it + 1).days, halves = 6)) } }
+
+            launchApp {
+                openDucks()
+                duck("Regular").performScrollTo().performClick()
+                button(Res.string.bowel_duck_use).performScrollTo().performClick()
+                shown(Res.string.bowel_duck_in_use)
+            }
+
+            launchApp {
+                openDucks()
+                shown("Officially regular.")
+                shown("Unlocked at 10 entries")
+                shown(Res.string.bowel_duck_in_use)
+
+                // The first locked one is VIP.
+                onAllNodesWithContentDescription("Not unlocked yet")[0].performScrollTo().performClick()
+                shown("Moves in when you have 25 entries.")
+                shown("12 of 25")
+
+                duck("Classic").performScrollTo().performClick()
+                button(Res.string.bowel_duck_use).performScrollTo().performClick()
+                shown(Res.string.bowel_duck_in_use)
+            }
+
+            launchApp {
+                shown(Res.string.bowel_duck_classic_hello)
+                openDucks()
+                shown("Here from the start")
+            }
+        }
+
+    @Test
     fun `AC-75 the tenth entry shows Regular and keeping leaves the duck as it was`() =
         runFlow {
             launchApp { koin -> repeat(9) { koin.add(entry(back = (it + 1).days, halves = 6)) } }
@@ -167,7 +203,7 @@ class DucksFlowTest {
         }
 
     @Test
-    fun `AC-75 back right after choosing leaves the screen and the duck is stored`() =
+    fun `AC-75 back while the choice is being stored waits for it and returns to the room`() =
         runFlow {
             launchApp { koin -> repeat(9) { koin.add(entry(back = (it + 1).days, halves = 6)) } }
 
@@ -180,8 +216,10 @@ class DucksFlowTest {
                     waitForIdle()
                     pressBack()
                     waitForIdle()
+                    onNodeWithText("Officially regular.").assertExists()
                 }
                 shown(Res.string.bowel_duck_regular_hello)
+                assertFalse(hasLeftApp)
             }
 
             launchApp {

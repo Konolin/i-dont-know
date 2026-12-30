@@ -108,6 +108,8 @@ sealed interface EntryFormUiState {
         val saved: Boolean,
         /** What the new entry brought, to show before the form closes (AC-74, AC-75). */
         val brought: Brought?,
+        /** The choice of the duck that just moved in is being stored. */
+        val choosingDuck: Boolean,
         /** The duck that just moved in was chosen: there is nothing left to show. */
         val duckChosen: Boolean,
         /** The choice of the duck that just moved in could not be stored. */
@@ -404,6 +406,7 @@ private fun Form.toState(
     saveFailed = saveFailed,
     saved = saved,
     brought = brought,
+    choosingDuck = choosingDuck,
     duckChosen = duckChosen,
     duckFailed = duckFailed,
 )
