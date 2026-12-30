@@ -130,6 +130,25 @@ interface CheckRepository {
     suspend fun tidy(listId: Uuid): LeavingHomeError?
 }
 
+/** Ends open checks: the user leaves with one, or the app closes it. */
+interface CheckEndingRepository {
+    /** The list of the check that hasn't ended, now and after every change, or null while there is none (AC-40). */
+    val openList: Flow<Outcome<Uuid?>>
+
+    /**
+     * Finishes the check of a list with the present time and a copy of everything counted, so that later changes of the
+     * list don't change it (AC-57), and takes what is only today off the list (AC-36). Leaving with nothing ticked is
+     * possible. Nothing happens if nothing is counted (AC-49).
+     */
+    suspend fun finish(listId: Uuid): LeavingHomeError?
+
+    /** Closes the open check of a list as not finished, or removes it if there is nothing to keep (AC-40, AC-59). */
+    suspend fun close(listId: Uuid): LeavingHomeError?
+
+    /** Closes every open check whose first change is 12 hours ago or longer (AC-59). */
+    suspend fun closeOld(): LeavingHomeError?
+}
+
 /** The checks that have ended. */
 interface CheckHistoryRepository {
     /** Deletes a check with its items and proof records, and remembers its id (AC-121). */

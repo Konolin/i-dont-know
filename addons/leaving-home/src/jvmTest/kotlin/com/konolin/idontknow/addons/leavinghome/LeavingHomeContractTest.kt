@@ -2,6 +2,7 @@ package com.konolin.idontknow.addons.leavinghome
 
 import com.konolin.idontknow.addons.leavinghome.data.CheckEntity
 import com.konolin.idontknow.addons.leavinghome.data.LeavingHomeDatabase
+import com.konolin.idontknow.addons.leavinghome.domain.CheckEndingRepository
 import com.konolin.idontknow.addons.leavinghome.domain.CheckHistoryRepository
 import com.konolin.idontknow.addons.leavinghome.domain.CheckRepository
 import com.konolin.idontknow.addons.leavinghome.domain.ItemRepository
@@ -30,6 +31,7 @@ internal class LeavingHomeUnderTest(
     val items = koin.get<ItemRepository>()
     val ownThings = koin.get<OwnThingRepository>()
     val checks = koin.get<CheckRepository>()
+    val endings = koin.get<CheckEndingRepository>()
     val history = koin.get<CheckHistoryRepository>()
     val database = koin.get<AddonDatabaseHolder<LeavingHomeDatabase>>(named(addon.id.value))
 

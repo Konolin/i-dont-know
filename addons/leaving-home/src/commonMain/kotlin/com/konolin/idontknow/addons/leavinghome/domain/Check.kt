@@ -1,11 +1,16 @@
 package com.konolin.idontknow.addons.leavinghome.domain
 
 import kotlin.jvm.JvmInline
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 /** How many windows the house front always has (AC-48). */
 const val WINDOWS = 5
+
+/** An open check is closed this long after its first change (AC-59). */
+val CLOSES_AFTER: Duration = 12.hours
 
 /** A note on a thing in a check: 1 to 200 code points without the spaces around them (AC-46). */
 @JvmInline
@@ -89,7 +94,13 @@ data class CheckBoard(
     /** Everything that counts: what is shown (AC-47). */
     val total: Int get() = counted.size
 
-    val left: Int get() = counted.count { !it.isTicked && !it.isSkipped }
+    /** What is neither ticked nor skipped, the things to check first (AC-56). */
+    val unchecked: List<Checked> get() = counted.filterNot { it.isTicked || it.isSkipped }
+
+    val left: Int get() = unchecked.size
+
+    /** Whether the check holds anything about a thing that counts, without which a closed one is removed (AC-59). */
+    val hasRecords: Boolean get() = counted.any { it.hasRecord }
 
     val skipped: Int get() = counted.count { it.isSkipped }
 

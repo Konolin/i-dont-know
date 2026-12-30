@@ -1,0 +1,28 @@
+# On the installed app: adds leaving home, finishes a check by sliding the key with things still unchecked.
+appId: com.konolin.idontknow
+---
+- launchApp:
+    clearState: true
+- tapOn: Addons
+- tapOn:
+    text: Add
+    below: Check your home and what to take before you go.
+- tapOn: Home
+- tapOn: .*Hall.*
+- tapOn: Everyday
+- tapOn: Start check
+- tapOn: .*Oven.*
+- takeScreenshot: leaving_check
+
+# The key, from its place at the left of the bar at the bottom to the lock.
+- swipe:
+    start: 18%, 93%
+    end: 92%, 93%
+- assertVisible: .*aren't checked
+- takeScreenshot: leaving_ask
+- tapOn: Leave anyway
+
+# Back at the lists. The check is gone: the same list starts with nothing ticked.
+- tapOn: Everyday
+- tapOn: Start check
+- assertVisible: 7 of 7 left

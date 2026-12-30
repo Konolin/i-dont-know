@@ -3,17 +3,20 @@ package com.konolin.idontknow.addons.leavinghome.di
 import com.konolin.idontknow.addons.leavinghome.data.LeavingHomeAddonData
 import com.konolin.idontknow.addons.leavinghome.data.LeavingHomeDatabase
 import com.konolin.idontknow.addons.leavinghome.data.LeavingHomeDatabaseConstructor
+import com.konolin.idontknow.addons.leavinghome.data.RoomCheckEndingRepository
 import com.konolin.idontknow.addons.leavinghome.data.RoomCheckHistoryRepository
 import com.konolin.idontknow.addons.leavinghome.data.RoomCheckRepository
 import com.konolin.idontknow.addons.leavinghome.data.RoomItemRepository
 import com.konolin.idontknow.addons.leavinghome.data.RoomListRepository
 import com.konolin.idontknow.addons.leavinghome.data.RoomOwnThingRepository
+import com.konolin.idontknow.addons.leavinghome.domain.CheckEndingRepository
 import com.konolin.idontknow.addons.leavinghome.domain.CheckHistoryRepository
 import com.konolin.idontknow.addons.leavinghome.domain.CheckRepository
 import com.konolin.idontknow.addons.leavinghome.domain.ItemRepository
 import com.konolin.idontknow.addons.leavinghome.domain.ListRepository
 import com.konolin.idontknow.addons.leavinghome.domain.OwnThingRepository
 import com.konolin.idontknow.addons.leavinghome.ui.check.CheckViewModel
+import com.konolin.idontknow.addons.leavinghome.ui.check.LeaveViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.collection.CollectionViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.form.ItemFormViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.hall.HallViewModel
@@ -57,6 +60,14 @@ internal fun leavingHomeModule(id: AddonId): Module =
                 log = get(),
             )
         }
+        single<CheckEndingRepository> {
+            RoomCheckEndingRepository(
+                get(named(id.value)),
+                clock = get(),
+                currentTimeZone = TimeZoneContext.System::currentTimeZone,
+                log = get(),
+            )
+        }
         single<CheckHistoryRepository> { RoomCheckHistoryRepository(get(named(id.value)), clock = get(), log = get()) }
         viewModelOf(::HallViewModel)
         viewModel { parameters -> ListViewModel(parameters.get(), lists = get(), items = get()) }
@@ -70,6 +81,7 @@ internal fun leavingHomeModule(id: AddonId): Module =
             )
         }
         viewModel { parameters -> CheckViewModel(parameters.get(), lists = get(), checks = get()) }
+        viewModel { parameters -> LeaveViewModel(parameters.get(), lists = get(), checks = get()) }
         viewModel { parameters -> TakeViewModel(parameters.get(), lists = get(), items = get()) }
         viewModel { parameters ->
             ItemFormViewModel(parameters.get(), parameters.get(), lists = get(), items = get(), ownThings = get())

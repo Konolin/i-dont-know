@@ -281,19 +281,23 @@ class CheckStorageTest {
         storageTest {
             lists.ensureStarterLists()
             checks.tick(EVERYDAY, OVEN)
-            checks.tick(AWAY, THERMOSTAT)
 
             assertNull(items.change(OVEN, ovenTo(ItemState.ON)))
-            assertNull(items.change(THERMOSTAT, thermostatAt(19)))
 
             assertNull(board().checks.first().tickedAt)
             assertEquals(listOf(7, 0), board().run { listOf(left, litWindows) })
-            assertNull(board(AWAY).checks.single { it.item.id == THERMOSTAT }.tickedAt)
 
             clock.time = NOW + 1.hours
             checks.tick(EVERYDAY, OVEN)
 
             assertEquals(NOW + 1.hours, board().checks.first().tickedAt)
+
+            // The same with other degrees.
+            checks.tick(AWAY, THERMOSTAT)
+
+            assertNull(items.change(THERMOSTAT, thermostatAt(19)))
+
+            assertNull(board(AWAY).checks.single { it.item.id == THERMOSTAT }.tickedAt)
         }
 
     @Test
@@ -349,18 +353,18 @@ class CheckStorageTest {
             lists.ensureStarterLists()
             checks.tick(EVERYDAY, OVEN)
             checks.tick(EVERYDAY, HOB)
-            checks.tick(AWAY, THERMOSTAT)
             val oven = itemRows().single { it.itemId == OVEN }
             val hob = itemRows().single { it.itemId == HOB }
             proof(oven.id, number = 1)
             proof(hob.id, number = 2)
             remove(OVEN)
-            remove(THERMOSTAT)
-
-            assertNull(checks.tidy(EVERYDAY))
 
             // Only this list's check is tidied.
-            assertEquals(setOf(HOB, THERMOSTAT), itemRows().map { it.itemId }.toSet())
+            assertNull(checks.tidy(AWAY))
+            assertEquals(setOf(OVEN, HOB), itemRows().map { it.itemId }.toSet())
+            assertNull(checks.tidy(EVERYDAY))
+
+            assertEquals(setOf(HOB), itemRows().map { it.itemId }.toSet())
             assertEquals(listOf(hob.id.toString()), column("SELECT checkItemId FROM leaving_proof"))
             assertEquals(setOf(HOB), openCheck()?.marks?.keys)
         }

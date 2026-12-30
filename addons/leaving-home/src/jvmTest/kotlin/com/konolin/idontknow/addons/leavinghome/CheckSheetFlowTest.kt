@@ -22,6 +22,7 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_note_edit
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_note_sub
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_now_set_it
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_now_they
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_other_start
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_save
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_save_failed
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_sheet_line
@@ -150,6 +151,9 @@ class CheckSheetFlowTest {
                 pressBack()
                 tapText(Res.string.leaving_list_away)
                 startCheck()
+                // The first check isn't finished: it is closed, and this one starts.
+                val away = getString(Res.string.leaving_list_away)
+                tapText(getString(Res.string.leaving_other_start, away))
                 val thermostat = getString(Res.string.leaving_thing_thermostat)
                 val degrees = "16\u00A0°C"
                 waitUntilRow(thermostat, getString(Res.string.leaving_should_set, degrees))

@@ -79,7 +79,7 @@ class RoomCheckRepository(
             if ((check?.stayHome == true) == stayHome) return@change null
             val list = rows.lists().findList(listId) ?: return@change LeavingHomeError.NotFound
             val now = clock.now()
-            val open = check ?: rows.start(list, now)
+            val open = check ?: rows.startCheck(list, currentTimeZone(), now)
             rows.openChecks().updateCheck(open.copy(stayHome = stayHome).changed(now))
             null
         }
@@ -88,11 +88,11 @@ class RoomCheckRepository(
         database.change(log, "check: tidy") { rows ->
             val check = rows.checks().openOf(listId).firstOrNull() ?: return@change null
             val onList = rows.items().itemsOf(listId).mapTo(mutableSetOf()) { it.id }
-            // An open check isn't exported, so nothing of this has to be remembered (AC-121).
-            rows.checks().itemsOf(check.id).filterNot { it.itemId in onList }.forEach {
-                rows.openChecks().deleteProofOfItem(it.id)
-                rows.openChecks().deleteItem(it.id)
-            }
+            rows
+                .checks()
+                .itemsOf(check.id)
+                .filterNot { it.itemId in onList }
+                .forEach { rows.drop(it) }
             null
         }
 
@@ -116,7 +116,7 @@ class RoomCheckRepository(
             val before = stored ?: blankRow(entity, now)
             val after = change(before, entity.toDomain(), now)
             if (after == before) return@change null
-            val open = check ?: rows.start(list, now)
+            val open = check ?: rows.startCheck(list, currentTimeZone(), now)
             if (stored == null) {
                 rows.checks().insertItem(after.copy(checkId = open.id))
             } else {
@@ -125,32 +125,6 @@ class RoomCheckRepository(
             rows.openChecks().updateCheck(open.changed(now))
             null
         }
-
-    private suspend fun LeavingHomeDatabase.start(
-        list: ListEntity,
-        now: Instant,
-    ): CheckEntity {
-        val check =
-            CheckEntity(
-                id = Uuid.random(),
-                listId = list.id,
-                listName = list.name,
-                listCode = list.starterCode,
-                timeZoneId = currentTimeZone().id,
-                startedAt = now,
-                endedAt = null,
-                isClosed = false,
-                stamp = null,
-                summaryDismissed = false,
-                stayHome = false,
-                changedAt = now,
-                nudged = false,
-                createdAt = now,
-                updatedAt = now,
-            )
-        checks().insertCheck(check)
-        return check
-    }
 }
 
 /**
@@ -171,10 +145,47 @@ internal suspend fun LeavingHomeDatabase.dropTick(
         }
 }
 
+/**
+ * Stores a new check of [list]. There is at most one open check, so any other that there is gets closed first (AC-40).
+ */
+internal suspend fun LeavingHomeDatabase.startCheck(
+    list: ListEntity,
+    timeZone: TimeZone,
+    now: Instant,
+): CheckEntity {
+    openChecks().open().filter { it.listId != list.id }.forEach { closeCheck(it, now) }
+    val check =
+        CheckEntity(
+            id = Uuid.random(),
+            listId = list.id,
+            listName = list.name,
+            listCode = list.starterCode,
+            timeZoneId = timeZone.id,
+            startedAt = now,
+            endedAt = null,
+            isClosed = false,
+            stamp = null,
+            summaryDismissed = false,
+            stayHome = false,
+            changedAt = now,
+            nudged = false,
+            createdAt = now,
+            updatedAt = now,
+        )
+    checks().insertCheck(check)
+    return check
+}
+
+/** Deletes what an open check holds about a thing. It was never exported, so nothing has to be remembered. */
+internal suspend fun LeavingHomeDatabase.drop(row: CheckItemEntity) {
+    openChecks().deleteProofOfItem(row.id)
+    openChecks().deleteItem(row.id)
+}
+
 private fun CheckEntity.changed(now: Instant) = copy(changedAt = now, updatedAt = later(now, updatedAt))
 
 /** A row for a thing about which the check holds nothing yet. It gets its check when it is stored. */
-private fun blankRow(
+internal fun blankRow(
     item: ItemEntity,
     now: Instant,
 ) = CheckItemEntity(
@@ -202,7 +213,7 @@ private fun blankRow(
     updatedAt = now,
 )
 
-private fun openCheck(
+internal fun openCheck(
     checks: List<CheckEntity>,
     items: List<CheckItemEntity>,
 ): OpenCheck? {

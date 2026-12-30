@@ -189,4 +189,19 @@
         <item quantity="one">1 item is hidden</item>
         <item quantity="other">%1$d items are hidden</item>
     </plurals>
+    <string name="leaving_other_title">Your %1$s check isn't finished</string>
+    <string name="leaving_other_continue">Continue %1$s</string>
+    <string name="leaving_other_start">Start %1$s</string>
+    <string name="leaving_im_leaving">I'm leaving</string>
+    <string name="leaving_slide">Slide to leave</string>
+    <string name="leaving_dock_open">You can leave now, the rest stays unchecked</string>
+    <string name="leaving_dock_skipped">%1$d skipped, the rest is ready</string>
+    <string name="leaving_dock_ready">Everything is ready</string>
+    <plurals name="leaving_ask_title">
+        <item quantity="one">%1$d thing isn't checked</item>
+        <item quantity="other">%1$d things aren't checked</item>
+    </plurals>
+    <string name="leaving_ask_more">And %1$d more</string>
+    <string name="leaving_ask_back">Go back and check</string>
+    <string name="leaving_ask_leave">Leave anyway</string>
 </resources>

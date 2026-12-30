@@ -60,33 +60,47 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.uuid.Uuid
 
+/** Where a check leads to. */
+internal class CheckNavigation(
+    val onBack: () -> Unit,
+    val onTakeToday: () -> Unit,
+    /** The check of another list, which hasn't ended. */
+    val onOtherCheck: (listId: Uuid) -> Unit,
+    /** The check is finished. */
+    val onLeft: () -> Unit,
+)
+
 /** A drawing is as wide as it was drawn. */
 private val DrawingWidth = 390.dp
 
 @Composable
 internal fun CheckScreen(
     id: Uuid,
-    onBack: () -> Unit,
-    onTakeToday: () -> Unit,
+    navigation: CheckNavigation,
     viewModel: CheckViewModel = koinViewModel { parametersOf(id) },
+    leaveViewModel: LeaveViewModel = koinViewModel { parametersOf(id) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val leave by leaveViewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state is CheckUiState.Gone) {
-        if (state is CheckUiState.Gone) onBack()
+        if (state is CheckUiState.Gone) navigation.onBack()
     }
-    val loaded = state as? CheckUiState.Loaded
+    LaunchedEffect(leave.hasLeft) {
+        if (leave.hasLeft) navigation.onLeft()
+    }
+    val current = state as? CheckUiState.Loaded
+    // While the check is being finished the screen keeps what it showed: the finished check is gone from it.
+    val kept = remember(leave.isLeaving) { current }
+    val loaded = if (leave.isLeaving) kept else current
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(loaded?.saveFailed) {
-        if (loaded?.saveFailed != true) return@LaunchedEffect
-        snackbar.showSnackbar(getString(Res.string.leaving_save_failed))
-        viewModel.errorShown()
-    }
+    SaveFailures(snackbar, loaded?.saveFailed == true, viewModel::errorShown)
+    SaveFailures(snackbar, leave.failed, leaveViewModel::errorShown)
     val left = loaded?.let { leftText(it.board) }
     Scaffold(
         topBar = {
             val title =
                 loaded?.let { listName(it.list.name, it.list.starter) } ?: stringResource(Res.string.leaving_name)
-            AddonTopBar(title, onBack, subtitle = left)
+            AddonTopBar(title, navigation.onBack, subtitle = left)
         },
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         snackbarHost = { SnackbarHost(snackbar) },
@@ -103,12 +117,56 @@ internal fun CheckScreen(
                     Modifier.align(Alignment.CenterHorizontally).widthIn(max = DrawingWidth).fillMaxWidth(),
                 )
                 Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    Things(loaded, viewModel, onTakeToday)
+                    Things(loaded, viewModel, navigation.onTakeToday)
                 }
+                val somethingLeft = loaded.board.left > 0
+                KeyBar(
+                    dockText(loaded.board),
+                    isEnabled = loaded.board.total > 0,
+                    returns = leave.keyReturns,
+                    onLeave = { leaveViewModel.leave(somethingLeft) },
+                )
             }
         }
     }
-    if (loaded != null) CheckWindows(loaded, viewModel)
+    if (loaded != null) {
+        CheckWindows(loaded, viewModel)
+        LeaveWindows(loaded, leave, leaveViewModel, navigation)
+    }
+}
+
+/** Says that something wasn't stored (AC-109). */
+@Composable
+private fun SaveFailures(
+    snackbar: SnackbarHostState,
+    failed: Boolean,
+    onShown: () -> Unit,
+) {
+    LaunchedEffect(failed) {
+        if (!failed) return@LaunchedEffect
+        snackbar.showSnackbar(getString(Res.string.leaving_save_failed))
+        onShown()
+    }
+}
+
+/** The questions before leaving, and before a second check. */
+@Composable
+private fun LeaveWindows(
+    state: CheckUiState.Loaded,
+    leave: LeaveState,
+    events: LeaveEvents,
+    navigation: CheckNavigation,
+) {
+    if (leave.isAsking) LeaveDialog(state.board.unchecked, events::stay, events::leaveAnyway)
+    leave.other?.let { other ->
+        OtherCheckDialog(
+            otherName = listName(other.name, other.starter),
+            name = listName(state.list.name, state.list.starter),
+            onContinue = { navigation.onOtherCheck(other.id) },
+            onStart = { events.closeOther(other.id) },
+            onDismiss = navigation.onBack,
+        )
+    }
 }
 
 /** The sheet of a thing and the dialog for its note, which lie over the check. */
@@ -157,9 +215,8 @@ private fun Things(
         modifier =
             Modifier
                 .verticalScroll(rememberScrollState())
-                .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
-                ).padding(horizontal = MaterialTheme.spacing.screen, vertical = MaterialTheme.spacing.medium),
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .padding(horizontal = MaterialTheme.spacing.screen, vertical = MaterialTheme.spacing.medium),
     ) {
         val hidden = state.board.hidden
         SwitchRow(

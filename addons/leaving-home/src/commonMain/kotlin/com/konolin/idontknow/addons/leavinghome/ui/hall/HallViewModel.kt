@@ -2,6 +2,7 @@ package com.konolin.idontknow.addons.leavinghome.ui.hall
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.konolin.idontknow.addons.leavinghome.domain.CheckEndingRepository
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingHomeError
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingList
 import com.konolin.idontknow.addons.leavinghome.domain.ListName
@@ -45,6 +46,7 @@ sealed interface HallUiState {
 /** The addon's start screen. Until 004 T8 builds the hall, it is a picker of lists. */
 class HallViewModel(
     private val lists: ListRepository,
+    private val checks: CheckEndingRepository,
 ) : ViewModel() {
     private val own = MutableStateFlow(Own())
 
