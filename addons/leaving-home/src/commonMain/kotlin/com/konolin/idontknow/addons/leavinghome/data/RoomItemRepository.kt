@@ -2,6 +2,7 @@ package com.konolin.idontknow.addons.leavinghome.data
 
 import co.touchlab.kermit.Logger
 import com.konolin.idontknow.addons.leavinghome.domain.Item
+import com.konolin.idontknow.addons.leavinghome.domain.ItemDraft
 import com.konolin.idontknow.addons.leavinghome.domain.ItemRepository
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingHomeError
 import com.konolin.idontknow.addons.leavinghome.domain.MAX_ITEMS
@@ -25,22 +26,24 @@ class RoomItemRepository(
         thing: ReadyThing,
     ): LeavingHomeError? =
         database.change(log, "items: add") { rows ->
-            if (rows.lists().findList(listId) == null) return@change LeavingHomeError.NotFound
-            val items = rows.items().itemsOf(listId)
-            if (items.size >= MAX_ITEMS) return@change LeavingHomeError.ListFull
             val now = clock.now()
-            val remembered = rows.items().remembered(thing.code)
-            val setUp = remembered.maxByOrNull { it.updatedAt } ?: thing.asNew(now)
-            val item =
-                setUp.copy(
-                    id = Uuid.random(),
-                    listId = listId,
-                    onlyToday = false,
-                    createdAt = now,
-                    updatedAt = now,
-                )
-            remembered.forEach { rows.forget(it, now) }
-            rows.insertInItsPlace(item, items.filter { it.isTake == item.isTake }, now)
+            rows.addCopy(listId, rows.items().remembered(thing.code), now) { thing.asNew(now) }
+        }
+
+    override suspend fun change(
+        itemId: Uuid,
+        draft: ItemDraft,
+    ): LeavingHomeError? =
+        database.change(log, "items: change") { rows ->
+            val item = rows.items().findItem(itemId)
+            if (item?.listId == null) return@change LeavingHomeError.NotFound
+            val changed = item.with(draft)
+            // Saved as it was, nothing is written: a starter thing stays untouched (AC-119), and Yours as it is.
+            if (changed != item) {
+                val now = clock.now()
+                rows.items().updateItem(changed.copy(updatedAt = later(now, item.updatedAt)))
+                item.ownId?.let { rows.takeOver(it, item, changed, now) }
+            }
             null
         }
 
@@ -163,13 +166,74 @@ private suspend fun LeavingHomeDatabase.shiftFrom(
     }
 }
 
+/** Changes a thing under Yours, and nothing on a list. Saved as it was, nothing is written. */
+internal suspend fun LeavingHomeDatabase.changeOwn(
+    ownId: Uuid,
+    draft: ItemDraft,
+    now: Instant,
+): LeavingHomeError? {
+    val own = ownThings().find(ownId) ?: return LeavingHomeError.NotFound
+    val changed = own.with(draft)
+    if (changed != own) storeOwn(changed, now)
+    return null
+}
+
+/** Yours takes over what was changed from [before] to [after] on a list, and nothing else of that copy (AC-32). */
+private suspend fun LeavingHomeDatabase.takeOver(
+    ownId: Uuid,
+    before: ItemEntity,
+    after: ItemEntity,
+    now: Instant,
+) {
+    ownThings().find(ownId)?.let { storeOwn(it.takingOver(before, after), now) }
+}
+
+/**
+ * Stores a thing under Yours. How it was set up when it was last removed is forgotten, so that the next copy has the
+ * change (AC-32).
+ */
+private suspend fun LeavingHomeDatabase.storeOwn(
+    own: OwnThingEntity,
+    now: Instant,
+) {
+    ownThings().update(own.copy(updatedAt = later(now, own.updatedAt)))
+    items().rememberedOwn(own.id).forEach { forget(it, now) }
+}
+
+/**
+ * Puts a copy of a thing onto a list: as it was set up when last removed, which is then forgotten (AC-13), or as
+ * [fresh] has it.
+ */
+internal suspend fun LeavingHomeDatabase.addCopy(
+    listId: Uuid,
+    remembered: List<ItemEntity>,
+    now: Instant,
+    fresh: () -> ItemEntity,
+): LeavingHomeError? {
+    val items = items().itemsOf(listId)
+    val refusal =
+        when {
+            lists().findList(listId) == null -> LeavingHomeError.NotFound
+            items.size >= MAX_ITEMS -> LeavingHomeError.ListFull
+            else -> null
+        }
+    if (refusal == null) {
+        val setUp = remembered.maxByOrNull { it.updatedAt } ?: fresh()
+        val item =
+            setUp.copy(id = Uuid.random(), listId = listId, onlyToday = false, createdAt = now, updatedAt = now)
+        remembered.forEach { forget(it, now) }
+        insertInItsPlace(item, items.filter { it.isTake == item.isTake }, now)
+    }
+    return refusal
+}
+
 /** How this item's thing was set up when it was last removed. */
 private suspend fun LeavingHomeDatabase.rememberedLike(item: ItemEntity): List<ItemEntity> =
     (item.catalogCode?.let { items().remembered(it) } ?: item.ownId?.let { items().rememberedOwn(it) })
         .orEmpty()
 
 /** Deletes an item or a remembered setup, and remembers its id (AC-121). */
-private suspend fun LeavingHomeDatabase.forget(
+internal suspend fun LeavingHomeDatabase.forget(
     item: ItemEntity,
     now: Instant,
 ) {

@@ -2,6 +2,7 @@ package com.konolin.idontknow
 
 import co.touchlab.kermit.LoggerConfig
 import com.konolin.idontknow.addons.addontemplate.AddonTemplateAddon
+import com.konolin.idontknow.addons.leavinghome.ui.form.FormTarget
 import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.addonapi.AddonId
 import com.konolin.idontknow.core.storage.ProtectedFiles
@@ -29,6 +30,8 @@ class KoinGraphTest {
             Function0::class,
             // What a screen is opened with, such as the entry to show: its route passes it in.
             Uuid::class,
+            // The same for leaving home's item form: what it was opened for.
+            FormTarget::class,
         )
 
     @OptIn(KoinExperimentalAPI::class)

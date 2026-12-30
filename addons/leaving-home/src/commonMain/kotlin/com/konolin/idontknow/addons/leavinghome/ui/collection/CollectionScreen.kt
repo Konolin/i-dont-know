@@ -69,6 +69,7 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_tab_check
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_tab_take
 import com.konolin.idontknow.addons.leavinghome.ui.PictureTile
 import com.konolin.idontknow.addons.leavinghome.ui.drawing.hallColors
+import com.konolin.idontknow.addons.leavinghome.ui.form.FormTarget
 import com.konolin.idontknow.addons.leavinghome.ui.listName
 import com.konolin.idontknow.addons.leavinghome.ui.nameResource
 import com.konolin.idontknow.core.ui.AddonTopBar
@@ -93,13 +94,14 @@ private val InsideShape = RoundedCornerShape(5.dp)
 internal fun CollectionScreen(
     id: Uuid,
     onBack: () -> Unit,
+    onOpenForm: (FormTarget) -> Unit,
     viewModel: CollectionViewModel = koinViewModel { parametersOf(id) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state is CollectionUiState.Gone) {
         if (state is CollectionUiState.Gone) onBack()
     }
-    CollectionContent(state, onBack, viewModel::add, viewModel::errorShown)
+    CollectionContent(state, onBack, viewModel::add, viewModel::addOwn, onOpenForm, viewModel::errorShown)
 }
 
 @Composable
@@ -107,6 +109,8 @@ private fun CollectionContent(
     state: CollectionUiState,
     onBack: () -> Unit,
     onAdd: (ReadyThing) -> Unit,
+    onAddOwn: (Uuid) -> Unit,
+    onOpenForm: (FormTarget) -> Unit,
     onErrorShown: () -> Unit,
 ) {
     val loaded = state as? CollectionUiState.Loaded
@@ -144,7 +148,10 @@ private fun CollectionContent(
                 // A scroll of its own for each tab, so the other one opens at its top.
                 key(isTake) {
                     Box(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                        Chest(isTake, loaded.counts, onAdd)
+                        Chest(isTake, loaded.counts, onAdd) {
+                            val own = loaded.own.filter { it.isTake == isTake }
+                            YoursDrawer(isTake, own, loaded.ownCounts, onAddOwn, onOpenForm)
+                        }
                     }
                 }
             }
@@ -205,6 +212,7 @@ private fun Chest(
     isTake: Boolean,
     counts: Map<ReadyThing, Int>,
     onAdd: (ReadyThing) -> Unit,
+    yours: @Composable () -> Unit,
 ) {
     val colors = hallColors
     Column(
@@ -217,16 +225,21 @@ private fun Chest(
                 .padding(10.dp),
     ) {
         ThingGroup.entries.filter { (it == ThingGroup.TAKE) == isTake }.forEach { group ->
-            Drawer(group, counts, onAdd)
+            Drawer(stringResource(group.nameResource), group.things) { thing, modifier ->
+                Thing(thing, counts[thing] ?: 0, onAdd, modifier)
+            }
         }
+        yours()
     }
 }
 
+/** A drawer with its [things] in rows, and room under them for [below]. */
 @Composable
-private fun Drawer(
-    group: ThingGroup,
-    counts: Map<ReadyThing, Int>,
-    onAdd: (ReadyThing) -> Unit,
+internal fun <T> Drawer(
+    title: String,
+    things: List<T>,
+    below: @Composable () -> Unit = {},
+    thing: @Composable (T, Modifier) -> Unit,
 ) {
     val colors = hallColors
     Column(Modifier.fillMaxWidth().background(colors.lightWood, DrawerShape).padding(6.dp)) {
@@ -235,7 +248,7 @@ private fun Drawer(
             modifier = Modifier.padding(MaterialTheme.spacing.small),
         ) {
             Text(
-                stringResource(group.nameResource),
+                title,
                 // The wood is the same in light and dark, so the words on it are too.
                 color = colors.ink,
                 fontWeight = FontWeight.Bold,
@@ -252,12 +265,13 @@ private fun Drawer(
                     .padding(horizontal = MaterialTheme.spacing.tiny, vertical = MaterialTheme.spacing.medium),
         ) {
             val columns = columns()
-            group.things.chunked(columns).forEach { row ->
+            things.chunked(columns).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.tiny)) {
-                    row.forEach { thing -> Thing(thing, counts[thing] ?: 0, onAdd, Modifier.weight(1f)) }
+                    row.forEach { thing(it, Modifier.weight(1f)) }
                     repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
+            below()
         }
     }
 }
@@ -281,24 +295,37 @@ private fun Thing(
     modifier: Modifier = Modifier,
 ) {
     val name = stringResource(thing.nameResource)
+    ThingButton(name, thing.code, thing.check?.temperature, count, { onAdd(thing) }, modifier)
+}
+
+/** A thing's picture and name, with how often it is on the list. */
+@Composable
+internal fun ThingButton(
+    name: String,
+    picture: String,
+    temperature: Int?,
+    count: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val label = if (count == 0) name else stringResource(Res.string.leaving_coll_in_list, name, count)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.tiny),
         modifier =
             modifier
-                .clickable(role = Role.Button) { onAdd(thing) }
+                .clickable(role = Role.Button, onClick = onClick)
                 // A screen reader hears the name and the count as one thing.
                 .clearAndSetSemantics {
                     contentDescription = label
                     onClick {
-                        onAdd(thing)
+                        onClick()
                         true
                     }
                 },
     ) {
         Box {
-            PictureTile(thing.code, thing.check?.temperature, 66.dp, isChosen = count > 0)
+            PictureTile(picture, temperature, 66.dp, isChosen = count > 0)
             if (count > 0) Badge(count, Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-8).dp))
         }
         Text(name, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)

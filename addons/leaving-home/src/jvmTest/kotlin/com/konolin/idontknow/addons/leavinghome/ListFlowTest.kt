@@ -7,6 +7,8 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -21,6 +23,7 @@ import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.addons.leavinghome.domain.ItemRepository
+import com.konolin.idontknow.addons.leavinghome.domain.ItemState
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingList
 import com.konolin.idontknow.addons.leavinghome.domain.ListName
 import com.konolin.idontknow.addons.leavinghome.domain.ListRepository
@@ -29,11 +32,25 @@ import com.konolin.idontknow.addons.leavinghome.domain.Outcome
 import com.konolin.idontknow.addons.leavinghome.domain.ReadyThing
 import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_add_items
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_always_photo
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_cancel
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_coll_done
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_coll_done_added
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_coll_in_list
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_degrees
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_delete
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_delete_failed
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_discard
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_discard_title
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_item_edit
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_item_edit_sub
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_item_line
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_item_line_photo
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_item_new
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_item_save
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_keep_editing
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_kind_temperature
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_kind_words
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_delete
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_empty
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_everyday
@@ -46,11 +63,19 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_rename
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_load_failed
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_move
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_move_down
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_name_label
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_own_delete
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_own_delete_title
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_own_manage
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_own_new
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_remove
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_removed
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_room
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_room_other
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_save
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_save_failed
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_tab_take
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_temp_more
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_hob
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_kettle
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_keys
@@ -58,6 +83,8 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_lights
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_oven
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_window
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_undo
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_words_other
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_words_ready
 import com.konolin.idontknow.core.testing.FlowTest
 import com.konolin.idontknow.core.testing.assertTapTargetsAreAccessible
 import com.konolin.idontknow.core.testing.changeDatabase
@@ -67,6 +94,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 private const val WAIT = 5_000L
 
@@ -246,6 +274,7 @@ class ListFlowTest {
                 waitUntilShown(Res.string.leaving_save_failed)
                 waitUntilShown("Workdays")
                 pressBack()
+                tapText(Res.string.leaving_discard)
 
                 openMenu(Res.string.leaving_list_delete)
                 tapText(Res.string.leaving_delete)
@@ -334,6 +363,220 @@ class ListFlowTest {
 
             launchApp { waitUntilShown(Res.string.leaving_load_failed) }
         }
+
+    @Test
+    fun `AC-20 AC-23 AC-32 AC-34 an own thing is made, changed and deleted`() =
+        flow {
+            val tank = "Fish tank"
+            launchApp {
+                openEveryday()
+                makeAquarium()
+                pressBack()
+                waitUntilShown(getString(Res.string.leaving_degrees, 20))
+                changeToFishTank()
+            }
+            launchApp {
+                openEveryday()
+                waitUntilShown(tank)
+                waitUntilShown(tankLine())
+
+                // Yours took the change over: the next one is set up like it.
+                tapText(Res.string.leaving_add_items)
+                tapDescription(getString(Res.string.leaving_coll_in_list, tank, 1))
+                waitUntilDescribed(getString(Res.string.leaving_coll_in_list, tank, 2))
+                pressBack()
+                waitUntilCount(tankLine(), 2)
+
+                // Changed through Edit yours, only Yours changes.
+                tapText(Res.string.leaving_add_items)
+                manage(tank)
+                type(Res.string.leaving_name_label, "Tank")
+                tapText(Res.string.leaving_item_save)
+                waitUntilDescribed(getString(Res.string.leaving_coll_in_list, "Tank", 2))
+                pressBack()
+                waitUntilCount(tank, 2)
+
+                tapText(Res.string.leaving_add_items)
+                manage("Tank")
+                scrollAndTap(Res.string.leaving_own_delete)
+                waitUntilShown(getString(Res.string.leaving_own_delete_title, "Tank"))
+                tapText(Res.string.leaving_delete)
+                waitUntilShown(Res.string.leaving_coll_done)
+                waitUntilDoesNotExist(hasText(getString(Res.string.leaving_own_manage)), WAIT)
+                pressBack()
+                waitUntilShown(Res.string.leaving_add_items)
+                waitUntilCount(tank, 0)
+            }
+            launchApp {
+                openEveryday()
+                waitUntilShown(getString(Res.string.leaving_thing_oven))
+                onNodeWithTextCount(tank, 0)
+                tapText(Res.string.leaving_add_items)
+                waitUntilShown(Res.string.leaving_own_new)
+                onNodeWithTextCount(getString(Res.string.leaving_own_manage), 0)
+            }
+        }
+
+    @Test
+    fun `AC-14 a ready-made thing is changed in its list and keeps its own name`() =
+        flow {
+            launchApp {
+                openEveryday()
+                val oven = getString(Res.string.leaving_thing_oven)
+                tapText(oven)
+                waitUntilShown(getString(Res.string.leaving_item_edit_sub, "Everyday"))
+                saveButton().assertIsEnabled()
+                tapText("On")
+                tapText(Res.string.leaving_item_save)
+                waitUntilShown(getString(Res.string.leaving_item_line, "Kitchen", "on"))
+            }
+            launchApp { koin ->
+                openEveryday()
+                waitUntilShown(getString(Res.string.leaving_item_line, "Kitchen", "on"))
+                val lists = koin.get<ListRepository>().lists.first { it.isNotEmptyList() } as Outcome.Success
+                val oven =
+                    lists.value
+                        .first()
+                        .checks
+                        .first()
+                // Still the phone's word for it, in whatever language.
+                assertNull(oven.name)
+                assertEquals(ItemState.ON, oven.state)
+            }
+        }
+
+    @Test
+    fun `AC-33 leaving with something typed asks first`() =
+        flow {
+            launchApp {
+                openEveryday()
+                tapText(Res.string.leaving_add_items)
+                openNewForm()
+                // Nothing typed: back leaves at once.
+                pressBack()
+                waitUntilShown(Res.string.leaving_coll_done)
+
+                openNewForm()
+                type(Res.string.leaving_name_label, "Aquarium")
+                // Back is the phone's, which doesn't wait for the screen the way a tap of a test does.
+                waitForIdle()
+                pressBack()
+                waitUntilShown(Res.string.leaving_discard_title)
+                tapText(Res.string.leaving_keep_editing)
+                waitUntilShown("Aquarium")
+                pressBack()
+                tapText(Res.string.leaving_discard)
+                waitUntilShown(Res.string.leaving_coll_done)
+
+                pressBack()
+                waitUntilShown(Res.string.leaving_add_items)
+                pressBack()
+                tapText(Res.string.leaving_list_new)
+                waitUntilShown(Res.string.leaving_save)
+                onNode(hasSetTextAction()).performTextInput("Gym")
+                tapText(Res.string.leaving_cancel)
+                waitUntilShown(Res.string.leaving_discard_title)
+                tapText(Res.string.leaving_discard)
+                waitUntilDoesNotExist(hasSetTextAction(), WAIT)
+            }
+            launchApp {
+                waitUntilShown(Res.string.leaving_list_new)
+                onNodeWithTextCount("Gym", 0)
+            }
+        }
+
+    @Test
+    fun `AC-109 an item that can't be stored is said, and the form keeps what was typed`() =
+        flow {
+            launchApp { openEveryday() }
+            changeDatabase(
+                addon.id,
+                "CREATE TRIGGER no_own BEFORE INSERT ON leaving_own BEGIN SELECT RAISE(ABORT, 'no'); END",
+            )
+            launchApp {
+                openEveryday()
+                tapText(Res.string.leaving_add_items)
+                openNewForm()
+                type(Res.string.leaving_name_label, "Aquarium")
+                tapText(Res.string.leaving_item_save)
+                waitUntilShown(Res.string.leaving_save_failed)
+                waitUntilShown("Aquarium")
+            }
+        }
+
+    /** Makes a thermostat-like thing of the user's in the everyday list, from that list and back to it. */
+    private suspend fun ComposeUiTest.makeAquarium() {
+        tapText(Res.string.leaving_add_items)
+        openNewForm()
+        saveButton().assertIsNotEnabled()
+        type(Res.string.leaving_name_label, "  Aquarium  ")
+        tapText(Res.string.leaving_kind_temperature)
+        repeat(2) { tapDescription(getString(Res.string.leaving_temp_more)) }
+        assertTapTargetsAreAccessible()
+        tapText(Res.string.leaving_item_save)
+
+        // Back in the collection, under Yours and in the list.
+        waitUntilDescribed(getString(Res.string.leaving_coll_in_list, "Aquarium", 1))
+        waitUntilShown(getString(Res.string.leaving_coll_done_added, 1))
+    }
+
+    /** Changes it, in the list, into a thing with words of its own, in a room of its own. */
+    private suspend fun ComposeUiTest.changeToFishTank() {
+        tapText("Aquarium")
+        waitUntilShown(Res.string.leaving_item_edit)
+        type(Res.string.leaving_name_label, "Fish tank")
+        tapText(Res.string.leaving_kind_words)
+        type(Res.string.leaving_words_ready, "lamp off")
+        type(Res.string.leaving_words_other, "LAMP OFF")
+        saveButton().assertIsNotEnabled()
+        type(Res.string.leaving_words_other, "lamp on")
+        scrollAndTap(Res.string.leaving_room)
+        type(Res.string.leaving_room_other, "  Study ")
+        tapText(Res.string.leaving_save)
+        waitUntilShown("Study")
+        scrollAndTap(Res.string.leaving_always_photo)
+        assertTapTargetsAreAccessible()
+        tapText(Res.string.leaving_item_save)
+        waitUntilShown(tankLine())
+    }
+
+    private suspend fun tankLine(): String =
+        getString(Res.string.leaving_item_line_photo, getString(Res.string.leaving_item_line, "Study", "lamp off"))
+
+    private suspend fun ComposeUiTest.openNewForm() {
+        val new = hasText(getString(Res.string.leaving_own_new)) and hasClickAction()
+        waitUntilExactlyOneExists(new, WAIT)
+        onNode(new).performScrollTo().performClick()
+        waitUntilShown(Res.string.leaving_item_new)
+    }
+
+    /** Opens the form of the thing under Yours with this [name]. */
+    private suspend fun ComposeUiTest.manage(name: String) {
+        scrollAndTap(Res.string.leaving_own_manage)
+        tapText(name)
+        waitUntilShown(Res.string.leaving_item_edit)
+    }
+
+    private suspend fun ComposeUiTest.saveButton(): SemanticsNodeInteraction {
+        val save = hasText(getString(Res.string.leaving_item_save)) and hasClickAction()
+        waitUntilExactlyOneExists(save, WAIT)
+        return onNode(save)
+    }
+
+    private suspend fun ComposeUiTest.scrollAndTap(text: StringResource) {
+        val way = hasText(getString(text)) and hasClickAction()
+        waitUntilExactlyOneExists(way, WAIT)
+        onNode(way).performScrollTo().performClick()
+    }
+
+    private suspend fun ComposeUiTest.type(
+        label: StringResource,
+        text: String,
+    ) {
+        val field = hasSetTextAction() and hasContentDescription(getString(label), substring = true)
+        waitUntilExactlyOneExists(field, WAIT)
+        onNode(field).performTextReplacement(text)
+    }
 
     private suspend fun ComposeUiTest.openEveryday() {
         tapText(Res.string.leaving_list_everyday)

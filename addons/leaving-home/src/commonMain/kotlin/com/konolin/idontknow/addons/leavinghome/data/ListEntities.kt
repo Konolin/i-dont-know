@@ -92,7 +92,7 @@ interface ListDao {
     suspend fun lists(): List<ListEntity>
 }
 
-/** The things on the lists, the remembered setups and the things the user made. */
+/** The things on the lists and the remembered setups. */
 @Dao
 interface ItemDao {
     @Insert
@@ -125,6 +125,29 @@ interface ItemDao {
     @Query("SELECT * FROM leaving_item ORDER BY listId, isTake, position, createdAt, id")
     suspend fun items(): List<ItemEntity>
 
+    /** The copies of a thing of the user's, on lists and remembered. */
+    @Query("SELECT * FROM leaving_item WHERE ownId = :ownId")
+    suspend fun ofOwn(ownId: Uuid): List<ItemEntity>
+}
+
+/** The things the user made. */
+@Dao
+interface OwnThingDao {
+    @Insert
+    suspend fun insert(thing: OwnThingEntity)
+
+    @Update
+    suspend fun update(thing: OwnThingEntity)
+
     @Query("SELECT * FROM leaving_own ORDER BY createdAt, id")
-    suspend fun ownThings(): List<OwnThingEntity>
+    fun observe(): Flow<List<OwnThingEntity>>
+
+    @Query("SELECT * FROM leaving_own WHERE id = :id")
+    suspend fun find(id: Uuid): OwnThingEntity?
+
+    @Query("DELETE FROM leaving_own WHERE id = :id")
+    suspend fun delete(id: Uuid)
+
+    @Query("SELECT * FROM leaving_own ORDER BY createdAt, id")
+    suspend fun all(): List<OwnThingEntity>
 }

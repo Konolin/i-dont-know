@@ -1,5 +1,6 @@
 package com.konolin.idontknow.addons.leavinghome.ui.list
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -137,6 +139,7 @@ internal fun CheckRows(
     failures: Int,
     onReorder: (List<Uuid>) -> Unit,
     onRemove: (Uuid) -> Unit,
+    onOpen: (Uuid) -> Unit,
 ) {
     val gap = with(LocalDensity.current) { RowGap.toPx() }
     val drag = remember { Drag() }
@@ -150,6 +153,7 @@ internal fun CheckRows(
                 ItemRow(
                     item = item,
                     onRemove = { onRemove(item.id) },
+                    onOpen = { onOpen(item.id) },
                     handle =
                         Handle(
                             onStart = { order.start(item.id) },
@@ -183,6 +187,7 @@ private fun ItemRow(
     item: Item,
     handle: Handle,
     onRemove: () -> Unit,
+    onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val name = itemName(item)
@@ -196,14 +201,20 @@ private fun ItemRow(
             modifier = Modifier.heightIn(min = 62.dp).padding(vertical = MaterialTheme.spacing.small),
         ) {
             DragHandle(name, handle)
-            PictureTile(item.picture, item.temperature, 44.dp)
-            Column(Modifier.weight(1f).padding(start = MaterialTheme.spacing.medium)) {
-                Text(name, fontWeight = FontWeight.Bold)
-                Text(
-                    itemLine(item),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+            // Not the whole row: the handle and the minus have their own places to tap.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f).clickable(role = Role.Button, onClick = onOpen).heightIn(min = 48.dp),
+            ) {
+                PictureTile(item.picture, item.temperature, 44.dp)
+                Column(Modifier.padding(start = MaterialTheme.spacing.medium)) {
+                    Text(name, fontWeight = FontWeight.Bold)
+                    Text(
+                        itemLine(item),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
             }
             IconButton(onClick = onRemove) {
                 Icon(

@@ -23,10 +23,10 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Blocked by: T2
   - Modules: `addons/leaving-home`
   - Done when: a temporary picker of lists is the start screen; `ListFlowTest` builds a list and finds it after a restart; limits and failures tested; compared with `list` and `collection*`. The list's start button and take card come with T5; the collection's group Yours, with Make your own (AC-19), comes with T4.
-- [ ] T4: The item form and own things (#105) – covers AC-14, AC-22 to AC-34, the group Yours of AC-19, and AC-121 for own things
+- [x] T4: The item form and own things (#105) – covers AC-14, AC-22 to AC-34, the group Yours of AC-19, and AC-121 for own things
   - Blocked by: T3
   - Modules: `addons/leaving-home`
-  - Done when: an own thing is added, edited and deleted in `ListFlowTest`; compared with `item-*`.
+  - Done when: an own thing is added, edited and deleted in `ListFlowTest`; compared with `item-*`. AC-33 also covers the dialog that names a list and the room dialog.
 - [ ] T5: The check and what to take (#106) – covers AC-10, AC-35, AC-37 to AC-39, AC-41, AC-42, AC-44 to AC-52, the start button and take card of AC-9, and the "only today" part of AC-19 and AC-20
   - Blocked by: T4
   - Modules: `addons/leaving-home`
