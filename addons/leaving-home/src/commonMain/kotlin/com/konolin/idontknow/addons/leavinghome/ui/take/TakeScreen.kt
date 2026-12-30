@@ -290,7 +290,7 @@ private fun Tile(
 private fun Messages(
     message: TakeMessage?,
     snackbar: SnackbarHostState,
-    viewModel: TakeViewModel,
+    events: TakeEvents,
 ) {
     val removed = (message as? TakeMessage.Removed)?.removal?.item
     val removedName = if (removed == null) "" else itemName(removed)
@@ -307,13 +307,13 @@ private fun Messages(
                         actionLabel = getString(Res.string.leaving_undo),
                         duration = SnackbarDuration.Long,
                     )
-                if (result == SnackbarResult.ActionPerformed) viewModel.putBack(message.removal)
+                if (result == SnackbarResult.ActionPerformed) events.putBack(message.removal)
             }
 
             TakeMessage.SaveFailed -> {
                 snackbar.showSnackbar(getString(Res.string.leaving_save_failed))
             }
         }
-        viewModel.messageShown()
+        events.messageShown()
     }
 }

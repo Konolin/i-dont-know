@@ -38,6 +38,16 @@ data class OpenCheck(
     val marks: Map<Uuid, Mark> = emptyMap(),
 )
 
+/**
+ * Whether the thing should be left the other way round than the ready-made thing of its picture, such as a window that
+ * should be open. Its two drawings then change places (AC-41).
+ */
+val Item.isTurnedAround: Boolean
+    get() {
+        val usual = ReadyThing.entries.find { it.code == picture }?.check ?: return false
+        return state != usual.state && state in usual.kind.states
+    }
+
 /** The state this thing should be in, with its degrees or own word. A change of it takes the tick (AC-51). */
 val Item.shouldBe: String
     get() =

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -58,6 +60,9 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.uuid.Uuid
 
+/** A drawing is as wide as it was drawn. */
+private val DrawingWidth = 390.dp
+
 @Composable
 internal fun CheckScreen(
     id: Uuid,
@@ -91,7 +96,12 @@ internal fun CheckScreen(
                 Text(stringResource(Res.string.leaving_load_failed), Modifier.padding(MaterialTheme.spacing.screen))
             }
             if (loaded != null) {
-                HouseFront(loaded.board.litWindows, left, Modifier.fillMaxWidth())
+                // A drawing keeps its width and stands in the middle on a wide screen.
+                HouseFront(
+                    loaded.board.litWindows,
+                    left,
+                    Modifier.align(Alignment.CenterHorizontally).widthIn(max = DrawingWidth).fillMaxWidth(),
+                )
                 Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.weight(1f).fillMaxWidth()) {
                     Things(loaded, viewModel, onTakeToday)
                 }
@@ -105,21 +115,21 @@ internal fun CheckScreen(
 @Composable
 private fun CheckWindows(
     state: CheckUiState.Loaded,
-    viewModel: CheckViewModel,
+    events: CheckEvents,
 ) {
     state.sheet?.takeIf { state.noteOf == null }?.let { thing ->
-        val close = { viewModel.openSheet(null) }
+        val close = { events.openSheet(null) }
         CheckSheet(
             thing,
             SheetActions(
                 onClose = close,
-                onNote = { viewModel.editNote(thing.item.id) },
+                onNote = { events.editNote(thing.item.id) },
                 onSkip = { isSkipped ->
-                    viewModel.setSkipped(thing.item.id, isSkipped)
+                    events.setSkipped(thing.item.id, isSkipped)
                     if (isSkipped) close()
                 },
                 onToggle = {
-                    viewModel.toggle(thing)
+                    events.toggle(thing)
                     close()
                 },
             ),
@@ -128,8 +138,9 @@ private fun CheckWindows(
     state.noteOf?.let { thing ->
         NoteDialog(
             thing.note,
-            onSave = { viewModel.saveNote(thing.item.id, it) },
-            onCancel = { viewModel.editNote(null) },
+            state.noteFailed,
+            onSave = { events.saveNote(thing.item.id, it) },
+            onCancel = { events.editNote(null) },
         )
     }
 }
@@ -138,7 +149,7 @@ private fun CheckWindows(
 @Composable
 private fun Things(
     state: CheckUiState.Loaded,
-    viewModel: CheckViewModel,
+    events: CheckEvents,
     onTakeToday: () -> Unit,
 ) {
     Column(
@@ -159,10 +170,10 @@ private fun Things(
                 stringResource(Res.string.leaving_stay_off)
             },
             state.stayHome,
-            onChange = viewModel::setStayHome,
+            onChange = events::setStayHome,
         )
-        Rooms(state, viewModel)
-        Takes(state.board.takes, viewModel::toggle, onTakeToday)
+        Rooms(state, events)
+        Takes(state.board.takes, events::toggle, onTakeToday)
     }
 }
 
@@ -170,20 +181,23 @@ private fun Things(
 @Composable
 private fun Rooms(
     state: CheckUiState.Loaded,
-    viewModel: CheckViewModel,
+    events: CheckEvents,
 ) {
-    var previous: String? = null
+    val checks = state.board.checks
+    val rooms = checks.map { roomName(it.item) }
+    // Things without a room only need saying so where others have one.
+    val hasRooms = rooms.any { it != null }
     Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
-        state.board.checks.forEach { thing ->
+        checks.forEachIndexed { index, thing ->
             key(thing.item.id) {
-                val room = roomName(thing.item)
-                if (room != previous) RoomHeading(room ?: stringResource(Res.string.leaving_room_none))
-                previous = room
+                val room = rooms[index]
+                val changes = if (index == 0) hasRooms else room != rooms[index - 1]
+                if (changes) RoomHeading(room ?: stringResource(Res.string.leaving_room_none))
                 CheckRow(
                     thing,
                     state.timeZoneId,
-                    onToggle = { viewModel.toggle(thing) },
-                    onMore = { viewModel.openSheet(thing.item.id) },
+                    onToggle = { events.toggle(thing) },
+                    onMore = { events.openSheet(thing.item.id) },
                 )
             }
         }

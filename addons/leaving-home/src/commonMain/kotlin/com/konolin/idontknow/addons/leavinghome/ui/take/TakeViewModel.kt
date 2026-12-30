@@ -46,11 +46,19 @@ sealed interface TakeUiState {
     ) : TakeUiState
 }
 
+/** What can be done with the message at the bottom. */
+internal interface TakeEvents {
+    fun messageShown()
+
+    fun putBack(removal: Removal)
+}
+
 class TakeViewModel(
     openedWith: Uuid,
     lists: ListRepository,
     private val items: ItemRepository,
-) : ViewModel() {
+) : ViewModel(),
+    TakeEvents {
     private data class Own(
         val listId: Uuid,
         val message: TakeMessage? = null,
@@ -71,7 +79,7 @@ class TakeViewModel(
     /** An Undo belongs to the list it was offered on, so it goes with the change of list. */
     fun choose(listId: Uuid) = own.update { Own(listId) }
 
-    fun messageShown() = own.update { it.copy(message = null) }
+    override fun messageShown() = own.update { it.copy(message = null) }
 
     fun remove(itemId: Uuid) =
         write {
@@ -81,7 +89,7 @@ class TakeViewModel(
             }
         }
 
-    fun putBack(removal: Removal) =
+    override fun putBack(removal: Removal) =
         write {
             if (items.putBack(removal) != null) own.update { it.copy(message = TakeMessage.SaveFailed) }
         }

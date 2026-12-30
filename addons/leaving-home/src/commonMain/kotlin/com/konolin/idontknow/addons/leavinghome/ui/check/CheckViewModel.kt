@@ -42,19 +42,45 @@ sealed interface CheckUiState {
         val sheet: Checked?,
         /** The thing whose note is being written (AC-46). */
         val noteOf: Checked?,
-        /** The last change wasn't stored (AC-109). */
+        /** The note in its dialog wasn't stored (AC-109). */
+        val noteFailed: Boolean,
+        /** The last other change wasn't stored (AC-109). */
         val saveFailed: Boolean,
     ) : CheckUiState
+}
+
+/** What can be done on the check screen. */
+internal interface CheckEvents {
+    fun toggle(thing: Checked)
+
+    fun setSkipped(
+        itemId: Uuid,
+        isSkipped: Boolean,
+    )
+
+    fun setStayHome(stayHome: Boolean)
+
+    fun saveNote(
+        itemId: Uuid,
+        note: CheckNote?,
+    )
+
+    /** Opens the sheet of a thing, or closes it with null. */
+    fun openSheet(itemId: Uuid?)
+
+    fun editNote(itemId: Uuid?)
 }
 
 class CheckViewModel(
     private val id: Uuid,
     lists: ListRepository,
     private val checks: CheckRepository,
-) : ViewModel() {
+) : ViewModel(),
+    CheckEvents {
     private data class Own(
         val sheet: Uuid? = null,
         val noteOf: Uuid? = null,
+        val noteFailed: Boolean = false,
         val saveFailed: Boolean = false,
     )
 
@@ -89,35 +115,39 @@ class CheckViewModel(
             timeZoneId = check?.timeZoneId,
             sheet = own.sheet?.let(things::get),
             noteOf = own.noteOf?.let(things::get),
+            noteFailed = own.noteFailed,
             saveFailed = own.saveFailed,
         )
     }
 
     /** A tap on a thing ticks it, or takes the tick away (AC-42). */
-    fun toggle(thing: Checked) =
+    override fun toggle(thing: Checked) =
         write {
             if (thing.isTicked) checks.untick(id, thing.item.id) else checks.tick(id, thing.item.id)
         }
 
-    fun setSkipped(
+    override fun setSkipped(
         itemId: Uuid,
         isSkipped: Boolean,
     ) = write { checks.setSkipped(id, itemId, isSkipped) }
 
-    fun setStayHome(stayHome: Boolean) = write { checks.setStayHome(id, stayHome) }
+    override fun setStayHome(stayHome: Boolean) = write { checks.setStayHome(id, stayHome) }
 
-    fun saveNote(
+    /** The dialog stays with what was typed until the note is stored, and says so itself if it isn't (AC-109). */
+    override fun saveNote(
         itemId: Uuid,
         note: CheckNote?,
-    ) = write {
-        // The dialog stays with what was typed until the note is stored (AC-109).
-        checks.setNote(id, itemId, note).also { error -> if (error == null) editNote(null) }
+    ) {
+        own.update { it.copy(noteFailed = false) }
+        viewModelScope.launch {
+            val error = withContext(NonCancellable) { checks.setNote(id, itemId, note) }
+            if (error == null) editNote(null) else own.update { it.copy(noteFailed = true) }
+        }
     }
 
-    /** Opens the sheet of a thing, or closes it with null. */
-    fun openSheet(itemId: Uuid?) = own.update { it.copy(sheet = itemId) }
+    override fun openSheet(itemId: Uuid?) = own.update { it.copy(sheet = itemId) }
 
-    fun editNote(itemId: Uuid?) = own.update { it.copy(noteOf = itemId) }
+    override fun editNote(itemId: Uuid?) = own.update { it.copy(noteOf = itemId, noteFailed = false) }
 
     fun errorShown() = own.update { it.copy(saveFailed = false) }
 

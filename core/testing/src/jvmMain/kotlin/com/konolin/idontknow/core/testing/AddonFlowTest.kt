@@ -21,12 +21,19 @@ import kotlin.time.Clock
 
 /**
  * [runFlowTest] for the screens of one addon, without the shell: it starts on the addon's start screen. That the addon
- * works inside the shell is for the tests of `composeApp`. Text is [fontScale] times its usual size.
+ * works inside the shell is for the tests of `composeApp`.
  */
 public fun runAddonFlowTest(
     addon: Addon,
     clock: Clock = Clock.System,
-    fontScale: Float = 1f,
+    test: FlowTest.() -> Unit,
+): Unit = runAddonFlowTest(addon, clock, fontScale = 1f, test = test)
+
+/** The same with text [fontScale] times its usual size. */
+public fun runAddonFlowTest(
+    addon: Addon,
+    clock: Clock = Clock.System,
+    fontScale: Float,
     test: FlowTest.() -> Unit,
 ): Unit =
     runFlowTest(

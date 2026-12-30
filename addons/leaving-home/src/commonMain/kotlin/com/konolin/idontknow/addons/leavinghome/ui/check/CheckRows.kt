@@ -23,12 +23,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.addons.leavinghome.domain.Checked
+import com.konolin.idontknow.addons.leavinghome.domain.isTurnedAround
 import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_item_line
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_more
@@ -72,7 +74,8 @@ internal fun CheckRow(
                     .heightIn(min = 68.dp)
                     .padding(MaterialTheme.spacing.small)
             val picture = @Composable {
-                PictureTile(item.picture, item.temperature, 52.dp, isReady = thing.isTicked, color = tile)
+                val asLeft = thing.isTicked != item.isTurnedAround
+                PictureTile(item.picture, item.temperature, 52.dp, isReady = asLeft, color = tile)
             }
             if (LocalDensity.current.fontScale > LARGE_TEXT) {
                 // With large text the words get the whole width, under the picture and the circle.
@@ -145,6 +148,8 @@ private fun Mark(thing: Checked) {
     }
 }
 
+private const val UNTICKED_ALPHA = 0.4f
+
 /** A thing to take, as a tile. A tap ticks it. */
 @Composable
 internal fun TakeTile(
@@ -164,7 +169,9 @@ internal fun TakeTile(
             modifier = Modifier.defaultMinSize(minHeight = 98.dp).padding(MaterialTheme.spacing.small),
         ) {
             Box {
-                ThingImage(thing.item.picture, thing.isTicked, null, Modifier.size(44.dp))
+                // Pale until it is tapped.
+                val shade = if (thing.isTicked) 1f else UNTICKED_ALPHA
+                ThingImage(thing.item.picture, isReady = true, null, Modifier.size(44.dp).alpha(shade))
                 if (thing.isTicked) {
                     Box(
                         Modifier

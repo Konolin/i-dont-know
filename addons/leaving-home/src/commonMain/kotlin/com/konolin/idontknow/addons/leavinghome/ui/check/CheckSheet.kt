@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.addons.leavinghome.domain.Checked
 import com.konolin.idontknow.addons.leavinghome.domain.ItemState
+import com.konolin.idontknow.addons.leavinghome.domain.isTurnedAround
 import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_chevron
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_close
@@ -112,7 +113,7 @@ private fun SheetTitle(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large),
     ) {
-        PictureTile(item.picture, item.temperature, 72.dp, isReady = thing.isTicked)
+        PictureTile(item.picture, item.temperature, 72.dp, isReady = thing.isTicked != item.isTurnedAround)
         Column(Modifier.weight(1f)) {
             Text(
                 itemName(item),

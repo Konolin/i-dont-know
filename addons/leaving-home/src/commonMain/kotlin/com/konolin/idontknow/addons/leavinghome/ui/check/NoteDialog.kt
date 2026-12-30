@@ -20,6 +20,7 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_note
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_note_edit
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_note_sub
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_save
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_save_failed
 import com.konolin.idontknow.addons.leavinghome.ui.DiscardDialog
 import org.jetbrains.compose.resources.stringResource
 
@@ -34,6 +35,7 @@ private val KeepToNoteLength =
 @Composable
 internal fun NoteDialog(
     initial: String?,
+    failed: Boolean,
     onSave: (CheckNote?) -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -50,6 +52,13 @@ internal fun NoteDialog(
                 state = field,
                 label = { Text(stringResource(Res.string.leaving_note_sub)) },
                 inputTransformation = KeepToNoteLength,
+                isError = failed,
+                supportingText =
+                    if (failed) {
+                        { Text(stringResource(Res.string.leaving_save_failed)) }
+                    } else {
+                        null
+                    },
                 modifier = Modifier.fillMaxWidth(),
             )
         },

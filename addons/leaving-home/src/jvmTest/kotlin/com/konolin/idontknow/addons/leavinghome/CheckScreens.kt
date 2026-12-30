@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -21,15 +22,35 @@ import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.addons.leavinghome.domain.WINDOWS
 import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_add_items
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_close_sheet
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_left
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_everyday
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_more
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_note
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_note_edit
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_note_sub
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_now_it
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_room_kitchen
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_save
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_sheet_line
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_should
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_skip
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_start
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_stay
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_hob
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_keys
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_lights
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_oven
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_phone
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_wallet
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_window
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_ticked
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Instant
+import java.util.TimeZone as PhoneZone
 
 // What the flow tests of the check and of the things to take do on a screen.
 
@@ -144,5 +165,90 @@ internal fun ComposeUiTest.assertTextsStayOnScreen() {
         val left = node.positionInRoot.x
         val width = with(density) { SCREEN_WIDTH.toPx() }
         assertTrue(left >= 0f && left + node.size.width <= width, "'$text' ends beside the screen")
+    }
+}
+
+/** 13:56 on the phones of these tests. */
+internal val LEAVING = Instant.parse("2026-12-29T12:56:00Z")
+
+internal const val HOME_ZONE = "Europe/Berlin"
+
+internal const val CHECKS = "SELECT COUNT(*) FROM leaving_check"
+internal const val CHECKED_THINGS = "SELECT COUNT(*) FROM leaving_check_item"
+
+/** Runs [test] with the phone in the time zone [id]. */
+internal fun inZone(
+    id: String,
+    test: () -> Unit,
+) {
+    val before = PhoneZone.getDefault()
+    PhoneZone.setDefault(PhoneZone.getTimeZone(id))
+    try {
+        test()
+    } finally {
+        PhoneZone.setDefault(before)
+    }
+}
+
+internal suspend fun names(): List<String> =
+    listOf(
+        Res.string.leaving_thing_oven,
+        Res.string.leaving_thing_hob,
+        Res.string.leaving_thing_window,
+        Res.string.leaving_thing_lights,
+    ).map { getString(it) }
+
+internal suspend fun ovenInKitchen(): String =
+    "${getString(Res.string.leaving_thing_oven)}, ${getString(Res.string.leaving_room_kitchen)}"
+
+internal suspend fun should(word: StringResource): String = getString(Res.string.leaving_should, getString(word))
+
+internal suspend fun sheetLine(word: StringResource): String =
+    getString(Res.string.leaving_sheet_line, getString(Res.string.leaving_room_kitchen), getString(word))
+
+internal suspend fun nowIt(word: StringResource): String = getString(Res.string.leaving_now_it, getString(word))
+
+/** Such as "Off, 13:56". */
+internal suspend fun ticked(
+    word: StringResource,
+    time: String,
+): String = getString(Res.string.leaving_ticked, getString(word).replaceFirstChar(Char::uppercase), time)
+
+internal suspend fun ComposeUiTest.skip(named: String) {
+    openSheet(named)
+    tapText(Res.string.leaving_skip)
+    waitUntilGone(getString(Res.string.leaving_note_sub))
+}
+
+internal suspend fun ComposeUiTest.closeSheet() {
+    tapDescription(getString(Res.string.leaving_close_sheet))
+    waitUntilGone(getString(Res.string.leaving_note_sub))
+}
+
+/** Writes the first note of the oven and returns to the check. */
+internal suspend fun ComposeUiTest.writeNote(note: String) {
+    openSheet(ovenInKitchen())
+    tapText(Res.string.leaving_note)
+    typeIntoTheField(note)
+    tapText(Res.string.leaving_save)
+    waitUntilShown(Res.string.leaving_note_edit)
+    closeSheet()
+    waitUntilRow(getString(Res.string.leaving_thing_oven), note)
+}
+
+internal suspend fun ComposeUiTest.openNote() {
+    openSheet(ovenInKitchen())
+    tapText(Res.string.leaving_note_edit)
+    waitUntilShown(Res.string.leaving_save)
+}
+
+internal suspend fun ComposeUiTest.tickAll() {
+    val things =
+        names() +
+            listOf(Res.string.leaving_thing_keys, Res.string.leaving_thing_wallet, Res.string.leaving_thing_phone)
+                .map { getString(it) }
+    things.forEach {
+        tapThing(it)
+        waitUntilOne(thingCalled(it) and isOn())
     }
 }

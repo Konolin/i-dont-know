@@ -270,4 +270,21 @@ class CheckBoardTest {
         assertEquals(face.repeat(200), CheckNote.of(face.repeat(200))?.value)
         assertNull(CheckNote.of("a".repeat(200) + face))
     }
+
+    @Test
+    fun `AC-41 a thing that should be left the other way round has its drawings the other way round`() {
+        fun turned(
+            picture: String,
+            kind: Kind,
+            state: ItemState,
+        ) = check(1).copy(picture = picture, kind = kind, state = state).isTurnedAround
+
+        assertFalse(turned("window", Kind.OPEN, ItemState.CLOSED))
+        assertTrue(turned("window", Kind.OPEN, ItemState.OPEN))
+        assertFalse(turned("alarm", Kind.ON_OFF, ItemState.ON))
+        assertTrue(turned("alarm", Kind.ON_OFF, ItemState.OFF))
+        // A state of another kind says nothing about the drawing and a picture of its own has no usual state.
+        assertFalse(turned("window", Kind.DONE, ItemState.DONE))
+        assertFalse(turned("fish", Kind.ON_OFF, ItemState.ON))
+    }
 }
