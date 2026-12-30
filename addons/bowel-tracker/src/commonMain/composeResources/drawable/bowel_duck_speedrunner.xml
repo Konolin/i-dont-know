@@ -1,0 +1,38 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="170dp"
+    android:height="136dp"
+    android:viewportWidth="170"
+    android:viewportHeight="136">
+    <!-- docs/design/bathroom/art/duck_speedrunner.svg without its eye, which DuckDrawing puts on by mood. -->
+    <group
+        android:translateX="22"
+        android:translateY="32">
+        <path
+            android:fillColor="#000000"
+            android:strokeColor="#A9BFC8"
+            android:strokeWidth="5"
+            android:strokeLineCap="round"
+            android:strokeMiterLimit="4"
+            android:pathData="M-8 52H8M-12 68H6M-4 84H14" />
+        <path
+            android:fillColor="#9E4637"
+            android:pathData="M62 18L36 6L42 20L34 28Z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M14 62C6 50 8 40 14 36C20 50 34 52 50 48C70 44 104 50 104 72C104 92 86 100 60 100C32 100 18 84 14 62Z" />
+        <path
+            android:fillColor="#E5B24C"
+            android:pathData="M34 66C44 60 62 62 68 70C62 84 42 84 34 66Z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M58,34A24,24 0 1 0 106,34A24,24 0 1 0 58,34Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M103 32C114 32 120 36 120 40C114 45 106 45 101 43Z" />
+        <path
+            android:strokeColor="#C4604E"
+            android:strokeWidth="10"
+            android:strokeMiterLimit="4"
+            android:pathData="M59 21Q82 10 106 22" />
+    </group>
+</vector>

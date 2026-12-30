@@ -1,0 +1,56 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="170dp"
+    android:height="136dp"
+    android:viewportWidth="170"
+    android:viewportHeight="136">
+    <!-- docs/design/bathroom/art/duck_clown.svg without its eye, which DuckDrawing puts on by mood. -->
+    <group
+        android:translateX="22"
+        android:translateY="32">
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M45,36A13,13 0 1 0 71,36A13,13 0 1 0 45,36Z" />
+        <path
+            android:fillColor="#4F7690"
+            android:pathData="M44,17A14,14 0 1 0 72,17A14,14 0 1 0 44,17Z" />
+        <path
+            android:fillColor="#5F8761"
+            android:pathData="M56,2A14,14 0 1 0 84,2A14,14 0 1 0 56,2Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M74,-2A14,14 0 1 0 102,-2A14,14 0 1 0 74,-2Z" />
+        <path
+            android:fillColor="#4F7690"
+            android:pathData="M91,10A11,11 0 1 0 113,10A11,11 0 1 0 91,10Z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M14 62C6 50 8 40 14 36C20 50 34 52 50 48C70 44 104 50 104 72C104 92 86 100 60 100C32 100 18 84 14 62Z" />
+        <path
+            android:fillColor="#E5B24C"
+            android:pathData="M34 66C44 60 62 62 68 70C62 84 42 84 34 66Z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M58,34A24,24 0 1 0 106,34A24,24 0 1 0 58,34Z" />
+        <path
+            android:fillColor="#E5903F"
+            android:pathData="M103 32C114 32 120 36 120 40C114 45 106 45 101 43Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M112,38A8,8 0 1 0 128,38A8,8 0 1 0 112,38Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M50,54A8,8 0 1 0 66,54A8,8 0 1 0 50,54Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M61,60A8,8 0 1 0 77,60A8,8 0 1 0 61,60Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M73,62A8,8 0 1 0 89,62A8,8 0 1 0 73,62Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M85,60A8,8 0 1 0 101,60A8,8 0 1 0 85,60Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M95,54A8,8 0 1 0 111,54A8,8 0 1 0 95,54Z" />
+    </group>
+</vector>

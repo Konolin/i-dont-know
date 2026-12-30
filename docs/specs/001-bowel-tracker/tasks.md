@@ -92,7 +92,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `addons/bowel-tracker` (`ui/trophies`, `ui/found`, `ui/form`, `ui/bathroom`, `domain/`)
   - Done when: tests for each trophy with an entry that just meets its condition and one that just misses it; `TrophiesFlowTest` passes; the room's shelf, the cabinet and
     the found screen compared side by side with `room`, `trophies`, `trophies-locked` and `found-trophy`. The line about new ducks (`bowel_found_ducks`) comes with T10.
-- [ ] T17: Drawings of the ducks (#84) – covers AC-79 (its drawings)
+- [x] T17: Drawings of the ducks (#84) – covers AC-79 (its drawings)
   - Blocked by: T8
   - Modules: `addons/bowel-tracker` (`composeResources/drawable`, `ui/drawing`)
   - Done when: the other 23 are in the app, made from `docs/design/bathroom/art/`, in all four moods and as an outline; one sheet of the built ones compared side by side with `all-ducks.png`.

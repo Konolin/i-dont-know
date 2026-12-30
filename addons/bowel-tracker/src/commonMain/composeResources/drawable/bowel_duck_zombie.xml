@@ -1,0 +1,46 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="170dp"
+    android:height="136dp"
+    android:viewportWidth="170"
+    android:viewportHeight="136">
+    <!-- docs/design/bathroom/art/duck_zombie.svg, with the eyes of its own. -->
+    <group
+        android:translateX="22"
+        android:translateY="32">
+        <path
+            android:fillColor="#A9BA8C"
+            android:pathData="M14 62C6 50 8 40 14 36C20 50 34 52 50 48C70 44 104 50 104 72C104 92 86 100 60 100C32 100 18 84 14 62Z" />
+        <path
+            android:fillColor="#8A9C6E"
+            android:pathData="M34 66C44 60 62 62 68 70C62 84 42 84 34 66Z" />
+        <path
+            android:fillColor="#000000"
+            android:strokeColor="#55626C"
+            android:strokeWidth="3"
+            android:strokeLineCap="round"
+            android:strokeMiterLimit="4"
+            android:pathData="M76 62l14 14M78 72l7-7M84 78l7-7" />
+        <path
+            android:fillColor="#A9BA8C"
+            android:pathData="M58,34A24,24 0 1 0 106,34A24,24 0 1 0 58,34Z" />
+        <path
+            android:fillColor="#8A6F5B"
+            android:pathData="M103 32C114 32 120 36 120 40C114 45 106 45 101 43Z" />
+        <path
+            android:fillColor="#000000"
+            android:strokeColor="#55626C"
+            android:strokeWidth="3"
+            android:strokeLineCap="round"
+            android:strokeMiterLimit="4"
+            android:pathData="M62 20L76 14M66 13l4 9M72 10l3 9" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M108 44l2 7 4-6z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M81,30A9,9 0 1 0 99,30A9,9 0 1 0 81,30Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M90,33A3,3 0 1 0 96,33A3,3 0 1 0 90,33Z" />
+    </group>
+</vector>

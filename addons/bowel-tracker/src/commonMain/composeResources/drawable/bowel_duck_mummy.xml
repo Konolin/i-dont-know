@@ -1,0 +1,48 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="170dp"
+    android:height="136dp"
+    android:viewportWidth="170"
+    android:viewportHeight="136">
+    <!-- docs/design/bathroom/art/duck_mummy.svg, with the eyes of its own. -->
+    <group
+        android:translateX="22"
+        android:translateY="32">
+        <path
+            android:fillColor="#F4F1EA"
+            android:pathData="M14 42C2 40 -4 48 -14 44V58C-4 62 4 54 16 58Z" />
+        <path
+            android:fillColor="#000000"
+            android:strokeColor="#A9BFC8"
+            android:strokeWidth="2.5"
+            android:strokeMiterLimit="4"
+            android:pathData="M-3,48V51M-3,54V57" />
+        <path
+            android:fillColor="#F4F1EA"
+            android:pathData="M14 62C6 50 8 40 14 36C20 50 34 52 50 48C70 44 104 50 104 72C104 92 86 100 60 100C32 100 18 84 14 62Z" />
+        <path
+            android:fillColor="#E2DDD0"
+            android:pathData="M34 66C44 60 62 62 68 70C62 84 42 84 34 66Z" />
+        <path
+            android:strokeColor="#A9BFC8"
+            android:strokeWidth="3"
+            android:strokeMiterLimit="4"
+            android:pathData="M13 58Q50 60 102 64M20 78Q60 72 103 78M34 93Q70 86 97 88M40 50Q36 76 58 99" />
+        <path
+            android:fillColor="#F4F1EA"
+            android:pathData="M58,34A24,24 0 1 0 106,34A24,24 0 1 0 58,34Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M103 32C114 32 120 36 120 40C114 45 106 45 101 43Z" />
+        <path
+            android:strokeColor="#A9BFC8"
+            android:strokeWidth="3"
+            android:strokeMiterLimit="4"
+            android:pathData="M62 20Q82 12 102 20M59 40Q80 50 98 52M68 14Q80 20 92 11" />
+        <path
+            android:fillColor="#24303A"
+            android:pathData="M76 23Q92 20 105 26V37Q92 34 74 38Z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M87,29.5A4,4 0 1 0 95,29.5A4,4 0 1 0 87,29.5Z" />
+    </group>
+</vector>
