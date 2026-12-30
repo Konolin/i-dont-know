@@ -6,6 +6,8 @@ import androidx.room3.Index
 import androidx.room3.Insert
 import androidx.room3.PrimaryKey
 import androidx.room3.Query
+import androidx.room3.Update
+import kotlinx.coroutines.flow.Flow
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -124,4 +126,31 @@ interface CheckDao {
 
     @Query("DELETE FROM leaving_check WHERE id = :id")
     suspend fun delete(id: Uuid)
+}
+
+/** What only a check that hasn't ended needs. */
+@Dao
+interface OpenCheckDao {
+    @Query("SELECT * FROM leaving_check WHERE listId = :listId AND endedAt IS NULL ORDER BY startedAt, id")
+    fun observeChecks(listId: Uuid): Flow<List<CheckEntity>>
+
+    @Query(
+        """
+        SELECT * FROM leaving_check_item WHERE checkId IN
+            (SELECT id FROM leaving_check WHERE listId = :listId AND endedAt IS NULL)
+        """,
+    )
+    fun observeItems(listId: Uuid): Flow<List<CheckItemEntity>>
+
+    @Update
+    suspend fun updateCheck(check: CheckEntity)
+
+    @Update
+    suspend fun updateItem(item: CheckItemEntity)
+
+    @Query("DELETE FROM leaving_check_item WHERE id = :id")
+    suspend fun deleteItem(id: Uuid)
+
+    @Query("DELETE FROM leaving_proof WHERE checkItemId = :checkItemId")
+    suspend fun deleteProofOfItem(checkItemId: Uuid)
 }

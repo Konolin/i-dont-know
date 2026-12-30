@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -19,8 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,6 +45,7 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_room_none
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_room_other
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_save
 import com.konolin.idontknow.addons.leavinghome.ui.DiscardDialog
+import com.konolin.idontknow.addons.leavinghome.ui.SwitchRow
 import com.konolin.idontknow.addons.leavinghome.ui.nameResource
 import com.konolin.idontknow.core.ui.spacing
 import org.jetbrains.compose.resources.painterResource
@@ -75,13 +73,13 @@ internal fun CheckSettings(
                 )
             }
             Line()
-            Toggle(
+            SwitchRow(
                 stringResource(Res.string.leaving_always_photo),
                 stringResource(Res.string.leaving_always_photo_sub),
                 choices.alwaysPhoto,
             ) { onChoose(choices.copy(alwaysPhoto = it)) }
             Line()
-            Toggle(
+            SwitchRow(
                 stringResource(Res.string.leaving_only_empty),
                 stringResource(Res.string.leaving_only_empty_sub),
                 choices.onlyWhenEmpty,
@@ -131,29 +129,6 @@ private fun Setting(
             )
         }
         end()
-    }
-}
-
-/** The whole row switches, so that a screen reader reads the text with the switch. */
-@Composable
-private fun Toggle(
-    title: String,
-    subtitle: String,
-    isOn: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    Setting(title, subtitle, Modifier.toggleable(isOn, role = Role.Switch, onValueChange = onChange)) {
-        val colors = MaterialTheme.colorScheme
-        Switch(
-            checked = isOn,
-            onCheckedChange = null,
-            colors =
-                SwitchDefaults.colors(
-                    uncheckedThumbColor = colors.surfaceContainer,
-                    uncheckedTrackColor = colors.outline,
-                    uncheckedBorderColor = colors.outline,
-                ),
-        )
     }
 }
 

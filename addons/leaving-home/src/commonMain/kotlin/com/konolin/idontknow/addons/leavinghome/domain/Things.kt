@@ -37,6 +37,8 @@ data class CheckDefaults(
 enum class ReadyThing(
     val code: String,
     val check: CheckDefaults? = null,
+    /** Whether the texts say "They're" of it. */
+    val isSeveral: Boolean = false,
 ) {
     OVEN("oven", CheckDefaults(Kind.ON_OFF, ItemState.OFF, Room.KITCHEN)),
     HOB("hob", CheckDefaults(Kind.ON_OFF, ItemState.OFF, Room.KITCHEN)),
@@ -52,7 +54,7 @@ enum class ReadyThing(
     BACK("back", CheckDefaults(Kind.LOCKED, ItemState.LOCKED, onlyWhenEmpty = true)),
     GARAGE("garage", CheckDefaults(Kind.OPEN, ItemState.CLOSED, Room.OUTSIDE, onlyWhenEmpty = true)),
     GATE("gate", CheckDefaults(Kind.OPEN, ItemState.CLOSED, Room.OUTSIDE, onlyWhenEmpty = true)),
-    BLINDS("blinds", CheckDefaults(Kind.OPEN, ItemState.CLOSED, onlyWhenEmpty = true)),
+    BLINDS("blinds", CheckDefaults(Kind.OPEN, ItemState.CLOSED, onlyWhenEmpty = true), isSeveral = true),
     THERMOSTAT(
         "thermostat",
         CheckDefaults(Kind.TEMPERATURE, ItemState.TEMPERATURE, Room.LIVING, onlyWhenEmpty = true, temperature = 18),
@@ -60,13 +62,13 @@ enum class ReadyThing(
     AC("ac", CheckDefaults(Kind.ON_OFF, ItemState.OFF, Room.LIVING, onlyWhenEmpty = true)),
     HEATER("heater", CheckDefaults(Kind.ON_OFF, ItemState.OFF)),
     FAN("fan", CheckDefaults(Kind.ON_OFF, ItemState.OFF, onlyWhenEmpty = true)),
-    LIGHTS("lights", CheckDefaults(Kind.ON_OFF, ItemState.OFF, onlyWhenEmpty = true)),
+    LIGHTS("lights", CheckDefaults(Kind.ON_OFF, ItemState.OFF, onlyWhenEmpty = true), isSeveral = true),
     IRON("iron", CheckDefaults(Kind.ON_OFF, ItemState.OFF)),
     STRAIGHTENER("straightener", CheckDefaults(Kind.ON_OFF, ItemState.OFF, Room.BATHROOM)),
     TV("tv", CheckDefaults(Kind.ON_OFF, ItemState.OFF, Room.LIVING, onlyWhenEmpty = true)),
     STRIP("strip", CheckDefaults(Kind.ON_OFF, ItemState.OFF, onlyWhenEmpty = true)),
-    CANDLES("candles", CheckDefaults(Kind.ON_OFF, ItemState.OFF, Room.LIVING)),
-    TAP("tap", CheckDefaults(Kind.OPEN, ItemState.CLOSED)),
+    CANDLES("candles", CheckDefaults(Kind.ON_OFF, ItemState.OFF, Room.LIVING), isSeveral = true),
+    TAP("tap", CheckDefaults(Kind.OPEN, ItemState.CLOSED), isSeveral = true),
     WASHER("washer", CheckDefaults(Kind.ON_OFF, ItemState.OFF, Room.BATHROOM)),
     MAIN("main", CheckDefaults(Kind.OPEN, ItemState.CLOSED, onlyWhenEmpty = true)),
     PET("pet", CheckDefaults(Kind.DONE, ItemState.DONE, onlyWhenEmpty = true)),

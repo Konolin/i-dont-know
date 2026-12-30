@@ -30,6 +30,7 @@ class RoomOwnThingRepository(
     override suspend fun create(
         listId: Uuid,
         draft: ItemDraft,
+        onlyToday: Boolean,
     ): LeavingHomeError? {
         val name = checkNotNull(draft.name) { "A thing of the user's has a name" }
         return database.change(log, "own: create") { rows ->
@@ -39,18 +40,19 @@ class RoomOwnThingRepository(
             if (rows.items().itemsOf(listId).size >= MAX_ITEMS) return@change LeavingHomeError.ListFull
             val own = draft.asOwn(name.value, now)
             rows.ownThings().insert(own)
-            rows.addCopy(listId, emptyList(), now) { own.asItem(now) }
+            rows.addCopy(listId, emptyList(), now, onlyToday) { own.asItem(now) }
         }
     }
 
     override suspend fun addToList(
         listId: Uuid,
         ownId: Uuid,
+        onlyToday: Boolean,
     ): LeavingHomeError? =
         database.change(log, "own: add") { rows ->
             val own = rows.ownThings().find(ownId) ?: return@change LeavingHomeError.NotFound
             val now = clock.now()
-            rows.addCopy(listId, rows.items().rememberedOwn(ownId), now) { own.asItem(now) }
+            rows.addCopy(listId, rows.items().rememberedOwn(ownId), now, onlyToday) { own.asItem(now) }
         }
 
     override suspend fun change(

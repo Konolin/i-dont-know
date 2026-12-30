@@ -102,11 +102,15 @@ internal fun listName(
 @Composable
 internal fun itemName(item: Item): String = item.name ?: item.thing?.let { stringResource(it.nameResource) }.orEmpty()
 
+/** The room a thing is in, the collection's or one the user typed, or null if it has none. */
+@Composable
+internal fun roomName(item: Item): String? = item.room?.let { stringResource(it.nameResource) } ?: item.roomText
+
 /** The room and the state a thing should be in, such as "Kitchen, off" (AC-9). */
 @Composable
 internal fun itemLine(item: Item): String {
     val state = stateText(item)
-    val room = item.room?.let { stringResource(it.nameResource) } ?: item.roomText
+    val room = roomName(item)
     val line =
         if (room == null) {
             state.replaceFirstChar { it.uppercase() }
@@ -116,8 +120,9 @@ internal fun itemLine(item: Item): String {
     return if (item.alwaysPhoto) stringResource(Res.string.leaving_item_line_photo, line) else line
 }
 
+/** The state a thing should be in, such as "off", "18 °C" or the user's own word. */
 @Composable
-private fun stateText(item: Item): String =
+internal fun stateText(item: Item): String =
     when (item.state) {
         null -> ""
         ItemState.TEMPERATURE -> stringResource(Res.string.leaving_degrees, item.temperature ?: 0)

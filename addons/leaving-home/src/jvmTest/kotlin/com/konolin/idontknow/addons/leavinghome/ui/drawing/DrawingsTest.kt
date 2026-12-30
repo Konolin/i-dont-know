@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.addons.leavinghome.domain.FISH_PICTURE
 import com.konolin.idontknow.addons.leavinghome.domain.ReadyThing
 import com.konolin.idontknow.addons.leavinghome.domain.Stamp
+import com.konolin.idontknow.addons.leavinghome.domain.WINDOWS
 import com.konolin.idontknow.core.ui.AppTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals

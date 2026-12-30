@@ -33,6 +33,8 @@ abstract class LeavingHomeDatabase : RoomDatabase() {
 
     abstract fun checks(): CheckDao
 
+    abstract fun openChecks(): OpenCheckDao
+
     abstract fun proofs(): ProofDao
 
     abstract fun reminders(): ReminderDao
