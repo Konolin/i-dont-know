@@ -49,7 +49,6 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_time
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_total
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_until
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_year
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_minutes
 import com.konolin.idontknow.addons.boweltracker.ui.dayAndMonth
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.Accountant
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.TornEdgeHeight
@@ -100,7 +99,7 @@ internal fun CompanyTimeReceipt(
                         .fillMaxWidth()
                         .background(colors.paper)
                         .padding(horizontal = MaterialTheme.spacing.screen)
-                        .padding(top = MaterialTheme.spacing.large),
+                        .padding(vertical = MaterialTheme.spacing.large),
             ) {
                 Printed(company, today)
                 Kept()
@@ -209,7 +208,7 @@ private fun Rows(
 private fun sat(
     minutes: Int,
     earned: Money,
-): String = "${stringResource(Res.string.bowel_minutes, minutes)}, ${earned.text()}"
+): String = "${hoursAndMinutes(minutes)}, ${earned.text()}"
 
 /** What the pay of a row is called, after when it was paid (AC-109). */
 @Composable
@@ -257,7 +256,7 @@ private fun Line(
                 .fillMaxWidth()
                 .semantics(mergeDescendants = true) {}
                 .then(if (last) Modifier else Modifier.tearLine(colors.tearLine, DashWidth))
-                .padding(vertical = MaterialTheme.spacing.medium),
+                .padding(vertical = MaterialTheme.spacing.small),
     ) {
         Text(
             name,
@@ -279,7 +278,7 @@ private fun Kept() {
             Modifier
                 .fillMaxWidth()
                 .semantics(mergeDescendants = true) {}
-                .background(colors.rollSide, MaterialTheme.shapes.medium)
+                .background(colors.keptNote, MaterialTheme.shapes.medium)
                 .padding(MaterialTheme.spacing.medium),
     ) {
         Text(
