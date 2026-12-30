@@ -1,0 +1,53 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="170dp"
+    android:height="136dp"
+    android:viewportWidth="170"
+    android:viewportHeight="136">
+    <!-- docs/design/bathroom/art/duck_vip.svg, with the eyes of its own. -->
+    <group
+        android:translateX="22"
+        android:translateY="32">
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M14 62C6 50 8 40 14 36C20 50 34 52 50 48C70 44 104 50 104 72C104 92 86 100 60 100C32 100 18 84 14 62Z" />
+        <path
+            android:fillColor="#E5B24C"
+            android:pathData="M34 66C44 60 62 62 68 70C62 84 42 84 34 66Z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M58,34A24,24 0 1 0 106,34A24,24 0 1 0 58,34Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M103 32C114 32 120 36 120 40C114 45 106 45 101 43Z" />
+        <path
+            android:fillColor="#000000"
+            android:strokeColor="#24303A"
+            android:strokeWidth="4"
+            android:strokeMiterLimit="4"
+            android:pathData="M62 25L84 27" />
+        <path
+            android:fillColor="#24303A"
+            android:pathData="M81 22h21v8a8 8 0 0 1-8 8h-5a8 8 0 0 1-8-8zM104 22h6v7a6 6 0 0 1-6 6z" />
+        <path
+            android:fillColor="#000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2.5"
+            android:strokeLineCap="round"
+            android:strokeMiterLimit="4"
+            android:pathData="M86 26l5 0" />
+        <path
+            android:strokeColor="#B9851F"
+            android:strokeWidth="4.5"
+            android:strokeMiterLimit="4"
+            android:pathData="M60.00,54.00Q61.54,56.12 63.15,57.88M64.90,59.67Q66.79,61.47 68.78,62.82M70.92,64.11Q73.17,65.33 75.54,65.98M77.99,66.50Q80.42,66.86 82.98,66.67M85.45,66.35Q87.81,65.93 90.27,65.04M92.59,64.12Q94.78,63.16 97.04,61.84M99.17,60.54Q99.59,60.28 100.00,60.00" />
+        <path
+            android:fillColor="#B9851F"
+            android:pathData="M74.5,72A7.5,7.5 0 1 0 89.5,72A7.5,7.5 0 1 0 74.5,72Z" />
+        <path
+            android:fillColor="#000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2.5"
+            android:strokeMiterLimit="4"
+            android:pathData="M79 72h6" />
+    </group>
+</vector>

@@ -1,0 +1,35 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="170dp"
+    android:height="136dp"
+    android:viewportWidth="170"
+    android:viewportHeight="136">
+    <!-- docs/design/bathroom/art/duck_dragon.svg without its eye, which DuckDrawing puts on by mood. -->
+    <group
+        android:translateX="22"
+        android:translateY="32">
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M20 48l4-16 10 15 6-17 10 16 6-18 8 12z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M60 26L50 14L64 14L58 0L72 8L74 -8L84 10Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M14 62C6 50 8 40 14 36C20 50 34 52 50 48C70 44 104 50 104 72C104 92 86 100 60 100C32 100 18 84 14 62Z" />
+        <path
+            android:fillColor="#9E4637"
+            android:pathData="M34 66C44 60 62 62 68 70C62 84 42 84 34 66Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M58,34A24,24 0 1 0 106,34A24,24 0 1 0 58,34Z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M103 32C114 32 120 36 120 40C114 45 106 45 101 43Z" />
+        <path
+            android:fillColor="#E5903F"
+            android:pathData="M121 40C128 28 138 34 144 24C144 38 150 48 138 56C130 58 122 50 121 40Z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M125 42C130 36 135 40 139 35C139 44 141 48 134 51C129 52 126 47 125 42Z" />
+    </group>
+</vector>

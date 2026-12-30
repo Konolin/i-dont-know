@@ -1,0 +1,41 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="170dp"
+    android:height="136dp"
+    android:viewportWidth="170"
+    android:viewportHeight="136">
+    <!-- docs/design/bathroom/art/duck_wizard.svg without its eye, which DuckDrawing puts on by mood. -->
+    <group
+        android:translateX="22"
+        android:translateY="32">
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M14 62C6 50 8 40 14 36C20 50 34 52 50 48C70 44 104 50 104 72C104 92 86 100 60 100C32 100 18 84 14 62Z" />
+        <path
+            android:fillColor="#E5B24C"
+            android:pathData="M34 66C44 60 62 62 68 70C62 84 42 84 34 66Z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M58,34A24,24 0 1 0 106,34A24,24 0 1 0 58,34Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M103 32C114 32 120 36 120 40C114 45 106 45 101 43Z" />
+        <path
+            android:fillColor="#5C4A85"
+            android:pathData="M60 14L74 -26Q92 -32 98 -20Q88 -20 90 -12L104 14Q82 4 60 14Z" />
+        <path
+            android:fillColor="#7A65AD"
+            android:pathData="M46 20Q82 -2 120 18Q118 25 112 25Q82 10 54 27Q46 26 46 20Z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M80 -13l2.1 4.8999999999999995 4.8999999999999995 2.1-4.8999999999999995 2.1-2.1 4.8999999999999995-2.1-4.8999999999999995-4.8999999999999995-2.1 4.8999999999999995-2.1z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M92 -1l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M70 2l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M100 44C108 52 104 72 92 82C82 74 74 60 76 50C84 56 95 54 100 44Z" />
+    </group>
+</vector>

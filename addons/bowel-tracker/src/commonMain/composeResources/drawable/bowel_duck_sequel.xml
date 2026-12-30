@@ -1,0 +1,44 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="170dp"
+    android:height="136dp"
+    android:viewportWidth="170"
+    android:viewportHeight="136">
+    <!-- docs/design/bathroom/art/duck_sequel.svg without its eye, which DuckDrawing puts on by mood. -->
+    <group
+        android:translateX="22"
+        android:translateY="32">
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M14 62C6 50 8 40 14 36C20 50 34 52 50 48C70 44 104 50 104 72C104 92 86 100 60 100C32 100 18 84 14 62Z" />
+        <path
+            android:fillColor="#E5B24C"
+            android:pathData="M34 66C44 60 62 62 68 70C62 84 42 84 34 66Z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M58,34A24,24 0 1 0 106,34A24,24 0 1 0 58,34Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M103 32C114 32 120 36 120 40C114 45 106 45 101 43Z" />
+        <group
+            android:translateX="52"
+            android:translateY="-29"
+            android:scaleX="0.42"
+            android:scaleY="0.42">
+            <path
+                android:fillColor="#F4C86A"
+                android:pathData="M14 62C6 50 8 40 14 36C20 50 34 52 50 48C70 44 104 50 104 72C104 92 86 100 60 100C32 100 18 84 14 62Z" />
+            <path
+                android:fillColor="#E5B24C"
+                android:pathData="M34 66C44 60 62 62 68 70C62 84 42 84 34 66Z" />
+            <path
+                android:fillColor="#F4C86A"
+                android:pathData="M58,34A24,24 0 1 0 106,34A24,24 0 1 0 58,34Z" />
+            <path
+                android:fillColor="#24303A"
+                android:pathData="M85,30A5,5 0 1 0 95,30A5,5 0 1 0 85,30Z" />
+            <path
+                android:fillColor="#C4604E"
+                android:pathData="M103 32C114 32 120 36 120 40C114 45 106 45 101 43Z" />
+        </group>
+    </group>
+</vector>

@@ -1,0 +1,46 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="170dp"
+    android:height="136dp"
+    android:viewportWidth="170"
+    android:viewportHeight="136">
+    <!-- docs/design/bathroom/art/duck_tourist.svg without its eye, which DuckDrawing puts on by mood. -->
+    <group
+        android:translateX="22"
+        android:translateY="32">
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M14 62C6 50 8 40 14 36C20 50 34 52 50 48C70 44 104 50 104 72C104 92 86 100 60 100C32 100 18 84 14 62Z" />
+        <path
+            android:fillColor="#E5B24C"
+            android:pathData="M34 66C44 60 62 62 68 70C62 84 42 84 34 66Z" />
+        <path
+            android:fillColor="#F4C86A"
+            android:pathData="M58,34A24,24 0 1 0 106,34A24,24 0 1 0 58,34Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M103 32C114 32 120 36 120 40C114 45 106 45 101 43Z" />
+        <path
+            android:fillColor="#E4CF9B"
+            android:pathData="M62 12C62 -10 74 -16 84 -16S106 -8 106 12Z" />
+        <path
+            android:fillColor="#C4604E"
+            android:pathData="M62 4H106V13H62z" />
+        <path
+            android:fillColor="#D3BA7C"
+            android:pathData="M44,14A40,6.5 0 1 0 124,14A40,6.5 0 1 0 44,14Z" />
+        <path
+            android:strokeColor="#6E4A2F"
+            android:strokeWidth="3.5"
+            android:strokeMiterLimit="4"
+            android:pathData="M60 52Q66 66 74 70M102 54Q100 64 98 70" />
+        <path
+            android:fillColor="#24303A"
+            android:pathData="M72,68h26a4,4 0 0 1 4,4v14a4,4 0 0 1 -4,4h-26a4,4 0 0 1 -4,-4v-14a4,4 0 0 1 4,-4z" />
+        <path
+            android:fillColor="#8FB9D6"
+            android:pathData="M77.5,79A7.5,7.5 0 1 0 92.5,79A7.5,7.5 0 1 0 77.5,79Z" />
+        <path
+            android:fillColor="#24303A"
+            android:pathData="M72,64h10v5h-10z" />
+    </group>
+</vector>
