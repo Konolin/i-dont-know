@@ -78,7 +78,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `addons/bowel-tracker` (`ui/stats`, `domain/stats/`)
   - Done when: tests for every AC listed, including loading failed, no pay, one pay, more than five, two currencies, entries that aren't counted, and 13 and 14 days;
     its part of `StatsFlowTest` passes; the tab compared side by side with `stats-company-time-full`.
-- [ ] T15: Stats: tier list (#82) – covers AC-112, AC-113 (and its part of AC-50)
+- [x] T15: Stats: tier list (#82) – covers AC-112, AC-113 (and its part of AC-50)
   - Blocked by: T13
   - Modules: `addons/bowel-tracker` (`ui/stats`, `ui/drawing`, `domain/stats/`)
   - Done when: tests for every AC listed, including loading failed, each tier at its limit and just below, 2 and 3 entries, equal averages and a deleted place; its part of

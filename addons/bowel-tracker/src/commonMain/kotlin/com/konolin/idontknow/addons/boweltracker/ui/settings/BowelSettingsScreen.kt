@@ -58,7 +58,8 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_settings
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_settings_failed
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_settings_guess
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_settings_guess_hint
-import com.konolin.idontknow.addons.boweltracker.ui.drawing.Accountant
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_staff_accountant
+import com.konolin.idontknow.addons.boweltracker.ui.drawing.StaffDuck
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.WallScreen
 import com.konolin.idontknow.addons.boweltracker.ui.place.PlaceDialog
 import com.konolin.idontknow.addons.boweltracker.ui.text
@@ -151,7 +152,8 @@ internal fun BowelSettingsContent(
                     // Without a gap, so that the duck stands on the edge of the card.
                     Column {
                         // It stands on the edge of the first card.
-                        Accountant(
+                        StaffDuck(
+                            Res.drawable.bowel_staff_accountant,
                             stringResource(Res.string.bowel_pay_line),
                             paper = MaterialTheme.colorScheme.surfaceContainer,
                             ink = MaterialTheme.colorScheme.onSurface,

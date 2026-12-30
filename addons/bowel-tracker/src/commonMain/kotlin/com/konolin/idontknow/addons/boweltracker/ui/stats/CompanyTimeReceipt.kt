@@ -49,8 +49,9 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_time
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_total
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_until
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_company_year
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_staff_accountant
 import com.konolin.idontknow.addons.boweltracker.ui.dayAndMonth
-import com.konolin.idontknow.addons.boweltracker.ui.drawing.Accountant
+import com.konolin.idontknow.addons.boweltracker.ui.drawing.StaffDuck
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.TornEdgeHeight
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.bathroomColors
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.tearLine
@@ -156,7 +157,8 @@ private fun Sum(receipt: Receipt) {
 
 @Composable
 private fun Clerk() {
-    Accountant(
+    StaffDuck(
+        Res.drawable.bowel_staff_accountant,
         stringResource(Res.string.bowel_company_line),
         paper = bathroomColors.paperRoll,
         ink = bathroomColors.inkOnPaper,

@@ -36,6 +36,8 @@ internal class BathroomColors(
     val money: Color,
     /** The smaller words on [money]. */
     val moneyNote: Color,
+    /** A place in the tier list that isn't the one shown. */
+    val chip: Color,
     /** Behind what the receipt always says about the pay, on the paper. */
     val keptNote: Color,
     /** The calendar's tiles: by the number of entries, and for a day that is still to come. */
@@ -65,6 +67,18 @@ internal class BathroomColors(
     val mirrorShine = Color(0xFFDCE7EB)
     val towel = Color(0xFFC4604E)
 
+    /** The tiers S to F, and the box of a place without a rank. The ink on them is the light one in both themes. */
+    val tiers =
+        listOf(
+            Color(0xFFEFA08F),
+            Color(0xFFF4C86A),
+            Color(0xFFF0E28A),
+            Color(0xFFB7D3A4),
+            Color(0xFFA9C6E0),
+            Color(0xFFC9BCE6),
+        )
+    val unranked = Color(0xFFD5DEE3)
+
     /** What the rolls of the stats stand on, and the ring on the end of one. */
     val shelf = Color(0xFF8A5A3B)
     val rollEndRing = Color(0xFF8FB0B3)
@@ -86,6 +100,7 @@ private val light =
         mirrorGlass = Color(0xFFB9CDD6),
         money = Color(0xFFF6E3BC),
         moneyNote = Color(0xFF5E4A20),
+        chip = Color(0xFFF1F6F6),
         keptNote = Color(0xFFD3E6E6),
         dayNone = Color(0xFFFFFFFF),
         dayOne = Color(0xFFA9CDCD),
@@ -111,6 +126,7 @@ private val dark =
         mirrorGlass = Color(0xFF3F5568),
         money = Color(0xFF3F3117),
         moneyNote = Color(0xFFD9C28E),
+        chip = Color(0xFF141A20),
         keptNote = Color(0xFFBDD3D4),
         dayNone = Color(0xFF1E262E),
         dayOne = Color(0xFF2C5558),
