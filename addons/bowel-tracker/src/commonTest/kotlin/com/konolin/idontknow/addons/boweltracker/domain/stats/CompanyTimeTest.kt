@@ -135,6 +135,99 @@ class CompanyTimeTest {
     }
 
     @Test
+    fun `AC-106 of two sittings that earned as much the newer entry is the best paid also if it was saved first`() {
+        val receipt =
+            receipt(
+                sitting("2026-12-22T09:00", created = "2026-12-22T09:00"),
+                sitting("2026-12-21T09:00", created = "2026-12-23T09:00"),
+            )
+
+        assertEquals(LocalDate(2026, 12, 22), receipt.best.date)
+    }
+
+    @Test
+    fun `AC-106 of two sittings at the same time that earned as much the one saved last is the best paid`() {
+        // Both earned 3 euro. The one saved last is the newest of the two, as in the list of entries (AC-1).
+        val receipt =
+            receipt(
+                sitting("2026-12-22T09:00", created = "2026-12-22T09:00", minutes = 10, hourly = anHour(18)),
+                sitting("2026-12-22T09:00", created = "2026-12-23T09:00", minutes = 20, hourly = anHour(9)),
+            )
+
+        assertEquals(20, receipt.best.minutes)
+    }
+
+    @Test
+    fun `AC-106 AC-101 what was earned together is rounded once from the exact values`() {
+        // Each of the three earned half a cent.
+        val entries = List(3) { sitting(minutes = 1, hourly = HourlyPay(3_000, Currency.EUR)) }
+
+        val receipt = receipt(*entries.toTypedArray())
+
+        assertEquals("€0.02", receipt.earned.text())
+        assertEquals("€0.02", receipt.totals.single().text())
+        assertEquals("€0.01", receipt.average.text())
+    }
+
+    @Test
+    fun `AC-106 half a minute of the average goes up`() {
+        assertEquals(13, receipt(sitting(minutes = 10), sitting(minutes = 15)).averageMinutes)
+    }
+
+    @Test
+    fun `AC-110 the best paid sitting and a year leave the other currencies out`() {
+        val receipt =
+            receipt(
+                // More money, and old enough for a year, but not in the currency of the last one.
+                sitting("2026-12-01T09:00", minutes = 180, hourly = anHour(100, Currency.USD)),
+                sitting("2026-12-28T09:00", minutes = 10),
+            )
+
+        assertEquals("€3.00", receipt.best.earned.text())
+        assertEquals("€3.00", receipt.average.text())
+        assertNull(receipt.year)
+    }
+
+    @Test
+    fun `AC-110 the currencies follow when the sittings were created and not their entry times`() {
+        val receipt =
+            receipt(
+                sitting("2026-12-08T09:00", created = "2026-12-10T09:00", hourly = anHour(18, Currency.GBP)),
+                sitting("2026-12-05T09:00", created = "2026-12-12T09:00", hourly = anHour(18, Currency.EUR)),
+                // The oldest entry, which became Work last.
+                sitting("2026-12-01T09:00", created = "2026-12-25T09:00", hourly = anHour(18, Currency.USD)),
+            )
+
+        assertEquals(Currency.USD, receipt.earned.currency)
+        assertEquals(listOf("$3.00", "£3.00", "€3.00"), receipt.totals.map { it.text() })
+    }
+
+    @Test
+    fun `AC-111 the days of a year start with the earliest counted sitting`() {
+        val receipt =
+            receipt(
+                sitting("2026-12-16T09:00", minutes = 60),
+                sitting("2026-12-28T09:00", minutes = 60),
+            )
+
+        // 36 euro in 14 days.
+        assertEquals("€938.57", assertNotNull(receipt.year).text())
+        // An older entry that isn't counted doesn't start them earlier.
+        assertNull(receipt(sitting("2026-12-01T09:00", hourly = null), sitting("2026-12-17T09:00")).year)
+    }
+
+    @Test
+    fun `AC-111 the first day is the local date of the entry`() {
+        // 16 December in UTC and already the 17th where it was logged, which makes 13 days.
+        val east = sitting("2026-12-16T23:30").copy(at = LocalDateTime.parse("2026-12-17T12:30"))
+        // 17 December in UTC and still the 16th where it was logged, which makes 14.
+        val west = sitting("2026-12-17T00:30").copy(at = LocalDateTime.parse("2026-12-16T13:30"))
+
+        assertNull(receipt(east).year)
+        assertNotNull(receipt(west).year)
+    }
+
+    @Test
     fun `AC-101 sums of an absurd pay stop instead of turning negative`() {
         val absurd = HourlyPay(999_999_999_9900, Currency.EUR)
         val entries = List(20) { sitting(hourly = absurd, minutes = 180) }

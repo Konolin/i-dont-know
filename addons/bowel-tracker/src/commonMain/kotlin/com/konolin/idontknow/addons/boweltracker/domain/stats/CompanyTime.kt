@@ -111,7 +111,7 @@ private fun receipt(
     val own = counted.filter { it.pay.currency == currency }
     val earned = own.sum()
     val minutes = own.sumOf { it.minutes }
-    val best = own.maxWith(compareBy<Sitting> { it.earned.tenThousandths }.thenBy { it.occurred })
+    val best = own.maxWith(compareBy<Sitting> { it.earned.tenThousandths }.thenBy { it.occurred }.thenBy { it.created })
     val days = (own.minOf { it.date }.daysUntil(today) + 1).coerceAtLeast(1)
     val pays = payRows(counted, zone)
     val others = counted.map { it.pay.currency }.distinct() - currency

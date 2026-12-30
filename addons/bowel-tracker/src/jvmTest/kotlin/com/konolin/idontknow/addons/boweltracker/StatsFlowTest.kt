@@ -3,6 +3,7 @@ package com.konolin.idontknow.addons.boweltracker
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -29,6 +30,7 @@ import com.konolin.idontknow.addons.boweltracker.data.placeName
 import com.konolin.idontknow.addons.boweltracker.data.rating
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
 import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
+import com.konolin.idontknow.addons.boweltracker.domain.Currency
 import com.konolin.idontknow.addons.boweltracker.domain.EntryDraft
 import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
 import com.konolin.idontknow.addons.boweltracker.domain.Minutes
@@ -184,6 +186,7 @@ class StatsFlowTest {
                 onNodeWithText(getString(Res.string.bowel_stats_empty)).assertDoesNotExist()
                 onNode(tab(Res.string.bowel_stats_company)).performClick()
                 shown(Res.string.bowel_load_failed)
+                assertNoReceipt()
             }
         }
 
@@ -211,6 +214,9 @@ class StatsFlowTest {
                     onNodeWithText("December 2026").assertDoesNotExist()
                     onNodeWithText("1 entry since 7 Dec").assertDoesNotExist()
                     onNodeWithText(getString(Res.string.bowel_stats_all)).assertDoesNotExist()
+                    onNode(tab(Res.string.bowel_stats_company)).performClick()
+                    shown(Res.string.bowel_load_failed)
+                    assertNoReceipt()
                 }
                 changeDatabase(addon.id, repair)
             }
@@ -466,7 +472,7 @@ class StatsFlowTest {
                 onNode(tab(Res.string.bowel_stats_company)).performClick()
                 shown(Res.string.bowel_company_paid)
                 shown("Deductible? Don't ask me.")
-                shown("to sit for 40 min")
+                assertRow("Your boss has paid you", "€13.00", "to sit for 40 min")
                 assertRow("Sittings", "2")
                 assertRow("Average", "20 min, €6.50")
                 assertRow("Best paid, 7 Dec", "30 min, €10.00")
@@ -503,11 +509,156 @@ class StatsFlowTest {
             }
         }
 
+    @Test
+    fun `AC-109 AC-111 a single pay is your pay and a year is told after 14 days`() =
+        runFlow {
+            launchApp { koin ->
+                koin.payPerHour("18")
+                // 24 November, the 14th day before today.
+                koin.add(entry(back = 13.days, minutes = 60).copy(place = AT_WORK))
+            }
+
+            launchApp {
+                openStats()
+                onNode(tab(Res.string.bowel_stats_company)).performClick()
+                assertRow("Your boss has paid you", "€18.00", "to sit for 1 h 00 min")
+                assertRow("Your pay", "€18.00 an hour")
+                assertRow("A year at this pace", "€469.29")
+                onNodeWithText("Until", substring = true).assertDoesNotExist()
+                onNodeWithText("Since 24 Nov").assertDoesNotExist()
+                onNodeWithText("Not counted", substring = true).assertDoesNotExist()
+                assertNoButtonBesidesBackAndTabs()
+            }
+        }
+
+    @Test
+    fun `AC-109 only the last five pays are listed with the days they were saved on`() {
+        val clock = FakeClock(NOW)
+        runFlow(clock = clock) {
+            launchApp { koin ->
+                listOf(
+                    "2025-11-01" to "11",
+                    "2025-12-30" to "12",
+                    "2026-01-02" to "12",
+                    "2026-02-03" to "13",
+                    "2026-03-04" to "14",
+                    "2026-04-05" to "15",
+                    "2026-05-06" to "16",
+                ).forEach { (day, pay) ->
+                    clock.time = Instant.parse("${day}T12:00:00Z")
+                    koin.payPerHour(pay)
+                    koin.add(entry(back = NOW - clock.time, minutes = 6).copy(place = AT_WORK))
+                }
+                clock.time = NOW
+            }
+
+            launchApp {
+                openStats()
+                onNode(tab(Res.string.bowel_stats_company)).performClick()
+                val rows =
+                    listOf(
+                        "30 Dec 2025 to 2 Jan" to "€12.00 an hour",
+                        "3 Feb to 3 Feb" to "€13.00 an hour",
+                        "4 Mar to 4 Mar" to "€14.00 an hour",
+                        "5 Apr to 5 Apr" to "€15.00 an hour",
+                        "Since 6 May" to "€16.00 an hour",
+                    )
+                rows.forEach { (name, pay) -> assertRow(name, pay) }
+                val tops = rows.map { (name) -> onNode(hasText(name)).fetchSemanticsNode().positionInRoot.y }
+                assertEquals(tops.sorted(), tops)
+                onNodeWithText("€11.00 an hour", substring = true).assertDoesNotExist()
+                onNodeWithText("Until", substring = true).assertDoesNotExist()
+                // The sitting whose pay is no longer listed still counts.
+                assertRow("Sittings", "7")
+                assertRow("Total", "€9.30")
+            }
+        }
+    }
+
+    @Test
+    fun `AC-109 AC-110 AC-111 the numbers are those of the last currency and every pay and total is listed`() {
+        val clock = FakeClock(NOW)
+        // 13 hours ahead of UTC, so what is saved at 20:00 UTC is saved on the next day on the phone.
+        runFlow(phone = "Pacific/Auckland", clock = clock) {
+            launchApp { koin ->
+                suspend fun sit(
+                    day: Int,
+                    minutes: Int?,
+                ) {
+                    clock.time = Instant.parse("2026-12-0${day}T20:00:00Z")
+                    koin.add(entry(back = NOW - clock.time, minutes = minutes).copy(place = AT_WORK))
+                }
+                koin.payPerHour("18")
+                sit(day = 1, minutes = 10)
+                koin.payPerHour("20")
+                sit(day = 2, minutes = 30)
+                koin.payIn(Currency.RON)
+                koin.payPerHour("60")
+                sit(day = 3, minutes = 20)
+                sit(day = 4, minutes = null)
+                sit(day = 5, minutes = null)
+                clock.time = NOW
+            }
+
+            launchApp {
+                openStats()
+                onNode(tab(Res.string.bowel_stats_company)).performClick()
+                assertRow("Your boss has paid you", "20.00 lei", "to sit for 20 min")
+                assertRow("Sittings", "1")
+                assertRow("Average", "20 min, 20.00 lei")
+                // The date of the entry, in the zone it was logged in.
+                assertRow("Best paid, 3 Dec", "20 min, 20.00 lei")
+                // The days it was saved on, on the phone.
+                assertRow("Until 2 Dec", "€18.00 an hour")
+                assertRow("3 Dec to 3 Dec", "€20.00 an hour")
+                assertRow("Since 4 Dec", "60.00 lei an hour")
+                assertRow("Total", "20.00 lei + €13.00")
+                shown("Not counted: 2 entries without pay or minutes")
+                onNodeWithText(getString(Res.string.bowel_company_year)).assertDoesNotExist()
+            }
+        }
+    }
+
+    @Test
+    fun `AC-106 with nothing at Work the receipt has no numbers and no button`() =
+        runFlow {
+            launchApp { koin ->
+                koin.payPerHour("18")
+                koin.add(entry(back = 1.hours, minutes = 10))
+            }
+
+            launchApp {
+                openStats()
+                onNode(tab(Res.string.bowel_stats_company)).performClick()
+                shown(Res.string.bowel_company_empty)
+                assertRow(
+                    getString(Res.string.bowel_company_keeps),
+                    getString(Res.string.bowel_company_settings),
+                )
+                onNodeWithText("Sittings").assertDoesNotExist()
+                onNodeWithText("Average").assertDoesNotExist()
+                onNodeWithText("Your pay").assertDoesNotExist()
+                onNodeWithText(getString(Res.string.bowel_company_refund)).assertDoesNotExist()
+                onNodeWithText("Not counted", substring = true).assertDoesNotExist()
+                assertNoButtonBesidesBackAndTabs()
+            }
+        }
+
     private fun runFlow(
         phone: String = "UTC",
         now: Instant = NOW,
+        clock: FakeClock = FakeClock(now),
         test: FlowTest.() -> Unit,
-    ) = withPhoneIn(phone) { runAddonFlowTest(addon, FakeClock(now), test) }
+    ) = withPhoneIn(phone) { runAddonFlowTest(addon, clock, test) }
+
+    /** The back button and the three tabs are all there is to tap. */
+    private fun ComposeUiTest.assertNoButtonBesidesBackAndTabs() = onAllNodes(hasClickAction()).assertCountEquals(4)
+
+    private suspend fun ComposeUiTest.assertNoReceipt() {
+        onNodeWithText(getString(Res.string.bowel_company_empty)).assertDoesNotExist()
+        onNodeWithText(getString(Res.string.bowel_company_keeps), substring = true).assertDoesNotExist()
+        onNodeWithText(getString(Res.string.bowel_company_paid), substring = true).assertDoesNotExist()
+    }
 
     /** One thing on the screen that says all of [texts]. */
     private fun ComposeUiTest.assertRow(vararg texts: String) {
@@ -550,6 +701,10 @@ class StatsFlowTest {
     private suspend fun Koin.payPerHour(amount: String) {
         val pay = checkNotNull(PayAmount.of(amount))
         assertNull(get<BowelSettingsRepository>().change { it.copy(pay = it.pay.copy(amount = pay)) })
+    }
+
+    private suspend fun Koin.payIn(currency: Currency) {
+        assertNull(get<BowelSettingsRepository>().change { it.copy(pay = it.pay.copy(currency = currency)) })
     }
 
     private suspend fun ComposeUiTest.openStats() {
