@@ -87,7 +87,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Blocked by: T8
   - Modules: `addons/bowel-tracker` (`composeResources/drawable`, `ui/drawing`)
   - Done when: all 18 are in the app, made from `docs/design/bathroom/art/`, also as an outline; one sheet of the built ones compared side by side with `all-trophies.png`.
-- [ ] T9: Trophies (#74) – covers AC-64 to AC-68, AC-73, AC-74 (and its part of AC-50)
+- [x] T9: Trophies (#74) – covers AC-64 to AC-68, AC-73, AC-74 (and its part of AC-50)
   - Blocked by: T16
   - Modules: `addons/bowel-tracker` (`ui/trophies`, `ui/found`, `ui/form`, `ui/bathroom`, `domain/`)
   - Done when: tests for each trophy with an entry that just meets its condition and one that just misses it; `TrophiesFlowTest` passes; the room's shelf, the cabinet and

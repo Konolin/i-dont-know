@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -40,6 +43,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.DateLabel
 import com.konolin.idontknow.addons.boweltracker.domain.Duck
 import com.konolin.idontknow.addons.boweltracker.domain.DuckLine
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
+import com.konolin.idontknow.addons.boweltracker.domain.Trophy
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_arrow_down
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_gear
@@ -51,6 +55,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_name
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_pull
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_settings
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_stats
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_trophies
 import com.konolin.idontknow.addons.boweltracker.ui.EntrySummary
 import com.konolin.idontknow.addons.boweltracker.ui.asHoursAndMinutes
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.BathroomDrawing
@@ -59,22 +64,27 @@ import com.konolin.idontknow.addons.boweltracker.ui.drawing.BathroomWidth
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.DuckBubble
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.DuckDrawing
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.HangingRoll
+import com.konolin.idontknow.addons.boweltracker.ui.drawing.TrophyDrawing
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.bathroomColors
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.floorBoards
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.halfSheetBelow
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.paperStart
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.tearLine
 import com.konolin.idontknow.addons.boweltracker.ui.hasLargeText
+import com.konolin.idontknow.addons.boweltracker.ui.nameText
 import com.konolin.idontknow.addons.boweltracker.ui.rememberPull
 import com.konolin.idontknow.addons.boweltracker.ui.text
 import com.konolin.idontknow.core.ui.AddonTopBar
 import com.konolin.idontknow.core.ui.BarButton
+import com.konolin.idontknow.core.ui.spacing
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** A drawing smaller than this is hard to use, so the screen scrolls instead. */
 private const val SMALLEST_SCALE = 0.6f
+
+private val ButtonHeight = 48.dp
 
 @Composable
 internal fun BathroomScreen(
@@ -83,10 +93,11 @@ internal fun BathroomScreen(
     onList: () -> Unit,
     onSettings: () -> Unit,
     onStats: () -> Unit,
+    onTrophies: () -> Unit,
     viewModel: BathroomViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    BathroomContent(state, onBack, onAdd, onList, onSettings, onStats)
+    BathroomContent(state, onBack, onAdd, onList, onSettings, onStats, onTrophies)
 }
 
 /** The bathroom seen from the front, with the latest entry on its floor. */
@@ -98,6 +109,7 @@ internal fun BathroomContent(
     onList: () -> Unit,
     onSettings: () -> Unit,
     onStats: () -> Unit,
+    onTrophies: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -116,14 +128,15 @@ internal fun BathroomContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                 ) {
-                    Furnished(state, byWidth, onAdd, onStats)
+                    Furnished(state, byWidth, onAdd, onStats, onTrophies)
                     Floor(state, onList)
                 }
             } else {
                 Column(Modifier.fillMaxSize()) {
                     // The card takes the height that it needs, and the drawing gets the rest.
                     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-                        Furnished(state, minOf(byWidth, maxHeight / BathroomHeight), onAdd, onStats)
+                        val scale = minOf(byWidth, maxHeight / BathroomHeight)
+                        Furnished(state, scale, onAdd, onStats, onTrophies)
                     }
                     Floor(state, onList)
                 }
@@ -164,11 +177,13 @@ private fun Furnished(
     scale: Float,
     onAdd: () -> Unit,
     onStats: () -> Unit,
+    onTrophies: () -> Unit,
 ) {
     val loaded = state as? BathroomUiState.Loaded
     Box(Modifier.size(BathroomWidth * scale, BathroomHeight * scale)) {
         BathroomDrawing(scale, Modifier.fillMaxSize())
         Mirror(scale, onStats)
+        Shelf(loaded?.shelf.orEmpty(), scale, onTrophies)
         DuckDrawing(
             loaded?.duck ?: Duck.CLASSIC,
             Modifier.offset(108.dp * scale, 318.dp * scale).width(124.dp * scale),
@@ -257,5 +272,48 @@ private fun WallRoll(
             textAlign = TextAlign.Center,
         )
         Icon(painterResource(Res.drawable.bowel_arrow_down), contentDescription = null, tint = colors.accentOnPaper)
+    }
+}
+
+/** The four trophies found last, and the button that opens the cabinet (AC-64, AC-73). */
+@Composable
+private fun Shelf(
+    trophies: List<Trophy>,
+    scale: Float,
+    onTrophies: () -> Unit,
+) {
+    // Side by side in the middle of the shelf, the one found last at the right.
+    val first = 276f - (trophies.size * 43f - 5f) / 2
+    trophies.forEachIndexed { index, trophy ->
+        // For a screen reader, which can't see the drawing.
+        val name = stringResource(trophy.nameText)
+        TrophyDrawing(
+            trophy,
+            found = true,
+            Modifier
+                .offset((first + index * 43f).dp * scale, 28.dp * scale)
+                .width(38.dp * scale)
+                .semantics { contentDescription = name },
+        )
+    }
+    // The button keeps its size on a small drawing, around the same middle.
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.offset(y = 114.dp * scale - ButtonHeight / 2).width(BathroomWidth * scale),
+    ) {
+        Surface(
+            onClick = onTrophies,
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.offset(x = (276.dp - BathroomWidth / 2) * scale).heightIn(min = ButtonHeight),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    stringResource(Res.string.bowel_trophies),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(horizontal = MaterialTheme.spacing.large),
+                )
+            }
+        }
     }
 }

@@ -7,6 +7,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.BowelEntry
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
 import com.konolin.idontknow.addons.boweltracker.domain.BowelSettings
 import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
+import com.konolin.idontknow.addons.boweltracker.domain.Cabinet
 import com.konolin.idontknow.addons.boweltracker.domain.DateLabel
 import com.konolin.idontknow.addons.boweltracker.domain.Duck
 import com.konolin.idontknow.addons.boweltracker.domain.DuckLine
@@ -15,6 +16,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.EntryDraft
 import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
 import com.konolin.idontknow.addons.boweltracker.domain.Minutes
 import com.konolin.idontknow.addons.boweltracker.domain.Money
+import com.konolin.idontknow.addons.boweltracker.domain.NewTrophies
 import com.konolin.idontknow.addons.boweltracker.domain.ObserveShownDuckUseCase
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.Place
@@ -30,6 +32,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.kindLine
 import com.konolin.idontknow.addons.boweltracker.domain.payFor
 import com.konolin.idontknow.addons.boweltracker.domain.timeZone
 import com.konolin.idontknow.addons.boweltracker.ui.STOP_AFTER_MILLIS
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -101,8 +104,10 @@ sealed interface EntryFormUiState {
         val earnings: Earnings?,
         val saving: Boolean,
         val saveFailed: Boolean,
-        /** The entry is stored: the form has nothing left to do. */
+        /** The entry is stored: the form closes, after [brought] if there is something to show. */
         val saved: Boolean,
+        /** The trophies the new entry brought, to show before the form closes (AC-74). */
+        val brought: NewTrophies?,
     ) : EntryFormUiState {
         val canSave: Boolean get() = values.rating != null && !saving
     }
@@ -122,6 +127,7 @@ private data class Form(
     val saving: Boolean = false,
     val saveFailed: Boolean = false,
     val saved: Boolean = false,
+    val brought: NewTrophies? = null,
 )
 
 private sealed interface Loaded {
@@ -146,6 +152,7 @@ class EntryFormViewModel(
     observeShownDuck: ObserveShownDuckUseCase,
     private val clock: Clock,
     private val currentTimeZone: () -> TimeZone,
+    private val worker: CoroutineDispatcher,
 ) : ViewModel() {
     /** The field's own state, so that typing never waits for the rest of the screen. */
     val description = TextFieldState()
@@ -246,15 +253,20 @@ class EntryFormViewModel(
         change { copy(saving = true, saveFailed = false) }
         viewModelScope.launch {
             // Leaving the form doesn't stop the write.
+            var added: Uuid? = null
             val failed =
                 withContext(NonCancellable) {
                     if (id == null) {
-                        repository.add(draft, form.timeZone) is Outcome.Failure
+                        val result = repository.add(draft, form.timeZone)
+                        added = (result as? Outcome.Success)?.value
+                        result is Outcome.Failure
                     } else {
                         repository.update(id, draft) != null
                     }
                 }
-            change { copy(saving = false, saveFailed = failed, saved = !failed) }
+            // Only a new entry is celebrated (AC-25).
+            val brought = added?.let { repository.broughtBy(it, currentTimeZone(), worker) }
+            change { copy(saving = false, saveFailed = failed, saved = !failed, brought = brought) }
         }
     }
 
@@ -272,6 +284,16 @@ class EntryFormViewModel(
                 if (entry == null) Loaded.Gone else Loaded.Yes(formOf(entry, currentTimeZone(), description))
             }
         }
+}
+
+/** Null also while the entries can't be read: then there is nothing to show (AC-50). */
+private suspend fun BowelEntryRepository.broughtBy(
+    entry: Uuid,
+    timeZone: TimeZone,
+    worker: CoroutineDispatcher,
+): NewTrophies? {
+    val all = entries.first() as? Outcome.Success ?: return null
+    return withContext(worker) { Cabinet.broughtBy(entry, all.value, timeZone) }
 }
 
 private fun newForm(
@@ -358,6 +380,7 @@ private fun Form.toState(
     saving = saving,
     saveFailed = saveFailed,
     saved = saved,
+    brought = brought,
 )
 
 /** Worked out from the minutes on the form and the pay the entry would be saved with (AC-88). */

@@ -39,6 +39,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_keep_editing
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_load_failed
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_save
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_save_failed
+import com.konolin.idontknow.addons.boweltracker.ui.found.FoundScreen
 import com.konolin.idontknow.addons.boweltracker.ui.hasLargeText
 import com.konolin.idontknow.core.ui.AddonTopBar
 import com.konolin.idontknow.core.ui.AppButton
@@ -63,16 +64,32 @@ internal fun EntryFormScreen(
     val changed =
         editing != null && (editing.changed || viewModel.description.text.toString() != editing.openedDescription)
     var askDiscard by rememberSaveable { mutableStateOf(false) }
-    val back = { if (changed) askDiscard = true else onClose() }
+    // While it is being stored there is nothing left to discard, and leaving would lose what it brought.
+    val back = {
+        when {
+            editing?.saving == true -> {}
+
+            changed -> {
+                askDiscard = true
+            }
+
+            else -> {
+                onClose()
+            }
+        }
+    }
 
     // Stored, or nothing left to edit: the form closes by itself, once.
     val close by rememberUpdatedState(onClose)
-    val done = editing?.saved == true || state == EntryFormUiState.Gone
+    val saved = editing?.saved == true
+    val brought = editing?.brought
+    // What a new entry brought is shown first (AC-74).
+    val done = (saved && brought == null) || state == EntryFormUiState.Gone
     LaunchedEffect(done) { if (done) close() }
 
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = changed && !done,
+        isBackEnabled = changed && !saved && !done,
         onBackCompleted = back,
     )
     val actions =
@@ -88,7 +105,11 @@ internal fun EntryFormScreen(
                 save = viewModel::save,
             )
         }
-    EntryFormContent(isNew = id == null, state, viewModel.description, actions, onBack = back)
+    if (brought != null) {
+        FoundScreen(brought, onDone = onClose)
+    } else {
+        EntryFormContent(isNew = id == null, state, viewModel.description, actions, onBack = back)
+    }
     if (askDiscard) {
         DiscardDialog(
             onDiscard = {

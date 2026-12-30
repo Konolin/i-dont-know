@@ -34,7 +34,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_line_none
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_list_empty
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_load_failed
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_pull
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_more
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_less
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_save
 import com.konolin.idontknow.core.testing.FakeClock
 import com.konolin.idontknow.core.testing.FlowTest
@@ -120,7 +120,7 @@ class BathroomFlowTest {
 
                 pull(dp = 61)
                 shown(Res.string.bowel_form_add_title)
-                onNodeWithContentDescription(getString(Res.string.bowel_rating_more)).performClick()
+                onNodeWithContentDescription(getString(Res.string.bowel_rating_less)).performClick()
                 val easy = hasText(getString(Res.string.bowel_kind_easy)) and hasClickAction()
                 onNode(easy).performClick()
                 waitForIdle()
@@ -168,7 +168,7 @@ class BathroomFlowTest {
                 onNodeWithText(getString(Res.string.bowel_pull)).performClick()
                 shown(Res.string.bowel_form_add_title)
                 stayAway()
-                onNodeWithContentDescription(getString(Res.string.bowel_rating_more)).performClick()
+                onNodeWithContentDescription(getString(Res.string.bowel_rating_less)).performClick()
                 waitForIdle()
                 onNode(hasText(getString(Res.string.bowel_save)) and hasClickAction()).performClick()
 
