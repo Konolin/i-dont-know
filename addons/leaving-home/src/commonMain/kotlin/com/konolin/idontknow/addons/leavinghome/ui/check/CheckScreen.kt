@@ -1,6 +1,9 @@
 package com.konolin.idontknow.addons.leavinghome.ui.check
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -31,7 +34,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.konolin.idontknow.addons.leavinghome.domain.Checked
 import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_load_failed
@@ -63,24 +70,54 @@ import kotlin.uuid.Uuid
 /** A drawing is as wide as it was drawn. */
 private val DrawingWidth = 390.dp
 
+/** Below this height, as with a phone on its side, only the key stays in place beside the things. */
+private val LowScreen = 480.dp
+
+/** The house with its windows, in the middle on a wide screen. */
+@Composable
+private fun House(
+    litWindows: Int,
+    left: String,
+) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        HouseFront(litWindows, left, Modifier.widthIn(max = DrawingWidth).fillMaxWidth())
+    }
+}
+
 @Composable
 internal fun CheckScreen(
     id: Uuid,
-    onBack: () -> Unit,
-    onTakeToday: () -> Unit,
+    navigation: CheckNavigation,
     viewModel: CheckViewModel = koinViewModel { parametersOf(id) },
+    leaveViewModel: LeaveViewModel = koinViewModel { parametersOf(id) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val leave by leaveViewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state is CheckUiState.Gone) {
-        if (state is CheckUiState.Gone) onBack()
+        if (state is CheckUiState.Gone) navigation.onBack()
     }
-    val loaded = state as? CheckUiState.Loaded
+    LifecycleResumeEffect(leaveViewModel) {
+        leaveViewModel.resumed()
+        onPauseOrDispose {}
+    }
+    LaunchedEffect(leave.hasLeft) {
+        if (leave.hasLeft) navigation.onLeft()
+    }
+    val current = state as? CheckUiState.Loaded
+    // While the check is being finished the screen keeps what it showed: the finished check is gone from it.
+    val kept = remember(leave.isLeaving) { current }
+    val loaded = if (leave.isLeaving) kept else current
+    val events = if (leave.isLeaving) NoChanges else viewModel
+    // Back would close this screen under the check that is being finished, which then closes one more.
+    val onBack = { if (!leave.isLeaving) navigation.onBack() }
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = leave.isLeaving,
+        onBackCompleted = {},
+    )
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(loaded?.saveFailed) {
-        if (loaded?.saveFailed != true) return@LaunchedEffect
-        snackbar.showSnackbar(getString(Res.string.leaving_save_failed))
-        viewModel.errorShown()
-    }
+    SaveFailures(snackbar, loaded?.saveFailed == true, viewModel::errorShown)
+    SaveFailures(snackbar, leave.failed, leaveViewModel::errorShown)
     val left = loaded?.let { leftText(it.board) }
     Scaffold(
         topBar = {
@@ -91,24 +128,89 @@ internal fun CheckScreen(
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        Column(Modifier.padding(top = padding.calculateTopPadding()).fillMaxSize()) {
-            if (state is CheckUiState.Failed) {
-                Text(stringResource(Res.string.leaving_load_failed), Modifier.padding(MaterialTheme.spacing.screen))
-            }
-            if (loaded != null) {
-                // A drawing keeps its width and stands in the middle on a wide screen.
-                HouseFront(
-                    loaded.board.litWindows,
-                    left,
-                    Modifier.align(Alignment.CenterHorizontally).widthIn(max = DrawingWidth).fillMaxWidth(),
-                )
-                Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    Things(loaded, viewModel, onTakeToday)
-                }
-            }
+        val below = Modifier.padding(top = padding.calculateTopPadding())
+        if (state is CheckUiState.Failed) {
+            Text(stringResource(Res.string.leaving_load_failed), below.padding(MaterialTheme.spacing.screen))
+        }
+        if (loaded != null) {
+            CheckBody(
+                loaded,
+                events,
+                keyReturns = leave.keyReturns,
+                onLeave = leaveViewModel::leave,
+                onTakeToday = { if (!leave.isLeaving) navigation.onTakeToday() },
+                modifier = below,
+            )
         }
     }
-    if (loaded != null) CheckWindows(loaded, viewModel)
+    if (loaded != null) {
+        CheckWindows(loaded, events)
+        LeaveWindows(loaded, leave, leaveViewModel, navigation)
+    }
+}
+
+/** The house, the things and the key. */
+@Composable
+private fun CheckBody(
+    state: CheckUiState.Loaded,
+    events: CheckEvents,
+    keyReturns: Int,
+    onLeave: (isSomethingLeft: Boolean) -> Unit,
+    onTakeToday: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        // On a low screen the house scrolls away with the things, which would have no room otherwise (AC-127).
+        val isLow = maxHeight < LowScreen
+        val left = leftText(state.board)
+        val house = @Composable { House(state.board.litWindows, left) }
+        Column(Modifier.fillMaxSize()) {
+            if (!isLow) house()
+            Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.weight(1f).fillMaxWidth()) {
+                Things(state, events, house.takeIf { isLow }, onTakeToday)
+            }
+            KeyBar(
+                dockText(state.board),
+                isEnabled = state.board.total > 0,
+                returns = keyReturns,
+                onLeave = { onLeave(state.board.left > 0) },
+            )
+        }
+    }
+}
+
+/** Says that something wasn't stored (AC-109). */
+@Composable
+private fun SaveFailures(
+    snackbar: SnackbarHostState,
+    failed: Boolean,
+    onShown: () -> Unit,
+) {
+    LaunchedEffect(failed) {
+        if (!failed) return@LaunchedEffect
+        snackbar.showSnackbar(getString(Res.string.leaving_save_failed))
+        onShown()
+    }
+}
+
+/** The questions before leaving, and before a second check. */
+@Composable
+private fun LeaveWindows(
+    state: CheckUiState.Loaded,
+    leave: LeaveState,
+    events: LeaveEvents,
+    navigation: CheckNavigation,
+) {
+    if (leave.isAsking) LeaveDialog(state.board.unchecked, events::stay, events::leaveAnyway)
+    leave.other?.let { other ->
+        OtherCheckDialog(
+            otherName = listName(other.name, other.starter),
+            name = listName(state.list.name, state.list.starter),
+            onContinue = { navigation.onOtherCheck(other.id) },
+            onStart = { events.closeOther(other.id) },
+            onDismiss = navigation.onBack,
+        )
+    }
 }
 
 /** The sheet of a thing and the dialog for its note, which lie over the check. */
@@ -150,30 +252,33 @@ private fun CheckWindows(
 private fun Things(
     state: CheckUiState.Loaded,
     events: CheckEvents,
+    header: (@Composable () -> Unit)?,
     onTakeToday: () -> Unit,
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-        modifier =
-            Modifier
-                .verticalScroll(rememberScrollState())
-                .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
-                ).padding(horizontal = MaterialTheme.spacing.screen, vertical = MaterialTheme.spacing.medium),
-    ) {
-        val hidden = state.board.hidden
-        SwitchRow(
-            stringResource(Res.string.leaving_stay),
-            if (state.stayHome) {
-                pluralStringResource(Res.plurals.leaving_stay_on, hidden, hidden)
-            } else {
-                stringResource(Res.string.leaving_stay_off)
-            },
-            state.stayHome,
-            onChange = events::setStayHome,
-        )
-        Rooms(state, events)
-        Takes(state.board.takes, events::toggle, onTakeToday)
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        // The house stands on its own colour, also here.
+        header?.let { Box(Modifier.background(MaterialTheme.colorScheme.primaryContainer)) { it() } }
+        Column(
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+            modifier =
+                Modifier
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .padding(horizontal = MaterialTheme.spacing.screen, vertical = MaterialTheme.spacing.medium),
+        ) {
+            val hidden = state.board.hidden
+            SwitchRow(
+                stringResource(Res.string.leaving_stay),
+                if (state.stayHome) {
+                    pluralStringResource(Res.plurals.leaving_stay_on, hidden, hidden)
+                } else {
+                    stringResource(Res.string.leaving_stay_off)
+                },
+                state.stayHome,
+                onChange = events::setStayHome,
+            )
+            Rooms(state, events)
+            Takes(state.board.takes, events::toggle, onTakeToday)
+        }
     }
 }
 

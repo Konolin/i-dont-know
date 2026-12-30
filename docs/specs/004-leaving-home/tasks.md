@@ -31,7 +31,7 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Blocked by: T4
   - Modules: `addons/leaving-home`
   - Done when: ticking, skipping, notes, windows and someone staying home tested; a half-done check comes back after a restart in `CheckFlowTest`; compared with `check`, `check-half`, `check-full`, `check-skipped`, `check-someone-home`, `item-sheet`, `take`. The sheet has no photo or clip yet, and AC-49's key is T6.
-- [ ] T6: Leaving and closed checks (#107) – covers AC-36, AC-40, AC-53 to AC-57, AC-59, AC-128, and the key of AC-49
+- [x] T6: Leaving and closed checks (#107) – covers AC-36, AC-40, AC-53 to AC-57, AC-59, AC-128, and the key of AC-49
   - Blocked by: T5
   - Modules: `addons/leaving-home`, `maestro/leaving-home/`
   - Done when: the key works by drag and by screen reader; `CheckFlowTest` finishes a check; a failed finish leaves it open; finishing keeps nothing of things removed from the list, their notes included (tested against the export), and no ticked state; compared with `check-all-ready` and `check-leave-unchecked`; a Maestro flow finishes a check. Leaving returns to the picker until T7.
@@ -74,7 +74,7 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
 - [ ] T16: Taking photos and clips (#117) – covers AC-43, AC-69 to AC-75, AC-77
   - Blocked by: T5, T7, T15
   - Modules: `addons/leaving-home`, `core/storage`, `core/media` (Coil, clip player), `gradle/libs.versions.toml`
-  - Done when: `ProofFlowTest`: a photo ticks the item and is there after a restart; denied, missing and failing camera tested; compared with `camera-photo` and `camera-clip`; the sheet and the summary show photo and clip.
+  - Done when: `ProofFlowTest`: a photo ticks the item and is there after a restart; denied, missing and failing camera tested; compared with `camera-photo` and `camera-clip`; the sheet and the summary show photo and clip. A photo or clip counts as a record, so a hidden thing that has only one is kept when the check ends.
 - [ ] T17: Looking at proof and deleting it (#118) – covers AC-76, AC-78 to AC-80, AC-107, AC-103 (proof), AC-106 (proof), and AC-120 for files
   - Blocked by: T16, T9, T13
   - Modules: `addons/leaving-home`

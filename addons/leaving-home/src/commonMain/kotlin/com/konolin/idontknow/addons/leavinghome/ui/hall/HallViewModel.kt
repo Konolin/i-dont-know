@@ -2,6 +2,7 @@ package com.konolin.idontknow.addons.leavinghome.ui.hall
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.konolin.idontknow.addons.leavinghome.domain.CheckEndingRepository
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingHomeError
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingList
 import com.konolin.idontknow.addons.leavinghome.domain.ListName
@@ -45,6 +46,7 @@ sealed interface HallUiState {
 /** The addon's start screen. Until 004 T8 builds the hall, it is a picker of lists. */
 class HallViewModel(
     private val lists: ListRepository,
+    private val checks: CheckEndingRepository,
 ) : ViewModel() {
     private val own = MutableStateFlow(Own())
 
@@ -71,6 +73,9 @@ class HallViewModel(
             // NonCancellable: leaving the screen at once must not lose the write.
             val error = withContext(NonCancellable) { lists.ensureStarterLists() }
             own.update { it.copy(startFailed = error != null) }
+            // A check left open for half a day ends when the addon is opened (AC-59). A failure is logged, and the
+            // next opening tries again.
+            withContext(NonCancellable) { checks.closeOld() }
         }
     }
 

@@ -71,6 +71,27 @@ internal interface CheckEvents {
     fun editNote(itemId: Uuid?)
 }
 
+/** While the check is being finished nothing on it changes: a tap would start a new one. */
+internal object NoChanges : CheckEvents {
+    override fun toggle(thing: Checked) = Unit
+
+    override fun setSkipped(
+        itemId: Uuid,
+        isSkipped: Boolean,
+    ) = Unit
+
+    override fun setStayHome(stayHome: Boolean) = Unit
+
+    override fun saveNote(
+        itemId: Uuid,
+        note: CheckNote?,
+    ) = Unit
+
+    override fun openSheet(itemId: Uuid?) = Unit
+
+    override fun editNote(itemId: Uuid?) = Unit
+}
+
 class CheckViewModel(
     private val id: Uuid,
     lists: ListRepository,

@@ -142,6 +142,21 @@ interface OpenCheckDao {
     )
     fun observeItems(listId: Uuid): Flow<List<CheckItemEntity>>
 
+    /** The checks of all lists that haven't ended. */
+    @Query("SELECT * FROM leaving_check WHERE endedAt IS NULL ORDER BY startedAt, id")
+    suspend fun open(): List<CheckEntity>
+
+    @Query("SELECT * FROM leaving_check WHERE endedAt IS NULL ORDER BY startedAt, id")
+    fun observeOpen(): Flow<List<CheckEntity>>
+
+    @Query(
+        """
+        SELECT EXISTS(SELECT 1 FROM leaving_proof WHERE checkItemId IN
+            (SELECT id FROM leaving_check_item WHERE checkId = :checkId))
+        """,
+    )
+    suspend fun hasProof(checkId: Uuid): Boolean
+
     @Update
     suspend fun updateCheck(check: CheckEntity)
 

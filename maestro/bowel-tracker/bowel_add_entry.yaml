@@ -37,6 +37,13 @@ appId: com.konolin.idontknow
 - tapOn: Cancel
 
 - tapOn: Flush and save
+# A first entry can bring a trophy, which depends on how far the roll was pulled. It is shown before the room.
+- runFlow:
+    when:
+      visible: Put it in the cabinet
+    commands:
+      - takeScreenshot: bowel_trophy_found
+      - tapOn: Put it in the cabinet
 - assertVisible: "Last seen today, .*"
 - takeScreenshot: bowel_room_saved
 - tapOn: All entries

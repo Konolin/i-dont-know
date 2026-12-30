@@ -6,6 +6,9 @@ import com.konolin.idontknow.addons.leavinghome.domain.Checked
 import com.konolin.idontknow.addons.leavinghome.domain.ItemState
 import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_all_checked
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_dock_open
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_dock_ready
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_dock_skipped
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_left
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_left_skipped
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_empty
@@ -76,6 +79,15 @@ internal fun checkLine(
         }
     }
 }
+
+/** What stands above the key (AC-55). */
+@Composable
+internal fun dockText(board: CheckBoard): String =
+    when {
+        board.left > 0 -> stringResource(Res.string.leaving_dock_open)
+        board.skipped > 0 -> stringResource(Res.string.leaving_dock_skipped, board.skipped)
+        else -> stringResource(Res.string.leaving_dock_ready)
+    }
 
 /** Hours and minutes on a 24-hour clock in the check's time zone, or in the phone's if that one is unknown (AC-68). */
 internal fun clockTime(

@@ -1,7 +1,6 @@
 package com.konolin.idontknow.addons.leavinghome.data
 
 import co.touchlab.kermit.Logger
-import com.konolin.idontknow.addons.leavinghome.domain.Item
 import com.konolin.idontknow.addons.leavinghome.domain.ItemDraft
 import com.konolin.idontknow.addons.leavinghome.domain.ItemRepository
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingHomeError
@@ -51,27 +50,12 @@ class RoomItemRepository(
         }
 
     override suspend fun remove(itemId: Uuid): Outcome<Removal> {
-        var removal: RoomRemoval? = null
+        var removal: Removal? = null
         val error =
             database.change(log, "items: remove") { rows ->
                 val item = rows.items().findItem(itemId)
                 if (item?.listId == null) return@change LeavingHomeError.NotFound
-                val now = clock.now()
-                val replaced = rows.rememberedLike(item)
-                replaced.forEach { rows.forget(it, now) }
-                rows.forget(item, now)
-                // How it was set up stays, but not whether it was only today (AC-13).
-                val setUp =
-                    item.copy(
-                        id = Uuid.random(),
-                        listId = null,
-                        onlyToday = false,
-                        position = 0,
-                        createdAt = now,
-                        updatedAt = now,
-                    )
-                rows.items().insertItem(setUp)
-                removal = RoomRemoval(item, setUp.id, replaced)
+                removal = rows.takeOff(item, clock.now())
                 null
             }
         val removed = removal
@@ -122,29 +106,6 @@ class RoomItemRepository(
             }
             null
         }
-}
-
-private class RoomRemoval(
-    val entity: ItemEntity,
-    /** The remembered setup that the removal made. */
-    val setUpId: Uuid,
-    /** The remembered setups that it took the place of. */
-    val replaced: List<ItemEntity>,
-) : Removal {
-    override val item: Item = entity.toDomain()
-}
-
-/**
- * Forgets the setup that the removal made, without a trace, and remembers the ones before it again: as if the thing had
- * never been removed (AC-12). A setup that is gone was used to add the thing again, so nothing is left to take back.
- */
-private suspend fun LeavingHomeDatabase.takeBack(removed: RoomRemoval) {
-    if (items().findItem(removed.setUpId) == null) return
-    items().deleteItem(removed.setUpId)
-    removed.replaced.forEach {
-        items().insertItem(it)
-        deletedRecords().remove(it.id)
-    }
 }
 
 /** Puts [item] back where it was. The things that moved into its place make room. */
@@ -236,11 +197,6 @@ internal suspend fun LeavingHomeDatabase.addCopy(
     }
     return refusal
 }
-
-/** How this item's thing was set up when it was last removed. */
-private suspend fun LeavingHomeDatabase.rememberedLike(item: ItemEntity): List<ItemEntity> =
-    (item.catalogCode?.let { items().remembered(it) } ?: item.ownId?.let { items().rememberedOwn(it) })
-        .orEmpty()
 
 /** Deletes an item or a remembered setup, and remembers its id (AC-121). */
 internal suspend fun LeavingHomeDatabase.forget(

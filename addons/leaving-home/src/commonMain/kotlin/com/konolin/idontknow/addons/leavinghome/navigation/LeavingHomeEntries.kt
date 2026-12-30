@@ -2,6 +2,7 @@ package com.konolin.idontknow.addons.leavinghome.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.konolin.idontknow.addons.leavinghome.ui.check.CheckNavigation
 import com.konolin.idontknow.addons.leavinghome.ui.check.CheckScreen
 import com.konolin.idontknow.addons.leavinghome.ui.collection.CollectionScreen
 import com.konolin.idontknow.addons.leavinghome.ui.form.FormTarget
@@ -28,8 +29,19 @@ internal fun EntryProviderScope<NavKey>.leavingHomeEntries(navigator: AddonNavig
     entry<CheckRoute> { route ->
         CheckScreen(
             route.listId,
-            onBack = navigator::back,
-            onTakeToday = { navigator.open(CollectionRoute(route.listId, isTake = true, onlyToday = true)) },
+            CheckNavigation(
+                onBack = navigator::back,
+                onTakeToday = { navigator.open(CollectionRoute(route.listId, isTake = true, onlyToday = true)) },
+                onOtherCheck = { other ->
+                    navigator.back()
+                    navigator.open(CheckRoute(other))
+                },
+                // Back to the lists, past the one the check was started from. 004 T7 shows the stamp here.
+                onLeft = {
+                    navigator.back()
+                    navigator.back()
+                },
+            ),
         )
     }
     entry<TakeRoute> { route ->
