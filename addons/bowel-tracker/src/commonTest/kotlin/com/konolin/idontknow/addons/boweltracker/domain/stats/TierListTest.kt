@@ -52,20 +52,21 @@ class TierListTest {
     }
 
     @Test
-    fun `AC-112 an average that is only told as the limit stays below it`() {
-        // Ten visits rated 4.5 and one rated 4 are 4.45, which reads 4.5 but is no S.
-        val list = tierList(List(10) { visit(home, halves = 9) } + visit(home, halves = 8))
+    fun `AC-112 compared before rounding so an average told as the next limit stays in the tier below`() {
+        // Ten visits each: 4.45 is told as 4.5, 2.95 as 3.0, 1.95 as 2.0 and 0.95 as 1.0.
+        val justBelow =
+            listOf(
+                Triple(List(9) { 9 } + 8, 45, Tier.A),
+                Triple(List(9) { 6 } + 5, 30, Tier.C),
+                Triple(List(9) { 4 } + 3, 20, Tier.D),
+                Triple(List(9) { 2 } + 1, 10, Tier.F),
+            )
 
-        assertEquals(45, list.places.single().averageTenths)
-        assertEquals(Tier.A, list.places.single().tier)
-    }
-
-    @Test
-    fun `AC-113 the kind most visits have is told also if it stands later`() {
-        val entries =
-            listOf(EntryKind.EASY, EntryKind.HARD, EntryKind.HARD).map { visit(home, kinds = setOf(it)) }
-
-        assertEquals(EntryKind.HARD, tierList(entries).places.single().kind)
+        justBelow.forEach { (halves, told, tier) ->
+            val place = tierList(halves.map { visit(home, halves = it) }).places.single()
+            assertEquals(told, place.averageTenths, "$halves")
+            assertEquals(tier, place.tier, "$halves")
+        }
     }
 
     @Test
@@ -112,6 +113,45 @@ class TierListTest {
         assertEquals(listOf(work, gym, home, friends), list.unranked.map { it.place })
         assertEquals(listOf(null, null, null, null), list.unranked.map { it.tier })
         assertEquals(true, list.tiers.values.all { it.isEmpty() })
+    }
+
+    @Test
+    fun `AC-112 equal own places keep the order they were added in with and without a rank`() {
+        // Added against the order of their names, and the entries the other way round.
+        val zoo = own("Zoo")
+        val attic = own("Attic")
+        val yard = own("Yard")
+        val barn = own("Barn")
+        val entries = visits(barn, 8) + visits(yard, 8) + visits(attic, 8, 8, 8) + visits(zoo, 8, 8, 8)
+
+        val list = tierList(entries, own = listOf(zoo, attic, yard, barn))
+
+        assertEquals(listOf(zoo, attic), list.tiers.getValue(Tier.A).map { it.place })
+        assertEquals(listOf(yard, barn), list.unranked.map { it.place })
+    }
+
+    @Test
+    fun `AC-113 what most visits were wins over what stands earlier in the order`() {
+        val entries =
+            listOf(
+                visit(home, at = "2026-12-07T08:00", kinds = setOf(EntryKind.EASY)),
+                visit(home, at = "2026-12-06T23:00", kinds = setOf(EntryKind.HARD)),
+                visit(home, at = "2026-12-05T23:30", kinds = setOf(EntryKind.HARD)),
+            )
+
+        val place = tierList(entries).places.single()
+
+        assertEquals(EntryKind.HARD, place.kind)
+        assertEquals(TimeOfDay.NIGHT, place.time)
+    }
+
+    @Test
+    fun `AC-113 the time of day is the one where the entry was made`() {
+        // 23:00 in UTC, and 08:00 the next morning where it was made.
+        val made = visit(home, at = "2026-12-07T23:00")
+        val morning = LocalEntry(made.entry, LocalDateTime.parse("2026-12-08T08:00"))
+
+        assertEquals(TimeOfDay.MORNING, tierList(listOf(morning)).places.single().time)
     }
 
     @Test

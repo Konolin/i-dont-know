@@ -17,12 +17,12 @@ import com.konolin.idontknow.addons.boweltracker.domain.Minutes
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.StoolType
 import com.konolin.idontknow.addons.boweltracker.resources.Res
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_stats
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_empty
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_stats_tiers
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_load_failed
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_judge_none
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_load_failed
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_stats
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_stats_calendar
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_stats_tiers
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_empty
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString

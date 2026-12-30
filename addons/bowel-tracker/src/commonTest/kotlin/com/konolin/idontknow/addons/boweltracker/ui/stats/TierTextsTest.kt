@@ -18,6 +18,21 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_judge_home
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_judge_none
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_judge_s
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_judge_work
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_a
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_b
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_c
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_d
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_f
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_mostly_evening
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_mostly_morning
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_mostly_night
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_mostly_noon
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_none
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_s
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_time_evening
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_time_morning
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_time_night
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_time_noon
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.uuid.ExperimentalUuidApi
@@ -40,6 +55,35 @@ class TierTextsTest {
                 DuckMood.CALM to false,
             ),
             looks,
+        )
+    }
+
+    @Test
+    fun `AC-113 each tier has its name and a place without a rank says so`() {
+        assertEquals(
+            listOf(
+                Res.string.bowel_tier_s,
+                Res.string.bowel_tier_a,
+                Res.string.bowel_tier_b,
+                Res.string.bowel_tier_c,
+                Res.string.bowel_tier_d,
+                Res.string.bowel_tier_f,
+                Res.string.bowel_tier_none,
+            ),
+            (Tier.entries + null).map { it.label },
+        )
+    }
+
+    @Test
+    fun `AC-113 each time of day has its words with and without a kind`() {
+        assertEquals(
+            listOf(
+                Res.string.bowel_tier_mostly_morning to Res.string.bowel_tier_time_morning,
+                Res.string.bowel_tier_mostly_noon to Res.string.bowel_tier_time_noon,
+                Res.string.bowel_tier_mostly_evening to Res.string.bowel_tier_time_evening,
+                Res.string.bowel_tier_mostly_night to Res.string.bowel_tier_time_night,
+            ),
+            TimeOfDay.entries.map { it.mostly to it.mostlyAt },
         )
     }
 
