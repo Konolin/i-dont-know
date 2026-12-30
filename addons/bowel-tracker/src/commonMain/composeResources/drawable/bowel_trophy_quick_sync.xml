@@ -13,6 +13,7 @@
     <path
         android:strokeColor="#A9BFC8"
         android:strokeWidth="3"
+        android:strokeMiterLimit="4"
         android:pathData="M3 23l29 23 29-23" />
     <path
         android:fillColor="#C4604E"
@@ -20,6 +21,7 @@
     <path
         android:strokeColor="#FFFFFF"
         android:strokeWidth="3"
+        android:strokeMiterLimit="4"
         android:strokeLineCap="round"
         android:pathData="M51 9v7l5 3" />
 </vector>

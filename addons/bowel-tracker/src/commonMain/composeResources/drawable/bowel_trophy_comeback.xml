@@ -20,12 +20,14 @@
         android:fillColor="#000000"
         android:strokeColor="#24303A"
         android:strokeWidth="4"
+        android:strokeMiterLimit="4"
         android:strokeLineCap="round"
         android:pathData="M32 17V46" />
     <path
         android:fillColor="#000000"
         android:strokeColor="#24303A"
         android:strokeWidth="2"
+        android:strokeMiterLimit="4"
         android:strokeLineCap="round"
         android:pathData="M32 17l-6-8M32 17l6-8" />
     <path

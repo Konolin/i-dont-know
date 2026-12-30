@@ -20,6 +20,7 @@
         android:fillColor="#000000"
         android:strokeColor="#24303A"
         android:strokeWidth="3.5"
+        android:strokeMiterLimit="4"
         android:strokeLineCap="round"
         android:pathData="M25 24h14" />
 </vector>

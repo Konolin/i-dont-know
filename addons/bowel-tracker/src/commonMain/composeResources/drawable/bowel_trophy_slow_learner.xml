@@ -10,6 +10,7 @@
     <path
         android:strokeColor="#DE8A7A"
         android:strokeWidth="4"
+        android:strokeMiterLimit="4"
         android:strokeLineCap="round"
         android:pathData="M20 22c-2 6 2 14 8 20" />
     <path
@@ -18,6 +19,7 @@
     <path
         android:strokeColor="#5F8761"
         android:strokeWidth="4"
+        android:strokeMiterLimit="4"
         android:strokeLineCap="round"
         android:pathData="M14 14C12 8 8 6 4 7" />
     <path

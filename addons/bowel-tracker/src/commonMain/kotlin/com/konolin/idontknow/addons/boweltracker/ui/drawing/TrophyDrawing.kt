@@ -1,10 +1,14 @@
 package com.konolin.idontknow.addons.boweltracker.ui.drawing
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.translate
 import com.konolin.idontknow.addons.boweltracker.domain.Trophy
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_trophy_away_game
@@ -30,7 +34,8 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * A trophy, or only its outline in one flat colour while it isn't found (AC-66). [modifier] sets its width or height.
- * It has no label: the control or the text beside it says what it is.
+ * It takes a square, and a drawing that is higher stands out of the top of it, as in the mockups. It has no label: the
+ * control or the text beside it says what it is.
  */
 @Composable
 internal fun TrophyDrawing(
@@ -38,11 +43,17 @@ internal fun TrophyDrawing(
     found: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Image(
-        painterResource(trophy.drawing),
-        contentDescription = null,
-        colorFilter = if (found) null else ColorFilter.tint(bathroomColors.notFound),
-        modifier = modifier.aspectRatio(1f),
+    val painter = painterResource(trophy.drawing)
+    val filter = if (found) null else ColorFilter.tint(bathroomColors.notFound)
+    Spacer(
+        modifier.aspectRatio(1f).drawBehind {
+            // Unknown until the drawing is read.
+            val source = painter.intrinsicSize
+            val height = if (source.isSpecified) size.width * source.height / source.width else size.width
+            translate(top = size.height - height) {
+                with(painter) { draw(Size(size.width, height), colorFilter = filter) }
+            }
+        },
     )
 }
 

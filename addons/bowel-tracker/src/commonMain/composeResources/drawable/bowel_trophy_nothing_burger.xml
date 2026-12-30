@@ -11,6 +11,7 @@
         android:fillColor="#000000"
         android:strokeColor="#FFFFFF"
         android:strokeWidth="2.5"
+        android:strokeMiterLimit="4"
         android:strokeLineCap="round"
         android:pathData="M20 13l4 2M32 9l4 1M42 15l4-1M30 18l4 1" />
     <path
@@ -20,6 +21,7 @@
         android:fillColor="#000000"
         android:strokeColor="#6D7C86"
         android:strokeWidth="2.5"
+        android:strokeMiterLimit="4"
         android:strokeLineCap="round"
         android:pathData="M12 31h4M21 31h4M30 31h4M39 31h4M48 31h4M12 43h4M21 43h4M30 43h4M39 43h4M48 43h4" />
 </vector>

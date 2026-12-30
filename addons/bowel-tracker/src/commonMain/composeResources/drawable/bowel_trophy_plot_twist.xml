@@ -10,6 +10,7 @@
     <path
         android:strokeColor="#E5B24C"
         android:strokeWidth="4"
+        android:strokeMiterLimit="4"
         android:pathData="M14 10H5c0 10 4 15 11 16M50 10h9c0 10-4 15-11 16" />
     <path
         android:fillColor="#E5B24C"
@@ -20,6 +21,7 @@
     <path
         android:strokeColor="#A8BFC8"
         android:strokeWidth="3.5"
+        android:strokeMiterLimit="4"
         android:pathData="M34 4l-7 11 9 6-7 9 4 8" />
     <path
         android:fillColor="#F4C86A"

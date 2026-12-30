@@ -1,18 +1,21 @@
 package com.konolin.idontknow.addons.boweltracker.ui.drawing
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.addons.boweltracker.domain.Trophy
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 private const val SIDE = 64
+private const val HEADROOM = 16
 
 /** The drawings are read from the app's resources and painted, so one that is broken or missing fails here. */
 class TrophyDrawingTest {
@@ -35,17 +38,31 @@ class TrophyDrawingTest {
         }
     }
 
+    @Test
+    fun `AC-73 what stands out of the top of a drawing is not cut off`() {
+        // The pommel of the sword and the pompom of the hat.
+        listOf(Trophy.SIDE_QUEST, Trophy.SAME_ME).forEach { trophy ->
+            val above = painted(trophy, found = true, headroom = HEADROOM).take(SIDE * HEADROOM)
+
+            assertTrue(above.any { it.alpha > 0f }, trophy.name)
+        }
+    }
+
+    /** The picture of [trophy] in its square, with [headroom] free pixels above that. */
     private fun painted(
         trophy: Trophy,
         found: Boolean,
+        headroom: Int = 0,
     ): List<Color> {
         val scene =
-            ImageComposeScene(SIDE, SIDE, Density(1f)) { TrophyDrawing(trophy, found, Modifier.fillMaxSize()) }
+            ImageComposeScene(SIDE, SIDE + headroom, Density(1f)) {
+                TrophyDrawing(trophy, found, Modifier.padding(top = headroom.dp).fillMaxSize())
+            }
         return try {
             // The drawing is loaded by the first pass and painted by the second.
             scene.render()
             val pixels = scene.render().toComposeImageBitmap().toPixelMap()
-            List(SIDE * SIDE) { pixels[it % SIDE, it / SIDE] }
+            List(SIDE * (SIDE + headroom)) { pixels[it % SIDE, it / SIDE] }
         } finally {
             scene.close()
         }

@@ -7,6 +7,7 @@
     <path
         android:strokeColor="#6E4A2F"
         android:strokeWidth="5"
+        android:strokeMiterLimit="4"
         android:pathData="M22 18v-8a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v8" />
     <path
         android:fillColor="#A8664A"
@@ -24,5 +25,6 @@
         android:fillColor="#000000"
         android:strokeColor="#9DB9BB"
         android:strokeWidth="2"
+        android:strokeMiterLimit="4"
         android:pathData="M45 25h8M45 30h8" />
 </vector>

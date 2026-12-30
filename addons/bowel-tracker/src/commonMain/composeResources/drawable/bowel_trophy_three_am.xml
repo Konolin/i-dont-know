@@ -13,12 +13,14 @@
     <path
         android:strokeColor="#24303A"
         android:strokeWidth="3"
+        android:strokeMiterLimit="4"
         android:strokeLineCap="round"
         android:pathData="M30 47q-5 5-10 1" />
     <path
         android:fillColor="#000000"
         android:strokeColor="#24303A"
         android:strokeWidth="3"
+        android:strokeMiterLimit="4"
         android:strokeLineCap="round"
         android:pathData="M19 31l9 3" />
     <path
