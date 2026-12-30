@@ -50,7 +50,7 @@ import org.jetbrains.compose.resources.painterResource
 /** The room that the duck itself takes. A costume may stand out of it, so that it never moves the duck. */
 internal val DuckBody = Size(width = 124f, height = 132f)
 
-/** The whole drawing, the same for every duck, and where the body starts in it. */
+/** The size of a drawing, which may be higher as the king's is, and where the body starts in it. */
 private val Frame = Size(width = 170f, height = 136f)
 private val BodyInFrame = Offset(x = 22f, y = 2f)
 
@@ -107,7 +107,7 @@ internal fun DrawScope.drawDuckFrame(
     colorFilter: ColorFilter? = null,
 ) {
     val unit = size.width / DuckBody.width
-    // Unknown until the drawing is read. One that is higher than the frame reaches below it.
+    // A higher one reaches below the frame. Until it is read the painter is an empty square, which shows nothing.
     val source = painter.intrinsicSize
     val height = if (source.isSpecified) Frame.width * source.height / source.width else Frame.height
     translate(-BodyInFrame.x * unit, -BodyInFrame.y * unit) {
