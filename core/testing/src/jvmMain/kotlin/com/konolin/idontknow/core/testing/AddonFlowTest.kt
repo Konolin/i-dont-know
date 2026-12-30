@@ -74,6 +74,19 @@ public fun FlowTest.databaseNumber(
     return number
 }
 
+/**
+ * Holds the database of [addon] the way another writer would, so that the app stores nothing until this is closed. For
+ * what a screen does while a write is under way.
+ */
+public fun FlowTest.holdDatabase(addon: AddonId): AutoCloseable {
+    val connection = BundledSQLiteDriver().open((root / "databases" / "$addon.db").toString())
+    connection.execSQL("BEGIN IMMEDIATE")
+    return AutoCloseable {
+        connection.execSQL("COMMIT")
+        connection.close()
+    }
+}
+
 @Composable
 private fun AddonScreens(addon: Addon) {
     val backStack = remember { mutableStateListOf(addon.startRoute) }

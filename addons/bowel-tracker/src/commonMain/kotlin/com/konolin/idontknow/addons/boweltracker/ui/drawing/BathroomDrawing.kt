@@ -35,7 +35,8 @@ private const val FIRST_COLUMN = 23f
 private const val FIRST_GAP = 12f
 
 /**
- * The room at [scale] of the mockup: the tiles, the floor, the mirror, the towel, the toilet and the spare rolls. The
+ * The room at [scale] of the mockup: the tiles, the floor, the mirror, the shelf, the towel, the toilet and the spare
+ * rolls. The
  * painted wall above the tiles is whatever this is drawn on.
  */
 @Composable
@@ -48,6 +49,8 @@ internal fun BathroomDrawing(
         scale(scale * 1.dp.toPx(), Offset.Zero) {
             drawWallAndFloor(colors)
             drawMirror(colors)
+            box(colors.shelf, Offset(186f, 66f), Size(180f, 10f), radius = 3f)
+            listOf(200f, 346f).forEach { x -> box(colors.shelf, Offset(x, 76f), Size(6f, 16f)) }
             box(colors.holder, Offset(288f, 378f), Size(88f, 8f), radius = 4f)
             box(colors.towel, Offset(300f, 378f), Size(64f, 96f))
             box(colors.paper, Offset(300f, 452f), Size(64f, 8f))

@@ -4,17 +4,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntry
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
+import com.konolin.idontknow.addons.boweltracker.domain.Cabinet
 import com.konolin.idontknow.addons.boweltracker.domain.Duck
 import com.konolin.idontknow.addons.boweltracker.domain.DuckLine
 import com.konolin.idontknow.addons.boweltracker.domain.ObserveShownDuckUseCase
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
+import com.konolin.idontknow.addons.boweltracker.domain.Trophy
 import com.konolin.idontknow.addons.boweltracker.domain.kindLine
 import com.konolin.idontknow.addons.boweltracker.ui.EntrySummary
 import com.konolin.idontknow.addons.boweltracker.ui.STOP_AFTER_MILLIS
 import com.konolin.idontknow.addons.boweltracker.ui.summary
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
@@ -32,6 +37,8 @@ sealed interface BathroomUiState {
         val latest: EntrySummary?,
         val duck: Duck,
         val line: DuckLine,
+        /** The trophies on the shelf, the one found last at the end (AC-73). */
+        val shelf: List<Trophy>,
     ) : BathroomUiState
 }
 
@@ -41,16 +48,24 @@ class BathroomViewModel(
     observeShownDuck: ObserveShownDuckUseCase,
     private val clock: Clock,
     private val currentTimeZone: () -> TimeZone,
+    worker: CoroutineDispatcher,
 ) : ViewModel() {
     /** The entries already seen in this visit, to tell which one was saved since. */
     private var seen: Set<Uuid>? = null
     private var saved: Uuid? = null
 
+    private val entriesAndShelf =
+        repository.entries
+            .map { entries ->
+                val shelf = (entries as? Outcome.Success)?.let { Cabinet.of(it.value, currentTimeZone()).shelf }
+                entries to shelf.orEmpty()
+            }.flowOn(worker)
+
     val state: StateFlow<BathroomUiState> =
-        combine(repository.entries, observeShownDuck()) { entries, duck ->
+        combine(entriesAndShelf, observeShownDuck()) { (entries, shelf), duck ->
             when (entries) {
                 is Outcome.Failure -> BathroomUiState.Failed
-                is Outcome.Success -> loaded(entries.value, duck)
+                is Outcome.Success -> loaded(entries.value, duck, shelf)
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), BathroomUiState.Loading)
 
@@ -58,6 +73,7 @@ class BathroomViewModel(
     private fun loaded(
         entries: List<BowelEntry>,
         duck: Duck,
+        shelf: List<Trophy>,
     ): BathroomUiState.Loaded {
         seen?.let { known ->
             entries.filterNot { it.id in known }.maxByOrNull { it.createdAt }?.let { saved = it.id }
@@ -69,6 +85,7 @@ class BathroomViewModel(
             latest = entries.firstOrNull()?.summary(clock.now(), currentTimeZone()),
             duck = duck,
             line = justSaved?.let { kindLine(it.kinds.sorted()) } ?: DuckLine.Hello,
+            shelf = shelf,
         )
     }
 }

@@ -50,6 +50,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_discard_title
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_edit
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_form_add_title
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_form_edit_title
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_found_done
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_keep_editing
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_kind_easy
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_kind_hard
@@ -75,6 +76,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_save_failed
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_tag_home
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_time_change
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_time_in_future
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_trophy_side_quest
 import com.konolin.idontknow.core.testing.FakeClock
 import com.konolin.idontknow.core.testing.FlowTest
 import com.konolin.idontknow.core.testing.assertTapTargetsAreAccessible
@@ -144,6 +146,9 @@ class EntryFormFlowTest {
                 // Later than the form opened: the entry keeps the time it opened at, and it isn't checked.
                 clock.time -= 1.hours
                 button(Res.string.bowel_save).performClick()
+                // AC-74: the long one brings a trophy, which is shown before the list.
+                shown(Res.string.bowel_trophy_side_quest)
+                tap(Res.string.bowel_found_done)
                 shown(Res.string.bowel_all_entries)
                 waitUntilExactlyOneExists(
                     hasContentDescription("4.5 of 5") and hasClickAction(),
@@ -175,7 +180,7 @@ class EntryFormFlowTest {
         runFlow {
             launchApp {
                 openForm()
-                onNodeWithContentDescription(getString(Res.string.bowel_rating_more)).performClick()
+                onNodeWithContentDescription(getString(Res.string.bowel_rating_less)).performClick()
                 val save = button(Res.string.bowel_save)
                 mainClock.autoAdvance = false
                 save.performClick()
@@ -335,7 +340,7 @@ class EntryFormFlowTest {
                 openForm()
                 // AC-12: now, as clocks show it where the phone is.
                 onNodeWithText("Today, 11:00").assertExists()
-                onNodeWithContentDescription(getString(Res.string.bowel_rating_more)).performClick()
+                onNodeWithContentDescription(getString(Res.string.bowel_rating_less)).performClick()
                 pickDay("December 5, 2026")
                 pickTime(hour = 21, minute = 40)
                 onNodeWithText("Sat 5 Dec, 21:40").assertExists()
@@ -392,7 +397,7 @@ class EntryFormFlowTest {
         runFlow {
             launchApp { koin ->
                 openForm()
-                onNodeWithContentDescription(getString(Res.string.bowel_rating_more)).performClick()
+                onNodeWithContentDescription(getString(Res.string.bowel_rating_less)).performClick()
                 pickTime(hour = 10, minute = 30)
                 button(Res.string.bowel_save).performClick()
                 shown(Res.string.bowel_time_in_future)
@@ -556,7 +561,7 @@ class EntryFormFlowTest {
                 choice("Test library").performScrollTo().performClick()
                 choice("Home").assertIsOff()
                 choice("Test library").assertIsOn()
-                onNodeWithContentDescription(getString(Res.string.bowel_rating_more)).performScrollTo().performClick()
+                onNodeWithContentDescription(getString(Res.string.bowel_rating_less)).performScrollTo().performClick()
                 button(Res.string.bowel_save).performClick()
                 shown(Res.string.bowel_all_entries)
             }

@@ -49,6 +49,10 @@ internal class BathroomColors(
     val dayLater: Color,
     /** The outline of what isn't found yet. */
     val notFound: Color,
+    /** The inside of the trophy cabinet, the light behind the picked trophy, and the tile of one not found. */
+    val cabinet: Color,
+    val cabinetPicked: Color,
+    val emptyTile: Color,
 ) {
     /** The dashes between two sheets. */
     val tearLine = Color(0xFFBCD0D1)
@@ -81,7 +85,25 @@ internal class BathroomColors(
         )
     val unranked = Color(0xFFD5DEE3)
 
-    /** What the rolls of the stats stand on, and the ring on the end of one. */
+    /** Common, rare, epic, legendary and cursed. The ink on them is the light one, and white on legendary. */
+    val rarities =
+        listOf(
+            Color(0xFFA9BFC8),
+            Color(0xFF7FB0D0),
+            Color(0xFFBBA5E3),
+            Color(0xFF3D5468),
+            Color(0xFF9CC08D),
+        )
+    val onRarity = Color(0xFF24303A)
+    val onLegendary = Color(0xFFFFFFFF)
+
+    /** Under a trophy that isn't found. */
+    val emptyStand = Color(0xFF93A5AE)
+
+    /** The names on the wood of the cabinet. */
+    val onShelf = Color(0xFFFFFFFF)
+
+    /** What the rolls of the stats and the trophies stand on, and the ring on the end of a roll. */
     val shelf = Color(0xFF8A5A3B)
     val rollEndRing = Color(0xFF8FB0B3)
 }
@@ -111,6 +133,9 @@ private val light =
         onDayMany = Color(0xFFFFFFFF),
         dayLater = Color(0xFFD9E6E6),
         notFound = Color(0x36000000),
+        cabinet = Color(0xFFC6D6DD),
+        cabinetPicked = Color(0xFFE9F2F2),
+        emptyTile = Color(0xFFD5DEE3),
     )
 
 private val dark =
@@ -138,6 +163,9 @@ private val dark =
         onDayMany = Color(0xFF141A20),
         dayLater = Color(0xFF1C2D32),
         notFound = Color(0x47FFFFFF),
+        cabinet = Color(0xFF3F5568),
+        cabinetPicked = Color(0xFF566D80),
+        emptyTile = Color(0xFF2F404F),
     )
 
 internal val bathroomColors: BathroomColors

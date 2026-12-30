@@ -21,6 +21,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_add
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_description
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_found_done
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_line_ask
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_list_empty
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_name
@@ -29,6 +30,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_more
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_none
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_room
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_save
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_trophy_ghost_wipe
 import com.konolin.idontknow.core.ui.resources.nav_back
 import com.konolin.idontknow.resources.Res
 import com.konolin.idontknow.resources.addons_add
@@ -107,12 +109,17 @@ class BowelTrackerAppTest {
                 koin.addToHouse(*registeredAddons.toTypedArray())
                 openTab(Res.string.nav_settings)
 
-                // Twice: the second form starts empty again.
-                repeat(2) {
+                // Twice: the second form starts empty again. The first full roll brings a trophy (001 AC-74).
+                repeat(2) { time ->
                     openNewEntry()
                     onNodeWithContentDescription(getString(BowelRes.string.bowel_rating_more)).performClick()
                     tap(BowelRes.string.bowel_save)
                     waitUntilGone(BowelRes.string.bowel_save)
+                    if (time == 0) {
+                        waitUntilShown(BowelRes.string.bowel_trophy_ghost_wipe)
+                        tap(BowelRes.string.bowel_found_done)
+                        waitUntilGone(BowelRes.string.bowel_found_done)
+                    }
                     onNode(isSelectable() and hasText(getString(Res.string.nav_settings))).assertIsSelected()
                 }
             }

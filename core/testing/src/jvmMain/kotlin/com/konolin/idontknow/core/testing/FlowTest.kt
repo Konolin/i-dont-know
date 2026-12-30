@@ -28,7 +28,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import okio.Path
 import okio.Path.Companion.toOkioPath
@@ -59,10 +58,11 @@ public fun runFlowTest(
     val directory = Files.createTempDirectory("flow-test")
     // ViewModels need a main dispatcher, which the JVM doesn't have.
     Dispatchers.setMain(UnconfinedTestDispatcher())
+    // It stays installed afterwards, as a phone's does: work that a closed screen left on another thread still ends
+    // by looking for it, and without one it would fail whichever test runs then.
     try {
         FlowTest(directory.toOkioPath(), start, screen).test()
     } finally {
-        Dispatchers.resetMain()
         directory.deleteRecursively()
     }
 }
@@ -129,7 +129,7 @@ public class FlowTest internal constructor(
                 process.viewModelStore.clear()
                 files.close()
                 app.close()
-                // What was still reading ends now. Later it would look for the main dispatcher, and fail another test.
+                // What was still reading ends now, before the files are used or deleted.
                 disk.shutdown()
                 check(disk.awaitTermination(DISK_SECONDS, TimeUnit.SECONDS)) { "Something still uses the files" }
             }

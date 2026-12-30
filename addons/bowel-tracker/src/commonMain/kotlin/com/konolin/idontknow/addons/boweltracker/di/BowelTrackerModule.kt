@@ -18,6 +18,7 @@ import com.konolin.idontknow.addons.boweltracker.ui.list.EntryListViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.place.PlaceDialogViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.settings.BowelSettingsViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.stats.StatsViewModel
+import com.konolin.idontknow.addons.boweltracker.ui.trophies.TrophiesViewModel
 import com.konolin.idontknow.core.addonapi.AddonData
 import com.konolin.idontknow.core.addonapi.AddonId
 import com.konolin.idontknow.core.storage.AddonDatabaseHolder
@@ -67,6 +68,7 @@ private fun Module.screens(worker: CoroutineDispatcher) {
     viewModel {
         BathroomViewModel(
             repository = get(),
+            worker = worker,
             observeShownDuck = get(),
             clock = get(),
             currentTimeZone = TimeZoneContext.System::currentTimeZone,
@@ -93,6 +95,15 @@ private fun Module.screens(worker: CoroutineDispatcher) {
             observeShownDuck = get(),
             clock = get(),
             currentTimeZone = TimeZoneContext.System::currentTimeZone,
+            worker = worker,
+        )
+    }
+    viewModel {
+        TrophiesViewModel(
+            repository = get(),
+            clock = get(),
+            currentTimeZone = TimeZoneContext.System::currentTimeZone,
+            worker = worker,
         )
     }
     viewModel { parameters ->
