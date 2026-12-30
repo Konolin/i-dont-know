@@ -44,6 +44,9 @@ internal interface LeaveEvents {
 
     /** Closes the check of another list, so that this one can start (AC-40). */
     fun closeOther(listId: Uuid)
+
+    /** The check screen is in front, at first or again, perhaps after a night. */
+    fun resumed()
 }
 
 class LeaveViewModel(
@@ -60,11 +63,6 @@ class LeaveViewModel(
             val otherId = (open as? Outcome.Success)?.value?.takeIf { it != id }
             own.copy(other = (read as? Outcome.Success)?.value?.find { it.id == otherId })
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), LeaveState())
-
-    init {
-        // A check left open for half a day has ended (AC-59). A failure is logged, and the next opening tries again.
-        viewModelScope.launch { withContext(NonCancellable) { checks.closeOld() } }
-    }
 
     override fun leave(isSomethingLeft: Boolean) {
         if (isSomethingLeft) own.update { it.copy(isAsking = true) } else finish()
@@ -83,6 +81,11 @@ class LeaveViewModel(
             val error = withContext(NonCancellable) { checks.close(listId) }
             if (error != null) own.update { it.copy(failed = true) }
         }
+    }
+
+    /** A check left open for half a day has ended (AC-59). A failure is logged, and the next time tries again. */
+    override fun resumed() {
+        viewModelScope.launch { withContext(NonCancellable) { checks.closeOld() } }
     }
 
     fun errorShown() = own.update { it.copy(failed = false) }

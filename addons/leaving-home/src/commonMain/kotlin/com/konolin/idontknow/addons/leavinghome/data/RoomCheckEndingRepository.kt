@@ -41,7 +41,7 @@ class RoomCheckEndingRepository(
                 .items()
                 .itemsOf(listId)
                 .filter { it.onlyToday }
-                .forEach { rows.forget(it, now) }
+                .forEach { rows.takeOff(it, now) }
             null
         }
 

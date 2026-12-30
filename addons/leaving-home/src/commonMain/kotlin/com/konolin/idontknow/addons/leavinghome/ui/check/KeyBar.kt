@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,7 +36,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -60,6 +60,7 @@ import com.konolin.idontknow.addons.leavinghome.ui.drawing.LeavingKey
 import com.konolin.idontknow.addons.leavinghome.ui.drawing.SlideArrows
 import com.konolin.idontknow.addons.leavinghome.ui.drawing.hallColors
 import com.konolin.idontknow.core.ui.spacing
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -158,30 +159,12 @@ private fun KeyTrack(
         val travel = with(LocalDensity.current) { (maxWidth - KeyWidth).toPx() }
         val drag =
             rememberDraggableState { delta ->
-                scope.launch { way.snapTo((way.value + delta / travel).coerceIn(0f, 1f)) }
+                // At once, so that letting go finds the key where the finger left it.
+                scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    way.snapTo((way.value + delta / travel).coerceIn(0f, 1f))
+                }
             }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier =
-                Modifier
-                    .align(Alignment.Center)
-                    .fillMaxWidth()
-                    .padding(start = KeyWidth, end = LockSize + MaterialTheme.spacing.small)
-                    .graphicsLayer { alpha = 1f - way.value },
-        ) {
-            Text(
-                stringResource(Res.string.leaving_slide),
-                color = colors.white,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            // With large text the words need the room.
-            if (LocalDensity.current.fontScale <= LARGE_TEXT) SlideArrows(Modifier.size(width = 52.dp, height = 30.dp))
-        }
-        val atLock = Modifier.align(Alignment.CenterEnd).padding(end = MaterialTheme.spacing.tiny).size(LockSize)
-        KeyLock(turn.value * TURN_DEGREES, atLock)
+        WayToTheLock(way = way.value, turn = turn.value)
         Box(
             contentAlignment = Alignment.Center,
             modifier =
@@ -200,4 +183,35 @@ private fun KeyTrack(
             LeavingKey(Modifier.size(width = 84.dp, height = 40.dp))
         }
     }
+}
+
+/** What is on the track beside the key: the words, which fade as the key goes, and the lock. */
+@Composable
+private fun BoxScope.WayToTheLock(
+    way: Float,
+    turn: Float,
+) {
+    val colors = hallColors
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier
+                .align(Alignment.Center)
+                .fillMaxWidth()
+                .padding(start = KeyWidth, end = LockSize + MaterialTheme.spacing.small)
+                .alpha(1f - way),
+    ) {
+        Text(
+            stringResource(Res.string.leaving_slide),
+            color = colors.white,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        // With large text the words need the room.
+        if (LocalDensity.current.fontScale <= LARGE_TEXT) SlideArrows(Modifier.size(width = 52.dp, height = 30.dp))
+    }
+    val atLock = Modifier.align(Alignment.CenterEnd).padding(end = MaterialTheme.spacing.tiny).size(LockSize)
+    KeyLock(turn * TURN_DEGREES, atLock)
 }

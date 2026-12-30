@@ -73,6 +73,9 @@ class HallViewModel(
             // NonCancellable: leaving the screen at once must not lose the write.
             val error = withContext(NonCancellable) { lists.ensureStarterLists() }
             own.update { it.copy(startFailed = error != null) }
+            // A check left open for half a day ends when the addon is opened (AC-59). A failure is logged, and the
+            // next opening tries again.
+            withContext(NonCancellable) { checks.closeOld() }
         }
     }
 

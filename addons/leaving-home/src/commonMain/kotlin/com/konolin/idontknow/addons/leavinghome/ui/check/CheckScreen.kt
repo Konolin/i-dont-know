@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.konolin.idontknow.addons.leavinghome.domain.Checked
 import com.konolin.idontknow.addons.leavinghome.resources.Res
@@ -60,16 +61,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.uuid.Uuid
 
-/** Where a check leads to. */
-internal class CheckNavigation(
-    val onBack: () -> Unit,
-    val onTakeToday: () -> Unit,
-    /** The check of another list, which hasn't ended. */
-    val onOtherCheck: (listId: Uuid) -> Unit,
-    /** The check is finished. */
-    val onLeft: () -> Unit,
-)
-
 /** A drawing is as wide as it was drawn. */
 private val DrawingWidth = 390.dp
 
@@ -84,6 +75,10 @@ internal fun CheckScreen(
     val leave by leaveViewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state is CheckUiState.Gone) {
         if (state is CheckUiState.Gone) navigation.onBack()
+    }
+    LifecycleResumeEffect(leaveViewModel) {
+        leaveViewModel.resumed()
+        onPauseOrDispose {}
     }
     LaunchedEffect(leave.hasLeft) {
         if (leave.hasLeft) navigation.onLeft()
