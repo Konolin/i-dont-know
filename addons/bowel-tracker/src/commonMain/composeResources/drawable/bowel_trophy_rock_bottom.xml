@@ -1,0 +1,30 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- docs/design/bathroom/art/trophy_rock_bottom.svg -->
+    <path
+        android:fillColor="#6D7C86"
+        android:pathData="M4 64l8-20 12-6 14 3 14-3 8 26z" />
+    <path
+        android:fillColor="#8895A0"
+        android:pathData="M12 44l12-6 4 26H4z" />
+    <group
+        android:pivotX="32"
+        android:pivotY="28"
+        android:rotation="-14">
+        <path
+            android:fillColor="#B58A64"
+            android:pathData="M18,17h28v20h-28z" />
+        <path
+            android:fillColor="#B58A64"
+            android:pathData="M13,27A5,10 0 1 0 23,27A5,10 0 1 0 13,27Z" />
+        <path
+            android:fillColor="#C79C77"
+            android:pathData="M41,27A5,10 0 1 0 51,27A5,10 0 1 0 41,27Z" />
+        <path
+            android:fillColor="#6E4A2F"
+            android:pathData="M43,27A3,6.5 0 1 0 49,27A3,6.5 0 1 0 43,27Z" />
+    </group>
+</vector>

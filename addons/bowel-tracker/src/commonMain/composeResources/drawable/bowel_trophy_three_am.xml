@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- docs/design/bathroom/art/trophy_three_am.svg -->
+    <path
+        android:fillColor="#F4C86A"
+        android:pathData="M40 14A25 25 0 1 0 56 50 21 21 0 0 1 40 14z" />
+    <path
+        android:fillColor="#24303A"
+        android:pathData="M21,38A3,3 0 1 0 27,38A3,3 0 1 0 21,38Z" />
+    <path
+        android:strokeColor="#24303A"
+        android:strokeWidth="3"
+        android:strokeMiterLimit="4"
+        android:strokeLineCap="round"
+        android:pathData="M30 47q-5 5-10 1" />
+    <path
+        android:fillColor="#000000"
+        android:strokeColor="#24303A"
+        android:strokeWidth="3"
+        android:strokeMiterLimit="4"
+        android:strokeLineCap="round"
+        android:pathData="M19 31l9 3" />
+    <path
+        android:fillColor="#C4604E"
+        android:pathData="M8 17L4 2l10 6 6-8 5 9 10-5-4 13z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50 18l2 4 4 2-4 2-2 4-2-4-4-2 4-2zM59 32l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z" />
+</vector>

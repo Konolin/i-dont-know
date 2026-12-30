@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- docs/design/bathroom/art/trophy_speedrun.svg -->
+    <path
+        android:fillColor="#6D7C86"
+        android:pathData="M27 2h10v8H27zM48 12l5-5 5 5-5 5z" />
+    <path
+        android:fillColor="#C4604E"
+        android:pathData="M5,37A27,27 0 1 0 59,37A27,27 0 1 0 5,37Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,37A20,20 0 1 0 52,37A20,20 0 1 0 12,37Z" />
+    <path
+        android:fillColor="#F4C86A"
+        android:pathData="M32 17a20 20 0 0 1 17 9.5L32 37z" />
+    <path
+        android:fillColor="#000000"
+        android:strokeColor="#24303A"
+        android:strokeWidth="3.5"
+        android:strokeMiterLimit="4"
+        android:strokeLineCap="round"
+        android:pathData="M32 37L43 25" />
+    <path
+        android:fillColor="#24303A"
+        android:pathData="M28.5,37A3.5,3.5 0 1 0 35.5,37A3.5,3.5 0 1 0 28.5,37Z" />
+</vector>

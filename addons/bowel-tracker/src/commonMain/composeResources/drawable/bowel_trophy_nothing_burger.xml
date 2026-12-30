@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- docs/design/bathroom/art/trophy_nothing_burger.svg -->
+    <path
+        android:fillColor="#E5B24C"
+        android:pathData="M6 24C6 10 18 4 32 4s26 6 26 20z" />
+    <path
+        android:fillColor="#000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5"
+        android:strokeMiterLimit="4"
+        android:strokeLineCap="round"
+        android:pathData="M20 13l4 2M32 9l4 1M42 15l4-1M30 18l4 1" />
+    <path
+        android:fillColor="#E5B24C"
+        android:pathData="M8 50h48v4a10 10 0 0 1-10 10H18A10 10 0 0 1 8 54z" />
+    <path
+        android:fillColor="#000000"
+        android:strokeColor="#6D7C86"
+        android:strokeWidth="2.5"
+        android:strokeMiterLimit="4"
+        android:strokeLineCap="round"
+        android:pathData="M12 31h4M21 31h4M30 31h4M39 31h4M48 31h4M12 43h4M21 43h4M30 43h4M39 43h4M48 43h4" />
+</vector>

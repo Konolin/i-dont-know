@@ -1,0 +1,40 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- docs/design/bathroom/art/trophy_frequent_flyer.svg -->
+    <path
+        android:strokeColor="#6D7C86"
+        android:strokeWidth="4"
+        android:strokeMiterLimit="4"
+        android:pathData="M23 14V5h18v9" />
+    <path
+        android:fillColor="#5F8761"
+        android:pathData="M15,13h34a7,7 0 0 1 7,7v32a7,7 0 0 1 -7,7h-34a7,7 0 0 1 -7,-7v-32a7,7 0 0 1 7,-7z" />
+    <path
+        android:fillColor="#000000"
+        android:strokeColor="#4C7050"
+        android:strokeWidth="4"
+        android:strokeMiterLimit="4"
+        android:pathData="M18 13v46M46 13v46" />
+    <path
+        android:fillColor="#24303A"
+        android:pathData="M12,60A4,4 0 1 0 20,60A4,4 0 1 0 12,60Z" />
+    <path
+        android:fillColor="#24303A"
+        android:pathData="M44,60A4,4 0 1 0 52,60A4,4 0 1 0 44,60Z" />
+    <path
+        android:fillColor="#F4C86A"
+        android:pathData="M22,30A10,10 0 1 0 42,30A10,10 0 1 0 22,30Z" />
+    <path
+        android:fillColor="#000000"
+        android:strokeColor="#24303A"
+        android:strokeWidth="2.5"
+        android:strokeMiterLimit="4"
+        android:strokeLineCap="round"
+        android:pathData="M25 32l14-5M29 26l5 8" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M26,44h12a2,2 0 0 1 2,2v5a2,2 0 0 1 -2,2h-12a2,2 0 0 1 -2,-2v-5a2,2 0 0 1 2,-2z" />
+</vector>

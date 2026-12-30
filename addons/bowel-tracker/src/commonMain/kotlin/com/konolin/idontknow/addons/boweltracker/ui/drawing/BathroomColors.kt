@@ -47,6 +47,8 @@ internal class BathroomColors(
     val dayMany: Color,
     val onDayMany: Color,
     val dayLater: Color,
+    /** The outline of what isn't found yet. */
+    val notFound: Color,
 ) {
     /** The dashes between two sheets. */
     val tearLine = Color(0xFFBCD0D1)
@@ -108,6 +110,7 @@ private val light =
         dayMany = Color(0xFF24575A),
         onDayMany = Color(0xFFFFFFFF),
         dayLater = Color(0xFFD9E6E6),
+        notFound = Color(0x36000000),
     )
 
 private val dark =
@@ -134,6 +137,7 @@ private val dark =
         dayMany = Color(0xFF8FCFD1),
         onDayMany = Color(0xFF141A20),
         dayLater = Color(0xFF1C2D32),
+        notFound = Color(0x47FFFFFF),
     )
 
 internal val bathroomColors: BathroomColors

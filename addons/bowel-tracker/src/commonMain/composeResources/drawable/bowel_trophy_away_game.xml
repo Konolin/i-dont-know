@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- docs/design/bathroom/art/trophy_away_game.svg -->
+    <group
+        android:translateX="-6"
+        android:translateY="0">
+        <path
+            android:fillColor="#6D7C86"
+            android:pathData="M34 64V24a11 11 0 0 1 11-11h13v12H46v39z" />
+    </group>
+    <path
+        android:fillColor="#6D7C86"
+        android:pathData="M10 13h26v10H10z" />
+    <path
+        android:fillColor="#8895A0"
+        android:pathData="M10 13h10v18H10z" />
+    <path
+        android:fillColor="#4F7690"
+        android:pathData="M15 34c5 7 8 10 8 15a8 8 0 0 1-16 0c0-5 3-8 8-15z" />
+    <path
+        android:fillColor="#C4604E"
+        android:pathData="M34 3h14v6H34z" />
+    <path
+        android:fillColor="#C4604E"
+        android:pathData="M38 8h6v8h-6z" />
+    <path
+        android:fillColor="#6D7C86"
+        android:pathData="M22 60h30v4H22z" />
+</vector>
