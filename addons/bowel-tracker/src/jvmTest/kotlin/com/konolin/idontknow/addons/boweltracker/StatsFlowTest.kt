@@ -14,7 +14,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
-import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -27,13 +26,9 @@ import com.konolin.idontknow.addons.boweltracker.data.BERLIN
 import com.konolin.idontknow.addons.boweltracker.data.BUILT_IN_NAMES
 import com.konolin.idontknow.addons.boweltracker.data.NOW
 import com.konolin.idontknow.addons.boweltracker.data.placeName
-import com.konolin.idontknow.addons.boweltracker.data.rating
-import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
 import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
 import com.konolin.idontknow.addons.boweltracker.domain.Currency
-import com.konolin.idontknow.addons.boweltracker.domain.EntryDraft
 import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
-import com.konolin.idontknow.addons.boweltracker.domain.Minutes
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.PayAmount
 import com.konolin.idontknow.addons.boweltracker.domain.Place
@@ -67,7 +62,7 @@ import com.konolin.idontknow.core.testing.FlowTest
 import com.konolin.idontknow.core.testing.changeDatabase
 import com.konolin.idontknow.core.testing.runAddonFlowTest
 import kotlinx.coroutines.Dispatchers
-import kotlinx.datetime.TimeZone
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.TimeZoneContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -100,9 +95,9 @@ class StatsFlowTest {
                 onNodeWithContentDescription(getString(Res.string.bowel_calendar_before)).assertIsNotEnabled()
                 onNodeWithContentDescription(getString(Res.string.bowel_calendar_after)).assertIsNotEnabled()
                 onNodeWithText(getString(Res.string.bowel_stats_all)).assertDoesNotExist()
-                onNode(tab(Res.string.bowel_stats_calendar)).assertIsSelected()
-                onNode(tab(Res.string.bowel_stats_company)).performClick()
-                onNode(tab(Res.string.bowel_stats_company)).assertIsSelected()
+                onNode(statsTab(Res.string.bowel_stats_calendar)).assertIsSelected()
+                onNode(statsTab(Res.string.bowel_stats_company)).performClick()
+                onNode(statsTab(Res.string.bowel_stats_company)).assertIsSelected()
                 onNodeWithText("December 2026").assertDoesNotExist()
             }
         }
@@ -184,7 +179,7 @@ class StatsFlowTest {
                 shown(Res.string.bowel_load_failed)
                 onNodeWithText("December 2026").assertDoesNotExist()
                 onNodeWithText(getString(Res.string.bowel_stats_empty)).assertDoesNotExist()
-                onNode(tab(Res.string.bowel_stats_company)).performClick()
+                onNode(statsTab(Res.string.bowel_stats_company)).performClick()
                 shown(Res.string.bowel_load_failed)
                 assertNoReceipt()
             }
@@ -214,7 +209,7 @@ class StatsFlowTest {
                     onNodeWithText("December 2026").assertDoesNotExist()
                     onNodeWithText("1 entry since 7 Dec").assertDoesNotExist()
                     onNodeWithText(getString(Res.string.bowel_stats_all)).assertDoesNotExist()
-                    onNode(tab(Res.string.bowel_stats_company)).performClick()
+                    onNode(statsTab(Res.string.bowel_stats_company)).performClick()
                     shown(Res.string.bowel_load_failed)
                     assertNoReceipt()
                 }
@@ -230,18 +225,18 @@ class StatsFlowTest {
                 waitUntilExactlyOneExists(mirror, timeoutMillis = 5_000)
                 // Far from the word on it.
                 onNode(mirror).assertHeightIsAtLeast(90.dp).performTouchInput { click(Offset(centerX, height * 0.1f)) }
-                waitUntilExactlyOneExists(tab(Res.string.bowel_stats_tiers), timeoutMillis = 5_000)
+                waitUntilExactlyOneExists(statsTab(Res.string.bowel_stats_tiers), timeoutMillis = 5_000)
                 onNode(hasText(getString(Res.string.bowel_stats)) and isHeading()).assertExists()
-                onNode(tab(Res.string.bowel_stats_tiers)).performClick()
+                onNode(statsTab(Res.string.bowel_stats_tiers)).performClick()
 
                 leaveApp()
                 waitForIdle()
                 returnToApp()
                 waitForIdle()
 
-                onNode(tab(Res.string.bowel_stats_tiers)).assertIsSelected()
+                onNode(statsTab(Res.string.bowel_stats_tiers)).assertIsSelected()
                 onNodeWithText("December 2026").assertDoesNotExist()
-                onNode(tab(Res.string.bowel_stats_calendar)).performClick()
+                onNode(statsTab(Res.string.bowel_stats_calendar)).performClick()
                 shown("December 2026")
             }
         }
@@ -469,7 +464,7 @@ class StatsFlowTest {
 
             launchApp {
                 openStats()
-                onNode(tab(Res.string.bowel_stats_company)).performClick()
+                onNode(statsTab(Res.string.bowel_stats_company)).performClick()
                 shown(Res.string.bowel_company_paid)
                 shown("Deductible? Don't ask me.")
                 assertRow("Your boss has paid you", "€13.00", "to sit for 40 min")
@@ -497,7 +492,7 @@ class StatsFlowTest {
 
             launchApp {
                 openStats()
-                onNode(tab(Res.string.bowel_stats_company)).performClick()
+                onNode(statsTab(Res.string.bowel_stats_company)).performClick()
                 shown(Res.string.bowel_company_empty)
                 shown("Not counted: 1 entry without pay or minutes")
                 assertRow(
@@ -520,7 +515,7 @@ class StatsFlowTest {
 
             launchApp {
                 openStats()
-                onNode(tab(Res.string.bowel_stats_company)).performClick()
+                onNode(statsTab(Res.string.bowel_stats_company)).performClick()
                 assertRow("Your boss has paid you", "€18.00", "to sit for 1 h 00 min")
                 assertRow("Your pay", "€18.00 an hour")
                 assertRow("A year at this pace", "€469.29")
@@ -554,7 +549,7 @@ class StatsFlowTest {
 
             launchApp {
                 openStats()
-                onNode(tab(Res.string.bowel_stats_company)).performClick()
+                onNode(statsTab(Res.string.bowel_stats_company)).performClick()
                 val rows =
                     listOf(
                         "30 Dec 2025 to 2 Jan" to "€12.00 an hour",
@@ -602,7 +597,7 @@ class StatsFlowTest {
 
             launchApp {
                 openStats()
-                onNode(tab(Res.string.bowel_stats_company)).performClick()
+                onNode(statsTab(Res.string.bowel_stats_company)).performClick()
                 assertRow("Your boss has paid you", "20.00 lei", "to sit for 20 min")
                 assertRow("Sittings", "1")
                 assertRow("Average", "20 min, 20.00 lei")
@@ -629,7 +624,7 @@ class StatsFlowTest {
 
             launchApp {
                 openStats()
-                onNode(tab(Res.string.bowel_stats_company)).performClick()
+                onNode(statsTab(Res.string.bowel_stats_company)).performClick()
                 shown(Res.string.bowel_company_empty)
                 assertRow(
                     getString(Res.string.bowel_company_keeps),
@@ -677,27 +672,6 @@ class StatsFlowTest {
         waitForIdle()
     }
 
-    private fun entry(
-        back: kotlin.time.Duration,
-        halves: Int = 8,
-        minutes: Int? = null,
-        kinds: Set<EntryKind> = emptySet(),
-        type: StoolType? = null,
-    ) = EntryDraft(
-        occurredAt = NOW - back,
-        rating = rating(halves),
-        kinds = kinds,
-        stoolType = type,
-        minutes = minutes?.let { checkNotNull(Minutes.of(it)) },
-    )
-
-    private suspend fun Koin.add(
-        draft: EntryDraft,
-        zone: TimeZone = TimeZone.UTC,
-    ) {
-        assertIs<Outcome.Success<*>>(get<BowelEntryRepository>().add(draft, zone))
-    }
-
     private suspend fun Koin.payPerHour(amount: String) {
         val pay = checkNotNull(PayAmount.of(amount))
         assertNull(get<BowelSettingsRepository>().change { it.copy(pay = it.pay.copy(amount = pay)) })
@@ -706,17 +680,4 @@ class StatsFlowTest {
     private suspend fun Koin.payIn(currency: Currency) {
         assertNull(get<BowelSettingsRepository>().change { it.copy(pay = it.pay.copy(currency = currency)) })
     }
-
-    private suspend fun ComposeUiTest.openStats() {
-        val mirror = hasText(getString(Res.string.bowel_stats)) and hasClickAction()
-        waitUntilExactlyOneExists(mirror, timeoutMillis = 5_000)
-        onNode(mirror).performClick()
-        waitUntilExactlyOneExists(tab(Res.string.bowel_stats_calendar), timeoutMillis = 5_000)
-    }
-
-    private suspend fun tab(label: StringResource) = hasText(getString(label)) and isSelectable()
-
-    private suspend fun ComposeUiTest.shown(text: StringResource) = shown(getString(text))
-
-    private fun ComposeUiTest.shown(text: String) = waitUntilExactlyOneExists(hasText(text), timeoutMillis = 5_000)
 }

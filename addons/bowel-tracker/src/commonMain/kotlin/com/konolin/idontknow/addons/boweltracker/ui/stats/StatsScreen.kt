@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.konolin.idontknow.addons.boweltracker.domain.Place
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_load_failed
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_not_medical_advice
@@ -69,7 +71,7 @@ internal fun StatsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val calendar = CalendarActions(viewModel::previousMonth, viewModel::nextMonth, viewModel::pick)
-    StatsContent(state, onBack, onTab = viewModel::open, calendar = calendar)
+    StatsContent(state, onBack, onTab = viewModel::open, calendar = calendar, onPlace = viewModel::show)
 }
 
 @Composable
@@ -78,22 +80,40 @@ internal fun StatsContent(
     onBack: () -> Unit,
     onTab: (StatsTab) -> Unit,
     calendar: CalendarActions,
+    onPlace: (Place) -> Unit,
 ) {
     val content = state.content
     WallScreen(stringResource(Res.string.bowel_stats), onBack, subtitle = content.subtitle()) {
-        Column(Modifier.widthIn(max = PageMaxWidth).fillMaxSize()) {
-            Tabs(state.tab, onTab)
-            // Every tab starts at its top.
-            key(state.tab) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-                    modifier =
+        BoxWithConstraints(Modifier.widthIn(max = PageMaxWidth).fillMaxSize()) {
+            // With large text the card scrolls too, so that the list above it keeps half of the page.
+            val cardMaxHeight = maxHeight / 2
+            Column(Modifier.fillMaxSize()) {
+                Tabs(state.tab, onTab)
+                // Every tab starts at its top.
+                key(state.tab) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
+                                .padding(vertical = MaterialTheme.spacing.screen),
+                    ) {
+                        Tab(state.tab, content, calendar, onPlace)
+                    }
+                }
+                // Below the list and not over it, so that it never covers something to tap.
+                val place = (content as? StatsData.Loaded)?.place
+                if (state.tab == StatsTab.TIERS && place != null) {
+                    PlaceCard(
+                        place,
                         Modifier
-                            .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
-                            .padding(vertical = MaterialTheme.spacing.screen),
-                ) {
-                    Tab(state.tab, content, calendar)
+                            .padding(horizontal = MaterialTheme.spacing.large)
+                            .padding(bottom = MaterialTheme.spacing.large)
+                            .heightIn(max = cardMaxHeight)
+                            .verticalScroll(rememberScrollState()),
+                    )
                 }
             }
         }
@@ -105,6 +125,7 @@ private fun Tab(
     tab: StatsTab,
     content: StatsData,
     calendar: CalendarActions,
+    onPlace: (Place) -> Unit,
 ) {
     val inset = Modifier.padding(horizontal = MaterialTheme.spacing.screen)
     when (content) {
@@ -117,7 +138,9 @@ private fun Tab(
         is StatsData.Loaded -> {
             if (tab == StatsTab.COMPANY) {
                 CompanyTimeReceipt(content.company, content.today)
-            } else if (tab == StatsTab.CALENDAR) {
+            } else if (tab == StatsTab.TIERS) {
+                TierListTab(content.tierList, content.place, onPlace, inset)
+            } else {
                 // Closer to the edges than the other cards: see CalendarCard.
                 val wide = Modifier.padding(horizontal = MaterialTheme.spacing.tiny)
                 CalendarCard(content.calendar, content.duck, calendar, wide)

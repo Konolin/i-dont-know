@@ -16,9 +16,8 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import com.konolin.idontknow.addons.boweltracker.resources.Res
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_staff_accountant
 import com.konolin.idontknow.core.ui.spacing
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 private val StaffWidth = 92.dp
@@ -26,11 +25,12 @@ private val TailLength = 13.dp
 private val TailBase = 18.dp
 
 /**
- * The duck that counts the pay, with what it says in a bubble of [paper] beside it, or below it if the longest word
- * doesn't fit beside it, as with large text.
+ * One of the ducks that work here, such as the accountant, with what it says in a bubble of [paper] beside it, or below
+ * it if the longest word doesn't fit beside it, as with large text.
  */
 @Composable
-internal fun Accountant(
+internal fun StaffDuck(
+    drawing: DrawableResource,
     line: String,
     paper: Color,
     ink: Color,
@@ -38,7 +38,7 @@ internal fun Accountant(
     /** Where the bubble stands beside the duck. */
     alignment: Alignment.Vertical = Alignment.Top,
 ) {
-    val painter = painterResource(Res.drawable.bowel_staff_accountant)
+    val painter = painterResource(drawing)
     Layout(
         content = {
             Canvas(Modifier.width(StaffWidth).aspectRatio(DuckBody.width / DuckBody.height)) {

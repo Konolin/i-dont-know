@@ -65,6 +65,18 @@ internal class BathroomColors(
     val mirrorShine = Color(0xFFDCE7EB)
     val towel = Color(0xFFC4604E)
 
+    /** The tiers S to F, and the box of a place without a rank. The ink on them is the light one in both themes. */
+    val tiers =
+        listOf(
+            Color(0xFFEFA08F),
+            Color(0xFFF4C86A),
+            Color(0xFFF0E28A),
+            Color(0xFFB7D3A4),
+            Color(0xFFA9C6E0),
+            Color(0xFFC9BCE6),
+        )
+    val unranked = Color(0xFFD5DEE3)
+
     /** What the rolls of the stats stand on, and the ring on the end of one. */
     val shelf = Color(0xFF8A5A3B)
     val rollEndRing = Color(0xFF8FB0B3)

@@ -339,4 +339,40 @@
     <string name="bowel_record_hour">Strangest hour</string>
     <string name="bowel_record_average">Average roll</string>
     <string name="bowel_record_average_line">%1$s, statistically</string>
+    <string name="bowel_tier_s">Would move in</string>
+    <string name="bowel_tier_a">Would sit again</string>
+    <string name="bowel_tier_b">No complaints</string>
+    <string name="bowel_tier_c">It has a door</string>
+    <string name="bowel_tier_d">Only if I must</string>
+    <string name="bowel_tier_f">We left early</string>
+    <string name="bowel_tier_none">Not ranked yet</string>
+    <string name="bowel_tier_empty">Nobody yet. There is still time.</string>
+    <string name="bowel_tier_unranked">Not ranked. The judge wants 3 visits first.</string>
+    <string name="bowel_tier_average">Average roll %1$s of 5</string>
+    <plurals name="bowel_tier_visits">
+        <item quantity="one">%1$d visit</item>
+        <item quantity="other">%1$d visits</item>
+    </plurals>
+    <plurals name="bowel_tier_minutes">
+        <item quantity="one">%1$s, %2$d min</item>
+        <item quantity="other">%1$s, about %2$d min each</item>
+    </plurals>
+    <string name="bowel_tier_mostly_morning">Mostly %1$s, in the morning</string>
+    <string name="bowel_tier_mostly_noon">Mostly %1$s, around noon</string>
+    <string name="bowel_tier_mostly_evening">Mostly %1$s, in the evening</string>
+    <string name="bowel_tier_mostly_night">Mostly %1$s, at night</string>
+    <string name="bowel_tier_time_morning">Mostly in the morning</string>
+    <string name="bowel_tier_time_noon">Mostly around noon</string>
+    <string name="bowel_tier_time_evening">Mostly in the evening</string>
+    <string name="bowel_tier_time_night">Mostly at night</string>
+    <string name="bowel_judge_home">Home advantage. Allowed.</string>
+    <string name="bowel_judge_work">The door has a gap. We all saw.</string>
+    <string name="bowel_judge_friends_home">They heard everything.</string>
+    <string name="bowel_judge_s">There was a candle. Case closed.</string>
+    <string name="bowel_judge_a">Approved. Bring paper anyway.</string>
+    <string name="bowel_judge_b">No objections.</string>
+    <string name="bowel_judge_c">The court has seen worse.</string>
+    <string name="bowel_judge_d">Someone knocked. Twice.</string>
+    <string name="bowel_judge_f">We do not speak of it.</string>
+    <string name="bowel_judge_none">The court needs more evidence.</string>
 </resources>
