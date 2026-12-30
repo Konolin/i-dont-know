@@ -182,6 +182,7 @@ class StatsFlowTest {
                 onNode(statsTab(Res.string.bowel_stats_company)).performClick()
                 shown(Res.string.bowel_load_failed)
                 assertNoReceipt()
+                assertNoTierList()
             }
         }
 
@@ -212,6 +213,7 @@ class StatsFlowTest {
                     onNode(statsTab(Res.string.bowel_stats_company)).performClick()
                     shown(Res.string.bowel_load_failed)
                     assertNoReceipt()
+                    assertNoTierList()
                 }
                 changeDatabase(addon.id, repair)
             }

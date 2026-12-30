@@ -75,15 +75,18 @@ internal fun TierListTab(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)) {
-        StaffDuck(
-            Res.drawable.bowel_staff_judge,
-            stringResource(judgeLine(shown)),
-            paper = MaterialTheme.colorScheme.surfaceContainer,
-            ink = MaterialTheme.colorScheme.onSurface,
-        )
-        // The gaps between the rows let the tiles through.
-        Column(Modifier.clip(ListShape), verticalArrangement = Arrangement.spacedBy(RowGap)) {
-            list.tiers.forEach { (tier, places) -> TierRow(tier, places, shown, onShow) }
+        // The judge stands on the list.
+        Column {
+            StaffDuck(
+                Res.drawable.bowel_staff_judge,
+                stringResource(judgeLine(shown)),
+                paper = MaterialTheme.colorScheme.surfaceContainer,
+                ink = MaterialTheme.colorScheme.onSurface,
+            )
+            // The gaps between the rows let the tiles through.
+            Column(Modifier.clip(ListShape), verticalArrangement = Arrangement.spacedBy(RowGap)) {
+                list.tiers.forEach { (tier, places) -> TierRow(tier, places, shown, onShow) }
+            }
         }
         if (list.unranked.isNotEmpty()) Unranked(list.unranked, shown, onShow)
     }
@@ -174,7 +177,7 @@ private fun Chip(
             Modifier
                 .heightIn(min = ChipHeight)
                 .clip(ChipShape)
-                .background(if (selected) colors.primaryContainer else colors.background)
+                .background(if (selected) colors.primaryContainer else bathroomColors.chip)
                 .selectable(selected = selected, role = Role.RadioButton) { onShow(place.place) }
                 .padding(MaterialTheme.spacing.small),
     ) {

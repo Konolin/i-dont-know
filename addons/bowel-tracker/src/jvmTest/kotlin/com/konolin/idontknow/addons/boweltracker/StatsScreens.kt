@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import com.konolin.idontknow.addons.boweltracker.data.NOW
@@ -17,6 +18,10 @@ import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.StoolType
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_stats
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_tier_empty
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_stats_tiers
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_load_failed
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_judge_none
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_stats_calendar
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.StringResource
@@ -63,3 +68,12 @@ internal suspend fun ComposeUiTest.shown(text: StringResource) = shown(getString
 
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.shown(text: String) = waitUntilExactlyOneExists(hasText(text), timeoutMillis = 5_000)
+
+/** The third tab says that it failed to load, and judges nothing. */
+@OptIn(ExperimentalTestApi::class)
+internal suspend fun ComposeUiTest.assertNoTierList() {
+    onNode(statsTab(Res.string.bowel_stats_tiers)).performClick()
+    shown(Res.string.bowel_load_failed)
+    onNodeWithText(getString(Res.string.bowel_tier_empty)).assertDoesNotExist()
+    onNodeWithText(getString(Res.string.bowel_judge_none)).assertDoesNotExist()
+}

@@ -52,6 +52,23 @@ class TierListTest {
     }
 
     @Test
+    fun `AC-112 an average that is only told as the limit stays below it`() {
+        // Ten visits rated 4.5 and one rated 4 are 4.45, which reads 4.5 but is no S.
+        val list = tierList(List(10) { visit(home, halves = 9) } + visit(home, halves = 8))
+
+        assertEquals(45, list.places.single().averageTenths)
+        assertEquals(Tier.A, list.places.single().tier)
+    }
+
+    @Test
+    fun `AC-113 the kind most visits have is told also if it stands later`() {
+        val entries =
+            listOf(EntryKind.EASY, EntryKind.HARD, EntryKind.HARD).map { visit(home, kinds = setOf(it)) }
+
+        assertEquals(EntryKind.HARD, tierList(entries).places.single().kind)
+    }
+
+    @Test
     fun `AC-112 the average is told with one decimal halves up`() {
         // 4.375 is told as 4.4 and 3.25 as 3.3.
         assertEquals(44, tierList(listOf(9, 9, 9, 8).map { visit(home, halves = it) }).shown(null)?.averageTenths)

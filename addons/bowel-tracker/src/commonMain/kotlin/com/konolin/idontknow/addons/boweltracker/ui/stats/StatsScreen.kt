@@ -29,6 +29,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -58,6 +59,10 @@ import org.koin.compose.viewmodel.koinViewModel
 private const val COMPANY_SHARE = 1.35f
 
 private val PageMaxWidth = 440.dp
+
+/** Below this height the card of a place doesn't stay in place, and above it takes at most this share. */
+private val LowPage = 480.dp
+private const val CARD_SHARE = 0.4f
 private val TabShape = RoundedCornerShape(bottomStart = 6.dp, bottomEnd = 6.dp)
 private val TabHeight = 52.dp
 private val Stripe = 4.dp
@@ -85,8 +90,11 @@ internal fun StatsContent(
     val content = state.content
     WallScreen(stringResource(Res.string.bowel_stats), onBack, subtitle = content.subtitle()) {
         BoxWithConstraints(Modifier.widthIn(max = PageMaxWidth).fillMaxSize()) {
-            // With large text the card scrolls too, so that the list above it keeps half of the page.
-            val cardMaxHeight = maxHeight / 2
+            // The card of a place stays below the list. Where the page is low, or its text large, it would leave no
+            // room for the list, so it scrolls with it there.
+            val pinned = maxHeight >= LowPage * LocalDensity.current.fontScale
+            val cardMaxHeight = maxHeight * CARD_SHARE
+            val place = (content as? StatsData.Loaded)?.place?.takeIf { state.tab == StatsTab.TIERS }
             Column(Modifier.fillMaxSize()) {
                 Tabs(state.tab, onTab)
                 // Every tab starts at its top.
@@ -101,19 +109,24 @@ internal fun StatsContent(
                                 .padding(vertical = MaterialTheme.spacing.screen),
                     ) {
                         Tab(state.tab, content, calendar, onPlace)
+                        if (place != null && !pinned) {
+                            PlaceCard(place, Modifier.padding(horizontal = MaterialTheme.spacing.large))
+                        }
                     }
                 }
                 // Below the list and not over it, so that it never covers something to tap.
-                val place = (content as? StatsData.Loaded)?.place
-                if (state.tab == StatsTab.TIERS && place != null) {
-                    PlaceCard(
-                        place,
-                        Modifier
-                            .padding(horizontal = MaterialTheme.spacing.large)
-                            .padding(bottom = MaterialTheme.spacing.large)
-                            .heightIn(max = cardMaxHeight)
-                            .verticalScroll(rememberScrollState()),
-                    )
+                if (place != null && pinned) {
+                    // Another place starts at its top again.
+                    key(place.place) {
+                        PlaceCard(
+                            place,
+                            Modifier
+                                .padding(horizontal = MaterialTheme.spacing.large)
+                                .padding(bottom = MaterialTheme.spacing.large)
+                                .heightIn(max = cardMaxHeight)
+                                .verticalScroll(rememberScrollState()),
+                        )
+                    }
                 }
             }
         }
