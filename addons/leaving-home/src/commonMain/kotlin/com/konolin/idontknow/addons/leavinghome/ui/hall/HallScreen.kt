@@ -17,14 +17,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.konolin.idontknow.addons.leavinghome.domain.ListName
 import com.konolin.idontknow.addons.leavinghome.domain.StarterNames
 import com.konolin.idontknow.addons.leavinghome.resources.Res
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_gear
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_new
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_load_failed
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_name
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_next_none
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_settings
 import com.konolin.idontknow.addons.leavinghome.ui.NameDialog
 import com.konolin.idontknow.addons.leavinghome.ui.starterNames
 import com.konolin.idontknow.addons.leavinghome.ui.summary.SummaryScreen
 import com.konolin.idontknow.core.ui.AddonTopBar
+import com.konolin.idontknow.core.ui.BarButton
 import com.konolin.idontknow.core.ui.spacing
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -79,6 +82,13 @@ internal fun HallContent(
                 navigation.onBack,
                 // Until there are reminders, there is none to name.
                 subtitle = stringResource(Res.string.leaving_next_none).takeIf { state is HallUiState.Loaded },
+                trailing = {
+                    BarButton(
+                        Res.drawable.leaving_gear,
+                        stringResource(Res.string.leaving_settings),
+                        navigation.onSettings,
+                    )
+                },
             )
         },
         containerColor = MaterialTheme.colorScheme.primaryContainer,

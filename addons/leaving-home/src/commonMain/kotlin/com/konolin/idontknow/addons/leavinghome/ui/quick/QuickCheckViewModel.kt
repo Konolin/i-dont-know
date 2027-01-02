@@ -3,6 +3,7 @@ package com.konolin.idontknow.addons.leavinghome.ui.quick
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.konolin.idontknow.addons.leavinghome.domain.CheckEndingRepository
+import com.konolin.idontknow.addons.leavinghome.domain.CheckHistoryRepository
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingList
 import com.konolin.idontknow.addons.leavinghome.domain.ListRepository
 import com.konolin.idontknow.addons.leavinghome.domain.Outcome
@@ -36,6 +37,7 @@ sealed interface QuickTarget {
 class QuickCheckViewModel(
     lists: ListRepository,
     endings: CheckEndingRepository,
+    history: CheckHistoryRepository,
 ) : ViewModel() {
     private val found = MutableStateFlow<QuickTarget>(QuickTarget.Loading)
     val target: StateFlow<QuickTarget> = found.asStateFlow()
@@ -48,6 +50,7 @@ class QuickCheckViewModel(
                     val starting = lists.ensureStarterLists()
                     // A check left open for half a day doesn't decide the list (AC-59).
                     endings.closeOld()
+                    history.deleteOld()
                     starting
                 }
             val all = lists.lists.first() as? Outcome.Success

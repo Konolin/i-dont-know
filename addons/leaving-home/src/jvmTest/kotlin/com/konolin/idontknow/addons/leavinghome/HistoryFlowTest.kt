@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import com.konolin.idontknow.addons.leavinghome.domain.SettingsRepository
 import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_back_home
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_cancel
@@ -49,6 +50,7 @@ import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -152,6 +154,8 @@ class HistoryFlowTest {
                 leftAt(koin, clock, LEAVING, ticked = 7)
                 leftAt(koin, clock, Instant.parse("2025-12-30T08:00:00Z"), ticked = 7)
                 leftAt(koin, clock, LEAVING - 1.days, ticked = 6)
+                // One of them is older than checks are kept unless the user says so.
+                assertNull(koin.get<SettingsRepository>().setHistoryDays(null))
             }
             launchApp {
                 waitUntilStarted()

@@ -108,7 +108,7 @@ class HallViewModel(
     private val lists: ListRepository,
     checks: CheckRepository,
     private val endings: CheckEndingRepository,
-    history: CheckHistoryRepository,
+    private val history: CheckHistoryRepository,
     private val clock: Clock,
 ) : ViewModel() {
     private val own = MutableStateFlow(Own(clock.now()))
@@ -212,11 +212,14 @@ class HallViewModel(
     }
 
     /**
-     * A check left open for half a day ends when the addon is opened (AC-59). A failure is logged, and the next opening
-     * tries again.
+     * When the addon is opened, a check left open for half a day ends (AC-59) and checks that have been kept long
+     * enough are deleted (AC-105). A failure is logged, and the next opening tries again.
      */
     private suspend fun closeOld() {
-        withContext(NonCancellable) { endings.closeOld() }
+        withContext(NonCancellable) {
+            endings.closeOld()
+            history.deleteOld()
+        }
     }
 
     /** The summary may have run out, and the open check too, while the app was away. */

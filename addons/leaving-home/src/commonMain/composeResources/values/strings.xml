@@ -328,4 +328,17 @@
     <string name="leaving_not_finished_yesterday">Started yesterday at %1$s, never finished</string>
     <string name="leaving_check_delete">Delete this check</string>
     <string name="leaving_check_delete_title">Delete this check with its photos? This can't be undone.</string>
+    <string name="leaving_settings">Settings</string>
+    <string name="leaving_set_history_keep">Delete them after</string>
+    <string name="leaving_set_history_sub">With their stamps</string>
+    <plurals name="leaving_days">
+        <item quantity="one">1 day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="leaving_never">Never</string>
+    <string name="leaving_set_leaving">When I leave</string>
+    <string name="leaving_set_stamp">Stamp of the day</string>
+    <string name="leaving_set_stamp_sub">A picture to remember the day by</string>
+    <string name="leaving_shorter_title">Delete older ones now?</string>
+    <string name="leaving_shorter_checks">Checks older than that are deleted right away, with their photos. This can't be undone.</string>
 </resources>

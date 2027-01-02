@@ -87,8 +87,7 @@ class RoomCheckEndingRepository(
 
 /** The stamp for the check that is being finished, or null while stamps are off (AC-58). */
 private suspend fun LeavingHomeDatabase.nextStamp(random: Random): Stamp? {
-    // Until the settings are changed there is no row, and stamps are on.
-    if (reminders().settings()?.stamps == false) return null
+    if (!storedSettings().stamps) return null
     return stampOfTheDay(endedChecks().lastStamps().mapNotNull(::stampOf), random)
 }
 

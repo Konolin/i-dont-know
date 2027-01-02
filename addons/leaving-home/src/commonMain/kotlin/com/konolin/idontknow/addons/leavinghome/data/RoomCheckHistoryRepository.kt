@@ -7,6 +7,7 @@ import com.konolin.idontknow.addons.leavinghome.domain.EndedCheck
 import com.konolin.idontknow.addons.leavinghome.domain.LastLeft
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingHomeError
 import com.konolin.idontknow.addons.leavinghome.domain.Outcome
+import com.konolin.idontknow.addons.leavinghome.domain.isKeptLongEnough
 import com.konolin.idontknow.addons.leavinghome.domain.listedAt
 import com.konolin.idontknow.core.storage.AddonDatabaseHolder
 import com.konolin.idontknow.core.storage.answerStorageFailure
@@ -62,18 +63,40 @@ class RoomCheckHistoryRepository(
             database.write { rows ->
                 rows.withWriteTransaction {
                     val check = rows.checks().find(id) ?: return@withWriteTransaction
-                    // The export has each item with its own id, so each is remembered too (AC-121).
-                    val items = rows.checks().itemsOf(id)
-                    rows.proofs().deleteProofOf(id)
-                    rows.checks().deleteItemsOf(id)
-                    rows.checks().delete(id)
-                    val now = clock.now()
-                    items.forEach { rows.deletedRecords().insert(deleted(it.id, it.updatedAt, now)) }
-                    rows.deletedRecords().insert(deleted(id, check.updatedAt, now))
+                    rows.deleteCheck(check, clock.now())
                 }
             }
             null
         }
+
+    override suspend fun deleteOld(): LeavingHomeError? =
+        database.change(log, "check: delete old") { rows ->
+            rows.deleteOldChecks(clock.now())
+            null
+        }
+}
+
+/** Deletes the checks that have been kept as long as the settings say (AC-105). Only inside a transaction. */
+internal suspend fun LeavingHomeDatabase.deleteOldChecks(now: Instant) {
+    val days = storedSettings().historyDays
+    checks()
+        .ended()
+        .filter { check -> check.endedAt?.let { isKeptLongEnough(it, days, now) } == true }
+        .forEach { deleteCheck(it, now) }
+}
+
+/** Deletes [check] with its items and proof records and remembers their ids. Only inside a transaction. */
+private suspend fun LeavingHomeDatabase.deleteCheck(
+    check: CheckEntity,
+    now: Instant,
+) {
+    // The export has each item with its own id, so each is remembered too (AC-121).
+    val items = checks().itemsOf(check.id)
+    proofs().deleteProofOf(check.id)
+    checks().deleteItemsOf(check.id)
+    checks().delete(check.id)
+    items.forEach { deletedRecords().insert(deleted(it.id, it.updatedAt, now)) }
+    deletedRecords().insert(deleted(check.id, check.updatedAt, now))
 }
 
 /** The summary of nothing that has ended shows by itself any more. */
