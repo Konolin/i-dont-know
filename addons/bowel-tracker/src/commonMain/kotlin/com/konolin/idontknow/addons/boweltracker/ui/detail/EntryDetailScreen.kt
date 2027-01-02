@@ -229,7 +229,10 @@ private fun CameOut(type: StoolType?) {
     }
 }
 
-/** One line of the sheet: what it is, and the [value] of this entry, with [beside] in front of it. */
+/**
+ * One line of the sheet: what it is, and the [value] of this entry, with [beside] in front of it. With large text the
+ * value goes below, where it has the whole width (AC-60).
+ */
 @Composable
 private fun Detail(
     label: String,
@@ -238,22 +241,19 @@ private fun Detail(
     beside: @Composable () -> Unit = {},
 ) {
     val colors = bathroomColors
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .then(if (isLast) Modifier else Modifier.tearLine(colors.tearLine, width = LineTear))
-                .heightIn(min = LineHeight)
-                .padding(vertical = MaterialTheme.spacing.tiny)
-                .semantics(mergeDescendants = true) {},
-    ) {
-        Text(label, color = colors.mutedOnPaper)
+    val line =
+        Modifier
+            .fillMaxWidth()
+            .then(if (isLast) Modifier else Modifier.tearLine(colors.tearLine, width = LineTear))
+            .heightIn(min = LineHeight)
+            .padding(vertical = MaterialTheme.spacing.tiny)
+            .semantics(mergeDescendants = true) {}
+    val name: @Composable () -> Unit = { Text(label, color = colors.mutedOnPaper) }
+    val shown: @Composable (Modifier) -> Unit = { modifier ->
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small, Alignment.End),
-            modifier = Modifier.weight(1f),
+            modifier = modifier,
         ) {
             beside()
             Text(
@@ -263,6 +263,21 @@ private fun Detail(
                 textAlign = TextAlign.End,
                 modifier = Modifier.weight(1f, fill = false),
             )
+        }
+    }
+    if (hasLargeText()) {
+        Column(line) {
+            name()
+            shown(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+            modifier = line,
+        ) {
+            name()
+            shown(Modifier.weight(1f))
         }
     }
 }

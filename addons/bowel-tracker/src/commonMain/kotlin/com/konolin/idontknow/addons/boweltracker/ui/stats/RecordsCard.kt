@@ -30,6 +30,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_records
 import com.konolin.idontknow.addons.boweltracker.ui.asHoursAndMinutes
 import com.konolin.idontknow.addons.boweltracker.ui.dayAndMonth
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.text
+import com.konolin.idontknow.addons.boweltracker.ui.hasLargeText
 import com.konolin.idontknow.addons.boweltracker.ui.text
 import com.konolin.idontknow.core.ui.spacing
 import kotlinx.datetime.LocalDate
@@ -110,16 +111,13 @@ private fun Records.average(): Record {
 
 @Composable
 private fun RecordRow(record: Record) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .semantics(mergeDescendants = true) {}
-                .padding(vertical = MaterialTheme.spacing.small),
-    ) {
-        Column(Modifier.weight(1f)) {
+    val row =
+        Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {}
+            .padding(vertical = MaterialTheme.spacing.small)
+    val words: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier) {
             Text(record.name)
             Text(
                 record.detail,
@@ -127,6 +125,24 @@ private fun RecordRow(record: Record) {
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+    }
+    val value: @Composable () -> Unit = {
         Text(record.value, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+    }
+    // Large text leaves the words too little room beside the value (AC-60).
+    if (hasLargeText()) {
+        Column(row) {
+            words(Modifier.fillMaxWidth())
+            value()
+        }
+    } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+            modifier = row,
+        ) {
+            words(Modifier.weight(1f))
+            value()
+        }
     }
 }

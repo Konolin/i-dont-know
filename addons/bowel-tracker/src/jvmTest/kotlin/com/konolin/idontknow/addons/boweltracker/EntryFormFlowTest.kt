@@ -10,16 +10,19 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.waitUntilExactlyOneExists
@@ -694,11 +697,11 @@ class EntryFormFlowTest {
         minute: Int,
     ) {
         tap(Res.string.bowel_time_change)
-        // Material's own labels.
-        // The chosen number is also the one on the button above the dial, which is left out.
-        onNode(hasContentDescription("$hour hours") and !hasContentDescription("Select hour")).performClick()
-        onNodeWithContentDescription("Select minutes", substring = true).performClick()
-        onNode(hasContentDescription("$minute minutes") and !hasContentDescription("Select minutes")).performClick()
+        waitUntilExactlyOneExists(isDialog(), timeoutMillis = 5_000)
+        // The two fields of the time, the hours before the minutes.
+        val fields = onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog()))
+        fields[0].performTextReplacement(hour.toString())
+        fields[1].performTextReplacement(minute.toString())
         onNodeWithText(getString(Res.string.bowel_picker_done)).performClick()
     }
 

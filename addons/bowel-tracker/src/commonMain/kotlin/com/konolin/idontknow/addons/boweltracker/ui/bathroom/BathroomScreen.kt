@@ -134,7 +134,7 @@ internal fun BathroomContent(
                 ) {
                     // In the drawing large words would cover the mirror, so there the duck speaks from above it.
                     val large = hasLargeText()
-                    if (large) Greeting(state, byWidth)
+                    if (large) SpokenLine(state, byWidth)
                     Furnished(state, byWidth, onAdd, onStats, onTrophies, onDucks, withLine = !large)
                     Floor(state, onList)
                 }
@@ -224,7 +224,7 @@ private val BathroomUiState.line: DuckLine?
 
 /** What the duck says on a line of its own, above the drawing. */
 @Composable
-private fun Greeting(
+private fun SpokenLine(
     state: BathroomUiState,
     scale: Float,
 ) {

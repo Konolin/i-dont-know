@@ -2,6 +2,7 @@ package com.konolin.idontknow
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import com.konolin.idontknow.addons.boweltracker.BowelTrackerAddon
@@ -93,11 +95,13 @@ class BowelTrackerFlowTest {
                 openExport()
                 assertNothingLogged()
                 tap(bowel.displayName)
+                assertNothingLogged(waitFor = hasSetTextAction())
                 type(PASSPHRASE_15, repeated = PASSPHRASE_15)
                 continueButton().performClick()
                 waitUntil(timeoutMillis = 5_000) { dialog.openWith != null }
                 dialog.pick(koin.get(), FakePickedPlace(target))
                 waitUntilShown(Res.string.export_done)
+                assertNothingLogged(waitFor = hasText(getString(Res.string.export_done)))
 
                 val saved = FileSystem.SYSTEM.read(target) { readByteArray() }
                 val opened = koin.get<ExportCipher>().decrypt(saved, assertNotNull(Passphrase.of(PASSPHRASE_15)))
@@ -202,11 +206,13 @@ class BowelTrackerFlowTest {
         waitUntilShown(BowelRes.string.bowel_duck_king_hello)
     }
 
-    /** Waits for the screen to show the addon's name, then checks it for what only the addon's own screens show. */
-    private suspend fun ComposeUiTest.assertNothingLogged() {
-        waitUntilExactlyOneExists(hasText(getString(bowel.displayName)), timeoutMillis = 5_000)
+    /** Waits for the screen, then checks it for what only the addon's own screens show (AC-69). */
+    private suspend fun ComposeUiTest.assertNothingLogged(waitFor: SemanticsMatcher? = null) {
+        waitUntilAtLeastOneExists(waitFor ?: hasText(getString(bowel.displayName)), timeoutMillis = 5_000)
         listOf(
             "Easy",
+            "Occupied",
+            "my throne",
             "Work",
             "Baguette",
             "Sat for",

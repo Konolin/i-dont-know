@@ -8,12 +8,14 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import com.konolin.idontknow.addons.boweltracker.data.NOW
 import com.konolin.idontknow.addons.boweltracker.resources.Res
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_all_entries
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_cancel
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_delete
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_delete_confirm
@@ -67,7 +69,9 @@ class DeleteEntryFlowTest {
             launchApp {
                 openDetail()
                 delete()
-                // The list, which the detail screen was opened from.
+                // The list, which the detail screen was opened from, and not the room behind it.
+                val list = hasText(getString(Res.string.bowel_all_entries)) and isHeading()
+                waitUntilExactlyOneExists(list, timeoutMillis = 5_000)
                 shown(Res.string.bowel_list_empty)
                 onNodeWithText(getString(Res.string.bowel_detail_rating)).assertDoesNotExist()
                 assertFalse(hasLeftApp)
