@@ -106,7 +106,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `addons/bowel-tracker`, `composeApp` (tests only), `maestro/bowel-tracker/`
   - Done when: delete tests pass, including failure; `DeleteEntryFlowTest` and `BowelTrackerFlowTest` pass; labels, 48 dp targets and 200% text
     size asserted on every screen; a Maestro flow that pulls the paper and adds an entry runs on the Android emulator.
-- [ ] T6: Location in the entry form (#28) – covers AC-27 to AC-38, AC-44, AC-48
+- [x] T6: Location in the entry form (#28) – covers AC-27 to AC-38, AC-44, AC-48
   - Blocked by: T1, T7
   - Modules: `addons/bowel-tracker`, `maestro/bowel-tracker/`
   - Done when: the location capability is declared; tests for granted, approximate, denied, blocked, off, timeout

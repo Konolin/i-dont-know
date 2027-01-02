@@ -7,7 +7,7 @@ appId: com.konolin.idontknow
 - tapOn: Addons
 - tapOn:
     text: Add
-    below: Needs no permissions.
+    below: "Location \\(optional\\).*"
 - assertVisible: Added
 - tapOn: Home
 - tapOn: .*Bathroom.*
@@ -24,6 +24,20 @@ appId: com.konolin.idontknow
 - assertNotVisible: Not rated
 - assertVisible: "Roll left: .* of 5"
 - takeScreenshot: bowel_form_pulled
+
+# The emulator's position is set here, and Android's own question about it is answered.
+- setLocation:
+    latitude: 12.5
+    longitude: 34.25
+- scrollUntilVisible:
+    element: Use my location|Use precise location
+- takeScreenshot: bowel_form_location
+- tapOn: Use my location|Use precise location
+- tapOn: While using the app
+- extendedWaitUntil:
+    visible: "Location saved .*"
+    timeout: 40000
+- takeScreenshot: bowel_form_location_saved
 
 - scrollUntilVisible:
     element: Change date

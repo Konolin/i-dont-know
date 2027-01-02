@@ -187,7 +187,7 @@ Location
 - AC-48: WHILE the user is editing an existing entry THE entry form SHALL NOT show the location button; it SHALL show `bowel_location_remove` if the entry has a location.
 - AC-28: WHILE the location button is shown THE entry form SHALL show `bowel_location_rationale` below it. WHEN the user taps the button, device location is on, and permission is neither granted nor blocked, THE app SHALL show the system prompt for location while the app is in use. On Android 17 and later the system's button shows its own prompt.
 - AC-29: WHILE the app is waiting for a position THE entry form SHALL show `bowel_location_finding` in place of the location button, and the rest of the form SHALL stay usable.
-- AC-30: WHEN permission is granted THE app SHALL request one current position and attach its latitude, longitude and accuracy to the form, showing `bowel_location_saved`.
+- AC-30: WHEN permission is granted THE app SHALL request one current position and attach its latitude, longitude and accuracy to the form, showing `bowel_location_saved` in place of the location button.
 - AC-31: WHERE the user granted only approximate location THE app SHALL attach the approximate position with its reported accuracy.
 - AC-32: IF the user denies the permission THEN THE app SHALL show `bowel_location_denied` and keep the form usable without a location.
 - AC-33: IF the system refuses the permission without showing a prompt (denied permanently, or "Don't Allow" on iOS) when the user taps the location button THEN THE app SHALL show `bowel_location_blocked` with a `bowel_open_settings` button that opens the app's system settings.
