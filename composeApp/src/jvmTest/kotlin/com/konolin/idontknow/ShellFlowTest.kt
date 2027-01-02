@@ -11,12 +11,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.compose.ui.unit.Density
 import com.konolin.idontknow.core.addonapi.Addon
+import com.konolin.idontknow.core.location.noLocationModule
 import com.konolin.idontknow.core.storage.AddedAddonsRepository
 import com.konolin.idontknow.core.testing.FlowTest
 import com.konolin.idontknow.core.testing.runFlowTest
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.koin.core.Koin
+import org.koin.core.module.Module
 import kotlin.time.Clock
 
 /** What the tests say is installed. */
@@ -30,9 +32,10 @@ fun runShellTest(
     vararg addons: Addon,
     fontScale: Float = 1f,
     clock: Clock = Clock.System,
+    location: Module = noLocationModule(),
     test: FlowTest.() -> Unit,
 ) = runFlowTest(
-    start = { files -> startShell(files, addons.toList(), clock) },
+    start = { files -> startShell(files, addons.toList(), clock, location = location) },
     screen = { shell ->
         val density = LocalDensity.current.density
         CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {

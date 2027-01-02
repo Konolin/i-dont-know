@@ -18,6 +18,8 @@ class NoLocationTest {
             assertEquals(LocationPermissionState.Blocked, phone.permissionState())
             assertEquals(LocationPermissionState.Blocked, phone.requestPermission())
             assertEquals(PositionResult.Unavailable, phone.currentPosition(30.seconds))
+            // There is no settings page to open, and asking for it does no harm.
+            phone.openAppSettings()
             app.close()
         }
 }

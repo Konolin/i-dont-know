@@ -267,7 +267,9 @@ public interface LocationProvider {
   `shouldShowRequestPermissionRationale` is false both before and after a refusal. Dismissing the first prompt looks
   the same, so nothing is remembered: the next tap asks again. Open settings with
   `Settings.ACTION_APPLICATION_DETAILS_SETTINGS`. On 17+ a refusal of the system's button arrives only as
-  `onAnswered(false)`: T6 has to tell AC-32 from AC-33 there, and `LocationProvider` may need one more call for it.
+  `onAnswered(false)`: the form shows AC-32 there until an Android 17 phone has shown whether the button can ever be refused
+  for good (AC-33); `LocationProvider` may then need one more call. The search is cancelled 700 ms after the screen stops, so
+  that a turned phone keeps it.
 - Android provider: `fused` when it exists (API 31+) and is enabled; otherwise `network` and `gps` together, first valid fix
   wins. GPS alone usually fails indoors. A fix without `hasAccuracy()` isn't valid (AC-35). On cancel (AC-36) use the
   `CancellationSignal` on API 30+, `removeUpdates(listener)` on API 29.

@@ -30,6 +30,8 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_duck_king_hello
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_duck_use
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_found_done
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_list_empty
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_location_remove
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_location_use
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_place_new
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_place_save
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_pull
@@ -41,6 +43,7 @@ import com.konolin.idontknow.core.security.ExportCipher
 import com.konolin.idontknow.core.security.Passphrase
 import com.konolin.idontknow.core.storage.DialogFileSaver
 import com.konolin.idontknow.core.testing.FakeClock
+import com.konolin.idontknow.core.testing.FakeLocationProvider
 import com.konolin.idontknow.core.testing.FakePickedPlace
 import com.konolin.idontknow.core.testing.FakeSaveDialog
 import com.konolin.idontknow.resources.Res
@@ -75,7 +78,7 @@ class BowelTrackerFlowTest {
 
     @Test
     fun `AC-42 AC-43 and AC-69 what was logged leaves in the export and only there`() =
-        runShellTest(bowel, clock = clock) {
+        runShellTest(bowel, clock = clock, location = FakeLocationProvider().module()) {
             val target = root / "picked"
             launchApp { koin ->
                 koin.addToHouse(bowel)
@@ -117,7 +120,10 @@ class BowelTrackerFlowTest {
                     "payAmountHundredths" to "2000",
                     "payCurrency" to "\"EUR\"",
                 ).forEach { (key, value) -> assertContains(json, "\"$key\":$value") }
-                // Both entries have their minutes, and no location until 001 T6.
+                // The position that was asked for on the first entry.
+                assertContains(json, "\"latitude\":12.5")
+                assertContains(json, "\"longitude\":34.25")
+                // Both entries have their minutes.
                 assertFalse("\"minutes\":null" in json.substringAfter("\"entries\""))
             }
 
@@ -153,6 +159,9 @@ class BowelTrackerFlowTest {
         waitUntilExactlyOneExists(hasText("Baguette", substring = true), timeoutMillis = 5_000)
         onNode(hasText("Baguette", substring = true) and hasClickAction()).performClick()
         press(BowelRes.string.bowel_sat_more)
+        onNodeWithText(getString(BowelRes.string.bowel_location_use)).performScrollTo().performClick()
+        val remove = hasText(getString(BowelRes.string.bowel_location_remove))
+        waitUntilExactlyOneExists(remove, timeoutMillis = 5_000)
         onNode(hasSetTextAction()).performScrollTo().performTextInput("Test note")
         save()
     }

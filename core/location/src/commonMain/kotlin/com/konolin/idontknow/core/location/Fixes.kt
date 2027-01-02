@@ -21,6 +21,15 @@ internal data class Fix(
     override fun toString(): String = "Fix(hidden)"
 }
 
+/** The first Android version with the fused provider: 12. */
+private const val FIRST_FUSED_SDK = 31
+
+/** Whether an Android of this [sdk] level knows [provider] at all. Asking about one it doesn't know fails. */
+internal fun hasProvider(
+    provider: String,
+    sdk: Int,
+): Boolean = provider != FUSED_PROVIDER || sdk >= FIRST_FUSED_SDK
+
 /**
  * Which providers to listen to: the fused one if it is on, and otherwise the network and GPS together, as GPS alone
  * mostly fails indoors.

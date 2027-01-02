@@ -541,4 +541,15 @@
     <string name="bowel_duck_rocket">Rocket</string>
     <string name="bowel_duck_rocket_text">Starts the year with a bang.</string>
     <string name="bowel_duck_rocket_hello">Countdown has started.</string>
+    <string name="bowel_location_use">Use my location</string>
+    <string name="bowel_location_rationale">Your position is saved only in this entry, on this phone. It's never sent anywhere.</string>
+    <string name="bowel_location_finding">Finding your location…</string>
+    <string name="bowel_location_saved">Location saved (±%1$d m)</string>
+    <string name="bowel_location_denied">Location permission is off. You can still save the entry without it.</string>
+    <string name="bowel_location_blocked">Location is blocked for this app. You can allow it in Settings, or save without it.</string>
+    <string name="bowel_open_settings">Open settings</string>
+    <string name="bowel_location_off">Location is turned off on this phone. You can still save the entry without it.</string>
+    <string name="bowel_location_unavailable">Couldn't get your location. You can still save the entry without it.</string>
+    <string name="bowel_location_remove">Remove location</string>
+    <string name="bowel_capability_location">Location (optional): saves your phone's position with an entry when you ask.</string>
 </resources>

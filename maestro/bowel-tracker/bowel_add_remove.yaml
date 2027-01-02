@@ -6,10 +6,10 @@ appId: com.konolin.idontknow
     clearState: true
 - tapOn: Addons
 - assertVisible: Bowel tracker
-- assertVisible: Needs no permissions.
+- assertVisible: "Location \\(optional\\).*"
 - tapOn:
     text: Add
-    below: Needs no permissions.
+    below: "Location \\(optional\\).*"
 - assertVisible: Added
 - takeScreenshot: bowel_added
 
@@ -29,7 +29,7 @@ appId: com.konolin.idontknow
 - takeScreenshot: bowel_remove_dialog
 - tapOn: Delete data
 - assertNotVisible: Added
-- assertVisible: Needs no permissions.
+- assertVisible: "Location \\(optional\\).*"
 
 - tapOn: Home
 - assertVisible: No addons yet.*

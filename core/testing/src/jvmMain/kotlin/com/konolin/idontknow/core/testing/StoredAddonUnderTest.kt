@@ -4,6 +4,7 @@ import co.touchlab.kermit.Logger
 import co.touchlab.kermit.StaticConfig
 import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.addonapi.AddonData
+import com.konolin.idontknow.core.location.LocationProvider
 import com.konolin.idontknow.core.storage.ProtectedFiles
 import kotlinx.coroutines.Dispatchers
 import okio.FileSystem
@@ -71,8 +72,12 @@ internal fun startAddon(
             single { clock }
             single { Logger(StaticConfig(logWriterList = emptyList())) }
         }
-    return koinApplication {
-        allowOverride(false)
-        modules(listOf(shell, addon.koinModule) + extra)
-    }
+    val app =
+        koinApplication {
+            allowOverride(false)
+            modules(listOf(shell, addon.koinModule) + extra)
+        }
+    // A phone is always there: a test that says nothing about its location gets one that answers yes.
+    if (app.koin.getOrNull<LocationProvider>() == null) app.koin.loadModules(listOf(FakeLocationProvider().module()))
+    return app
 }

@@ -122,4 +122,11 @@ class FixesTest {
             }
             awaitClose { listening-- }
         }
+
+    @Test
+    fun `the fused provider is only asked about from Android 12`() {
+        assertEquals(false, hasProvider(FUSED_PROVIDER, sdk = 30))
+        assertEquals(true, hasProvider(FUSED_PROVIDER, sdk = 31))
+        assertEquals(true, hasProvider("gps", sdk = 29))
+    }
 }

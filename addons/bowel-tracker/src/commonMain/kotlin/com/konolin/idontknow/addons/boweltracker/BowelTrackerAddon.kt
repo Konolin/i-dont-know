@@ -8,8 +8,10 @@ import com.konolin.idontknow.addons.boweltracker.navigation.EntryFormRoute
 import com.konolin.idontknow.addons.boweltracker.navigation.bowelTrackerEntries
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_add
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_capability_location
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_description
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_icon
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_location_rationale
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_name
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_room
 import com.konolin.idontknow.core.addonapi.Addon
@@ -35,7 +37,8 @@ class BowelTrackerAddon(
     override val roomName = Res.string.bowel_room
     override val roomArt = Res.drawable.bowel_room
     override val roomColor = RoomColor.TEAL
-    override val capabilities = emptyList<AddonCapability>()
+    override val capabilities =
+        listOf(AddonCapability(Res.string.bowel_capability_location, Res.string.bowel_location_rationale))
     override val koinModule = bowelTrackerModule(id, worker)
     override val startRoute = BathroomRoute
     override val quickAction = QuickAction(Res.string.bowel_add, EntryFormRoute())
