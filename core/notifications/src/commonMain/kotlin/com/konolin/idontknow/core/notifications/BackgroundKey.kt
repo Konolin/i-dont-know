@@ -3,7 +3,7 @@ package com.konolin.idontknow.core.notifications
 import com.konolin.idontknow.core.addonapi.AddonId
 import kotlin.uuid.Uuid
 
-private val kind = Regex("[a-z]+(-[a-z]+)*")
+private val KIND_PATTERN = Regex("[a-z]+(-[a-z]+)*")
 
 private const val SEPARATOR = "/"
 
@@ -21,10 +21,7 @@ public data class BackgroundKey(
     public val recordId: Uuid? = null,
 ) {
     init {
-        require(
-            com.konolin.idontknow.core.notifications.kind
-                .matches(kind),
-        ) { "Kinds are lowercase kebab-case: $kind" }
+        require(KIND_PATTERN.matches(kind)) { "Kinds are lowercase kebab-case: $kind" }
     }
 
     /** The key as one piece of text, which [decodeBackgroundKey] reads back. */

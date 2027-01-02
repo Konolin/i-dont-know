@@ -22,9 +22,11 @@ internal class NotificationOpenActivity : Activity() {
                 getSystemService(NotificationManager::class.java).cancel(shown.encode(), NOTIFICATION_ID)
             }
             host.opened(key)
+            // As the home screen starts it, which names no package: with one, Android would not see that the app is
+            // open already and would put a second copy of it on top.
             packageManager
                 .getLaunchIntentForPackage(packageName)
-                ?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                ?.let { startActivity(it.setPackage(null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }
         finish()
     }

@@ -18,6 +18,8 @@ internal class AndroidAlarms(
     override val canBeExact: Boolean
         get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
 
+    override val isExactUpToUser: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
     override fun set(
         key: BackgroundKey,
         at: Instant,
@@ -25,12 +27,18 @@ internal class AndroidAlarms(
     ): Boolean {
         val wake = broadcast(context, ACTION_ALARM, key)
         val time = at.toEpochMilliseconds()
-        return try {
-            if (isExact && canBeExact) {
-                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, wake)
-            } else {
-                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, wake)
-            }
+        // The permission can go between the question and the call, and an inexact alarm needs none.
+        val isSetExact =
+            isExact &&
+                canBeExact &&
+                isTaken { manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, wake) }
+        return isSetExact || isTaken { manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, wake) }
+    }
+
+    /** Whether Android took the alarm that [setting] sets. */
+    private fun isTaken(setting: () -> Unit): Boolean =
+        try {
+            setting()
             true
         } catch (_: SecurityException) {
             // smell-ok: the permission was taken away this moment; false says the alarm isn't set
@@ -39,7 +47,6 @@ internal class AndroidAlarms(
             // smell-ok: Android refuses an app with very many alarms; false says the alarm isn't set
             false
         }
-    }
 
     override fun cancel(key: BackgroundKey) = manager.cancel(broadcast(context, ACTION_ALARM, key))
 

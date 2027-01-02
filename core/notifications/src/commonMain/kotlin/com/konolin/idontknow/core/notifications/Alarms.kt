@@ -8,8 +8,11 @@ import kotlin.time.Instant
  * [BackgroundAddon.reschedule].
  */
 public interface Alarms {
-    /** Whether the app may set alarms for the exact minute. The user decides that on a page of the phone. */
+    /** Whether the app may set alarms for the exact minute. */
     public val canBeExact: Boolean
+
+    /** Whether the user decides that, on a page of the phone. Without one there is nothing to explain or to open. */
+    public val isExactUpToUser: Boolean
 
     /**
      * Sets the alarm of [key] for [at], in place of an earlier one of the same key. With [isExact] it goes off on that

@@ -21,6 +21,10 @@ internal class AndroidNotifications(
 
     override val areAllowed: Boolean get() = manager.areNotificationsEnabled()
 
+    // A group that doesn't exist yet is on once it is made.
+    override fun isChannelOn(channelId: String): Boolean =
+        manager.getNotificationChannel(channelId)?.importance != NotificationManager.IMPORTANCE_NONE
+
     override fun show(notification: AppNotification): Boolean {
         if (!areAllowed) return false
         manager.createNotificationChannel(
@@ -30,8 +34,9 @@ internal class AndroidNotifications(
                 NotificationManager.IMPORTANCE_DEFAULT,
             ),
         )
-        manager.notify(notification.key.encode(), NOTIFICATION_ID, build(notification))
-        return true
+        val isOn = isChannelOn(notification.channelId)
+        if (isOn) manager.notify(notification.key.encode(), NOTIFICATION_ID, build(notification))
+        return isOn
     }
 
     private fun build(notification: AppNotification): Notification {

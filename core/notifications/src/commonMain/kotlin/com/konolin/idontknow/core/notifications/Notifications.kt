@@ -2,7 +2,7 @@ package com.konolin.idontknow.core.notifications
 
 /**
  * A notification of an addon. It is the same on the locked and the unlocked screen, so its texts name nothing the user
- * typed (ADR-0029).
+ * typed or recorded (ADR-0029).
  *
  * @property key What a tap on it opens, and what takes it away again.
  * @property channelId The group the user can switch off in the phone's settings.
@@ -34,10 +34,13 @@ public data class NotificationButton(
 
 /** The notifications the app shows. */
 public interface Notifications {
-    /** Whether anything the app shows is seen: the user can refuse or switch off notifications. */
+    /** Whether the app may show notifications at all: the user can refuse or switch off all of them. */
     public val areAllowed: Boolean
 
-    /** Shows [notification], in place of one with the same key. False if it can't be shown. */
+    /** Whether the user left the group with this [channelId] on, where all are allowed. */
+    public fun isChannelOn(channelId: String): Boolean
+
+    /** Shows [notification], in place of one with the same key. False if it can't be seen. */
     public fun show(notification: AppNotification): Boolean
 
     /** Takes away the notification with this [key], if it is still shown. */

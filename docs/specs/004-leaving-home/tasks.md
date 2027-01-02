@@ -47,9 +47,9 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Blocked by: T8
   - Modules: `addons/leaving-home`
   - Done when: the history choice with its question before a shorter time deletes, and the stamp switch; deleting by age tested with a fixed clock; compared with `settings`.
-- [ ] T10: `core/notifications` (#111) – covers no AC by itself
+- [x] T10: `core/notifications` (#111) – covers no AC by itself
   - Blocked by: none
-  - Modules: `core/notifications`, `core/testing`, `composeApp` (Koin module), `androidApp` (host, permission launcher)
+  - Modules: `core/notifications`, `composeApp` (Koin module), `androidApp` (host, permission launcher)
   - Done when: interfaces with KDoc, `BackgroundAddon`, the host that `ShellApplication` implements so receivers reach Koin, Android alarms, notifications and receivers, the open activity (the fakes come with T12, the first test that uses them); `check-offline.sh` and `check-input-safety.sh` pass. The device smoke that sees a notification is T13's: before that nothing in the app shows one.
 - [ ] T11: The shell calls background addons (#112) – covers AC-102, AC-115, AC-118 (the shell's side, and the addon's note)
   - Blocked by: T1, T10

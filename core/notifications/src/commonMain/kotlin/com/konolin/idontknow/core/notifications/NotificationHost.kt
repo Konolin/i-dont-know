@@ -10,7 +10,10 @@ public interface NotificationHost {
     /** The addon with this [id], or null if the app has none or it does nothing in the background. */
     public fun backgroundAddon(id: AddonId): BackgroundAddon?
 
-    /** The phone restarted, its time or zone changed, the app was updated or exact alarms were allowed or refused. */
+    /**
+     * The phone restarted, its time or zone changed, the app was updated or exact alarms were allowed. Android says
+     * nothing when they are refused again; the next start of the app finds that out.
+     */
     public suspend fun rescheduleAll()
 
     /** The user tapped a notification or a button that shows the app, which comes up next. */

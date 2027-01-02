@@ -15,6 +15,8 @@ public fun noNotificationsModule(): Module =
 private object NoAlarms : Alarms {
     override val canBeExact: Boolean = false
 
+    override val isExactUpToUser: Boolean = false
+
     override fun set(
         key: BackgroundKey,
         at: Instant,
@@ -28,6 +30,8 @@ private object NoAlarms : Alarms {
 
 private object NoNotifications : Notifications {
     override val areAllowed: Boolean = false
+
+    override fun isChannelOn(channelId: String): Boolean = false
 
     override fun show(notification: AppNotification): Boolean = false
 
