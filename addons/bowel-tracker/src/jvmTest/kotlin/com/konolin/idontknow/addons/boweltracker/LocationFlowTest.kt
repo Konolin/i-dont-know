@@ -186,14 +186,37 @@ class LocationFlowTest {
                 waitUntilShown(Res.string.bowel_location_finding)
 
                 leaveApp()
-                waitForIdle()
-                assertEquals(1, phone.cancelled)
+                waitUntil(timeoutMillis = 5_000) { phone.cancelled == 1 }
                 returnToApp()
 
                 waitUntilShown(Res.string.bowel_location_use)
                 assertGone(Res.string.bowel_location_finding)
                 assertEquals(1, phone.searches)
             }
+        }
+    }
+
+    @Test
+    fun `AC-36 AC-30 back from the background the button finds the position again`() {
+        phone.found = CompletableDeferred()
+
+        runFlow {
+            launchApp {
+                openForm()
+                tap(Res.string.bowel_location_use)
+                waitUntilShown(Res.string.bowel_location_finding)
+                leaveApp()
+                waitUntil(timeoutMillis = 5_000) { phone.cancelled == 1 }
+                returnToApp()
+
+                phone.found = CompletableDeferred(PositionResult.Position(12.5, 34.25, accuracyMeters = 8.0))
+                tap(Res.string.bowel_location_use)
+                waitUntilText(getString(Res.string.bowel_location_saved, 8))
+                rate()
+                save()
+            }
+
+            assertEquals(1, entries("latitude = 12.5 AND longitude = 34.25"))
         }
     }
 
@@ -251,7 +274,7 @@ class LocationFlowTest {
         }
 
     @Test
-    fun `AC-14 an attached position is a change that leaving asks about`() =
+    fun `AC-26 an attached position is a change that leaving asks about`() =
         runFlow {
             launchApp {
                 openForm()

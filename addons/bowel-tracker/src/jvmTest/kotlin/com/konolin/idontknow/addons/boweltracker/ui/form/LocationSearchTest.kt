@@ -3,6 +3,7 @@ package com.konolin.idontknow.addons.boweltracker.ui.form
 import com.konolin.idontknow.addons.boweltracker.domain.EntryLocation
 import com.konolin.idontknow.core.location.LocationPermissionState
 import com.konolin.idontknow.core.testing.FakeLocationProvider
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -71,16 +72,73 @@ class LocationSearchTest {
         }
 
     @Test
+    fun `AC-28 a permission that is already there is not asked for again`() =
+        runTest {
+            phone.permission = LocationPermissionState.Granted(isPrecise = true)
+
+            search().ask()
+            testScheduler.runCurrent()
+
+            assertEquals(0, phone.prompts)
+            assertEquals(1, phone.searches)
+        }
+
+    @Test
+    fun `AC-30 a second tap before the first is answered asks for one position only`() =
+        runTest {
+            val search = search()
+
+            search.ask()
+            search.ask()
+            testScheduler.runCurrent()
+
+            assertEquals(1, phone.prompts)
+            assertEquals(1, phone.searches)
+        }
+
+    @Test
     fun `AC-38 nothing is looked for when the permission arrives in the background`() =
         runTest {
             val search = search()
 
             search.hide()
+            testScheduler.advanceTimeBy(1_000)
             search.ask()
             testScheduler.runCurrent()
 
             assertEquals(1, phone.prompts)
             assertEquals(0, phone.searches)
             assertNull(found)
+        }
+
+    @Test
+    fun `AC-35 the phone gets thirty seconds`() =
+        runTest {
+            phone.found = CompletableDeferred()
+            val search = search()
+
+            search.ask()
+            testScheduler.advanceTimeBy(29_999)
+            assertEquals(Locating.FINDING, search.state.value)
+            testScheduler.advanceTimeBy(2)
+
+            assertEquals(Locating.UNAVAILABLE, search.state.value)
+        }
+
+    @Test
+    fun `AC-36 a screen that starts again at once keeps the search`() =
+        runTest {
+            phone.found = CompletableDeferred()
+            val search = search()
+            search.ask()
+            testScheduler.runCurrent()
+
+            search.hide()
+            testScheduler.advanceTimeBy(100)
+            search.show()
+            testScheduler.advanceTimeBy(1_000)
+
+            assertEquals(Locating.FINDING, search.state.value)
+            assertEquals(0, phone.cancelled)
         }
 }

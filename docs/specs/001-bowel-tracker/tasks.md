@@ -106,13 +106,14 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `addons/bowel-tracker`, `composeApp` (tests only), `maestro/bowel-tracker/`
   - Done when: delete tests pass, including failure; `DeleteEntryFlowTest` and `BowelTrackerFlowTest` pass; labels, 48 dp targets and 200% text
     size asserted on every screen; a Maestro flow that pulls the paper and adds an entry runs on the Android emulator.
-- [x] T6: Location in the entry form (#28) – covers AC-27 to AC-38, AC-44, AC-48
+- [ ] T6: Location in the entry form (#28) – covers AC-27 to AC-38, AC-44, AC-48
   - Blocked by: T1, T7
   - Modules: `addons/bowel-tracker`, `maestro/bowel-tracker/`
   - Done when: the location capability is declared; tests for granted, approximate, denied, blocked, off, timeout
     and cancel, app sent to the background; labels and 48 dp targets on the new controls; no position logged; `BowelTrackerFlowTest`
     also exports an entry with a location; the location button shows on Android and the add-entry Maestro flow saves an entry with
     a simulated location on the emulator; a refusal of the Android 17 button shows the right one of AC-32 and AC-33 (plan.md).
+  - Open: all but the last point. It needs an Android 17 phone; until then a refusal there shows `bowel_location_denied`.
 
 T6 comes last: it depends on an alpha library, and the addon is useful without it.
 

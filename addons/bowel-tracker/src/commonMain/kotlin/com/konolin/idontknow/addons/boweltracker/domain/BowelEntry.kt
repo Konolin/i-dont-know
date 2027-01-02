@@ -44,6 +44,9 @@ data class EntryLocation private constructor(
     val longitude: Double,
     val accuracyMeters: Double,
 ) {
+    // A position never gets into a log by accident (AC-38).
+    override fun toString(): String = "EntryLocation(hidden)"
+
     companion object {
         private val latitudes = -90.0..90.0
         private val longitudes = -180.0..180.0

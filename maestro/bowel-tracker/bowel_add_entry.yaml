@@ -41,6 +41,7 @@ appId: com.konolin.idontknow
 
 - scrollUntilVisible:
     element: Change date
+    direction: UP
 - tapOn: Change date
 - assertVisible: Done
 - takeScreenshot: bowel_form_date

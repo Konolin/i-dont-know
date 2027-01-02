@@ -6,14 +6,22 @@ import com.konolin.idontknow.core.location.LocationProvider
 import com.konolin.idontknow.core.location.PositionResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /** How long the phone gets to find itself (AC-35). */
 private val LONGEST_SEARCH = 30.seconds
+
+/**
+ * A turned phone stops the screen and starts it again at once, so the app only counts as gone once the screen stays
+ * stopped this long.
+ */
+private val SCREEN_RESTART = 700.milliseconds
 
 /** Where looking for the phone's position stands. */
 enum class Locating {
@@ -38,6 +46,7 @@ internal class LocationSearch(
     val state: StateFlow<Locating> = locating.asStateFlow()
 
     private var search: Job? = null
+    private var leaving: Job? = null
     private var onScreen = true
 
     /** The app's own button was tapped: ask for the permission where it isn't there yet. */
@@ -60,13 +69,19 @@ internal class LocationSearch(
         }
 
     fun show() {
+        leaving?.cancel()
         onScreen = true
     }
 
     /** The app went to the background: nothing is looked for there (AC-36, AC-38). An open prompt stays. */
     fun hide() {
-        onScreen = false
-        if (locating.value == Locating.FINDING) cancel()
+        leaving?.cancel()
+        leaving =
+            scope.launch {
+                delay(SCREEN_RESTART)
+                onScreen = false
+                if (locating.value == Locating.FINDING) cancel()
+            }
     }
 
     /** Ends what is under way and takes back what the last search said. */
