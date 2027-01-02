@@ -112,7 +112,7 @@ After leaving
 - AC-63: THE history SHALL show the finished and closed checks as stamps, newest first, under a heading per month ("December 2026"), with `leaving_history_count` under the title. Under each stamp SHALL stand the day and the time of leaving; for a closed check the day it was started; and instead of the time `leaving_count_short` for a closed check and for one where not everything was ticked. A check without a stamp SHALL show an empty stamp. WHILE there is none it SHALL show `leaving_history_empty`.
 - AC-64: WHEN the user taps a stamp THE app SHALL show a card with its day, its time and `leaving_history_card`, or the result alone for a check without a stamp, `leaving_open` and `leaving_close_card`.
 - AC-65: THE app SHALL show the result of a check as `leaving_not_finished` for a closed one, even if everything was ticked, otherwise as `leaving_everything_checked` or `leaving_count_checked`.
-- AC-66: WHEN the user opens an earlier check THE app SHALL show its summary (AC-61) with `leaving_check_delete` in place of `leaving_new_check` and without `leaving_back_home`. For a closed check it SHALL show `leaving_not_finished_since` in place of the time of leaving.
+- AC-66: WHEN the user opens an earlier check THE app SHALL show its summary (AC-61) with `leaving_check_delete` in place of `leaving_new_check` and without `leaving_back_home`. For a closed check it SHALL show `leaving_not_finished_today`, `leaving_not_finished_yesterday` or `leaving_not_finished_since` in place of the time of leaving.
 - AC-67: WHEN the user taps `leaving_check_delete` THE app SHALL ask `leaving_check_delete_title` with `leaving_delete` and `leaving_cancel`, and on confirming delete the check with its notes and proof and return.
 - AC-68: THE app SHALL write days as `leaving_today`, `leaving_yesterday`, "Mon 28 Dec" in the present year and "28 Dec 2025" otherwise, on the postmark of a stamp and in the camera as "29 Dec" without a weekday (the postmark prints it in capitals, as drawn), and times as hours and minutes on a 24-hour clock. Those of a check SHALL be in the time zone it was started in. IF the phone doesn't know that zone THEN THE app SHALL use its own.
 
@@ -402,6 +402,8 @@ user and can also say something about health, such as a medicine; they are treat
 | `leaving_close_card` | Close | AC-64 (screen-reader label) |
 | `leaving_not_finished` | Not finished, %1$d of %2$d checked | AC-65 |
 | `leaving_not_finished_since` | Started on %1$s at %2$s, never finished | AC-66 |
+| `leaving_not_finished_today` | Started today at %1$s, never finished | AC-66 |
+| `leaving_not_finished_yesterday` | Started yesterday at %1$s, never finished | AC-66 |
 | `leaving_check_delete` | Delete this check | AC-66, AC-67 |
 | `leaving_check_delete_title` | Delete this check with its photos? This can't be undone. | AC-67 |
 | `leaving_mode_photo` | Photo | AC-69 |

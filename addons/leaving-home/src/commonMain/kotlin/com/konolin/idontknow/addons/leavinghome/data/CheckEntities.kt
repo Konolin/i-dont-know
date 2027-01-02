@@ -141,6 +141,18 @@ interface EndedCheckDao {
     )
     fun observeLastLeft(): Flow<List<CheckEntity>>
 
+    @Query("SELECT * FROM leaving_check WHERE endedAt IS NOT NULL")
+    fun observeAll(): Flow<List<CheckEntity>>
+
+    /** The things of every check that has ended, each check's in the order of [observeItems]. */
+    @Query(
+        """
+        SELECT * FROM leaving_check_item WHERE checkId IN (SELECT id FROM leaving_check WHERE endedAt IS NOT NULL)
+        ORDER BY isTake, position, createdAt, id
+        """,
+    )
+    fun observeAllItems(): Flow<List<CheckItemEntity>>
+
     @Query("SELECT * FROM leaving_check WHERE id = :id AND endedAt IS NOT NULL")
     fun observe(id: Uuid): Flow<List<CheckEntity>>
 

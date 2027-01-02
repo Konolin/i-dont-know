@@ -20,7 +20,9 @@ import com.konolin.idontknow.addons.leavinghome.ui.check.LeaveViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.collection.CollectionViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.form.ItemFormViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.hall.HallViewModel
+import com.konolin.idontknow.addons.leavinghome.ui.history.HistoryViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.list.ListViewModel
+import com.konolin.idontknow.addons.leavinghome.ui.quick.QuickCheckViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.summary.SummaryViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.take.TakeViewModel
 import com.konolin.idontknow.core.addonapi.AddonData
@@ -71,6 +73,8 @@ internal fun leavingHomeModule(id: AddonId): Module =
         }
         single<CheckHistoryRepository> { RoomCheckHistoryRepository(get(named(id.value)), clock = get(), log = get()) }
         viewModelOf(::HallViewModel)
+        viewModelOf(::HistoryViewModel)
+        viewModelOf(::QuickCheckViewModel)
         viewModel { parameters -> ListViewModel(parameters.get(), lists = get(), items = get()) }
         viewModel { parameters ->
             CollectionViewModel(

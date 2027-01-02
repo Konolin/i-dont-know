@@ -218,7 +218,7 @@ class ItemFormFlowTest {
     fun `AC-17 a full list keeps a new thing out of it and out of Yours, and says so`() =
         flow {
             launchApp { koin ->
-                waitUntilShown(getString(Res.string.leaving_list_everyday))
+                waitUntilOne(keyOf(getString(Res.string.leaving_list_everyday)))
                 val lists = koin.get<ListRepository>()
                 val items = koin.get<ItemRepository>()
                 val everyday =
@@ -243,7 +243,7 @@ class ItemFormFlowTest {
         }
 
     private suspend fun ComposeUiTest.openCollection() {
-        tap(Res.string.leaving_list_everyday)
+        tapKey(Res.string.leaving_list_everyday)
         tap(Res.string.leaving_add_items)
     }
 

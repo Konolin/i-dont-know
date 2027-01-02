@@ -340,7 +340,7 @@ class ListFlowTest {
     fun `AC-17 a list with 100 things says it is full`() =
         flow {
             launchApp { koin ->
-                waitUntilShown(Res.string.leaving_list_everyday)
+                waitUntilOne(keyOf(getString(Res.string.leaving_list_everyday)))
                 val lists = koin.get<ListRepository>()
                 val items = koin.get<ItemRepository>()
                 val everyday = (lists.lists.first { it.isNotEmptyList() } as Outcome.Success).value.first()
@@ -579,7 +579,7 @@ class ListFlowTest {
     }
 
     private suspend fun ComposeUiTest.openEveryday() {
-        tapText(Res.string.leaving_list_everyday)
+        tapKey(Res.string.leaving_list_everyday)
         waitUntilShown(Res.string.leaving_add_items)
         waitUntilShown(Res.string.leaving_list_order)
     }

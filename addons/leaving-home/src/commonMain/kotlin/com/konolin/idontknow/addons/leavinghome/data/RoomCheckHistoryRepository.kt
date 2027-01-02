@@ -7,6 +7,7 @@ import com.konolin.idontknow.addons.leavinghome.domain.EndedCheck
 import com.konolin.idontknow.addons.leavinghome.domain.LastLeft
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingHomeError
 import com.konolin.idontknow.addons.leavinghome.domain.Outcome
+import com.konolin.idontknow.addons.leavinghome.domain.listedAt
 import com.konolin.idontknow.core.storage.AddonDatabaseHolder
 import com.konolin.idontknow.core.storage.answerStorageFailure
 import kotlinx.coroutines.flow.Flow
@@ -28,6 +29,18 @@ class RoomCheckHistoryRepository(
             ) { rows -> rows.endedChecks().observeLastLeft().map { it.firstOrNull()?.toLastLeft() } }
             .map<_, Outcome<LastLeft?>> { Outcome.Success(it) }
             .answerStorageFailure(log, "check: read last", failed = Outcome.Failure(LeavingHomeError.StorageFailed))
+
+    override val all: Flow<Outcome<List<EndedCheck>>> =
+        database
+            .observe(empty = emptyList()) { rows ->
+                combine(rows.endedChecks().observeAll(), rows.endedChecks().observeAllItems()) { checks, items ->
+                    val things = items.groupBy { it.checkId }
+                    checks
+                        .mapNotNull { it.toEnded(things[it.id].orEmpty()) }
+                        .sortedWith(compareByDescending<EndedCheck> { it.listedAt }.thenBy { it.id.toString() })
+                }
+            }.map<_, Outcome<List<EndedCheck>>> { Outcome.Success(it) }
+            .answerStorageFailure(log, "check: read all", failed = Outcome.Failure(LeavingHomeError.StorageFailed))
 
     override fun ended(id: Uuid): Flow<Outcome<EndedCheck?>> =
         database

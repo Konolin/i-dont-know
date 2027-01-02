@@ -10,7 +10,11 @@ appId: com.konolin.idontknow
     below: Check your home and what to take before you go.
 - tapOn: Home
 - tapOn: .*Hall.*
-- tapOn: Everyday
+- takeScreenshot: leaving_hall
+# The key of the list. The sign on the door below names the list too.
+- tapOn:
+    text: Everyday
+    index: 0
 - tapOn: Start check
 - tapOn: .*Oven.*
 - takeScreenshot: leaving_check
@@ -31,7 +35,15 @@ appId: com.konolin.idontknow
 - takeScreenshot: leaving_summary
 - tapOn: I'm back
 
-# Back at the lists. The check is gone: the same list starts with nothing ticked.
-- tapOn: Everyday
+# Back at the hall. The check is among the earlier ones.
+- tapOn: Earlier checks
+- assertVisible: 1 check since .*
+- takeScreenshot: leaving_history
+- tapOn: Back
+
+# The check is gone from the door: the same list starts with nothing ticked.
+- tapOn:
+    text: Everyday
+    index: 0
 - tapOn: Start check
 - assertVisible: 7 of 7 left

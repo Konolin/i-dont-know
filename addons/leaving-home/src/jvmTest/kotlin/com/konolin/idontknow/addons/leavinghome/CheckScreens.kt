@@ -2,6 +2,7 @@ package com.konolin.idontknow.addons.leavinghome
 
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -103,8 +104,17 @@ internal fun ComposeUiTest.waitUntilRow(
     line: String,
 ) = waitUntilOne(thingCalled(name) and hasText(line))
 
+/** The key of a list on the rack. The sign on the door names the list too, with more than its name. */
+internal fun keyOf(name: String): SemanticsMatcher =
+    hasClickAction() and
+        SemanticsMatcher("has only the text '$name'") { node ->
+            node.config.getOrNull(SemanticsProperties.Text)?.map { it.text } == listOf(name)
+        }
+
+internal suspend fun ComposeUiTest.tapKey(list: StringResource) = tap(keyOf(getString(list)))
+
 internal suspend fun ComposeUiTest.openEveryday() {
-    tapText(Res.string.leaving_list_everyday)
+    tapKey(Res.string.leaving_list_everyday)
     waitUntilShown(Res.string.leaving_add_items)
 }
 
@@ -154,11 +164,17 @@ internal fun ComposeUiTest.topOf(matcher: SemanticsMatcher): Float {
 /**
  * Checks that every text of the screen lies within its width, which large text could push it out of (AC-127). It
  * can't tell whether a text is cut off inside its own box: what Compose reports for that doesn't match what it draws.
+ * With [mayScrollSideways] what can be scrolled to that way is left out, as the keys of the hall (AC-2).
  */
-internal fun ComposeUiTest.assertTextsStayOnScreen() {
+internal fun ComposeUiTest.assertTextsStayOnScreen(mayScrollSideways: Boolean = false) {
     val texts =
         onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
             .fetchSemanticsNodes()
+            .filterNot { node ->
+                mayScrollSideways &&
+                    generateSequence(node.parent) { it.parent }
+                        .any { SemanticsProperties.HorizontalScrollAxisRange in it.config }
+            }
     assertTrue(texts.isNotEmpty(), "There is no text on this screen")
     texts.forEach { node ->
         val text = node.config[SemanticsProperties.Text].joinToString { it.text }

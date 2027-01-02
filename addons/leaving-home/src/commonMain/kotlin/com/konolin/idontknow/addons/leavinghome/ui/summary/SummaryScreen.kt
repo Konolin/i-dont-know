@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +23,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,8 +38,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_back_home
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_cancel
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_check_delete
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_check_delete_title
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_delete
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_delete_failed
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_light_out
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_load_failed
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_name
@@ -71,6 +81,8 @@ internal fun SummaryScreen(
     checkId: Uuid,
     onBack: () -> Unit,
     onNewCheck: (listId: Uuid) -> Unit,
+    /** Whether the user picked it from the earlier checks: it can be deleted, and is not put away (AC-66). */
+    isEarlier: Boolean = false,
     viewModel: SummaryViewModel = koinViewModel(key = checkId.toString()) { parametersOf(checkId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -78,13 +90,29 @@ internal fun SummaryScreen(
         viewModel.resumed()
         onPauseOrDispose {}
     }
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = state == SummaryUiState.Deleting,
+        onBackCompleted = {},
+    )
     val loaded = state as? SummaryUiState.Loaded
     val snackbar = remember { SnackbarHostState() }
-    val failed = loaded?.saveFailed == true
-    LaunchedEffect(failed) {
-        if (!failed) return@LaunchedEffect
-        snackbar.showSnackbar(getString(Res.string.leaving_save_failed))
+    val failure =
+        when {
+            loaded?.saveFailed == true -> Res.string.leaving_save_failed
+            loaded?.deleteFailed == true -> Res.string.leaving_delete_failed
+            else -> null
+        }
+    LaunchedEffect(failure) {
+        if (failure == null) return@LaunchedEffect
+        snackbar.showSnackbar(getString(failure))
         viewModel.errorShown()
+    }
+    LaunchedEffect(state == SummaryUiState.Deleted) {
+        if (state == SummaryUiState.Deleted) onBack()
+    }
+    if (loaded?.isAsking == true) {
+        DeleteCheckDialog(onDelete = viewModel::delete, onCancel = { viewModel.ask(false) })
     }
     SummaryContent(
         state,
@@ -96,7 +124,9 @@ internal fun SummaryScreen(
                 onNewCheck(listId)
             },
             onHome = viewModel::putAway,
+            onDelete = { viewModel.ask(true) },
         ),
+        isEarlier = isEarlier,
     )
 }
 
@@ -104,6 +134,7 @@ internal class SummaryActions(
     val onBack: () -> Unit,
     val onNewCheck: (listId: Uuid) -> Unit,
     val onHome: () -> Unit,
+    val onDelete: () -> Unit = {},
 )
 
 @Composable
@@ -111,6 +142,7 @@ internal fun SummaryContent(
     state: SummaryUiState,
     snackbar: SnackbarHostState,
     actions: SummaryActions,
+    isEarlier: Boolean = false,
 ) {
     val colors = hallColors
     val isLargeText = LocalDensity.current.fontScale > LARGE_TEXT
@@ -125,12 +157,13 @@ internal fun SummaryContent(
                     Modifier
                 }
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = whole.fillMaxWidth()) {
-                Header(actions.onBack)
+                // While the check is deleted the screen closes itself: a back would close a second one.
+                Header(onBack = { if (state != SummaryUiState.Deleting) actions.onBack() })
                 val width = Modifier.widthIn(max = ContentWidth).fillMaxWidth()
                 val middle = if (scrollsAsOne) width else width.weight(1f)
                 Column(middle.padding(horizontal = MaterialTheme.spacing.screen)) {
                     when (state) {
-                        SummaryUiState.Loading -> {}
+                        SummaryUiState.Loading, SummaryUiState.Deleting, SummaryUiState.Deleted -> {}
 
                         SummaryUiState.Failed -> {
                             Text(stringResource(Res.string.leaving_load_failed))
@@ -144,7 +177,14 @@ internal fun SummaryContent(
                 }
                 SnackbarHost(snackbar)
                 val list = (state as? SummaryUiState.Loaded)?.newCheckList
-                Buttons(width.padding(MaterialTheme.spacing.screen), list, actions)
+                if (isEarlier) {
+                    // Only a check that could be read can be deleted.
+                    if (state is SummaryUiState.Loaded) {
+                        DeleteButton(width.padding(MaterialTheme.spacing.screen), actions.onDelete)
+                    }
+                } else {
+                    Buttons(width.padding(MaterialTheme.spacing.screen), list, actions)
+                }
             }
         }
     }
@@ -208,4 +248,37 @@ private fun Buttons(
             home(Modifier.weight(1f))
         }
     }
+}
+
+@Composable
+private fun DeleteButton(
+    modifier: Modifier,
+    onDelete: () -> Unit,
+) {
+    Button(
+        onDelete,
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                contentColor = MaterialTheme.colorScheme.error,
+            ),
+        shape = MaterialTheme.shapes.large,
+        modifier = modifier.heightIn(min = 56.dp),
+    ) {
+        Text(stringResource(Res.string.leaving_check_delete), textAlign = TextAlign.Center)
+    }
+}
+
+/** Asks before a check is deleted (AC-67). */
+@Composable
+private fun DeleteCheckDialog(
+    onDelete: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        text = { Text(stringResource(Res.string.leaving_check_delete_title)) },
+        confirmButton = { TextButton(onDelete) { Text(stringResource(Res.string.leaving_delete)) } },
+        dismissButton = { TextButton(onCancel) { Text(stringResource(Res.string.leaving_cancel)) } },
+    )
 }

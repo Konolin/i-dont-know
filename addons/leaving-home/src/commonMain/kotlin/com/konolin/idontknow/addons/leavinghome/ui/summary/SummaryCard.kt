@@ -40,12 +40,16 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_left_today
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_left_yesterday
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_not_checked
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_not_finished
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_not_finished_since
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_not_finished_today
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_not_finished_yesterday
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_skipped
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_stamp_label
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_take_count
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_with_me
 import com.konolin.idontknow.addons.leavinghome.ui.PictureTile
 import com.konolin.idontknow.addons.leavinghome.ui.clockTime
+import com.konolin.idontknow.addons.leavinghome.ui.dayName
 import com.konolin.idontknow.addons.leavinghome.ui.drawing.StampImage
 import com.konolin.idontknow.addons.leavinghome.ui.drawing.hallColors
 import com.konolin.idontknow.addons.leavinghome.ui.itemName
@@ -127,9 +131,8 @@ private fun Head(
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() },
             )
-            if (!check.isClosed) {
-                Text(leftText(check, now), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            val since = if (check.isClosed) startedText(check, now) else leftText(check, now)
+            Text(since, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     val place = Modifier.fillMaxWidth().padding(bottom = MaterialTheme.spacing.medium)
@@ -154,6 +157,22 @@ internal fun resultText(check: EndedCheck): String =
         check.ticked == check.total -> stringResource(Res.string.leaving_everything_checked)
         else -> stringResource(Res.string.leaving_count_checked, check.ticked, check.total)
     }
+
+/** When a check that was never finished was started (AC-66). */
+@Composable
+private fun startedText(
+    check: EndedCheck,
+    now: Instant,
+): String {
+    val day = localTime(check.startedAt, check.timeZoneId).date
+    val today = localTime(now, check.timeZoneId).date
+    val time = clockTime(check.startedAt, check.timeZoneId)
+    return when (day) {
+        today -> stringResource(Res.string.leaving_not_finished_today, time)
+        today.minus(1, DateTimeUnit.DAY) -> stringResource(Res.string.leaving_not_finished_yesterday, time)
+        else -> stringResource(Res.string.leaving_not_finished_since, dayName(day, today), time)
+    }
+}
 
 /** When the user left, counted from [now] on the calendar of the check's time zone. */
 @Composable

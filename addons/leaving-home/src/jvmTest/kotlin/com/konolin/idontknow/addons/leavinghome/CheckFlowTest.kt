@@ -7,19 +7,27 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isOn
 import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_add_items
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_all_checked
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_ask_leave
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_close_sheet
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_coll_done_added
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_coll_sub_today
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_count_checked
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_count_short
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_history_count
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_item_save
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_left_today
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_empty
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_new
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_load_failed
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_12
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_note
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_note_edit
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_note_sub
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_open
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_remove
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_removed
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_rest_checked
@@ -29,7 +37,6 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_save
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_save_failed
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_skip
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_skipped_line
-import com.konolin.idontknow.addons.leavinghome.resources.leaving_start
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_stay_off
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_stay_on
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_tab_take
@@ -47,6 +54,7 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_phone
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_umbrella
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_wallet
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_window
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_today
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_undo
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_untick
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_word_closed
@@ -68,7 +76,7 @@ import kotlin.time.Duration.Companion.minutes
 /** Checking a list, from a tap to the database file (004 T5). */
 @OptIn(ExperimentalTestApi::class)
 class CheckFlowTest {
-    private val addon = LeavingHomeAddon()
+    private val addon = QuickableAddon()
     private val clock = FakeClock(LEAVING)
 
     private fun flow(
@@ -411,6 +419,38 @@ class CheckFlowTest {
         }
 
     @Test
+    fun `AC-1 AC-63 a finished check is found in the history after a restart`() =
+        flow {
+            launchApp {
+                openEveryday()
+                startCheck()
+                tapThing(getString(Res.string.leaving_thing_oven))
+                waitUntilShown(left(6, of = 7))
+                slideKey(1f)
+                tapText(Res.string.leaving_ask_leave)
+                comeBackHome()
+            }
+            launchApp {
+                openHistory()
+
+                waitUntilShown(
+                    getPluralString(
+                        Res.plurals.leaving_history_count,
+                        1,
+                        1,
+                        "29 ${getString(Res.string.leaving_month_12)}",
+                    ),
+                )
+                val count = getString(Res.string.leaving_count_short, 1, 7)
+                tap(tappable(getString(Res.string.leaving_today)) and hasText(count))
+                tapText(Res.string.leaving_open)
+                waitUntilShown(getString(Res.string.leaving_count_checked, 1, 7))
+                waitUntilShown(getString(Res.string.leaving_left_today, "13:56"))
+                waitUntilOne(thingCalled(getString(Res.string.leaving_thing_oven)) and isOn())
+            }
+        }
+
+    @Test
     fun `AC-109 a change of the check that can't be stored is said and the stored state stays`() =
         flow {
             launchApp { openEveryday() }
@@ -445,9 +485,9 @@ class CheckFlowTest {
         flow {
             launchApp { openEveryday() }
             changeDatabase(addon.id, "DROP TABLE leaving_check_item")
+            // The hall says so itself, so the check is reached from the quick action.
+            addon.isQuick = true
             launchApp {
-                openEveryday()
-                tapText(getString(Res.string.leaving_start))
                 waitUntilShown(Res.string.leaving_load_failed)
                 val rows = onAllNodes(thingCalled(getString(Res.string.leaving_thing_oven)))
                 assertEquals(0, rows.fetchSemanticsNodes().size)
