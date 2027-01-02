@@ -16,6 +16,8 @@ internal interface PhoneLocation {
 
     /** What [provider] reports. Ends if it gives up, and stops listening once nothing collects it. */
     fun fixes(provider: String): Flow<Fix>
+
+    fun openAppSettings()
 }
 
 /** [LocationProvider] on top of a [PhoneLocation], with the app's own prompt. */
@@ -35,6 +37,8 @@ internal class PhoneLocationProvider(
         }
 
     override suspend fun requestPermission(): LocationPermissionState = launcher.request()
+
+    override fun openAppSettings(): Unit = phone.openAppSettings()
 
     override suspend fun currentPosition(timeout: Duration): PositionResult {
         val fixes = providersToAsk(phone::isOn).map(phone::fixes).merge()

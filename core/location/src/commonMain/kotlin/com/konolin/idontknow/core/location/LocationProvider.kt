@@ -13,6 +13,9 @@ public interface LocationProvider {
     /** What may be asked for without showing anything. */
     public suspend fun permissionState(): LocationPermissionState
 
+    /** Opens the phone's settings page of this app, where a blocked permission can be allowed again. */
+    public fun openAppSettings()
+
     /**
      * Shows the system's prompt where it still shows one, and answers with what came of it. Call it on the main thread.
      */

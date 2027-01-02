@@ -106,6 +106,7 @@ private fun Module.screens(worker: CoroutineDispatcher) {
             clock = get(),
             currentTimeZone = TimeZoneContext.System::currentTimeZone,
             worker = worker,
+            locationProvider = get(),
         )
     }
     viewModel { parameters ->

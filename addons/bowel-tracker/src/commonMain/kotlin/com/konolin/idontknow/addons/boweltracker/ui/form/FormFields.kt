@@ -72,6 +72,14 @@ import org.jetbrains.compose.resources.stringResource
 
 private enum class Picker { DATE, TIME }
 
+/** What the user can do with the entry's position. */
+internal class LocationActions(
+    val ask: () -> Unit,
+    val answered: (isPrecise: Boolean) -> Unit,
+    val remove: () -> Unit,
+    val openSettings: () -> Unit,
+)
+
 /** What the user can do on the form. */
 @Suppress("LongParameterList") // One for each thing the user can do.
 internal class FormActions(
@@ -83,6 +91,7 @@ internal class FormActions(
     val pickDate: (LocalDate) -> Unit,
     val pickTime: (LocalTime) -> Unit,
     val save: () -> Unit,
+    val location: LocationActions,
 )
 
 /** Everything between the drawing and the save button. */
@@ -91,6 +100,7 @@ internal fun FormFields(
     state: EntryFormUiState.Editing,
     description: TextFieldState,
     actions: FormActions,
+    isNew: Boolean,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
@@ -117,6 +127,16 @@ internal fun FormFields(
             Column {
                 TimeRows(state, actions)
                 HorizontalDivider()
+                if (isNew || state.values.location != null) {
+                    LocationField(
+                        state.values.location,
+                        state.locating,
+                        isNew,
+                        actions.location,
+                        Modifier.fillMaxWidth(),
+                    )
+                    HorizontalDivider()
+                }
                 DescriptionField(description, Modifier.fillMaxWidth())
             }
         }

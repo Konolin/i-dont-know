@@ -20,6 +20,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.EntryDraft
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_add
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_capability_location
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_description
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_found_done
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_line_ask
@@ -35,7 +36,6 @@ import com.konolin.idontknow.core.ui.resources.nav_back
 import com.konolin.idontknow.resources.Res
 import com.konolin.idontknow.resources.addons_add
 import com.konolin.idontknow.resources.addons_added
-import com.konolin.idontknow.resources.addons_no_permissions
 import com.konolin.idontknow.resources.addons_remove
 import com.konolin.idontknow.resources.home_empty
 import com.konolin.idontknow.resources.nav_add
@@ -70,7 +70,7 @@ class BowelTrackerAppTest {
                 openTab(Res.string.nav_addons)
                 waitUntilShown(BowelRes.string.bowel_name)
                 onNodeWithText(getString(BowelRes.string.bowel_description)).assertIsDisplayed()
-                onNodeWithText(getString(Res.string.addons_no_permissions)).assertIsDisplayed()
+                onNodeWithText(getString(BowelRes.string.bowel_capability_location)).assertIsDisplayed()
                 // Every addon's card has an "Add"; the bowel tracker is registered first, so its card is on top.
                 val add = getString(Res.string.addons_add)
                 waitUntilNodeCount(hasText(add), registeredAddons.size)

@@ -51,6 +51,12 @@ class PhoneLocationProviderTest {
         var isSilent = false
         var listening = 0
 
+        var settingsOpened = 0
+
+        override fun openAppSettings() {
+            settingsOpened++
+        }
+
         override fun isOn(provider: String) = provider in on
 
         override fun fixes(provider: String): Flow<Fix> {
@@ -82,6 +88,13 @@ class PhoneLocationProviderTest {
             phone.isPreciseGranted = true
             assertEquals(LocationPermissionState.Granted(isPrecise = true), provider.permissionState())
         }
+
+    @Test
+    fun `AC-33 the app's settings are opened on the phone`() {
+        provider.openAppSettings()
+
+        assertEquals(1, phone.settingsOpened)
+    }
 
     @Test
     fun `asking goes through the app's prompt`() =
