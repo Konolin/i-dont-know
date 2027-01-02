@@ -9,5 +9,5 @@ internal class CheckNavigation(
     /** The check of another list, which hasn't ended. */
     val onOtherCheck: (listId: Uuid) -> Unit,
     /** The check is finished. */
-    val onLeft: () -> Unit,
+    val onLeft: (stamped: Uuid?) -> Unit,
 )

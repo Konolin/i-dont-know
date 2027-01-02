@@ -154,6 +154,8 @@ internal suspend fun LeavingHomeDatabase.startCheck(
     now: Instant,
 ): CheckEntity {
     openChecks().open().filter { it.listId != list.id }.forEach { closeCheck(it, now) }
+    // With another check started the last summary has been seen (AC-60).
+    putSummariesAway(now)
     val check =
         CheckEntity(
             id = Uuid.random(),

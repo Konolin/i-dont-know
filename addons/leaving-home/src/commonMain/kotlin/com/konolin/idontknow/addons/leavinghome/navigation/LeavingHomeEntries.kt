@@ -9,13 +9,14 @@ import com.konolin.idontknow.addons.leavinghome.ui.form.FormTarget
 import com.konolin.idontknow.addons.leavinghome.ui.form.ItemFormScreen
 import com.konolin.idontknow.addons.leavinghome.ui.hall.HallScreen
 import com.konolin.idontknow.addons.leavinghome.ui.list.ListScreen
+import com.konolin.idontknow.addons.leavinghome.ui.summary.StampScreen
 import com.konolin.idontknow.addons.leavinghome.ui.take.TakeNavigation
 import com.konolin.idontknow.addons.leavinghome.ui.take.TakeScreen
 import com.konolin.idontknow.core.addonapi.AddonNavigator
 
 /** A screen for each of the addon's routes. */
 internal fun EntryProviderScope<NavKey>.leavingHomeEntries(navigator: AddonNavigator) {
-    entry<HallRoute> { HallScreen(onBack = navigator::back, onOpen = { id -> navigator.open(ListRoute(id)) }) }
+    hallEntries(navigator)
     entry<ListRoute> { route ->
         ListScreen(
             route.id,
@@ -36,10 +37,11 @@ internal fun EntryProviderScope<NavKey>.leavingHomeEntries(navigator: AddonNavig
                     navigator.back()
                     navigator.open(CheckRoute(other))
                 },
-                // Back to the lists, past the one the check was started from. 004 T7 shows the stamp here.
-                onLeft = {
+                // Back to the hall, past the list the check was started from. The stamp lies in front of it.
+                onLeft = { stamped ->
                     navigator.back()
                     navigator.back()
+                    stamped?.let { navigator.open(StampRoute(it)) }
                 },
             ),
         )
@@ -64,4 +66,20 @@ internal fun EntryProviderScope<NavKey>.leavingHomeEntries(navigator: AddonNavig
         )
     }
     entry<ItemFormRoute> { ItemFormScreen(it.listId, it.target, onClose = navigator::back) }
+}
+
+/** The hall, and the stamp that lies in front of it after leaving. */
+private fun EntryProviderScope<NavKey>.hallEntries(navigator: AddonNavigator) {
+    entry<HallRoute> {
+        HallScreen(
+            onBack = navigator::back,
+            onOpen = { id -> navigator.open(ListRoute(id)) },
+            // The list lies under its check, as when the check is started from it.
+            onNewCheck = { id ->
+                navigator.open(ListRoute(id))
+                navigator.open(CheckRoute(id))
+            },
+        )
+    }
+    entry<StampRoute> { StampScreen(it.checkId, onDone = navigator::back) }
 }

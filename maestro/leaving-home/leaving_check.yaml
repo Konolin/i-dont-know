@@ -1,4 +1,5 @@
-# On the installed app: adds leaving home, finishes a check by sliding the key with things still unchecked.
+# On the installed app: adds leaving home, finishes a check by sliding the key with things still unchecked, and comes
+# back past the stamp and the summary.
 appId: com.konolin.idontknow
 ---
 - launchApp:
@@ -21,6 +22,14 @@ appId: com.konolin.idontknow
 - assertVisible: .*aren't checked
 - takeScreenshot: leaving_ask
 - tapOn: Leave anyway
+
+# The stamp of the day, then the summary of what was left.
+- assertVisible: You left at .*
+- takeScreenshot: leaving_stamp
+- tapOn: Done
+- assertVisible: The light is out
+- takeScreenshot: leaving_summary
+- tapOn: I'm back
 
 # Back at the lists. The check is gone: the same list starts with nothing ticked.
 - tapOn: Everyday

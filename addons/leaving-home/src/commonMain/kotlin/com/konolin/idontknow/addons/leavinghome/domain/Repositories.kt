@@ -138,9 +138,10 @@ interface CheckEndingRepository {
     /**
      * Finishes the check of a list with the present time and a copy of everything counted, so that later changes of the
      * list don't change it (AC-57), and takes what is only today off the list (AC-36). Leaving with nothing ticked is
-     * possible. Nothing happens if nothing is counted (AC-49).
+     * possible. Nothing happens if nothing is counted (AC-49). The answer is the id of the check if it got a stamp to
+     * show (AC-58), and null otherwise.
      */
-    suspend fun finish(listId: Uuid): LeavingHomeError?
+    suspend fun finish(listId: Uuid): Outcome<Uuid?>
 
     /** Closes the open check of a list as not finished, or removes it if there is nothing to keep (AC-40, AC-59). */
     suspend fun close(listId: Uuid): LeavingHomeError?
@@ -151,6 +152,15 @@ interface CheckEndingRepository {
 
 /** The checks that have ended. */
 interface CheckHistoryRepository {
+    /** The check the user left with last, now and after every change, or null while there is none (AC-60). */
+    val lastLeft: Flow<Outcome<LastLeft?>>
+
+    /** A check that has ended, now and after every change, or null if there is none with this id. */
+    fun ended(id: Uuid): Flow<Outcome<EndedCheck?>>
+
+    /** Stops the summaries of what has ended from showing by themselves (AC-60, AC-62). */
+    suspend fun putSummariesAway(): LeavingHomeError?
+
     /** Deletes a check with its items and proof records, and remembers its id (AC-121). */
     suspend fun delete(id: Uuid): LeavingHomeError?
 }

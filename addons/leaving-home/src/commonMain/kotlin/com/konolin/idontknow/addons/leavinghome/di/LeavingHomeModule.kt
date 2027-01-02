@@ -21,6 +21,7 @@ import com.konolin.idontknow.addons.leavinghome.ui.collection.CollectionViewMode
 import com.konolin.idontknow.addons.leavinghome.ui.form.ItemFormViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.hall.HallViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.list.ListViewModel
+import com.konolin.idontknow.addons.leavinghome.ui.summary.SummaryViewModel
 import com.konolin.idontknow.addons.leavinghome.ui.take.TakeViewModel
 import com.konolin.idontknow.core.addonapi.AddonData
 import com.konolin.idontknow.core.addonapi.AddonId
@@ -82,6 +83,7 @@ internal fun leavingHomeModule(id: AddonId): Module =
         }
         viewModel { parameters -> CheckViewModel(parameters.get(), lists = get(), checks = get()) }
         viewModel { parameters -> LeaveViewModel(parameters.get(), lists = get(), checks = get()) }
+        viewModel { parameters -> SummaryViewModel(parameters.get(), lists = get(), history = get(), clock = get()) }
         viewModel { parameters -> TakeViewModel(parameters.get(), lists = get(), items = get()) }
         viewModel { parameters ->
             ItemFormViewModel(parameters.get(), parameters.get(), lists = get(), items = get(), ownThings = get())
