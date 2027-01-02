@@ -13,14 +13,21 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import com.konolin.idontknow.core.addonapi.AddonId
+import com.konolin.idontknow.core.location.LocationProvider
 import com.konolin.idontknow.core.logging.loggingModule
 import com.konolin.idontknow.core.storage.AddedAddons
 import com.konolin.idontknow.core.storage.AddedAddonsRepository
+import com.konolin.idontknow.core.storage.ProtectedFiles
 import com.konolin.idontknow.core.storage.storageModule
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import okio.Path.Companion.toOkioPath
 import org.koin.dsl.koinApplication
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertNotSame
+import kotlin.test.assertSame
+import kotlin.time.Clock
 
 /** [runFlowTest] on a tiny app of its own, because every journey test relies on it. */
 @OptIn(ExperimentalTestApi::class)
@@ -41,6 +48,19 @@ class FlowTestTest {
                 waitUntilExactlyOneExists(hasText("Added: 1"), WAIT)
             }
         }
+    }
+
+    @Test
+    fun `an addon's test can bind the phone's location, which the shell binds in the app`() {
+        val directory = Files.createTempDirectory("addon-test")
+        val phone = FakeLocationProvider()
+        val files = ProtectedFiles(directory.toOkioPath(), Dispatchers.IO)
+
+        val app = startAddon(FakeAddon(1), files, Clock.System, listOf(phone.module()))
+
+        assertSame(phone, app.koin.get<LocationProvider>())
+        app.close()
+        directory.toFile().deleteRecursively()
     }
 
     @Test

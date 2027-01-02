@@ -7,7 +7,7 @@ next to its mockup in the pull request, and list every difference.
 
 iOS parts wait until release 1 is fully developed and are listed in [ios-later.md](../ios-later.md) (DEC-0014).
 
-- [ ] T1: Location service (#23) – covers no AC directly (used by T6)
+- [x] T1: Location service (#23) – covers no AC directly (used by T6)
   - Blocked by: 000 T8
   - Modules: `core/location`, `core/testing` (`FakeLocationProvider`, extra Koin modules for the addon tests), `composeApp` (`startShell` takes the location module), `androidApp` (permission launcher, manifest permissions)
   - Done when: interfaces and `LocationButton` with KDoc, Android implementation, fake; unit tests for state mapping, timeout

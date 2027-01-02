@@ -2,8 +2,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- No permissions: the app never uses the network (ADR-0011).
+    <!-- No network permission: the app never uses the network (ADR-0011).
          No backup either: allowBackup and fullBackupContent cover Android 10 and 11, dataExtractionRules 12 and later. -->
+
+    <!-- The phone's position, once, on a tap in the app and never in the background (ADR-0018). On Android 17 and later
+         the exact position comes only through the system's location button. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission
+        android:name="android.permission.ACCESS_FINE_LOCATION"
+        android:usesPermissionFlags="onlyForLocationButton"
+        tools:targetApi="31" />
+    <uses-permission android:name="android.permission.USE_LOCATION_BUTTON" />
 
     <application
         android:name=".ShellApplication"

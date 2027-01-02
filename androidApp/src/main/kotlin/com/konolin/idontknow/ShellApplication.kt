@@ -1,6 +1,7 @@
 package com.konolin.idontknow
 
 import android.app.Application
+import com.konolin.idontknow.core.location.androidLocationModule
 import com.konolin.idontknow.core.storage.ProtectedFiles
 import kotlinx.coroutines.Dispatchers
 import okio.Path.Companion.toOkioPath
@@ -13,7 +14,8 @@ class ShellApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        shell = startShell(ProtectedFiles(root = filesDir.toOkioPath() / "app", io = Dispatchers.IO))
+        val files = ProtectedFiles(root = filesDir.toOkioPath() / "app", io = Dispatchers.IO)
+        shell = startShell(files, location = androidLocationModule(this))
         logCrashes(shell.koin.get())
     }
 }
