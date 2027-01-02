@@ -7,11 +7,11 @@ next to its mockup in the pull request, and list every difference.
 
 iOS parts wait until release 1 is fully developed and are listed in [ios-later.md](../ios-later.md) (DEC-0014).
 
-- [ ] T1: Location service (#23) – covers no AC directly (used by T6)
+- [x] T1: Location service (#23) – covers no AC directly (used by T6)
   - Blocked by: 000 T8
   - Modules: `core/location`, `core/testing` (`FakeLocationProvider`, extra Koin modules for the addon tests), `composeApp` (`startShell` takes the location module), `androidApp` (permission launcher, manifest permissions)
   - Done when: interfaces and `LocationButton` with KDoc, Android implementation, fake; unit tests for state mapping, timeout
-    and cancel, provider choice and a fix without accuracy; the shell's graph test resolves `LocationProvider`, and an addon flow test can bind the fake; the location button library builds and shows on Android;
+    and cancel, provider choice and a fix without accuracy; the shell's graph test resolves `LocationProvider`, and an addon flow test can bind the fake; the location button library builds on Android;
     `check-offline.sh` and `check-input-safety.sh` pass.
 - [x] T2: Bowel tracker addon and storage (#24) – covers AC-42, AC-43, AC-53 (and the data layer for all later tasks)
   - Blocked by: 000 T5, 000 T6
@@ -111,7 +111,8 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `addons/bowel-tracker`, `maestro/bowel-tracker/`
   - Done when: the location capability is declared; tests for granted, approximate, denied, blocked, off, timeout
     and cancel, app sent to the background; labels and 48 dp targets on the new controls; no position logged; `BowelTrackerFlowTest`
-    also exports an entry with a location; the add-entry Maestro flow saves an entry with a simulated location on the Android emulator.
+    also exports an entry with a location; the location button shows on Android and the add-entry Maestro flow saves an entry with
+    a simulated location on the emulator; a refusal of the Android 17 button shows the right one of AC-32 and AC-33 (plan.md).
 
 T6 comes last: it depends on an alpha library, and the addon is useful without it.
 

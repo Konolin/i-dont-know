@@ -3,10 +3,12 @@ package com.konolin.idontknow
 import co.touchlab.kermit.Logger
 import com.konolin.idontknow.core.addonapi.AddonData
 import com.konolin.idontknow.core.addonapi.AddonId
+import com.konolin.idontknow.core.location.LocationProvider
 import com.konolin.idontknow.core.storage.AddedAddonsRepository
 import com.konolin.idontknow.core.storage.ProtectedFiles
 import com.konolin.idontknow.core.storage.SaveResult
 import com.konolin.idontknow.core.testing.FakeAddon
+import com.konolin.idontknow.core.testing.FakeLocationProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import okio.Path.Companion.toOkioPath
@@ -63,6 +65,16 @@ class ShellStartTest {
         }
 
     private val root get() = directory.root.toOkioPath() / "app"
+
+    @Test
+    fun `the app reads the location that it is started with`() {
+        val phone = FakeLocationProvider()
+
+        val app = startShell(ProtectedFiles(root, Dispatchers.IO), location = phone.module())
+
+        assertSame(phone, app.koin.get<LocationProvider>())
+        app.close()
+    }
 
     private fun start(vararg addons: FakeAddon) = startShell(ProtectedFiles(root, Dispatchers.IO), addons.toList())
 }

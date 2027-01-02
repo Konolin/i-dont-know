@@ -17,6 +17,8 @@ room = "3.0.3"
 sqlite = "2.7.1"
 coroutines = "1.11.0"
 activityCompose = "1.13.1"
+# An alpha, accepted in ADR-0018.
+locationButton = "1.0.0-alpha01"
 cryptography = "0.6.0"
 datastore = "1.3.0"
 datetime = "0.9.1"
@@ -48,6 +50,7 @@ jose4j = "0.9.6"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+androidx-locationbutton-compose = { module = "androidx.core.locationbutton:locationbutton-compose", version.ref = "locationButton" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "composeMaterial3" }
 compose-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose" }

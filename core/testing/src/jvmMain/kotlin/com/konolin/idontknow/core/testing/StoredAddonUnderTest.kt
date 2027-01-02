@@ -12,6 +12,7 @@ import okio.Path.Companion.toOkioPath
 import okio.SYSTEM
 import org.koin.core.Koin
 import org.koin.core.KoinApplication
+import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
@@ -28,10 +29,11 @@ import kotlin.time.Clock
 public abstract class StoredAddonUnderTest(
     final override val addon: Addon,
     clock: Clock,
+    extra: List<Module> = emptyList(),
 ) : AddonUnderTest {
     private val directory = Files.createTempDirectory("addon-test")
     private val storage = ProtectedFiles(directory.toOkioPath(), Dispatchers.IO).apply { prepare() }
-    private val app = startAddon(addon, storage, clock)
+    private val app = startAddon(addon, storage, clock, extra)
 
     /** Where the addon's files are. A test may damage them. */
     public val root: Path = storage.root
@@ -60,6 +62,7 @@ internal fun startAddon(
     addon: Addon,
     files: ProtectedFiles,
     clock: Clock,
+    extra: List<Module> = emptyList(),
 ): KoinApplication {
     files.prepare()
     val shell =
@@ -70,6 +73,6 @@ internal fun startAddon(
         }
     return koinApplication {
         allowOverride(false)
-        modules(shell, addon.koinModule)
+        modules(listOf(shell, addon.koinModule) + extra)
     }
 }

@@ -17,6 +17,7 @@ import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.addonapi.AddonId
 import com.konolin.idontknow.core.addonapi.AddonNavigator
 import org.koin.compose.KoinIsolatedContext
+import org.koin.core.module.Module
 import kotlin.time.Clock
 
 /**
@@ -35,9 +36,21 @@ public fun runAddonFlowTest(
     clock: Clock = Clock.System,
     fontScale: Float,
     test: FlowTest.() -> Unit,
+): Unit = runAddonFlowTest(addon, clock, fontScale, extra = emptyList(), test = test)
+
+/**
+ * The same with [extra] modules for what the shell binds beside storage, the clock and the log, such as
+ * `FakeLocationProvider.module()`.
+ */
+public fun runAddonFlowTest(
+    addon: Addon,
+    clock: Clock = Clock.System,
+    fontScale: Float = 1f,
+    extra: List<Module>,
+    test: FlowTest.() -> Unit,
 ): Unit =
     runFlowTest(
-        start = { files -> startAddon(addon, files, clock) },
+        start = { files -> startAddon(addon, files, clock, extra) },
         screen = { app ->
             val density = LocalDensity.current.density
             CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {

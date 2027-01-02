@@ -12,6 +12,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.core.addonApi)
+            api(projects.core.location)
+            implementation(libs.koin.core)
             api(projects.core.security)
             api(libs.coroutines.test)
             api(libs.kotlin.test)
