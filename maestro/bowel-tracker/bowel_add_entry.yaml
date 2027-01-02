@@ -2,8 +2,11 @@
 # tested on the computer; this is for the gestures and the pickers on a real screen.
 appId: com.konolin.idontknow
 ---
+# Maestro grants every permission on its own. Location is left unset, so that Android asks.
 - launchApp:
     clearState: true
+    permissions:
+      location: unset
 - tapOn: Addons
 - tapOn:
     text: Add
