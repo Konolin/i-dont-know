@@ -1,19 +1,28 @@
 package com.konolin.idontknow.addons.boweltracker
 
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import com.konolin.idontknow.addons.boweltracker.data.NOW
+import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
+import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
+import com.konolin.idontknow.addons.boweltracker.domain.Duck
+import com.konolin.idontknow.addons.boweltracker.domain.EntryDraft
+import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_date_today
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_duck_classic_hello
@@ -23,8 +32,10 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_duck_keep
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_duck_king_hello
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_duck_regular_hello
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_duck_use
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_duck_zen_hello
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_edit
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_found_done
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_line_none
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_load_failed
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_pull
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_rating_less
@@ -36,11 +47,17 @@ import com.konolin.idontknow.core.testing.assertTapTargetsAreAccessible
 import com.konolin.idontknow.core.testing.changeDatabase
 import com.konolin.idontknow.core.testing.holdDatabase
 import com.konolin.idontknow.core.testing.runAddonFlowTest
+import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import org.koin.core.Koin
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.days
+import kotlin.uuid.Uuid
 
 /** The ducks, on entries and settings that are really stored. It is 7 Dec 2026, 10:00. */
 @OptIn(ExperimentalTestApi::class)
@@ -290,6 +307,208 @@ class DucksFlowTest {
         }
 
     @Test
+    fun `AC-80 and AC-81 the chosen duck is the one drawn in the room and on the form`() =
+        runFlow {
+            var roomClassic = IntArray(0)
+            var formClassic = IntArray(0)
+            // Only the choice changes between the launches, so only the duck can change what is drawn.
+            launchApp { koin -> koin.add(entry(back = 1.days, halves = 10)) }
+            launchApp {
+                roomClassic = roomDuck()
+                formClassic = newForm(this@runFlow)
+            }
+
+            launchApp {
+                openDucks()
+                duck("King").performScrollTo().performClick()
+                button(Res.string.bowel_duck_use).performScrollTo().performClick()
+                shown(Res.string.bowel_duck_in_use)
+            }
+
+            launchApp {
+                assertFalse(roomClassic.contentEquals(roomDuck()), "The room still draws Classic")
+                assertFalse(formClassic.contentEquals(newForm(this@runFlow)), "The form still draws Classic")
+            }
+
+            // Zen is locked: there is no entry rated 2.5.
+            launchApp { koin -> koin.choose(Duck.ZEN) }
+
+            launchApp {
+                assertContentEquals(roomClassic, roomDuck())
+                assertContentEquals(formClassic, newForm(this@runFlow))
+            }
+        }
+
+    @Test
+    fun `AC-80 and AC-81 a new choice replaces a locked one for good`() =
+        runFlow {
+            var fullRoll: Uuid? = null
+            launchApp { koin ->
+                fullRoll = koin.stored(entry(back = 2.days, halves = 10))
+                koin.add(entry(back = 1.days, halves = 5))
+            }
+            launchApp {
+                openDucks()
+                duck("King").performScrollTo().performClick()
+                button(Res.string.bowel_duck_use).performScrollTo().performClick()
+                shown(Res.string.bowel_duck_in_use)
+            }
+            launchApp { koin -> assertNull(koin.get<BowelEntryRepository>().delete(checkNotNull(fullRoll))) }
+
+            launchApp {
+                shown(Res.string.bowel_duck_classic_hello)
+                openDucks()
+                duck("Zen").performScrollTo().performClick()
+                button(Res.string.bowel_duck_use).performScrollTo().performClick()
+                shown(Res.string.bowel_duck_in_use)
+            }
+
+            // King is unlocked again, but Zen was chosen since.
+            launchApp { koin -> koin.add(entry(back = 2.days, halves = 10)) }
+
+            launchApp {
+                shown(Res.string.bowel_duck_zen_hello)
+                openDucks()
+                // Until the first tap the card has the chosen one.
+                shown("Came with the trophy Perfectly mid")
+                shown(Res.string.bowel_duck_in_use)
+            }
+        }
+
+    @Test
+    fun `AC-80 back right after choosing on the ducks screen still stores the duck`() =
+        runFlow {
+            launchApp { koin -> koin.add(entry(back = 1.days, halves = 10)) }
+
+            launchApp {
+                openDucks()
+                duck("King").performScrollTo().performClick()
+                // Another writer holds the database, so the choice isn't stored until it lets go.
+                holdDatabase(addon.id).use {
+                    button(Res.string.bowel_duck_use).performScrollTo().performClick()
+                    waitForIdle()
+                    pressBack()
+                    waitForIdle()
+                }
+                shown(Res.string.bowel_duck_king_hello)
+            }
+
+            launchApp {
+                shown(Res.string.bowel_duck_king_hello)
+            }
+        }
+
+    @Test
+    fun `AC-76 AC-78 and AC-79 the card says where a duck came from and what a locked one takes`() =
+        runFlow {
+            launchApp { koin ->
+                repeat(9) { koin.add(entry(back = (it + 1).days, halves = 6)) }
+                koin.add(entry(back = 10.days, halves = 10))
+            }
+
+            launchApp {
+                openDucks()
+                shown("3 of 24 moved in")
+                shown("2 of 6")
+                shown("1 of 18")
+
+                duck("Regular").performScrollTo().performClick()
+                shown("Officially regular.")
+                shown("Unlocked at 10 entries")
+
+                // The first locked one is VIP.
+                onAllNodesWithContentDescription("Not unlocked yet")[0].performScrollTo().performClick()
+                shown("Moves in when you have 25 entries.")
+                shown("10 of 25")
+                shown("???")
+                onNodeWithText("VIP").assertDoesNotExist()
+                onNodeWithText(getString(Res.string.bowel_duck_use)).assertDoesNotExist()
+
+                // The fifth locked one is Zen, after Veteran, Golden and Final boss.
+                onAllNodesWithContentDescription("Not unlocked yet")[4].performScrollTo().performClick()
+                shown("Comes with a trophy you have not found. Hint: Aim for the middle.")
+                onNodeWithText("Zen").assertDoesNotExist()
+                onNodeWithText(getString(Res.string.bowel_duck_use)).assertDoesNotExist()
+            }
+        }
+
+    @Test
+    fun `AC-59 and AC-81 an entry that brings the chosen duck back is still the one talked about`() =
+        runFlow {
+            // King is chosen but locked, as after its entry was deleted.
+            launchApp { koin -> koin.choose(Duck.KING) }
+
+            launchApp {
+                shown(Res.string.bowel_duck_classic_hello)
+                saveFromRoom()
+                shown("And a new duck moved in: King")
+                button(Res.string.bowel_found_done).performClick()
+                // No duck was chosen, so King talks about the entry and doesn't greet yet.
+                shown(Res.string.bowel_line_none)
+                onNodeWithText(getString(Res.string.bowel_duck_king_hello)).assertDoesNotExist()
+            }
+
+            launchApp {
+                shown(Res.string.bowel_duck_king_hello)
+            }
+        }
+
+    @Test
+    fun `AC-74 several new ducks are all named`() =
+        runFlow {
+            launchApp { koin -> repeat(9) { koin.add(entry(back = (it + 1).days, halves = 6)) } }
+
+            launchApp {
+                saveFromRoom()
+                shown("And new ducks moved in: Regular, King")
+            }
+        }
+
+    @Test
+    fun `AC-75 a choice that failed can be tried again`() =
+        runFlow {
+            launchApp { koin -> repeat(9) { koin.add(entry(back = (it + 1).days, halves = 6)) } }
+            refuseSettings()
+
+            launchApp {
+                saveRatedThree()
+                shown("Regular")
+                button(Res.string.bowel_duck_use).performClick()
+                shown(Res.string.bowel_duck_failed)
+
+                changeDatabase(addon.id, "DROP TRIGGER refuse")
+                button(Res.string.bowel_duck_use).performClick()
+                shown(Res.string.bowel_duck_regular_hello)
+            }
+
+            launchApp {
+                shown(Res.string.bowel_duck_regular_hello)
+            }
+        }
+
+    @Test
+    fun `AC-81 and AC-82 while the choice can't be read Classic sits there and no other can be stored`() =
+        runFlow {
+            launchApp { koin ->
+                koin.add(entry(back = 1.days, halves = 10))
+                koin.choose(Duck.KING)
+            }
+            changeDatabase(addon.id, "UPDATE bowel_settings SET duck = 'PIGEON'")
+
+            launchApp {
+                shown(Res.string.bowel_duck_classic_hello)
+                openDucks()
+                // The ducks themselves come from the entries, which can be read.
+                shown("2 of 24 moved in")
+                shown("Here from the start")
+                shown(Res.string.bowel_duck_in_use)
+                duck("King").performScrollTo().performClick()
+                button(Res.string.bowel_duck_use).performScrollTo().performClick()
+                shown(Res.string.bowel_duck_failed)
+            }
+        }
+
+    @Test
     fun `AC-60 with large text a duck can be picked and used`() =
         withPhoneIn("UTC") {
             runAddonFlowTest(addon, FakeClock(NOW), fontScale = 2f) {
@@ -333,6 +552,34 @@ class DucksFlowTest {
             button(Res.string.bowel_save).performClick()
             waitUntilExactlyOneExists(edit, timeoutMillis = 5_000)
         }
+
+    private suspend fun Koin.stored(draft: EntryDraft): Uuid =
+        assertIs<Outcome.Success<Uuid>>(get<BowelEntryRepository>().add(draft, TimeZone.UTC)).value
+
+    /** Stores a choice without the screen, which only offers unlocked ducks. */
+    private suspend fun Koin.choose(duck: Duck) {
+        assertNull(get<BowelSettingsRepository>().change { it.copy(duck = duck) })
+    }
+
+    /** What is drawn around the duck on the toilet. */
+    private fun ComposeUiTest.roomDuck(): IntArray {
+        val duck = hasContentDescription("Ducks") and hasClickAction()
+        waitUntilExactlyOneExists(duck, timeoutMillis = 5_000)
+        waitForIdle()
+        return pixels(onNode(duck))
+    }
+
+    /** What is drawn on the form for a new entry as it opens. Leaves the form again. */
+    private suspend fun ComposeUiTest.newForm(phone: FlowTest): IntArray {
+        openForm()
+        waitForIdle()
+        val drawn = pixels(onRoot())
+        phone.pressBack()
+        waitForIdle()
+        return drawn
+    }
+
+    private fun pixels(node: SemanticsNodeInteraction): IntArray = node.captureToImage().toPixelMap().buffer
 
     private suspend fun ratingButton(label: StringResource) = hasContentDescription(getString(label))
 
