@@ -15,6 +15,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_add_items
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_back_home
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_done
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_im_leaving
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_new
 import org.jetbrains.compose.resources.getString
@@ -91,7 +93,13 @@ internal fun ComposeUiTest.assertNoDialog() {
     assertEquals(0, howMany(isDialog()), "A dialog is open")
 }
 
-/** Waits for the lists, which is where leaving goes until 004 T7. */
+/** The stamp of the day, its "Done", and the summary's "I'm back", which leads to the lists (AC-58, AC-62). */
+internal suspend fun ComposeUiTest.comeBackHome() {
+    tapText(Res.string.leaving_done)
+    tapText(Res.string.leaving_back_home)
+    waitUntilAtTheLists()
+}
+
 internal suspend fun ComposeUiTest.waitUntilAtTheLists() {
     waitUntilShown(Res.string.leaving_list_new)
     assertEquals(0, howMany(hasText(getString(Res.string.leaving_add_items))), "Still on a list")

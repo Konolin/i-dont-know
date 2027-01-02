@@ -18,12 +18,9 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_should_set
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_skipped_line
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_ticked
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_ticked_set
+import com.konolin.idontknow.addons.leavinghome.ui.clockTime
 import com.konolin.idontknow.addons.leavinghome.ui.stateText
-import kotlinx.datetime.IllegalTimeZoneException
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Instant
 
 /** How much is left, such as "5 of 13 left, 1 skipped" (AC-47, AC-49). */
 @Composable
@@ -88,22 +85,3 @@ internal fun dockText(board: CheckBoard): String =
         board.skipped > 0 -> stringResource(Res.string.leaving_dock_skipped, board.skipped)
         else -> stringResource(Res.string.leaving_dock_ready)
     }
-
-/** Hours and minutes on a 24-hour clock in the check's time zone, or in the phone's if that one is unknown (AC-68). */
-internal fun clockTime(
-    instant: Instant,
-    timeZoneId: String?,
-): String {
-    val zone = timeZoneId?.let(::zoneOf) ?: TimeZone.currentSystemDefault()
-    val time = instant.toLocalDateTime(zone).time
-    return "${time.hour.twoDigits()}:${time.minute.twoDigits()}"
-}
-
-private fun zoneOf(id: String): TimeZone =
-    try {
-        TimeZone.of(id)
-    } catch (expected: IllegalTimeZoneException) {
-        TimeZone.currentSystemDefault()
-    }
-
-private fun Int.twoDigits() = toString().padStart(2, '0')

@@ -81,7 +81,7 @@ class LeaveFlowTest {
 
     private suspend fun ComposeUiTest.leaveAnyway() {
         tapText(Res.string.leaving_ask_leave)
-        waitUntilAtTheLists()
+        comeBackHome()
     }
 
     private suspend fun ComposeUiTest.goBackToCheck() {
@@ -153,7 +153,7 @@ class LeaveFlowTest {
 
                 slideKey(1f)
 
-                waitUntilAtTheLists()
+                comeBackHome()
                 assertNoDialog()
             }
             assertEquals(1, databaseNumber(addon.id, ENDED))
@@ -312,7 +312,7 @@ class LeaveFlowTest {
                 waitUntilShown(getString(Res.string.leaving_dock_skipped, 1))
 
                 slideKey(1f)
-                waitUntilAtTheLists()
+                comeBackHome()
                 assertNoDialog()
             }
             assertEquals(1, databaseNumber(addon.id, ENDED))

@@ -1,0 +1,71 @@
+package com.konolin.idontknow.addons.leavinghome.data
+
+import androidx.room3.withWriteTransaction
+import co.touchlab.kermit.Logger
+import com.konolin.idontknow.addons.leavinghome.domain.CheckHistoryRepository
+import com.konolin.idontknow.addons.leavinghome.domain.EndedCheck
+import com.konolin.idontknow.addons.leavinghome.domain.LastLeft
+import com.konolin.idontknow.addons.leavinghome.domain.LeavingHomeError
+import com.konolin.idontknow.addons.leavinghome.domain.Outcome
+import com.konolin.idontknow.core.storage.AddonDatabaseHolder
+import com.konolin.idontknow.core.storage.answerStorageFailure
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
+
+class RoomCheckHistoryRepository(
+    private val database: AddonDatabaseHolder<LeavingHomeDatabase>,
+    private val clock: Clock,
+    private val log: Logger,
+) : CheckHistoryRepository {
+    override val lastLeft: Flow<Outcome<LastLeft?>> =
+        database
+            .observe(
+                empty = null,
+            ) { rows -> rows.endedChecks().observeLastLeft().map { it.firstOrNull()?.toLastLeft() } }
+            .map<_, Outcome<LastLeft?>> { Outcome.Success(it) }
+            .answerStorageFailure(log, "check: read last", failed = Outcome.Failure(LeavingHomeError.StorageFailed))
+
+    override fun ended(id: Uuid): Flow<Outcome<EndedCheck?>> =
+        database
+            .observe(empty = null) { rows ->
+                combine(rows.endedChecks().observe(id), rows.endedChecks().observeItems(id)) { checks, items ->
+                    checks.firstOrNull()?.toEnded(items)
+                }
+            }.map<_, Outcome<EndedCheck?>> { Outcome.Success(it) }
+            .answerStorageFailure(log, "check: read ended", failed = Outcome.Failure(LeavingHomeError.StorageFailed))
+
+    override suspend fun putSummariesAway(): LeavingHomeError? =
+        database.change(log, "check: put summaries away") { rows ->
+            rows.putSummariesAway(clock.now())
+            null
+        }
+
+    override suspend fun delete(id: Uuid): LeavingHomeError? =
+        answerStorageFailure(log, "check: delete", failed = LeavingHomeError.StorageFailed) {
+            database.write { rows ->
+                rows.withWriteTransaction {
+                    val check = rows.checks().find(id) ?: return@withWriteTransaction
+                    // The export has each item with its own id, so each is remembered too (AC-121).
+                    val items = rows.checks().itemsOf(id)
+                    rows.proofs().deleteProofOf(id)
+                    rows.checks().deleteItemsOf(id)
+                    rows.checks().delete(id)
+                    val now = clock.now()
+                    items.forEach { rows.deletedRecords().insert(deleted(it.id, it.updatedAt, now)) }
+                    rows.deletedRecords().insert(deleted(id, check.updatedAt, now))
+                }
+            }
+            null
+        }
+}
+
+/** The summary of nothing that has ended shows by itself any more. */
+internal suspend fun LeavingHomeDatabase.putSummariesAway(now: Instant) {
+    endedChecks().notPutAway().forEach {
+        openChecks().updateCheck(it.copy(summaryDismissed = true, updatedAt = later(now, it.updatedAt)))
+    }
+}

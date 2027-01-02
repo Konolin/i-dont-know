@@ -128,6 +128,33 @@ interface CheckDao {
     suspend fun delete(id: Uuid)
 }
 
+/** What reads the checks that have ended. */
+@Dao
+interface EndedCheckDao {
+    // A summary still up comes before any that was put away: a check from a clock that was ahead must not hide the ones
+    // after it.
+    @Query(
+        """
+        SELECT * FROM leaving_check WHERE isClosed = 0 AND endedAt IS NOT NULL
+        ORDER BY summaryDismissed, endedAt DESC, id LIMIT 1
+        """,
+    )
+    fun observeLastLeft(): Flow<List<CheckEntity>>
+
+    @Query("SELECT * FROM leaving_check WHERE id = :id AND endedAt IS NOT NULL")
+    fun observe(id: Uuid): Flow<List<CheckEntity>>
+
+    @Query("SELECT * FROM leaving_check_item WHERE checkId = :checkId ORDER BY isTake, position, createdAt, id")
+    fun observeItems(checkId: Uuid): Flow<List<CheckItemEntity>>
+
+    /** The stamps given last, the latest first (AC-58). */
+    @Query("SELECT stamp FROM leaving_check WHERE stamp IS NOT NULL ORDER BY endedAt DESC, id LIMIT 5")
+    suspend fun lastStamps(): List<String>
+
+    @Query("SELECT * FROM leaving_check WHERE endedAt IS NOT NULL AND summaryDismissed = 0")
+    suspend fun notPutAway(): List<CheckEntity>
+}
+
 /** What only a check that hasn't ended needs. */
 @Dao
 interface OpenCheckDao {

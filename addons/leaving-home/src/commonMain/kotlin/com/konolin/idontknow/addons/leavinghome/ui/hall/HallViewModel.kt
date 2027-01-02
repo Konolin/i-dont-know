@@ -3,6 +3,7 @@ package com.konolin.idontknow.addons.leavinghome.ui.hall
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.konolin.idontknow.addons.leavinghome.domain.CheckEndingRepository
+import com.konolin.idontknow.addons.leavinghome.domain.CheckHistoryRepository
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingHomeError
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingList
 import com.konolin.idontknow.addons.leavinghome.domain.ListName
@@ -20,6 +21,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 /** The dialog for a new list, while it is open. */
@@ -40,6 +43,8 @@ sealed interface HallUiState {
         val naming: Naming?,
         /** A list that was just made and is to be opened (AC-15). */
         val opening: Uuid?,
+        /** The check whose summary stands in front of the hall (AC-60). */
+        val summary: Uuid?,
     ) : HallUiState
 }
 
@@ -47,26 +52,43 @@ sealed interface HallUiState {
 class HallViewModel(
     private val lists: ListRepository,
     private val checks: CheckEndingRepository,
+    history: CheckHistoryRepository,
+    private val clock: Clock,
 ) : ViewModel() {
-    private val own = MutableStateFlow(Own())
+    private val own = MutableStateFlow(Own(clock.now()))
 
     private data class Own(
+        /** When the screen was last shown, which the summary's twelve hours are counted to. */
+        val now: Instant,
         val startFailed: Boolean = false,
         val naming: Naming? = null,
         val opening: Uuid? = null,
     )
 
     val state: StateFlow<HallUiState> =
-        combine(lists.lists, own) { read, own ->
+        combine(lists.lists, history.lastLeft, own) { read, last, own ->
+            val summary = (last as? Outcome.Success)?.value?.takeIf { it.showsSummaryAt(own.now) }
             when {
-                read !is Outcome.Success || own.startFailed -> HallUiState.Failed
+                read !is Outcome.Success || last !is Outcome.Success || own.startFailed -> {
+                    HallUiState.Failed
+                }
 
                 // There is always a list once the first ones are made.
-                read.value.isEmpty() -> HallUiState.Loading
+                read.value.isEmpty() -> {
+                    HallUiState.Loading
+                }
 
-                else -> HallUiState.Loaded(read.value, read.value.size < MAX_LISTS, own.naming, own.opening)
+                else -> {
+                    val canAdd = read.value.size < MAX_LISTS
+                    HallUiState.Loaded(read.value, canAdd, own.naming, own.opening, summary?.checkId)
+                }
             }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), HallUiState.Loading)
+            // Nothing old is replayed once the screen has been away: the lists would flash where a summary belongs.
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS, replayExpirationMillis = 0),
+            HallUiState.Loading,
+        )
 
     init {
         viewModelScope.launch {
@@ -78,6 +100,9 @@ class HallViewModel(
             withContext(NonCancellable) { checks.closeOld() }
         }
     }
+
+    /** The summary may have run out while the app was away. */
+    fun resumed() = own.update { it.copy(now = clock.now()) }
 
     fun startNaming() = own.update { it.copy(naming = Naming()) }
 
