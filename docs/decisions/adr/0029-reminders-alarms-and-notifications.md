@@ -35,3 +35,5 @@ Option 1, behind `core/notifications` interfaces (`Alarms`, `Notifications`, a p
 ## Privacy impact
 
 Notifications say only that it is time, or how many things are left, and never name the list or a thing. The spec wants the same words on a locked screen (AC-87, AC-99), so they are posted as `VISIBILITY_PUBLIC`: whoever sees the locked phone can read them. Android holds pending alarms with ids only.
+
+Added 2027-01-02 (004 T10, decided by Claude): the buttons also work on a locked phone, without unlocking it. "In 10 minutes" and "Not today" are only worth having there, and the most someone else can do with them is move or silence a reminder.

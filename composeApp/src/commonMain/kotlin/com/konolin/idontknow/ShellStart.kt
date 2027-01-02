@@ -6,6 +6,7 @@ import com.konolin.idontknow.core.addonapi.Addon
 import com.konolin.idontknow.core.location.noLocationModule
 import com.konolin.idontknow.core.logging.FileLogWriter
 import com.konolin.idontknow.core.logging.loggingModule
+import com.konolin.idontknow.core.notifications.noNotificationsModule
 import com.konolin.idontknow.core.security.securityModule
 import com.konolin.idontknow.core.storage.ProtectedFiles
 import com.konolin.idontknow.core.storage.TemporaryExports
@@ -33,6 +34,7 @@ fun startShell(
     addons: List<Addon> = registeredAddons,
     clock: Clock = Clock.System,
     location: Module = noLocationModule(),
+    notifications: Module = noNotificationsModule(),
 ): KoinApplication {
     try {
         files.prepare()
@@ -41,7 +43,7 @@ fun startShell(
     }
     return koinApplication {
         allowOverride(false)
-        modules(shellModules(files, addons, clock, location))
+        modules(shellModules(files, addons, clock, location, notifications))
     }.also { it.koin.get<TemporaryExports>().deleteAll() }
 }
 
@@ -51,11 +53,13 @@ internal fun shellModules(
     addons: List<Addon>,
     clock: Clock = Clock.System,
     location: Module = noLocationModule(),
+    notifications: Module = noNotificationsModule(),
 ): List<Module> =
     listOf(
         loggingModule(listOf(FileLogWriter(files.logs))),
         storageModule(files),
         securityModule(),
         location,
+        notifications,
         shellModule(addons, clock),
     ) + addons.map { it.koinModule }

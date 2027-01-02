@@ -2,6 +2,7 @@ package com.konolin.idontknow
 
 import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
+import android.Manifest.permission.POST_NOTIFICATIONS
 import android.content.ActivityNotFoundException
 import android.os.Build
 import android.os.Bundle
@@ -10,9 +11,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import com.konolin.idontknow.core.location.PermissionPrompt
 import com.konolin.idontknow.core.location.ScreenPermissionLauncher
 import com.konolin.idontknow.core.location.permissionAnswer
+import com.konolin.idontknow.core.notifications.NotificationPrompt
+import com.konolin.idontknow.core.notifications.ScreenNotificationPermission
 import com.konolin.idontknow.core.storage.DialogFileSaver
 import com.konolin.idontknow.core.storage.PickedDocument
 import com.konolin.idontknow.core.storage.SaveDialog
@@ -21,6 +25,7 @@ class MainActivity : ComponentActivity() {
     private val shell by lazy { (application as ShellApplication).shell }
     private val fileSaver by lazy { shell.koin.get<DialogFileSaver>() }
     private val locationPermission by lazy { shell.koin.get<ScreenPermissionLauncher>() }
+    private val notificationPermission by lazy { shell.koin.get<ScreenNotificationPermission>() }
 
     // Always registered, so that Android can deliver a place that was picked while the app wasn't running. A type of
     // its own would make some file apps add another ending to the name.
@@ -53,6 +58,18 @@ class MainActivity : ComponentActivity() {
             override fun show() = locationRequest.launch(arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION))
         }
 
+    // Android 12 and older have no such prompt; the phone's setting alone decides there.
+    private val notificationRequest =
+        registerForActivityResult(RequestPermission()) { notificationPermission.onAnswer() }
+    private val notificationPrompt =
+        NotificationPrompt {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                notificationRequest.launch(POST_NOTIFICATIONS)
+            } else {
+                notificationPermission.onAnswer()
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -67,11 +84,13 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         fileSaver.attach(saveDialog)
         locationPermission.attach(locationPrompt)
+        notificationPermission.attach(notificationPrompt)
     }
 
     override fun onStop() {
         fileSaver.detach(saveDialog)
         locationPermission.detach(locationPrompt)
+        notificationPermission.detach(notificationPrompt)
         super.onStop()
     }
 
@@ -80,6 +99,7 @@ class MainActivity : ComponentActivity() {
         if (isFinishing) {
             fileSaver.onPicked(null)
             locationPermission.onAnswer(null)
+            notificationPermission.onAnswer()
         }
         super.onDestroy()
     }

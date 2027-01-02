@@ -27,6 +27,7 @@ keep their iOS design; it is still the starting point.
 | 001 T11 | Whether the popover with the types keeps VoiceOver inside it |
 | 001 T6 | The iOS parts of AC-27 and AC-33, the `Info.plist` usage text, and the Maestro flow with a simulated location |
 | 001 T7 | The add-entry Maestro flow, and one that opens the export save dialog |
+| 004 T10 | `core/notifications` with `UNUserNotificationCenter` instead of `noNotificationsModule()`: alarms as scheduled notifications, the permission prompt and the taps |
 | 002 | The document picker in import mode (AC-2) |
 | #34 | `PrivacyInfo.xcprivacy`, `performAccessibilityAudit()`, `release-ios.yml` |
 | #8 | Apple Developer account, privacy label, signing key |

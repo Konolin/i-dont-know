@@ -47,17 +47,17 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Blocked by: T8
   - Modules: `addons/leaving-home`
   - Done when: the history choice with its question before a shorter time deletes, and the stamp switch; deleting by age tested with a fixed clock; compared with `settings`.
-- [ ] T10: `core/notifications` (#111) – covers no AC by itself
+- [x] T10: `core/notifications` (#111) – covers no AC by itself
   - Blocked by: none
-  - Modules: `core/notifications`, `core/testing`, `composeApp` (Koin module), `androidApp` (host, permission launcher)
-  - Done when: interfaces with KDoc, `BackgroundAddon`, the host that `ShellApplication` implements so receivers reach Koin, Android alarms, notifications and receivers, the open activity, fakes; `check-offline.sh` and `check-input-safety.sh` pass; a device smoke shows one notification.
+  - Modules: `core/notifications`, `composeApp` (Koin module), `androidApp` (host, permission launcher)
+  - Done when: interfaces with KDoc, `BackgroundAddon`, the host that `ShellApplication` implements so receivers reach Koin, Android alarms, notifications and receivers, the open activity (the fakes come with T12, the first test that uses them); `check-offline.sh` and `check-input-safety.sh` pass. The device smoke that sees a notification is T13's: before that nothing in the app shows one.
 - [ ] T11: The shell calls background addons (#112) – covers AC-102, AC-115, AC-118 (the shell's side, and the addon's note)
   - Blocked by: T1, T10
   - Modules: `core/addon-api`, `composeApp`, `androidApp`, `addons/leaving-home`
   - Done when: tests with a fake background addon for add, remove, start, alarm, tap and an unknown id; the export dialog shows `leaving_export_note`; ADR-0020 amended, spec 000 AC-17 and AC-38 updated.
 - [ ] T12: The reminder screen (#113) – covers AC-81 to AC-86, AC-96, AC-97, AC-104, AC-103 (reminders), AC-121 for reminders, and the reminders in AC-3 and AC-4 (the clock's tap and `leaving_set_time` too)
   - Blocked by: T9, T11
-  - Modules: `addons/leaving-home`
+  - Modules: `addons/leaving-home`, `core/testing` (`FakeAlarms`, `FakeNotifications`)
   - Done when: time rules tested across DST, zones and midnight; a saved reminder is found after a restart; denied permissions tested; having seen the AC-97 explanation alone doesn't make the addon exportable (AC-119); compared with `reminder*`.
 - [ ] T13: Alarms and the reminder's notification (#114) – covers AC-87 to AC-95, AC-98, AC-111, the daily deletion of AC-105, and AC-120 for alarms
   - Blocked by: T12, T6
