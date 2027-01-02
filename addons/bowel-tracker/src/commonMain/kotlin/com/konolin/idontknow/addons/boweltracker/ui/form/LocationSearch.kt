@@ -10,6 +10,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -47,7 +48,7 @@ internal class LocationSearch(
 
     private var search: Job? = null
     private var leaving: Job? = null
-    private var onScreen = true
+    private val onScreen = MutableStateFlow(true)
 
     /** The app's own button was tapped: ask for the permission where it isn't there yet. */
     fun ask() =
@@ -70,7 +71,7 @@ internal class LocationSearch(
 
     fun show() {
         leaving?.cancel()
-        onScreen = true
+        onScreen.value = true
     }
 
     /** The app went to the background: nothing is looked for there (AC-36, AC-38). An open prompt stays. */
@@ -79,7 +80,7 @@ internal class LocationSearch(
         leaving =
             scope.launch {
                 delay(SCREEN_RESTART)
-                onScreen = false
+                onScreen.value = false
                 if (locating.value == Locating.FINDING) cancel()
             }
     }
@@ -108,7 +109,8 @@ internal class LocationSearch(
     }
 
     private suspend fun find(): Locating {
-        if (!onScreen) return Locating.IDLE
+        // A permission that arrives while the app is away is used once it is back: never look from there (AC-38).
+        onScreen.first { it }
         locating.value = Locating.FINDING
         val position = provider.currentPosition(LONGEST_SEARCH) as? PositionResult.Position
         val location = position?.let { EntryLocation.of(it.latitude, it.longitude, it.accuracyMeters) }

@@ -97,7 +97,7 @@ class LocationSearchTest {
         }
 
     @Test
-    fun `AC-38 nothing is looked for when the permission arrives in the background`() =
+    fun `AC-38 a permission that arrives in the background is used once the app is back`() =
         runTest {
             val search = search()
 
@@ -109,6 +109,12 @@ class LocationSearchTest {
             assertEquals(1, phone.prompts)
             assertEquals(0, phone.searches)
             assertNull(found)
+
+            search.show()
+            testScheduler.runCurrent()
+
+            assertEquals(1, phone.searches)
+            assertEquals(EntryLocation.of(12.5, 34.25, 8.0), found)
         }
 
     @Test
