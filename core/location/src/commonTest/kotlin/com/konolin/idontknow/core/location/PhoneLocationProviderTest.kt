@@ -53,8 +53,11 @@ class PhoneLocationProviderTest {
 
         var settingsOpened = 0
 
-        override fun openAppSettings() {
+        var hasSettings = true
+
+        override fun openAppSettings(): Boolean {
             settingsOpened++
+            return hasSettings
         }
 
         override fun isOn(provider: String) = provider in on
@@ -94,6 +97,16 @@ class PhoneLocationProviderTest {
         provider.openAppSettings()
 
         assertEquals(1, phone.settingsOpened)
+        assertEquals(emptyList(), logged)
+    }
+
+    @Test
+    fun `a phone without the settings page is only logged`() {
+        phone.hasSettings = false
+
+        provider.openAppSettings()
+
+        assertEquals(listOf("location: no settings page"), logged)
     }
 
     @Test

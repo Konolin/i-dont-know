@@ -2,6 +2,7 @@ package com.konolin.idontknow.core.location
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -45,10 +46,16 @@ private class AndroidLocation(
     override fun isOn(provider: String) =
         hasProvider(provider, Build.VERSION.SDK_INT) && manager.isProviderEnabled(provider)
 
-    override fun openAppSettings() {
+    override fun openAppSettings(): Boolean {
         val page = Uri.fromParts("package", context.packageName, null)
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, page)
-        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        return try {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (_: ActivityNotFoundException) {
+            // smell-ok: Android says a phone may lack the page, and false says that
+            false
+        }
     }
 
     private fun isGranted(permission: String) =
