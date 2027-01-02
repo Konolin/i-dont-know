@@ -7,16 +7,51 @@ import com.konolin.idontknow.addons.leavinghome.ui.check.CheckScreen
 import com.konolin.idontknow.addons.leavinghome.ui.collection.CollectionScreen
 import com.konolin.idontknow.addons.leavinghome.ui.form.FormTarget
 import com.konolin.idontknow.addons.leavinghome.ui.form.ItemFormScreen
+import com.konolin.idontknow.addons.leavinghome.ui.hall.HallNavigation
 import com.konolin.idontknow.addons.leavinghome.ui.hall.HallScreen
+import com.konolin.idontknow.addons.leavinghome.ui.history.HistoryScreen
 import com.konolin.idontknow.addons.leavinghome.ui.list.ListScreen
+import com.konolin.idontknow.addons.leavinghome.ui.quick.QuickCheckScreen
 import com.konolin.idontknow.addons.leavinghome.ui.summary.StampScreen
+import com.konolin.idontknow.addons.leavinghome.ui.summary.SummaryScreen
 import com.konolin.idontknow.addons.leavinghome.ui.take.TakeNavigation
 import com.konolin.idontknow.addons.leavinghome.ui.take.TakeScreen
 import com.konolin.idontknow.core.addonapi.AddonNavigator
+import kotlin.uuid.Uuid
 
 /** A screen for each of the addon's routes. */
 internal fun EntryProviderScope<NavKey>.leavingHomeEntries(navigator: AddonNavigator) {
     hallEntries(navigator)
+    listEntries(navigator)
+    checkEntries(navigator)
+}
+
+/** The hall and what is reached from it besides the lists and the checks. */
+private fun EntryProviderScope<NavKey>.hallEntries(navigator: AddonNavigator) {
+    entry<HallRoute> {
+        HallScreen(
+            HallNavigation(
+                onBack = navigator::back,
+                onOpenList = { id -> navigator.open(ListRoute(id)) },
+                onCheck = { id -> navigator.open(CheckRoute(id, CheckOrigin.HALL)) },
+                onAddItems = { id -> navigator.open(CollectionRoute(id)) },
+                onTake = { id -> navigator.open(TakeRoute(id)) },
+                onHistory = { navigator.open(HistoryRoute) },
+                onOpenCheck = { id -> navigator.open(EarlierCheckRoute(id)) },
+            ),
+        )
+    }
+    entry<HistoryRoute> {
+        HistoryScreen(onBack = navigator::back, onOpen = { id -> navigator.open(EarlierCheckRoute(id)) })
+    }
+    entry<EarlierCheckRoute> {
+        SummaryScreen(it.checkId, onBack = navigator::back, onNewCheck = {}, isEarlier = true)
+    }
+    entry<StampRoute> { StampScreen(it.checkId, onDone = navigator::back) }
+}
+
+/** The lists and what is on them. */
+private fun EntryProviderScope<NavKey>.listEntries(navigator: AddonNavigator) {
     entry<ListRoute> { route ->
         ListScreen(
             route.id,
@@ -25,25 +60,6 @@ internal fun EntryProviderScope<NavKey>.leavingHomeEntries(navigator: AddonNavig
             onOpenItem = { navigator.open(ItemFormRoute(route.id, FormTarget.OnList(it))) },
             onStart = { navigator.open(CheckRoute(route.id)) },
             onTake = { navigator.open(TakeRoute(route.id)) },
-        )
-    }
-    entry<CheckRoute> { route ->
-        CheckScreen(
-            route.listId,
-            CheckNavigation(
-                onBack = navigator::back,
-                onTakeToday = { navigator.open(CollectionRoute(route.listId, isTake = true, onlyToday = true)) },
-                onOtherCheck = { other ->
-                    navigator.back()
-                    navigator.open(CheckRoute(other))
-                },
-                // Back to the hall, past the list the check was started from. The stamp lies in front of it.
-                onLeft = { stamped ->
-                    navigator.back()
-                    navigator.back()
-                    stamped?.let { navigator.open(StampRoute(it)) }
-                },
-            ),
         )
     }
     entry<TakeRoute> { route ->
@@ -68,18 +84,47 @@ internal fun EntryProviderScope<NavKey>.leavingHomeEntries(navigator: AddonNavig
     entry<ItemFormRoute> { ItemFormScreen(it.listId, it.target, onClose = navigator::back) }
 }
 
-/** The hall, and the stamp that lies in front of it after leaving. */
-private fun EntryProviderScope<NavKey>.hallEntries(navigator: AddonNavigator) {
-    entry<HallRoute> {
-        HallScreen(
+/** The check screen, from inside the addon and from the quick action. */
+private fun EntryProviderScope<NavKey>.checkEntries(navigator: AddonNavigator) {
+    entry<CheckRoute> { route ->
+        CheckScreen(route.listId, checkNavigation(navigator, route.listId, route.origin))
+    }
+    entry<QuickCheckRoute> {
+        QuickCheckScreen(
             onBack = navigator::back,
-            onOpen = { id -> navigator.open(ListRoute(id)) },
-            // The list lies under its check, as when the check is started from it.
-            onNewCheck = { id ->
-                navigator.open(ListRoute(id))
-                navigator.open(CheckRoute(id))
+            check = { listId -> CheckScreen(listId, checkNavigation(navigator, listId, CheckOrigin.OUTSIDE)) },
+            collection = { listId ->
+                CollectionScreen(
+                    listId,
+                    opensOnTake = false,
+                    onlyToday = false,
+                    onBack = navigator::back,
+                    onOpenForm = { navigator.open(ItemFormRoute(listId, it)) },
+                )
             },
         )
     }
-    entry<StampRoute> { StampScreen(it.checkId, onDone = navigator::back) }
 }
+
+private fun checkNavigation(
+    navigator: AddonNavigator,
+    listId: Uuid,
+    origin: CheckOrigin,
+) = CheckNavigation(
+    onBack = navigator::back,
+    onTakeToday = { navigator.open(CollectionRoute(listId, isTake = true, onlyToday = true)) },
+    onOtherCheck = { other ->
+        navigator.back()
+        navigator.open(CheckRoute(other, origin))
+    },
+    // Back to the hall, which the stamp lies in front of.
+    onLeft = { stamped ->
+        navigator.back()
+        when (origin) {
+            CheckOrigin.HALL -> Unit
+            CheckOrigin.LIST -> navigator.back()
+            CheckOrigin.OUTSIDE -> navigator.open(HallRoute)
+        }
+        stamped?.let { navigator.open(StampRoute(it)) }
+    },
+)

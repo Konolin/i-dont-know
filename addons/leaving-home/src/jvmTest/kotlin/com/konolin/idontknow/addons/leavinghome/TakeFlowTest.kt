@@ -225,7 +225,7 @@ class TakeFlowTest {
                 tapText(Res.string.leaving_done)
                 waitUntilShown(Res.string.leaving_add_items)
                 pressBack()
-                tapText(Res.string.leaving_list_away)
+                tapKey(Res.string.leaving_list_away)
                 tap(card())
                 // It opens with the list it was opened from.
                 waitUntilShown(charger)

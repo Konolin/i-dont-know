@@ -155,6 +155,9 @@ interface CheckHistoryRepository {
     /** The check the user left with last, now and after every change, or null while there is none (AC-60). */
     val lastLeft: Flow<Outcome<LastLeft?>>
 
+    /** Every check that has ended, finished and closed, now and after every change, the newest first (AC-63). */
+    val all: Flow<Outcome<List<EndedCheck>>>
+
     /** A check that has ended, now and after every change, or null if there is none with this id. */
     fun ended(id: Uuid): Flow<Outcome<EndedCheck?>>
 

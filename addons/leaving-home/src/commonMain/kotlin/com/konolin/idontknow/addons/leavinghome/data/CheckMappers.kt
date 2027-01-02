@@ -21,8 +21,10 @@ internal fun CheckEntity.toEnded(items: List<CheckItemEntity>): EndedCheck? {
     val (takes, checks) = items.partition { it.isTake }
     return endedAt?.let {
         EndedCheck(
+            id = id,
             listId = listId,
             timeZoneId = timeZoneId,
+            startedAt = startedAt,
             endedAt = it,
             isClosed = isClosed,
             stamp = stampOf(stamp),

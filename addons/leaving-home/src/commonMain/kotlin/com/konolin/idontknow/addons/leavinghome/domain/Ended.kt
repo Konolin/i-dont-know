@@ -30,9 +30,11 @@ data class LastLeft(
 
 /** A check that has ended, with the copy of everything counted as it was then (AC-57). */
 data class EndedCheck(
+    val id: Uuid,
     val listId: Uuid,
     /** The time zone it was started in (AC-68). */
     val timeZoneId: String,
+    val startedAt: Instant,
     /** When the user left, or when the app closed it. */
     val endedAt: Instant,
     /** Whether the app closed it, so the user didn't leave with it (AC-59). */
@@ -48,3 +50,16 @@ data class EndedCheck(
 
     val skipped: Int get() = checks.count { it.isSkipped }
 }
+
+/** The time the check is listed under: when the user left, or, for one the app closed, when it was started (AC-63). */
+val EndedCheck.listedAt: Instant
+    get() = if (isClosed) startedAt else endedAt
+
+/**
+ * The list that the door and the quick action are about: the one of the open check, otherwise the first (AC-4). The
+ * reminders of 004 T9 and later come between the two.
+ */
+fun nextList(
+    lists: List<LeavingList>,
+    openList: Uuid?,
+): LeavingList? = lists.find { it.id == openList } ?: lists.firstOrNull()

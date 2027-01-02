@@ -149,7 +149,7 @@ class CheckSheetFlowTest {
                 pressBack()
                 waitUntilShown(Res.string.leaving_add_items)
                 pressBack()
-                tapText(Res.string.leaving_list_away)
+                tapKey(Res.string.leaving_list_away)
                 startCheck()
                 // The first check isn't finished: it is closed, and this one starts.
                 val away = getString(Res.string.leaving_list_away)

@@ -54,7 +54,7 @@ class OpenCheckFlowTest {
     }
 
     private suspend fun ComposeUiTest.openAwayCheck() {
-        tapText(Res.string.leaving_list_away)
+        tapKey(Res.string.leaving_list_away)
         waitUntilShown(Res.string.leaving_add_items)
         startCheck()
     }
@@ -236,7 +236,7 @@ class OpenCheckFlowTest {
             clock.time = LEAVING + 12.hours
             launchApp {
                 // Only the start screen of the addon, not a check.
-                waitUntilShown(Res.string.leaving_list_everyday)
+                waitUntilOne(keyOf(getString(Res.string.leaving_list_everyday)))
                 waitUntil(
                     "The check of yesterday is still open after the addon was opened",
                     DISK_WAIT,

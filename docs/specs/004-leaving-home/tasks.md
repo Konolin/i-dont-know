@@ -39,7 +39,7 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Blocked by: T6
   - Modules: `addons/leaving-home`
   - Done when: stamp choice and result texts tested; compared with `stamp` and `summary`.
-- [ ] T8: The hall and earlier checks (#109) – covers AC-1 to AC-7, AC-63, AC-64, AC-66, AC-67, AC-113, and AC-60 from quick add
+- [x] T8: The hall and earlier checks (#109) – covers AC-1 to AC-7, AC-63, AC-64, AC-66, AC-67, AC-113, and AC-60 from quick add
   - Blocked by: T7
   - Modules: `addons/leaving-home`
   - Done when: the hall replaces the picker; `CheckFlowTest` finds the check in the history after a restart; compared with `hall` and `history`. The clock shows no reminder yet, and the gear comes with T9.

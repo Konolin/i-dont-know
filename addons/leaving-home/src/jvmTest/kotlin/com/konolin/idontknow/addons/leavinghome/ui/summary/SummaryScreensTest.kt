@@ -83,7 +83,7 @@ private fun ended(
     checks: List<Checked> = listOf(thing(1)),
     isClosed: Boolean = false,
     stamp: Stamp? = Stamp.TEAPOT,
-) = EndedCheck(Uuid.random(), ZONE, endedAt, isClosed, stamp, checks, emptyList())
+) = EndedCheck(Uuid.random(), Uuid.random(), ZONE, endedAt, endedAt, isClosed, stamp, checks, emptyList())
 
 /** The summary and the stamp in states that the twelve hours of a flow don't reach. */
 @OptIn(ExperimentalTestApi::class)

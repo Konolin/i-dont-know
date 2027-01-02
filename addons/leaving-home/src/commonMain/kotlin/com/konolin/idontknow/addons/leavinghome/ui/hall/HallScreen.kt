@@ -1,23 +1,16 @@
 package com.konolin.idontknow.addons.leavinghome.ui.hall
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,21 +20,22 @@ import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_new
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_load_failed
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_name
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_next_none
 import com.konolin.idontknow.addons.leavinghome.ui.NameDialog
-import com.konolin.idontknow.addons.leavinghome.ui.listName
 import com.konolin.idontknow.addons.leavinghome.ui.starterNames
 import com.konolin.idontknow.addons.leavinghome.ui.summary.SummaryScreen
 import com.konolin.idontknow.core.ui.AddonTopBar
 import com.konolin.idontknow.core.ui.spacing
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.uuid.Uuid
+
+/** Above this size of text, or below this width, the hall isn't drawn: its things stand under each other. */
+internal const val LARGE_TEXT = 1.3f
+private val NarrowHall = 320.dp
 
 @Composable
 internal fun HallScreen(
-    onBack: () -> Unit,
-    onOpen: (Uuid) -> Unit,
-    onNewCheck: (listId: Uuid) -> Unit,
+    navigation: HallNavigation,
     viewModel: HallViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -53,56 +47,65 @@ internal fun HallScreen(
     LaunchedEffect(opening) {
         if (opening != null) {
             viewModel.opened()
-            onOpen(opening)
+            navigation.onOpenList(opening)
         }
     }
-    val summary = (state as? HallUiState.Loaded)?.summary
+    val summary = (state as? HallUiState.Summary)?.checkId
     if (summary != null) {
-        SummaryScreen(summary, onBack, onNewCheck)
+        SummaryScreen(summary, navigation.onBack, navigation.onCheck)
     } else {
-        HallContent(state, onBack, onOpen, viewModel::startNaming, viewModel::stopNaming, viewModel::add)
+        HallContent(state, navigation, viewModel::startNaming)
+        NewListDialog(state, viewModel::stopNaming, viewModel::add)
     }
 }
 
-/** Stands in for the hall until 004 T8 builds it: the lists, and a way to make one. */
 @Composable
 internal fun HallContent(
     state: HallUiState,
-    onBack: () -> Unit,
-    onOpen: (Uuid) -> Unit,
+    navigation: HallNavigation,
     onNew: () -> Unit,
-    onCancelNew: () -> Unit,
-    onSave: (ListName, StarterNames) -> Unit,
 ) {
     Scaffold(
-        topBar = { AddonTopBar(stringResource(Res.string.leaving_name), onBack) },
+        topBar = {
+            AddonTopBar(
+                stringResource(Res.string.leaving_name),
+                navigation.onBack,
+                // Until there are reminders, there is none to name.
+                subtitle = stringResource(Res.string.leaving_next_none),
+            )
+        },
         containerColor = MaterialTheme.colorScheme.primaryContainer,
     ) { padding ->
-        Column(
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-            modifier =
-                Modifier
-                    .padding(padding)
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(MaterialTheme.spacing.screen),
-        ) {
-            when (state) {
-                HallUiState.Loading -> {}
+        when (state) {
+            // The summary is drawn in the hall's place.
+            HallUiState.Loading, is HallUiState.Summary -> {}
 
-                HallUiState.Failed -> {
-                    Text(stringResource(Res.string.leaving_load_failed))
-                }
+            HallUiState.Failed -> {
+                Text(
+                    stringResource(Res.string.leaving_load_failed),
+                    Modifier.padding(padding).padding(MaterialTheme.spacing.screen),
+                )
+            }
 
-                is HallUiState.Loaded -> {
-                    state.lists.forEach { list -> ListButton(listName(list.name, list.starter)) { onOpen(list.id) } }
-                    if (state.canAdd) {
-                        TextButton(onNew) { Text(stringResource(Res.string.leaving_list_new)) }
+            is HallUiState.Loaded -> {
+                BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
+                    if (LocalDensity.current.fontScale > LARGE_TEXT || maxWidth < NarrowHall) {
+                        HallColumn(state, navigation, onNew)
+                    } else {
+                        HallRoom(state, navigation, onNew, maxWidth, maxHeight)
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun NewListDialog(
+    state: HallUiState,
+    onCancel: () -> Unit,
+    onSave: (ListName, StarterNames) -> Unit,
+) {
     val naming = (state as? HallUiState.Loaded)?.naming ?: return
     val names = starterNames()
     NameDialog(
@@ -110,25 +113,6 @@ internal fun HallContent(
         initial = "",
         error = naming.error,
         onSave = { onSave(it, names) },
-        onCancel = onCancelNew,
+        onCancel = onCancel,
     )
-}
-
-@Composable
-private fun ListButton(
-    name: String,
-    onClick: () -> Unit,
-) {
-    Surface(
-        onClick = onClick,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(
-            name,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.heightIn(min = 56.dp).padding(MaterialTheme.spacing.large),
-        )
-    }
 }

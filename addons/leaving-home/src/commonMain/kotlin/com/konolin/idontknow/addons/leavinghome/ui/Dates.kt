@@ -2,6 +2,18 @@ package com.konolin.idontknow.addons.leavinghome.ui
 
 import androidx.compose.runtime.Composable
 import com.konolin.idontknow.addons.leavinghome.resources.Res
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_1
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_10
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_11
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_12
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_2
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_3
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_4
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_5
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_6
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_7
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_8
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_9
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_1
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_10
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_11
@@ -14,6 +26,7 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_6
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_7
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_8
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_9
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_today
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_weekday_short_1
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_weekday_short_2
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_weekday_short_3
@@ -21,11 +34,14 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_weekday_short_
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_weekday_short_5
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_weekday_short_6
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_weekday_short_7
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_yesterday
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.IllegalTimeZoneException
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
@@ -99,3 +115,46 @@ private fun zoneOf(id: String): TimeZone =
     }
 
 private fun Int.twoDigits() = toString().padStart(2, '0')
+
+/** "Today", "Yesterday", or the day as [longDate] writes it (AC-68). */
+@Composable
+internal fun dayName(
+    date: LocalDate,
+    today: LocalDate,
+): String =
+    when (date) {
+        today -> stringResource(Res.string.leaving_today)
+        today.minus(1, DateTimeUnit.DAY) -> stringResource(Res.string.leaving_yesterday)
+        else -> longDate(date, today)
+    }
+
+/** "December 2026", as a month of the earlier checks is headed (AC-63). */
+@Composable
+internal fun monthName(date: LocalDate): String =
+    "${stringResource(fullMonthNames[date.month.number - 1])} ${date.year}"
+
+/** "3 November", with the year if it isn't that of [today] (AC-63). */
+@Composable
+internal fun sinceDate(
+    date: LocalDate,
+    today: LocalDate,
+): String {
+    val day = "${date.day} ${stringResource(fullMonthNames[date.month.number - 1])}"
+    return if (date.year == today.year) day else "$day ${date.year}"
+}
+
+private val fullMonthNames =
+    listOf(
+        Res.string.leaving_month_1,
+        Res.string.leaving_month_2,
+        Res.string.leaving_month_3,
+        Res.string.leaving_month_4,
+        Res.string.leaving_month_5,
+        Res.string.leaving_month_6,
+        Res.string.leaving_month_7,
+        Res.string.leaving_month_8,
+        Res.string.leaving_month_9,
+        Res.string.leaving_month_10,
+        Res.string.leaving_month_11,
+        Res.string.leaving_month_12,
+    )

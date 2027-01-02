@@ -340,7 +340,7 @@ class SummaryFlowTest {
             val thermostat = suspend { getString(Res.string.leaving_thing_thermostat) }
             launchApp {
                 // The second list, so that the same one is not just the first one.
-                tapText(Res.string.leaving_list_away)
+                tapKey(Res.string.leaving_list_away)
                 startCheck()
                 leave()
                 tapText(Res.string.leaving_done)
@@ -352,8 +352,7 @@ class SummaryFlowTest {
                 waitUntilOne(thingCalled(thermostat()))
                 tapThing(thermostat())
                 waitUntilOne(thingCalled(thermostat()) and isOn())
-                // The list lies under the check, and the lists under that.
-                pressBack()
+                // The hall lies under the check.
                 pressBack()
                 waitUntilAtTheLists()
             }
@@ -374,7 +373,6 @@ class SummaryFlowTest {
                 tapText(Res.string.leaving_new_check)
                 waitUntilShown(Res.string.leaving_stay)
                 pressBack()
-                pressBack()
 
                 waitUntilAtTheLists()
             }
@@ -386,7 +384,7 @@ class SummaryFlowTest {
     fun `AC-61 New check opens the first list if that of the summary was deleted`() =
         flow {
             launchApp {
-                tapText(Res.string.leaving_list_away)
+                tapKey(Res.string.leaving_list_away)
                 startCheck()
                 leave()
                 assertAtTheStamp()
@@ -457,22 +455,26 @@ class SummaryFlowTest {
         }
 
     @Test
-    fun `AC-108 a summary that can't be read says so and I'm back still leads to the lists`() =
+    fun `AC-108 a summary that can't be read says so and I'm back still puts it away`() =
         flow {
             launchApp {
                 openCheck()
                 leave()
                 assertAtTheStamp()
             }
-            changeDatabase(addon.id, "DROP TABLE leaving_check_item")
+            // The things of a check are read in their order, which no longer can be.
+            changeDatabase(addon.id, "ALTER TABLE leaving_check_item RENAME COLUMN position TO gone")
             launchApp {
                 waitUntilShown(Res.string.leaving_load_failed)
                 assertEquals(0, howMany(hasText(getString(Res.string.leaving_new_check))))
 
                 tapText(Res.string.leaving_back_home)
 
-                waitUntilAtTheLists()
+                // The hall reads the checks too, so it says the same, without a summary.
+                waitUntilGone(getString(Res.string.leaving_back_home))
+                waitUntilShown(Res.string.leaving_load_failed)
             }
+            assertEquals(0, databaseNumber(addon.id, NOT_PUT_AWAY))
         }
 
     @Test

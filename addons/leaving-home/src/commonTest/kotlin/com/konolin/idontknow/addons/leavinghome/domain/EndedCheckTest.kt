@@ -2,6 +2,7 @@ package com.konolin.idontknow.addons.leavinghome.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -38,7 +39,17 @@ private fun thing(
 private fun ended(
     checks: List<Checked>,
     takes: List<Checked> = emptyList(),
-) = EndedCheck(Uuid.random(), "Europe/Berlin", ENDED_AT, isClosed = false, Stamp.TEAPOT, checks, takes)
+) = EndedCheck(
+    Uuid.random(),
+    Uuid.random(),
+    "Europe/Berlin",
+    ENDED_AT,
+    ENDED_AT,
+    isClosed = false,
+    Stamp.TEAPOT,
+    checks,
+    takes,
+)
 
 /** The numbers of the result of a check. */
 class EndedCheckTest {
@@ -60,5 +71,13 @@ class EndedCheckTest {
 
         assertEquals(listOf(1, 1, 0), listOf(one.ticked, one.total, one.skipped))
         assertEquals(listOf(0, 2, 0), listOf(none.ticked, none.total, none.skipped))
+    }
+
+    @Test
+    fun `AC-63 a finished check is listed under when it was left and a closed one under its start`() {
+        val left = ended(listOf(thing())).copy(startedAt = ENDED_AT - 10.minutes)
+        val closed = left.copy(isClosed = true)
+
+        assertEquals(listOf(ENDED_AT, ENDED_AT - 10.minutes), listOf(left.listedAt, closed.listedAt))
     }
 }
