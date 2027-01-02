@@ -324,6 +324,8 @@
     <string name="leaving_history_card">%1$s stamp, %2$s</string>
     <string name="leaving_close_card">Close</string>
     <string name="leaving_not_finished_since">Started on %1$s at %2$s, never finished</string>
+    <string name="leaving_not_finished_today">Started today at %1$s, never finished</string>
+    <string name="leaving_not_finished_yesterday">Started yesterday at %1$s, never finished</string>
     <string name="leaving_check_delete">Delete this check</string>
     <string name="leaving_check_delete_title">Delete this check with its photos? This can't be undone.</string>
 </resources>

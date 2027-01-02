@@ -101,6 +101,8 @@ sealed interface HallUiState {
 /** How many stamps the frame holds. */
 private const val FRAMED = 3
 
+private const val MINUTE_MILLIS = 60_000L
+
 /** The addon's start screen. */
 class HallViewModel(
     private val lists: ListRepository,
@@ -222,6 +224,12 @@ class HallViewModel(
         own.update { it.copy(now = clock.now()) }
         viewModelScope.launch { closeOld() }
     }
+
+    /** How long until the clock shows the next minute. */
+    fun millisToNextMinute(): Long = MINUTE_MILLIS - clock.now().toEpochMilliseconds().mod(MINUTE_MILLIS)
+
+    /** The clock shows the present time also while the hall stays open (AC-3). */
+    fun tick() = own.update { it.copy(now = clock.now()) }
 
     fun startNaming() = own.update { it.copy(naming = Naming()) }
 

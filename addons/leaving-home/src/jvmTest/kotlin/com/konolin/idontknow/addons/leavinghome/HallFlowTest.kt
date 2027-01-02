@@ -106,6 +106,21 @@ class HallFlowTest {
         }
 
     @Test
+    fun `AC-3 the clock moves on while the hall stays open`() =
+        flow {
+            launchApp {
+                waitUntilStarted()
+                val first = screenPicture()
+
+                clock.time += 7.minutes
+                mainClock.advanceTimeBy(1.minutes.inWholeMilliseconds)
+                waitForIdle()
+
+                assertNotEquals(first, screenPicture(), "The clock did not move")
+            }
+        }
+
+    @Test
     fun `AC-3 without a reminder the clock shows the present time also after the app was away`() =
         flow {
             lateinit var first: List<Int>
@@ -458,6 +473,7 @@ class HallFlowTest {
                 assertEquals(0, howMany(hasText(getString(Res.string.leaving_no_checks))))
                 assertEquals(0, howMany(hasText(getString(Res.string.leaving_list_new))))
                 assertEquals(0, howMany(hasText(getString(Res.string.leaving_history))))
+                assertEquals(0, howMany(hasText(getString(Res.string.leaving_next_none))))
             }
         }
 

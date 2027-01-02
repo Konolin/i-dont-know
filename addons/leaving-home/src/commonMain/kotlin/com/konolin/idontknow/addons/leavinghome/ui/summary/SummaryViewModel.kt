@@ -27,6 +27,9 @@ sealed interface SummaryUiState {
     /** There is no such check, or it couldn't be read. */
     data object Failed : SummaryUiState
 
+    /** The user has confirmed, and the check is being deleted. */
+    data object Deleting : SummaryUiState
+
     /** The user has just deleted it (AC-67). */
     data object Deleted : SummaryUiState
 
@@ -70,8 +73,8 @@ class SummaryViewModel(
                     SummaryUiState.Deleted
                 }
 
-                check == null && own.isDeleting -> {
-                    SummaryUiState.Loading
+                own.isDeleting -> {
+                    SummaryUiState.Deleting
                 }
 
                 check == null -> {

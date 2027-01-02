@@ -26,6 +26,7 @@ import com.konolin.idontknow.addons.leavinghome.ui.starterNames
 import com.konolin.idontknow.addons.leavinghome.ui.summary.SummaryScreen
 import com.konolin.idontknow.core.ui.AddonTopBar
 import com.konolin.idontknow.core.ui.spacing
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -54,6 +55,12 @@ internal fun HallScreen(
     if (summary != null) {
         SummaryScreen(summary, navigation.onBack, navigation.onCheck)
     } else {
+        LaunchedEffect(viewModel) {
+            while (true) {
+                delay(viewModel.millisToNextMinute())
+                viewModel.tick()
+            }
+        }
         HallContent(state, navigation, viewModel::startNaming)
         NewListDialog(state, viewModel::stopNaming, viewModel::add)
     }
@@ -71,7 +78,7 @@ internal fun HallContent(
                 stringResource(Res.string.leaving_name),
                 navigation.onBack,
                 // Until there are reminders, there is none to name.
-                subtitle = stringResource(Res.string.leaving_next_none),
+                subtitle = stringResource(Res.string.leaving_next_none).takeIf { state is HallUiState.Loaded },
             )
         },
         containerColor = MaterialTheme.colorScheme.primaryContainer,

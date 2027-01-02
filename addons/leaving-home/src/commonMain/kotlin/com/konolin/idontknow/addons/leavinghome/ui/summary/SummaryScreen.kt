@@ -38,6 +38,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_back_home
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_cancel
@@ -87,6 +90,11 @@ internal fun SummaryScreen(
         viewModel.resumed()
         onPauseOrDispose {}
     }
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = state == SummaryUiState.Deleting,
+        onBackCompleted = {},
+    )
     val loaded = state as? SummaryUiState.Loaded
     val snackbar = remember { SnackbarHostState() }
     val failure =
@@ -149,12 +157,13 @@ internal fun SummaryContent(
                     Modifier
                 }
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = whole.fillMaxWidth()) {
-                Header(actions.onBack)
+                // While the check is deleted the screen closes itself: a back would close a second one.
+                Header(onBack = { if (state != SummaryUiState.Deleting) actions.onBack() })
                 val width = Modifier.widthIn(max = ContentWidth).fillMaxWidth()
                 val middle = if (scrollsAsOne) width else width.weight(1f)
                 Column(middle.padding(horizontal = MaterialTheme.spacing.screen)) {
                     when (state) {
-                        SummaryUiState.Loading, SummaryUiState.Deleted -> {}
+                        SummaryUiState.Loading, SummaryUiState.Deleting, SummaryUiState.Deleted -> {}
 
                         SummaryUiState.Failed -> {
                             Text(stringResource(Res.string.leaving_load_failed))

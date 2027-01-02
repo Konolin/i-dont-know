@@ -57,7 +57,7 @@ val EndedCheck.listedAt: Instant
 
 /**
  * The list that the door and the quick action are about: the one of the open check, otherwise the first (AC-4). The
- * reminders of 004 T9 and later come between the two.
+ * reminders of 004 T12 and later come between the two.
  */
 fun nextList(
     lists: List<LeavingList>,

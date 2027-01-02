@@ -15,6 +15,7 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_light_out
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_away
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_everyday
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_load_failed
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_start
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_stay
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_oven
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_thing_thermostat
@@ -39,6 +40,11 @@ class QuickCheckFlowTest {
     private val clock = FakeClock(LEAVING)
 
     private fun flow(test: FlowTest.() -> Unit) = inZone(HOME_ZONE) { runAddonFlowTest(addon, clock, test) }
+
+    @Test
+    fun `AC-113 the quick action is called as the spec says`() {
+        assertEquals(Res.string.leaving_start, LeavingHomeAddon().quickAction.label)
+    }
 
     @Test
     fun `AC-113 on a new phone the quick action opens the check of the first list and back leaves`() =

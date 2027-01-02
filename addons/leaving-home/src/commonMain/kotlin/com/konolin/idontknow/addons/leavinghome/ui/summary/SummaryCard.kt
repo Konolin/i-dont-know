@@ -41,6 +41,8 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_left_yesterday
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_not_checked
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_not_finished
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_not_finished_since
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_not_finished_today
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_not_finished_yesterday
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_skipped
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_stamp_label
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_take_count
@@ -165,7 +167,11 @@ private fun startedText(
     val day = localTime(check.startedAt, check.timeZoneId).date
     val today = localTime(now, check.timeZoneId).date
     val time = clockTime(check.startedAt, check.timeZoneId)
-    return stringResource(Res.string.leaving_not_finished_since, dayName(day, today), time)
+    return when (day) {
+        today -> stringResource(Res.string.leaving_not_finished_today, time)
+        today.minus(1, DateTimeUnit.DAY) -> stringResource(Res.string.leaving_not_finished_yesterday, time)
+        else -> stringResource(Res.string.leaving_not_finished_since, dayName(day, today), time)
+    }
 }
 
 /** When the user left, counted from [now] on the calendar of the check's time zone. */

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
@@ -32,6 +33,8 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_left_day
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_left_today
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_left_yesterday
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_not_finished
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_not_finished_today
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_not_finished_yesterday
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_stamp_label
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_stamp_today
 import com.konolin.idontknow.addons.leavinghome.ui.longDate
@@ -42,6 +45,7 @@ import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import com.konolin.idontknow.core.ui.resources.Res as CoreRes
@@ -172,6 +176,29 @@ class SummaryScreensTest {
             waitUntilShown(getString(Res.string.leaving_not_finished, 1, 1))
             onAllNodes(hasText(getString(Res.string.leaving_everything_checked))).assertCountEquals(0)
             onAllNodes(hasText("You left", substring = true)).assertCountEquals(0)
+        }
+
+    @Test
+    fun `AC-66 AC-68 a closed check started today or yesterday is said so in words`() =
+        runDesktopComposeUiTest(width = 360, height = 640) {
+            var now by mutableStateOf(MONDAY)
+            show { loaded(ended(isClosed = true, stamp = null), now) }
+            waitUntilShown(getString(Res.string.leaving_not_finished_today, "13:56"))
+
+            now = MONDAY + 1.days
+            waitForIdle()
+
+            waitUntilShown(getString(Res.string.leaving_not_finished_yesterday, "13:56"))
+        }
+
+    @Test
+    fun `AC-67 back waits while the check is being deleted`() =
+        runDesktopComposeUiTest(width = 360, height = 640) {
+            show { SummaryUiState.Deleting }
+
+            onNodeWithContentDescription(getString(CoreRes.string.nav_back)).performClick()
+
+            assertEquals(0, backs)
         }
 
     @Test

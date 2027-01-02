@@ -55,7 +55,7 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Blocked by: T1, T10
   - Modules: `core/addon-api`, `composeApp`, `androidApp`, `addons/leaving-home`
   - Done when: tests with a fake background addon for add, remove, start, alarm, tap and an unknown id; the export dialog shows `leaving_export_note`; ADR-0020 amended, spec 000 AC-17 and AC-38 updated.
-- [ ] T12: The reminder screen (#113) – covers AC-81 to AC-86, AC-96, AC-97, AC-104, AC-103 (reminders), AC-121 for reminders, and the reminders in AC-3 and AC-4
+- [ ] T12: The reminder screen (#113) – covers AC-81 to AC-86, AC-96, AC-97, AC-104, AC-103 (reminders), AC-121 for reminders, and the reminders in AC-3 and AC-4 (the clock's tap and `leaving_set_time` too)
   - Blocked by: T9, T11
   - Modules: `addons/leaving-home`
   - Done when: time rules tested across DST, zones and midnight; a saved reminder is found after a restart; denied permissions tested; having seen the AC-97 explanation alone doesn't make the addon exportable (AC-119); compared with `reminder*`.
