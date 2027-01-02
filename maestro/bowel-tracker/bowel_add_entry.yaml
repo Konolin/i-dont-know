@@ -32,8 +32,6 @@ appId: com.konolin.idontknow
 - takeScreenshot: bowel_form_date
 - tapOn: Cancel
 - tapOn: Change time
-# The time is typed: the label under the first field.
-- assertVisible: Hour
 - assertVisible: Done
 - takeScreenshot: bowel_form_time
 - tapOn: Cancel

@@ -32,3 +32,8 @@ compose.resources {
     // So the tests of the whole app, in composeApp, can look up an addon's buttons.
     publicResClass = true
 }
+
+// TEMPORARY: to read why a test fails only on GitHub. Taken out again before review.
+tasks.withType<Test>().configureEach {
+    testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+}
