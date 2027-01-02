@@ -7,6 +7,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.BowelEntry
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
 import com.konolin.idontknow.addons.boweltracker.domain.BowelSettings
 import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
+import com.konolin.idontknow.addons.boweltracker.domain.Brought
 import com.konolin.idontknow.addons.boweltracker.domain.Cabinet
 import com.konolin.idontknow.addons.boweltracker.domain.DateLabel
 import com.konolin.idontknow.addons.boweltracker.domain.Duck
@@ -16,7 +17,6 @@ import com.konolin.idontknow.addons.boweltracker.domain.EntryDraft
 import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
 import com.konolin.idontknow.addons.boweltracker.domain.Minutes
 import com.konolin.idontknow.addons.boweltracker.domain.Money
-import com.konolin.idontknow.addons.boweltracker.domain.NewTrophies
 import com.konolin.idontknow.addons.boweltracker.domain.ObserveShownDuckUseCase
 import com.konolin.idontknow.addons.boweltracker.domain.Outcome
 import com.konolin.idontknow.addons.boweltracker.domain.Place
@@ -106,8 +106,14 @@ sealed interface EntryFormUiState {
         val saveFailed: Boolean,
         /** The entry is stored: the form closes, after [brought] if there is something to show. */
         val saved: Boolean,
-        /** The trophies the new entry brought, to show before the form closes (AC-74). */
-        val brought: NewTrophies?,
+        /** What the new entry brought, to show before the form closes (AC-74, AC-75). */
+        val brought: Brought?,
+        /** The choice of the duck that just moved in is being stored. */
+        val choosingDuck: Boolean,
+        /** The duck that just moved in was chosen: there is nothing left to show. */
+        val duckChosen: Boolean,
+        /** The choice of the duck that just moved in could not be stored. */
+        val duckFailed: Boolean,
     ) : EntryFormUiState {
         val canSave: Boolean get() = values.rating != null && !saving
     }
@@ -127,7 +133,10 @@ private data class Form(
     val saving: Boolean = false,
     val saveFailed: Boolean = false,
     val saved: Boolean = false,
-    val brought: NewTrophies? = null,
+    val brought: Brought? = null,
+    val choosingDuck: Boolean = false,
+    val duckChosen: Boolean = false,
+    val duckFailed: Boolean = false,
 )
 
 private sealed interface Loaded {
@@ -148,7 +157,7 @@ class EntryFormViewModel(
     private val id: Uuid?,
     private val repository: BowelEntryRepository,
     places: PlaceRepository,
-    settings: BowelSettingsRepository,
+    private val settings: BowelSettingsRepository,
     observeShownDuck: ObserveShownDuckUseCase,
     private val clock: Clock,
     private val currentTimeZone: () -> TimeZone,
@@ -202,24 +211,27 @@ class EntryFormViewModel(
         }
     }
 
-    fun pickDate(date: LocalDate) = change { copy(values = values.copy(date = date), timeInFuture = false) }
+    fun pickDate(date: LocalDate) = loaded.change { copy(values = values.copy(date = date), timeInFuture = false) }
 
-    fun pickTime(time: LocalTime) = change { copy(values = values.copy(time = time), timeInFuture = false) }
+    fun pickTime(time: LocalTime) = loaded.change { copy(values = values.copy(time = time), timeInFuture = false) }
 
-    fun rate(rating: Rating) = change { copy(values = values.copy(rating = rating), line = DuckLine.ForRating(rating)) }
+    fun rate(rating: Rating) =
+        loaded.change {
+            copy(values = values.copy(rating = rating), line = DuckLine.ForRating(rating))
+        }
 
     fun toggle(kind: EntryKind) =
-        change {
+        loaded.change {
             val kinds = if (kind in values.kinds) values.kinds - kind else values.kinds + kind
             val minutes = if (minutesGuessed) guessMinutes(kinds) else values.minutes
             copy(values = values.copy(kinds = kinds, minutes = minutes), line = kindLine(kinds))
         }
 
-    fun pickType(type: StoolType?) = change { copy(values = values.copy(stoolType = type)) }
+    fun pickType(type: StoolType?) = loaded.change { copy(values = values.copy(stoolType = type)) }
 
     /** One minute more or less, by the user: from then on the minutes are theirs and not a guess (AC-83, AC-86). */
     fun changeMinutes(change: Int) =
-        change {
+        loaded.change {
             val minutes = changedMinutes(values.minutes, change)
             copy(
                 values = values.copy(minutes = minutes),
@@ -229,7 +241,8 @@ class EntryFormViewModel(
         }
 
     /** Picks [place], or no place if it is the picked one (AC-19). */
-    fun toggle(place: Place) = change { copy(values = values.copy(place = place.takeUnless { it == values.place })) }
+    fun toggle(place: Place) =
+        loaded.change { copy(values = values.copy(place = place.takeUnless { it == values.place })) }
 
     fun save() {
         val form = (loaded.value as? Loaded.Yes)?.form
@@ -240,7 +253,7 @@ class EntryFormViewModel(
         val picked = LocalDateTime(form.values.date, form.values.time)
         val occurredAt = if (untouched) form.openedAt else entryTime(picked, form.timeZone)
         if (!untouched && occurredAt > clock.now()) {
-            change { copy(timeInFuture = true) }
+            loaded.change { copy(timeInFuture = true) }
         } else {
             store(form, form.draft(occurredAt, rating, description.text.toString()))
         }
@@ -250,7 +263,7 @@ class EntryFormViewModel(
         form: Form,
         draft: EntryDraft,
     ) {
-        change { copy(saving = true, saveFailed = false) }
+        loaded.change { copy(saving = true, saveFailed = false) }
         viewModelScope.launch {
             // Leaving the form doesn't stop the write.
             var added: Uuid? = null
@@ -266,12 +279,21 @@ class EntryFormViewModel(
                 }
             // Only a new entry is celebrated (AC-25).
             val brought = added?.let { repository.broughtBy(it, currentTimeZone(), worker) }
-            change { copy(saving = false, saveFailed = failed, saved = !failed, brought = brought) }
+            loaded.change { copy(saving = false, saveFailed = failed, saved = !failed, brought = brought) }
         }
     }
 
-    private fun change(edit: Form.() -> Form) =
-        loaded.update { if (it is Loaded.Yes) Loaded.Yes(it.form.edit()) else it }
+    /** Puts the duck that just moved in on the toilet (AC-75). */
+    fun useDuck(duck: Duck) {
+        val form = (loaded.value as? Loaded.Yes)?.form
+        if (form == null || form.choosingDuck) return
+        loaded.change { copy(choosingDuck = true, duckFailed = false) }
+        viewModelScope.launch {
+            // Leaving the screen doesn't stop the write.
+            val error = withContext(NonCancellable) { settings.change { it.copy(duck = duck) } }
+            loaded.change { copy(choosingDuck = false, duckChosen = error == null, duckFailed = error != null) }
+        }
+    }
 
     private suspend fun load(id: Uuid): Loaded =
         when (val entries = repository.entries.first()) {
@@ -286,12 +308,15 @@ class EntryFormViewModel(
         }
 }
 
+private fun MutableStateFlow<Loaded>.change(edit: Form.() -> Form) =
+    update { if (it is Loaded.Yes) Loaded.Yes(it.form.edit()) else it }
+
 /** Null also while the entries can't be read: then there is nothing to show (AC-50). */
 private suspend fun BowelEntryRepository.broughtBy(
     entry: Uuid,
     timeZone: TimeZone,
     worker: CoroutineDispatcher,
-): NewTrophies? {
+): Brought? {
     val all = entries.first() as? Outcome.Success ?: return null
     return withContext(worker) { Cabinet.broughtBy(entry, all.value, timeZone) }
 }
@@ -381,6 +406,9 @@ private fun Form.toState(
     saveFailed = saveFailed,
     saved = saved,
     brought = brought,
+    choosingDuck = choosingDuck,
+    duckChosen = duckChosen,
+    duckFailed = duckFailed,
 )
 
 /** Worked out from the minutes on the form and the pay the entry would be saved with (AC-88). */

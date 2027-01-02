@@ -5,7 +5,6 @@ import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
 import com.konolin.idontknow.addons.boweltracker.domain.Minutes
 import com.konolin.idontknow.addons.boweltracker.domain.Rating
 import com.konolin.idontknow.addons.boweltracker.resources.Res
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_duck_classic_hello
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_line_all
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_line_ask
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_line_easy
@@ -63,13 +62,14 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_sat_line_2
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_sat_line_25
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_sat_line_5
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_sat_line_more
+import com.konolin.idontknow.addons.boweltracker.ui.helloText
 import org.jetbrains.compose.resources.StringResource
 
 /** The text of this line in the spec's table. */
 internal val DuckLine.text: StringResource
     get() =
         when (this) {
-            DuckLine.Hello -> Res.string.bowel_duck_classic_hello
+            is DuckLine.Hello -> duck.helloText
             DuckLine.Ask -> Res.string.bowel_line_ask
             is DuckLine.ForRating -> rating.line
             is DuckLine.ForMinutes -> minutes.line

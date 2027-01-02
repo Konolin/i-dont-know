@@ -46,6 +46,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.Rating
 import com.konolin.idontknow.addons.boweltracker.domain.Trophy
 import com.konolin.idontknow.addons.boweltracker.resources.Res
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_arrow_down
+import com.konolin.idontknow.addons.boweltracker.resources.bowel_ducks
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_gear
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_last_seen_date
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_last_seen_never
@@ -94,10 +95,11 @@ internal fun BathroomScreen(
     onSettings: () -> Unit,
     onStats: () -> Unit,
     onTrophies: () -> Unit,
+    onDucks: () -> Unit,
     viewModel: BathroomViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    BathroomContent(state, onBack, onAdd, onList, onSettings, onStats, onTrophies)
+    BathroomContent(state, onBack, onAdd, onList, onSettings, onStats, onTrophies, onDucks)
 }
 
 /** The bathroom seen from the front, with the latest entry on its floor. */
@@ -110,6 +112,7 @@ internal fun BathroomContent(
     onSettings: () -> Unit,
     onStats: () -> Unit,
     onTrophies: () -> Unit,
+    onDucks: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -128,7 +131,7 @@ internal fun BathroomContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                 ) {
-                    Furnished(state, byWidth, onAdd, onStats, onTrophies)
+                    Furnished(state, byWidth, onAdd, onStats, onTrophies, onDucks)
                     Floor(state, onList)
                 }
             } else {
@@ -136,7 +139,7 @@ internal fun BathroomContent(
                     // The card takes the height that it needs, and the drawing gets the rest.
                     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
                         val scale = minOf(byWidth, maxHeight / BathroomHeight)
-                        Furnished(state, scale, onAdd, onStats, onTrophies)
+                        Furnished(state, scale, onAdd, onStats, onTrophies, onDucks)
                     }
                     Floor(state, onList)
                 }
@@ -178,18 +181,18 @@ private fun Furnished(
     onAdd: () -> Unit,
     onStats: () -> Unit,
     onTrophies: () -> Unit,
+    onDucks: () -> Unit,
 ) {
     val loaded = state as? BathroomUiState.Loaded
     Box(Modifier.size(BathroomWidth * scale, BathroomHeight * scale)) {
         BathroomDrawing(scale, Modifier.fillMaxSize())
         Mirror(scale, onStats)
         Shelf(loaded?.shelf.orEmpty(), scale, onTrophies)
-        DuckDrawing(
-            loaded?.duck ?: Duck.CLASSIC,
-            Modifier.offset(108.dp * scale, 318.dp * scale).width(124.dp * scale),
-        )
+        // While the choice isn't read yet no duck is drawn, rather than one that is swapped a moment later.
+        val duck = loaded?.duck ?: Duck.CLASSIC.takeIf { state == BathroomUiState.Failed }
+        if (duck != null) SittingDuck(duck, scale, onDucks)
         // The duck greets also while the entries can't be read (AC-59).
-        val line = loaded?.line ?: DuckLine.Hello.takeIf { state == BathroomUiState.Failed }
+        val line = loaded?.line ?: duck?.let(DuckLine::Hello)
         if (line != null) {
             DuckBubble(
                 line,
@@ -204,6 +207,28 @@ private fun Furnished(
         }
         // A full roll while there is nothing to go by (AC-58).
         WallRoll(loaded?.latest?.rating ?: Rating.FULL, scale, onAdd)
+    }
+}
+
+/** The duck on the toilet, which opens the ducks (AC-76). */
+@Composable
+private fun SittingDuck(
+    duck: Duck,
+    scale: Float,
+    onDucks: () -> Unit,
+) {
+    val label = stringResource(Res.string.bowel_ducks)
+    Box(Modifier.offset(108.dp * scale, 318.dp * scale).width(124.dp * scale)) {
+        DuckDrawing(duck, Modifier.fillMaxWidth())
+        // Stops short of the paper at the duck's right, which is tapped too.
+        Box(
+            Modifier
+                .matchParentSize()
+                .padding(end = 8.dp * scale)
+                .clip(RoundedCornerShape(16.dp * scale))
+                .clickable(role = Role.Button, onClick = onDucks)
+                .semantics { contentDescription = label },
+        )
     }
 }
 

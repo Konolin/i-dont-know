@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,17 +19,15 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.konolin.idontknow.addons.boweltracker.domain.Progress
 import com.konolin.idontknow.addons.boweltracker.domain.Trophy
 import com.konolin.idontknow.addons.boweltracker.resources.Res
-import com.konolin.idontknow.addons.boweltracker.resources.bowel_progress
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_trophies_hint
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_trophy_found
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_trophy_not_found
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_unknown
+import com.konolin.idontknow.addons.boweltracker.ui.HowFar
 import com.konolin.idontknow.addons.boweltracker.ui.dayAndMonth
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.TrophyDrawing
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.bathroomColors
@@ -136,29 +133,5 @@ private fun About(
         )
         val progress = state.cabinet.progress[trophy]
         if (completion == null && progress != null) HowFar(progress)
-    }
-}
-
-/** "9 of 11" beside its bar. */
-@Composable
-private fun HowFar(progress: Progress) {
-    val spacing = MaterialTheme.spacing
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(spacing.small),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(top = spacing.small),
-    ) {
-        LinearProgressIndicator(
-            progress = { progress.have.toFloat() / progress.needed },
-            gapSize = 0.dp,
-            drawStopIndicator = {},
-            // The words beside it say the same.
-            modifier = Modifier.weight(1f).clearAndSetSemantics {},
-        )
-        Text(
-            stringResource(Res.string.bowel_progress, progress.have, progress.needed),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }

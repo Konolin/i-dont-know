@@ -3,7 +3,9 @@ package com.konolin.idontknow.addons.boweltracker.domain
 /** What the duck in the bathroom says. The texts are in `ui/drawing`. */
 sealed interface DuckLine {
     /** What each duck greets with in the room (AC-59). */
-    data object Hello : DuckLine
+    data class Hello(
+        val duck: Duck,
+    ) : DuckLine
 
     /** On the entry form before anything is picked (AC-17). */
     data object Ask : DuckLine

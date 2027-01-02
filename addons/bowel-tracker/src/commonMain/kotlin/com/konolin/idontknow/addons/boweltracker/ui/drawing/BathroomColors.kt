@@ -53,6 +53,8 @@ internal class BathroomColors(
     val cabinet: Color,
     val cabinetPicked: Color,
     val emptyTile: Color,
+    /** The water the ducks swim in. */
+    val water: Color,
 ) {
     /** The dashes between two sheets. */
     val tearLine = Color(0xFFBCD0D1)
@@ -65,6 +67,10 @@ internal class BathroomColors(
     val tube = Color(0xFFB58A64)
     val tubeHole = Color(0xFF6E4A2F)
     val duckEye = Color(0xFF24303A)
+
+    /** The small bath that a new duck arrives in. */
+    val tub = Color(0xFFFFFFFF)
+    val tubRim = Color(0xFFCBD3D9)
 
     /** Between the floor boards. */
     val floorGap = Color(0xFFB99775)
@@ -135,6 +141,7 @@ private val light =
         notFound = Color(0x36000000),
         cabinet = Color(0xFFC6D6DD),
         cabinetPicked = Color(0xFFE9F2F2),
+        water = Color(0xFF8DBBD3),
         emptyTile = Color(0xFFD5DEE3),
     )
 
@@ -165,6 +172,7 @@ private val dark =
         notFound = Color(0x47FFFFFF),
         cabinet = Color(0xFF3F5568),
         cabinetPicked = Color(0xFF566D80),
+        water = Color(0xFF2E5368),
         emptyTile = Color(0xFF2F404F),
     )
 

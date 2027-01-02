@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntry
 import com.konolin.idontknow.addons.boweltracker.domain.BowelEntryRepository
+import com.konolin.idontknow.addons.boweltracker.domain.BowelSettingsRepository
 import com.konolin.idontknow.addons.boweltracker.domain.Cabinet
 import com.konolin.idontknow.addons.boweltracker.domain.Duck
 import com.konolin.idontknow.addons.boweltracker.domain.DuckLine
@@ -45,6 +46,7 @@ sealed interface BathroomUiState {
 /** The room of one visit: it lives until the room is left, also while a screen is open on top of it. */
 class BathroomViewModel(
     repository: BowelEntryRepository,
+    settings: BowelSettingsRepository,
     observeShownDuck: ObserveShownDuckUseCase,
     private val clock: Clock,
     private val currentTimeZone: () -> TimeZone,
@@ -54,6 +56,11 @@ class BathroomViewModel(
     private var seen: Set<Uuid>? = null
     private var saved: Uuid? = null
 
+    /** The chosen duck as last seen in this visit, to tell when another one is chosen. */
+    private var chosen: Duck? = null
+
+    private val choice = settings.settings.map { (it as? Outcome.Success)?.value?.duck }
+
     private val entriesAndShelf =
         repository.entries
             .map { entries ->
@@ -62,10 +69,10 @@ class BathroomViewModel(
             }.flowOn(worker)
 
     val state: StateFlow<BathroomUiState> =
-        combine(entriesAndShelf, observeShownDuck()) { (entries, shelf), duck ->
+        combine(entriesAndShelf, observeShownDuck(), choice) { (entries, shelf), duck, choice ->
             when (entries) {
                 is Outcome.Failure -> BathroomUiState.Failed
-                is Outcome.Success -> loaded(entries.value, duck, shelf)
+                is Outcome.Success -> loaded(entries.value, duck, shelf, choice)
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), BathroomUiState.Loading)
 
@@ -74,17 +81,22 @@ class BathroomViewModel(
         entries: List<BowelEntry>,
         duck: Duck,
         shelf: List<Trophy>,
+        choice: Duck?,
     ): BathroomUiState.Loaded {
         seen?.let { known ->
             entries.filterNot { it.id in known }.maxByOrNull { it.createdAt }?.let { saved = it.id }
         }
         seen = seen.orEmpty() + entries.map { it.id }
-        // The duck talks about the entry just saved until that entry is deleted (AC-59).
+        if (choice != chosen) {
+            chosen = choice
+            saved = null
+        }
+        // The duck talks about the entry just saved until that entry is deleted or another duck is chosen (AC-59).
         val justSaved = entries.find { it.id == saved }
         return BathroomUiState.Loaded(
             latest = entries.firstOrNull()?.summary(clock.now(), currentTimeZone()),
             duck = duck,
-            line = justSaved?.let { kindLine(it.kinds.sorted()) } ?: DuckLine.Hello,
+            line = justSaved?.let { kindLine(it.kinds.sorted()) } ?: DuckLine.Hello(duck),
             shelf = shelf,
         )
     }

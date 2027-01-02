@@ -13,6 +13,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.PlaceRepository
 import com.konolin.idontknow.addons.boweltracker.domain.stats.ObserveStatsEntriesUseCase
 import com.konolin.idontknow.addons.boweltracker.ui.bathroom.BathroomViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.detail.EntryDetailViewModel
+import com.konolin.idontknow.addons.boweltracker.ui.ducks.DucksViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.form.EntryFormViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.list.EntryListViewModel
 import com.konolin.idontknow.addons.boweltracker.ui.place.PlaceDialogViewModel
@@ -53,7 +54,14 @@ internal fun bowelTrackerModule(
             )
         }
         single<BowelEntryRepository> { RoomBowelEntryRepository(get(named(id.value)), clock = get(), log = get()) }
-        factory { ObserveShownDuckUseCase() }
+        factory {
+            ObserveShownDuckUseCase(
+                entries = get(),
+                settings = get(),
+                currentTimeZone = TimeZoneContext.System::currentTimeZone,
+                worker = worker,
+            )
+        }
         factory { ObserveStatsEntriesUseCase(entries = get(), places = get(), settings = get()) }
         single<PlaceRepository> { RoomPlaceRepository(get(named(id.value)), clock = get(), log = get()) }
         single<BowelSettingsRepository> {
@@ -61,6 +69,7 @@ internal fun bowelTrackerModule(
         }
 
         screens(worker)
+        collections(worker)
     }
 
 /** The view model of each screen. */
@@ -68,6 +77,7 @@ private fun Module.screens(worker: CoroutineDispatcher) {
     viewModel {
         BathroomViewModel(
             repository = get(),
+            settings = get(),
             worker = worker,
             observeShownDuck = get(),
             clock = get(),
@@ -98,6 +108,19 @@ private fun Module.screens(worker: CoroutineDispatcher) {
             worker = worker,
         )
     }
+    viewModel { parameters ->
+        EntryDetailViewModel(
+            id = parameters.get(),
+            repository = get(),
+            observeShownDuck = get(),
+            clock = get(),
+            currentTimeZone = TimeZoneContext.System::currentTimeZone,
+        )
+    }
+}
+
+/** The view models of the trophies and the ducks. */
+private fun Module.collections(worker: CoroutineDispatcher) {
     viewModel {
         TrophiesViewModel(
             repository = get(),
@@ -106,13 +129,12 @@ private fun Module.screens(worker: CoroutineDispatcher) {
             worker = worker,
         )
     }
-    viewModel { parameters ->
-        EntryDetailViewModel(
-            id = parameters.get(),
-            repository = get(),
-            observeShownDuck = get(),
-            clock = get(),
+    viewModel {
+        DucksViewModel(
+            entries = get(),
+            settings = get(),
             currentTimeZone = TimeZoneContext.System::currentTimeZone,
+            worker = worker,
         )
     }
 }

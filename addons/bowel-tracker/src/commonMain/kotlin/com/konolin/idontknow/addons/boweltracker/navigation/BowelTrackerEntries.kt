@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.konolin.idontknow.addons.boweltracker.ui.bathroom.BathroomScreen
 import com.konolin.idontknow.addons.boweltracker.ui.detail.EntryDetailScreen
+import com.konolin.idontknow.addons.boweltracker.ui.ducks.DucksScreen
 import com.konolin.idontknow.addons.boweltracker.ui.form.EntryFormScreen
 import com.konolin.idontknow.addons.boweltracker.ui.list.EntryListScreen
 import com.konolin.idontknow.addons.boweltracker.ui.settings.BowelSettingsScreen
@@ -21,9 +22,11 @@ internal fun EntryProviderScope<NavKey>.bowelTrackerEntries(navigator: AddonNavi
             onSettings = { navigator.open(BowelSettingsRoute) },
             onStats = { navigator.open(StatsRoute) },
             onTrophies = { navigator.open(TrophiesRoute) },
+            onDucks = { navigator.open(DucksRoute) },
         )
     }
     entry<TrophiesRoute> { TrophiesScreen(onBack = navigator::back) }
+    entry<DucksRoute> { DucksScreen(onBack = navigator::back) }
     entry<BowelSettingsRoute> { BowelSettingsScreen(onBack = navigator::back) }
     entry<StatsRoute> { StatsScreen(onBack = navigator::back) }
     entry<EntryListRoute> {
