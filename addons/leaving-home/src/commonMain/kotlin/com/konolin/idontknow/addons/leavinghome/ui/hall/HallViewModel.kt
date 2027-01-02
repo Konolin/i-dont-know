@@ -70,10 +70,14 @@ class HallViewModel(
             // A summary that can't be read is left out. The lists still work.
             val summary = (last as? Outcome.Success)?.value?.takeIf { it.showsSummaryAt(own.now) }
             when {
-                read !is Outcome.Success || own.startFailed -> HallUiState.Failed
+                read !is Outcome.Success || own.startFailed -> {
+                    HallUiState.Failed
+                }
 
                 // There is always a list once the first ones are made.
-                read.value.isEmpty() -> HallUiState.Loading
+                read.value.isEmpty() -> {
+                    HallUiState.Loading
+                }
 
                 else -> {
                     val canAdd = read.value.size < MAX_LISTS

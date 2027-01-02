@@ -3,6 +3,9 @@ package com.konolin.idontknow.addons.leavinghome.ui
 import androidx.compose.runtime.Composable
 import com.konolin.idontknow.addons.leavinghome.resources.Res
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_1
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_10
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_11
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_12
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_2
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_3
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_4
@@ -11,9 +14,6 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_6
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_7
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_8
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_9
-import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_10
-import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_11
-import com.konolin.idontknow.addons.leavinghome.resources.leaving_month_short_12
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_weekday_short_1
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_weekday_short_2
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_weekday_short_3

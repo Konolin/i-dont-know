@@ -190,7 +190,11 @@ private fun Buttons(
             shape = MaterialTheme.shapes.large,
             modifier = place.heightIn(min = 56.dp),
         ) {
-            Text(stringResource(Res.string.leaving_back_home), textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold)
+            Text(
+                stringResource(Res.string.leaving_back_home),
+                textAlign = TextAlign.Center,
+                fontWeight = FontWeight.SemiBold,
+            )
         }
     }
     if (LocalDensity.current.fontScale > LARGE_TEXT) {

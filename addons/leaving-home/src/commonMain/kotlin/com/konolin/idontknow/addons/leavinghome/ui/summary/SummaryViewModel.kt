@@ -37,7 +37,7 @@ sealed interface SummaryUiState {
 }
 
 class SummaryViewModel(
-    private val id: Uuid,
+    id: Uuid,
     lists: ListRepository,
     private val history: CheckHistoryRepository,
     private val clock: Clock,

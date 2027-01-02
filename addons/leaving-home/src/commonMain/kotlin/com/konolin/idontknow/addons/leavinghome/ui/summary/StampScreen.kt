@@ -124,7 +124,14 @@ private fun Stamped(
                 postmark = PostmarkText(day, time),
             )
             val word = stringResource(stamp.words.word)
-            val remember = if (check.ticked == check.total) Res.string.leaving_stamp_all else Res.string.leaving_stamp_some
+            val remember =
+                if (check.ticked ==
+                    check.total
+                ) {
+                    Res.string.leaving_stamp_all
+                } else {
+                    Res.string.leaving_stamp_some
+                }
             Heading(stringResource(Res.string.leaving_stamp_today, word), stringResource(remember, word))
         }
         Button(

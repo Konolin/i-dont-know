@@ -23,7 +23,9 @@ class RoomCheckHistoryRepository(
 ) : CheckHistoryRepository {
     override val lastLeft: Flow<Outcome<LastLeft?>> =
         database
-            .observe(empty = null) { rows -> rows.endedChecks().observeLastLeft().map { it.firstOrNull()?.toLastLeft() } }
+            .observe(
+                empty = null,
+            ) { rows -> rows.endedChecks().observeLastLeft().map { it.firstOrNull()?.toLastLeft() } }
             .map<_, Outcome<LastLeft?>> { Outcome.Success(it) }
             .answerStorageFailure(log, "check: read last", failed = Outcome.Failure(LeavingHomeError.StorageFailed))
 
