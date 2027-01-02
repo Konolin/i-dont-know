@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -97,8 +98,16 @@ internal fun EntryDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isGone = state == EntryDetailUiState.Gone
     LaunchedEffect(isGone) { if (isGone) onBack() }
-    EntryDetailContent(state, onBack, onEdit)
+    val actions = remember(viewModel) { DetailActions(viewModel::askDelete, viewModel::delete, viewModel::keep) }
+    EntryDetailContent(state, onBack, onEdit, actions)
 }
+
+/** What the screen can ask of the view model. */
+internal class DetailActions(
+    val askDelete: () -> Unit,
+    val delete: () -> Unit,
+    val keep: () -> Unit,
+)
 
 /** One entry on a sheet of paper that was torn off the strip. */
 @Composable
@@ -106,14 +115,16 @@ internal fun EntryDetailContent(
     state: EntryDetailUiState,
     onBack: () -> Unit,
     onEdit: () -> Unit,
+    actions: DetailActions,
 ) {
     when (state) {
         is EntryDetailUiState.Loaded -> {
             val time = state.time.asHoursAndMinutes()
             val timeOfDay = stringResource(TimeOfDay.of(state.time).label).lowercase()
             WallScreen(state.date.text(), onBack, stringResource(Res.string.bowel_detail_when, time, timeOfDay)) {
-                LoadedEntry(state, onEdit)
+                LoadedEntry(state, onEdit, actions.askDelete)
             }
+            state.question?.let { DeleteEntryDialog(it, onDelete = actions.delete, onKeep = actions.keep) }
         }
 
         EntryDetailUiState.Failed -> {
@@ -132,9 +143,10 @@ internal fun EntryDetailContent(
 private fun LoadedEntry(
     entry: EntryDetailUiState.Loaded,
     onEdit: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     Sheet(below = {
-        Actions(onEdit = onEdit, onDelete = null) // 001 T7
+        Actions(onEdit = onEdit, onDelete = onDelete)
         NotMedicalAdvice()
     }) {
         DetailDrawing(entry)
@@ -217,7 +229,10 @@ private fun CameOut(type: StoolType?) {
     }
 }
 
-/** One line of the sheet: what it is, and the [value] of this entry, with [beside] in front of it. */
+/**
+ * One line of the sheet: what it is, and the [value] of this entry, with [beside] in front of it. With large text the
+ * value goes below, where it has the whole width (AC-60).
+ */
 @Composable
 private fun Detail(
     label: String,
@@ -226,22 +241,19 @@ private fun Detail(
     beside: @Composable () -> Unit = {},
 ) {
     val colors = bathroomColors
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .then(if (isLast) Modifier else Modifier.tearLine(colors.tearLine, width = LineTear))
-                .heightIn(min = LineHeight)
-                .padding(vertical = MaterialTheme.spacing.tiny)
-                .semantics(mergeDescendants = true) {},
-    ) {
-        Text(label, color = colors.mutedOnPaper)
+    val line =
+        Modifier
+            .fillMaxWidth()
+            .then(if (isLast) Modifier else Modifier.tearLine(colors.tearLine, width = LineTear))
+            .heightIn(min = LineHeight)
+            .padding(vertical = MaterialTheme.spacing.tiny)
+            .semantics(mergeDescendants = true) {}
+    val name: @Composable () -> Unit = { Text(label, color = colors.mutedOnPaper) }
+    val shown: @Composable (Modifier) -> Unit = { modifier ->
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small, Alignment.End),
-            modifier = Modifier.weight(1f),
+            modifier = modifier,
         ) {
             beside()
             Text(
@@ -253,12 +265,27 @@ private fun Detail(
             )
         }
     }
+    if (hasLargeText()) {
+        Column(line) {
+            name()
+            shown(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+            modifier = line,
+        ) {
+            name()
+            shown(Modifier.weight(1f))
+        }
+    }
 }
 
 @Composable
 private fun Actions(
-    onEdit: (() -> Unit)?,
-    onDelete: (() -> Unit)?,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     val edit: @Composable (Modifier) -> Unit = { modifier ->
         Action(stringResource(Res.string.bowel_edit), MaterialTheme.colorScheme.primary, onEdit, modifier)
@@ -284,19 +311,17 @@ private fun Actions(
 private fun Action(
     text: String,
     color: Color,
-    onClick: (() -> Unit)?,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val surface = MaterialTheme.colorScheme.surfaceContainer
     Button(
-        onClick = { onClick?.invoke() },
-        enabled = onClick != null,
+        onClick = onClick,
         shape = MaterialTheme.shapes.large,
         colors =
             ButtonDefaults.buttonColors(
                 containerColor = surface,
                 contentColor = color,
-                disabledContainerColor = surface,
             ),
         modifier = modifier.heightIn(min = ActionHeight),
     ) { Text(text) }

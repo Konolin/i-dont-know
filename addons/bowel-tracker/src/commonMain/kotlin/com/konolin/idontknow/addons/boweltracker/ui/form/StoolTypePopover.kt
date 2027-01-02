@@ -52,6 +52,7 @@ import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_none
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_number
 import com.konolin.idontknow.addons.boweltracker.resources.bowel_type_optional
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.tearLine
+import com.konolin.idontknow.addons.boweltracker.ui.hasLargeText
 import com.konolin.idontknow.addons.boweltracker.ui.texts
 import com.konolin.idontknow.core.ui.spacing
 import org.jetbrains.compose.resources.painterResource
@@ -249,6 +250,8 @@ private fun TypeRow(
             contentDescription = null,
             modifier = Modifier.size(DrawingWidth, DrawingHeight),
         )
+        // With large text the number beside the words leaves a name too little room, so it goes below them.
+        val largeText = hasLargeText()
         Column(Modifier.weight(1f)) {
             Text(stringResource(texts.name), fontWeight = FontWeight.Bold)
             Text(
@@ -256,11 +259,17 @@ private fun TypeRow(
                 color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
+            if (largeText) TypeNumber(type)
         }
-        Text(
-            stringResource(Res.string.bowel_type_number, type.number),
-            color = colors.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        if (!largeText) TypeNumber(type)
     }
+}
+
+@Composable
+private fun TypeNumber(type: StoolType) {
+    Text(
+        stringResource(Res.string.bowel_type_number, type.number),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }

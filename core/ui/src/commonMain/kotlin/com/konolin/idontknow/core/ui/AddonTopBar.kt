@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -80,9 +81,14 @@ public fun TopBar(
         ) {
             leading()
             Column(Modifier.weight(1f).padding(start = MaterialTheme.spacing.small)) {
+                val titleStyle = MaterialTheme.typography.headlineMedium
+                // A title of one word has nowhere to break, so it gets smaller instead of breaking in two.
+                val oneWord = ' ' !in title
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = titleStyle,
+                    maxLines = if (oneWord) 1 else Int.MAX_VALUE,
+                    autoSize = if (oneWord) TextAutoSize.StepBased(maxFontSize = titleStyle.fontSize) else null,
                     modifier = Modifier.semantics { heading() },
                 )
                 if (subtitle != null) {

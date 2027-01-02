@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -131,7 +132,10 @@ internal fun BathroomContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                 ) {
-                    Furnished(state, byWidth, onAdd, onStats, onTrophies, onDucks)
+                    // In the drawing large words would cover the mirror, so there the duck speaks from above it.
+                    val large = hasLargeText()
+                    if (large) SpokenLine(state, byWidth)
+                    Furnished(state, byWidth, onAdd, onStats, onTrophies, onDucks, withLine = !large)
                     Floor(state, onList)
                 }
             } else {
@@ -182,6 +186,7 @@ private fun Furnished(
     onStats: () -> Unit,
     onTrophies: () -> Unit,
     onDucks: () -> Unit,
+    withLine: Boolean = true,
 ) {
     val loaded = state as? BathroomUiState.Loaded
     Box(Modifier.size(BathroomWidth * scale, BathroomHeight * scale)) {
@@ -189,10 +194,9 @@ private fun Furnished(
         Mirror(scale, onStats)
         Shelf(loaded?.shelf.orEmpty(), scale, onTrophies)
         // While the choice isn't read yet no duck is drawn, rather than one that is swapped a moment later.
-        val duck = loaded?.duck ?: Duck.CLASSIC.takeIf { state == BathroomUiState.Failed }
+        val duck = state.duck
         if (duck != null) SittingDuck(duck, scale, onDucks)
-        // The duck greets also while the entries can't be read (AC-59).
-        val line = loaded?.line ?: duck?.let(DuckLine::Hello)
+        val line = state.line.takeIf { withLine }
         if (line != null) {
             DuckBubble(
                 line,
@@ -208,6 +212,33 @@ private fun Furnished(
         // A full roll while there is nothing to go by (AC-58).
         WallRoll(loaded?.latest?.rating ?: Rating.FULL, scale, onAdd)
     }
+}
+
+/** The duck in the drawing. While the choice isn't read yet there is none, rather than one swapped a moment later. */
+private val BathroomUiState.duck: Duck?
+    get() = (this as? BathroomUiState.Loaded)?.duck ?: Duck.CLASSIC.takeIf { this == BathroomUiState.Failed }
+
+/** What the duck says. It greets also while the entries can't be read (AC-59). */
+private val BathroomUiState.line: DuckLine?
+    get() = (this as? BathroomUiState.Loaded)?.line ?: duck?.let(DuckLine::Hello)
+
+/** What the duck says on a line of its own, above the drawing. */
+@Composable
+private fun SpokenLine(
+    state: BathroomUiState,
+    scale: Float,
+) {
+    val line = state.line ?: return
+    DuckBubble(
+        line,
+        tailStart = 112.dp * scale,
+        modifier =
+            Modifier
+                .width(BathroomWidth * scale)
+                .padding(horizontal = MaterialTheme.spacing.large)
+                // Room for the tail, which takes none of its own.
+                .padding(bottom = MaterialTheme.spacing.large),
+    )
 }
 
 /** The duck on the toilet, which opens the ducks (AC-76). */
@@ -246,12 +277,14 @@ private fun Mirror(
                 .size(132.dp * scale, 150.dp * scale)
                 .clip(RoundedCornerShape(16.dp * scale))
                 .clickable(role = Role.Button, onClick = onStats)
-                .padding(bottom = 19.dp * scale),
+                .padding(start = 8.dp * scale, end = 8.dp * scale, bottom = 19.dp * scale),
     ) {
         Text(
             stringResource(Res.string.bowel_stats),
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
             maxLines = 1,
+            // The mirror keeps its size, so large text gets as large as it still fits (AC-60).
+            autoSize = TextAutoSize.StepBased(maxFontSize = MaterialTheme.typography.titleLarge.fontSize),
         )
     }
 }

@@ -40,6 +40,7 @@ import com.konolin.idontknow.addons.boweltracker.ui.drawing.RollTile
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.WallScreen
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.bathroomColors
 import com.konolin.idontknow.addons.boweltracker.ui.drawing.tearLine
+import com.konolin.idontknow.addons.boweltracker.ui.hasLargeText
 import com.konolin.idontknow.addons.boweltracker.ui.label
 import com.konolin.idontknow.addons.boweltracker.ui.rememberPull
 import com.konolin.idontknow.addons.boweltracker.ui.text
@@ -153,18 +154,15 @@ private fun EntryRow(
 ) {
     val colors = bathroomColors
     val small = MaterialTheme.typography.labelMedium
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .tearLine(colors.tearLine)
-                .clickable { onOpen(entry.id) }
-                .heightIn(min = RowHeight)
-                .padding(start = RowStart, end = RowEnd, top = RowVertical, bottom = RowVertical),
-    ) {
-        Column(Modifier.weight(1f)) {
+    val row =
+        Modifier
+            .fillMaxWidth()
+            .tearLine(colors.tearLine)
+            .clickable { onOpen(entry.id) }
+            .heightIn(min = RowHeight)
+            .padding(start = RowStart, end = RowEnd, top = RowVertical, bottom = RowVertical)
+    val words: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier) {
             Text(
                 entry.date.text(),
                 color = colors.inkOnPaper,
@@ -177,6 +175,8 @@ private fun EntryRow(
             )
             if (entry.kinds.isNotEmpty()) Text(entry.kinds.text(), color = colors.accentOnPaper, style = small)
         }
+    }
+    val roll: @Composable () -> Unit = {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             RollTile(entry.rating)
             Text(
@@ -184,6 +184,22 @@ private fun EntryRow(
                 color = colors.mutedOnPaper,
                 style = MaterialTheme.typography.bodySmall,
             )
+        }
+    }
+    // Large text needs the whole width for the words (AC-60).
+    if (hasLargeText()) {
+        Column(row) {
+            words(Modifier.fillMaxWidth())
+            roll()
+        }
+    } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+            modifier = row,
+        ) {
+            words(Modifier.weight(1f))
+            roll()
         }
     }
 }

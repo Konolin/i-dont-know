@@ -118,12 +118,8 @@ private fun Header(
     modifier: Modifier,
 ) {
     val month = stringResource(monthNames[calendar.month.month.ordinal])
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-        modifier = modifier,
-    ) {
-        Column(Modifier.weight(1f)) {
+    val words: @Composable (Modifier) -> Unit = { place ->
+        Column(place) {
             Text(
                 stringResource(Res.string.bowel_calendar_month, month, calendar.month.year),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -140,9 +136,24 @@ private fun Header(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
+    }
+    val buttons: @Composable () -> Unit = {
         val before = Res.string.bowel_calendar_before
         MonthButton(Res.drawable.bowel_month_before, before, calendar.hasBefore, actions.before)
         MonthButton(Res.drawable.bowel_month_after, Res.string.bowel_calendar_after, calendar.hasAfter, actions.after)
+    }
+    val between = Arrangement.spacedBy(MaterialTheme.spacing.small)
+    // With large text the buttons beside the words would break the month in two, so they go below.
+    if (hasLargeText()) {
+        Column(modifier, verticalArrangement = between) {
+            words(Modifier.fillMaxWidth())
+            Row(horizontalArrangement = between) { buttons() }
+        }
+    } else {
+        Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = between) {
+            words(Modifier.weight(1f))
+            buttons()
+        }
     }
 }
 

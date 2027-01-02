@@ -39,6 +39,8 @@
     <string name="bowel_not_medical_advice">For your own records. Not medical advice.</string>
     <string name="bowel_edit">Edit</string>
     <string name="bowel_delete">Delete</string>
+    <string name="bowel_delete_title">Delete this entry? This can't be undone.</string>
+    <string name="bowel_delete_failed">Couldn't delete the entry. Try again.</string>
 
     <!-- Kinds, places, times and dates. -->
     <string name="bowel_kind_easy">Easy</string>

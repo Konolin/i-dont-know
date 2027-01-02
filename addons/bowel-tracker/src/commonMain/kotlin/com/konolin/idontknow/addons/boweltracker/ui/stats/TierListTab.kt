@@ -222,7 +222,11 @@ internal fun PlaceCard(
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Badge(place.tier, Modifier.width(BadgeWidth).heightIn(min = BadgeHeight))
+                // As wide as its longest word needs, so that none is broken (AC-60).
+                Badge(
+                    place.tier,
+                    Modifier.width(IntrinsicSize.Min).widthIn(min = BadgeWidth).heightIn(min = BadgeHeight),
+                )
                 Facts(place, Modifier.weight(1f))
             }
         }
