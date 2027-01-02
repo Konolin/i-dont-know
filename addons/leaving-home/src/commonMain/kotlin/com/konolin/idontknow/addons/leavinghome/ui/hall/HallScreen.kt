@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -17,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.konolin.idontknow.addons.leavinghome.domain.ListName
 import com.konolin.idontknow.addons.leavinghome.domain.StarterNames
 import com.konolin.idontknow.addons.leavinghome.resources.Res
+import com.konolin.idontknow.addons.leavinghome.resources.leaving_delete_failed
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_gear
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_list_new
 import com.konolin.idontknow.addons.leavinghome.resources.leaving_load_failed
@@ -30,6 +34,7 @@ import com.konolin.idontknow.core.ui.AddonTopBar
 import com.konolin.idontknow.core.ui.BarButton
 import com.konolin.idontknow.core.ui.spacing
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -64,14 +69,33 @@ internal fun HallScreen(
                 viewModel.tick()
             }
         }
-        HallContent(state, navigation, viewModel::startNaming)
+        val snackbar = remember { SnackbarHostState() }
+        DeleteFailure(state, snackbar, viewModel::deleteFailureShown)
+        HallContent(state, snackbar, navigation, viewModel::startNaming)
         NewListDialog(state, viewModel::stopNaming, viewModel::add)
+    }
+}
+
+/** Says that old checks couldn't be deleted (AC-110). */
+@Composable
+private fun DeleteFailure(
+    state: HallUiState,
+    snackbar: SnackbarHostState,
+    onShown: () -> Unit,
+) {
+    val hasFailed = (state as? HallUiState.Loaded)?.deleteFailed == true
+    LaunchedEffect(hasFailed) {
+        if (hasFailed) {
+            snackbar.showSnackbar(getString(Res.string.leaving_delete_failed))
+            onShown()
+        }
     }
 }
 
 @Composable
 internal fun HallContent(
     state: HallUiState,
+    snackbar: SnackbarHostState,
     navigation: HallNavigation,
     onNew: () -> Unit,
 ) {
@@ -91,6 +115,7 @@ internal fun HallContent(
                 },
             )
         },
+        snackbarHost = { SnackbarHost(snackbar) },
         containerColor = MaterialTheme.colorScheme.primaryContainer,
     ) { padding ->
         when (state) {

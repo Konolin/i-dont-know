@@ -95,6 +95,8 @@ sealed interface HallUiState {
         val naming: Naming?,
         /** A list that was just made and is to be opened (AC-15). */
         val opening: Uuid?,
+        /** Checks that were to be deleted by now couldn't be, so all are still there (AC-110). */
+        val deleteFailed: Boolean,
     ) : HallUiState
 }
 
@@ -119,6 +121,7 @@ class HallViewModel(
         val startFailed: Boolean = false,
         val naming: Naming? = null,
         val opening: Uuid? = null,
+        val deleteFailed: Boolean = false,
     )
 
     /** The list of the open check with what is stored of it, or null while there is none. */
@@ -195,6 +198,7 @@ class HallViewModel(
             now = own.now,
             naming = own.naming,
             opening = own.opening,
+            deleteFailed = own.deleteFailed,
         )
     }
 
@@ -213,14 +217,19 @@ class HallViewModel(
 
     /**
      * When the addon is opened, a check left open for half a day ends (AC-59) and checks that have been kept long
-     * enough are deleted (AC-105). A failure is logged, and the next opening tries again.
+     * enough are deleted (AC-105). The next opening tries again after a failure; one to delete is also said
+     * (AC-110).
      */
     private suspend fun closeOld() {
-        withContext(NonCancellable) {
-            endings.closeOld()
-            history.deleteOld()
-        }
+        val error =
+            withContext(NonCancellable) {
+                endings.closeOld()
+                history.deleteOld()
+            }
+        if (error != null) own.update { it.copy(deleteFailed = true) }
     }
+
+    fun deleteFailureShown() = own.update { it.copy(deleteFailed = false) }
 
     /** The summary may have run out, and the open check too, while the app was away. */
     fun resumed() {

@@ -43,7 +43,7 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Blocked by: T7
   - Modules: `addons/leaving-home`
   - Done when: the hall replaces the picker; `CheckFlowTest` finds the check in the history after a restart; compared with `hall` and `history`. The clock shows no reminder yet, and the gear comes with T9.
-- [ ] T9: Settings and keeping old checks (#110) – covers AC-103 (history and stamp), AC-105 (deleted when the addon opens), AC-106 (checks), AC-121 for checks deleted by age, and the gear of AC-1
+- [x] T9: Settings and keeping old checks (#110) – covers AC-103 (history and stamp), AC-105 (deleted when the addon opens), AC-106 (checks), AC-121 for checks deleted by age, and the gear of AC-1
   - Blocked by: T8
   - Modules: `addons/leaving-home`
   - Done when: the history choice with its question before a shorter time deletes, and the stamp switch; deleting by age tested with a fixed clock; compared with `settings`.
