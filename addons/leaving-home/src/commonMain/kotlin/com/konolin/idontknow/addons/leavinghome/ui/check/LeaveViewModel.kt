@@ -26,6 +26,8 @@ data class LeaveState(
     /** The check is being finished. */
     val isLeaving: Boolean = false,
     val hasLeft: Boolean = false,
+    /** The finished check, if it got a stamp to show (AC-58). */
+    val stamped: Uuid? = null,
     /** Goes up each time the key has to go back. */
     val keyReturns: Int = 0,
     /** A check couldn't be finished or closed (AC-109). */
@@ -94,13 +96,17 @@ class LeaveViewModel(
         if (own.value.isLeaving) return
         own.update { it.copy(isLeaving = true) }
         viewModelScope.launch {
-            val error = withContext(NonCancellable) { checks.finish(id) }
+            val finished = withContext(NonCancellable) { checks.finish(id) }
             own.update {
-                if (error == null) {
-                    it.copy(hasLeft = true)
-                } else {
+                when (finished) {
+                    is Outcome.Success -> {
+                        it.copy(hasLeft = true, stamped = finished.value)
+                    }
+
                     // The check stays open and the key goes back (AC-109).
-                    it.copy(isLeaving = false, failed = true, keyReturns = it.keyReturns + 1)
+                    is Outcome.Failure -> {
+                        it.copy(isLeaving = false, failed = true, keyReturns = it.keyReturns + 1)
+                    }
                 }
             }
         }

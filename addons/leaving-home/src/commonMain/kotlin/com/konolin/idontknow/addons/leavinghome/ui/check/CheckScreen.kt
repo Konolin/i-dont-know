@@ -101,7 +101,7 @@ internal fun CheckScreen(
         onPauseOrDispose {}
     }
     LaunchedEffect(leave.hasLeft) {
-        if (leave.hasLeft) navigation.onLeft()
+        if (leave.hasLeft) navigation.onLeft(leave.stamped)
     }
     val current = state as? CheckUiState.Loaded
     // While the check is being finished the screen keeps what it showed: the finished check is gone from it.

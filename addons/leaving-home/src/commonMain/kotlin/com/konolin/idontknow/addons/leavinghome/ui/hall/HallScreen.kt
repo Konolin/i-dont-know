@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.konolin.idontknow.addons.leavinghome.domain.ListName
 import com.konolin.idontknow.addons.leavinghome.domain.StarterNames
@@ -29,6 +30,7 @@ import com.konolin.idontknow.addons.leavinghome.resources.leaving_name
 import com.konolin.idontknow.addons.leavinghome.ui.NameDialog
 import com.konolin.idontknow.addons.leavinghome.ui.listName
 import com.konolin.idontknow.addons.leavinghome.ui.starterNames
+import com.konolin.idontknow.addons.leavinghome.ui.summary.SummaryScreen
 import com.konolin.idontknow.core.ui.AddonTopBar
 import com.konolin.idontknow.core.ui.spacing
 import org.jetbrains.compose.resources.stringResource
@@ -39,9 +41,14 @@ import kotlin.uuid.Uuid
 internal fun HallScreen(
     onBack: () -> Unit,
     onOpen: (Uuid) -> Unit,
+    onNewCheck: (listId: Uuid) -> Unit,
     viewModel: HallViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.resumed()
+        onPauseOrDispose {}
+    }
     val opening = (state as? HallUiState.Loaded)?.opening
     LaunchedEffect(opening) {
         if (opening != null) {
@@ -49,7 +56,12 @@ internal fun HallScreen(
             onOpen(opening)
         }
     }
-    HallContent(state, onBack, onOpen, viewModel::startNaming, viewModel::stopNaming, viewModel::add)
+    val summary = (state as? HallUiState.Loaded)?.summary
+    if (summary != null) {
+        SummaryScreen(summary, onBack, onNewCheck)
+    } else {
+        HallContent(state, onBack, onOpen, viewModel::startNaming, viewModel::stopNaming, viewModel::add)
+    }
 }
 
 /** Stands in for the hall until 004 T8 builds it: the lists, and a way to make one. */

@@ -46,6 +46,8 @@ internal class HallColors(
     val skippedRow: Color,
     val skippedTile: Color,
     val skippedText: Color,
+    /** Behind the summary, where the hall stands in the dark. */
+    val backdrop: Color,
 ) {
     // The same in light and dark.
 
@@ -98,6 +100,7 @@ private val light =
         skippedRow = Color(0xFFFBEBC4),
         skippedTile = Color(0xFFF4DBA0),
         skippedText = Color(0xFF6B4507),
+        backdrop = Color(0xFF404B3D),
     )
 
 private val dark =
@@ -121,6 +124,7 @@ private val dark =
         skippedRow = Color(0xFF3F3117),
         skippedTile = Color(0xFF57441F),
         skippedText = Color(0xFFEBC374),
+        backdrop = Color(0xFF1B2318),
     )
 
 internal val hallColors: HallColors

@@ -112,12 +112,12 @@ class CheckEndingStorageTest {
             checks.tick(EVERYDAY, KEYS)
             clock.time = NOW + 5.minutes
 
-            assertNull(endings.finish(EVERYDAY))
+            assertNull(endings.leave(EVERYDAY))
 
             val check = endedChecks().single()
             assertEquals(
-                listOf(EVERYDAY, "EVERYDAY", null, NOW, NOW + 5.minutes, false, null),
-                check.run { listOf(listId, listCode, listName, startedAt, endedAt, isClosed, stamp) },
+                listOf(EVERYDAY, "EVERYDAY", null, NOW, NOW + 5.minutes, false),
+                check.run { listOf(listId, listCode, listName, startedAt, endedAt, isClosed) },
             )
             assertEquals(Outcome.Success(null), openList())
             val rows = checkItems().associateBy { it.itemId }
@@ -154,7 +154,7 @@ class CheckEndingStorageTest {
             lists.rename(EVERYDAY, checkNotNull(ListName.of("Test list")), emptyMap())
             items.reorder(EVERYDAY, listOf(own.id, OVEN, HOB, WINDOW, LIGHTS))
 
-            assertNull(endings.finish(EVERYDAY))
+            assertNull(endings.leave(EVERYDAY))
 
             val check = endedChecks().single()
             assertEquals("Test list", check.listName)
@@ -165,7 +165,7 @@ class CheckEndingStorageTest {
             )
             assertEquals(own.ownId, row.ownId)
 
-            endings.finish(AWAY)
+            endings.leave(AWAY)
             val thermostat = checkItems().single { it.catalogCode == "thermostat" }
             assertEquals(
                 listOf("TEMPERATURE", 16, "LIVING"),
@@ -181,7 +181,7 @@ class CheckEndingStorageTest {
             val own = listItems().single { it.name == "Test thing" }
             checks.tick(EVERYDAY, OVEN)
             checks.tick(EVERYDAY, own.id)
-            endings.finish(EVERYDAY)
+            endings.leave(EVERYDAY)
             val check = endedChecks()
             val rows = checkItems()
             val inExport = exportedCheck()
@@ -213,7 +213,7 @@ class CheckEndingStorageTest {
             items.remove(HOB)
             assertEquals(3, checkItems().size)
 
-            assertNull(endings.finish(EVERYDAY))
+            assertNull(endings.leave(EVERYDAY))
 
             assertEquals(setOf(WINDOW, LIGHTS, KEYS, WALLET, PHONE), checkItems().map { it.itemId }.toSet())
             val export = exported().toString()
@@ -236,7 +236,7 @@ class CheckEndingStorageTest {
             checks.setStayHome(EVERYDAY, true)
             assertEquals(setOf(LIGHTS, WINDOW), checkItems().map { it.itemId }.toSet())
 
-            assertNull(endings.finish(EVERYDAY))
+            assertNull(endings.leave(EVERYDAY))
 
             assertEquals(setOf(OVEN, HOB, WINDOW, KEYS, WALLET, PHONE), checkItems().map { it.itemId }.toSet())
             assertFalse(LIGHTS.toString() in exportedCheck().toString())
@@ -248,7 +248,7 @@ class CheckEndingStorageTest {
             storageTest {
                 lists.ensureStarterLists()
 
-                assertNull(endings.finish(EVERYDAY))
+                assertNull(endings.leave(EVERYDAY))
 
                 val check = endedChecks().single()
                 assertEquals(
@@ -270,7 +270,7 @@ class CheckEndingStorageTest {
             lists.ensureStarterLists()
             val empty = (lists.add(checkNotNull(ListName.of("Test list")), emptyMap()) as Outcome.Success).value
 
-            assertNull(endings.finish(empty))
+            assertNull(endings.leave(empty))
 
             assertEquals(emptyList(), allChecks())
 
@@ -278,7 +278,7 @@ class CheckEndingStorageTest {
             items.addThing(empty, ReadyThing.WINDOW)
             checks.setStayHome(empty, true)
 
-            assertNull(endings.finish(empty))
+            assertNull(endings.leave(empty))
 
             assertEquals(emptyList(), endedChecks())
             assertEquals(listOf(empty), openChecks().map { it.listId })
@@ -295,7 +295,7 @@ class CheckEndingStorageTest {
             checks.tick(EVERYDAY, today.first())
             clock.time = NOW + 1.minutes
 
-            assertNull(endings.finish(EVERYDAY))
+            assertNull(endings.leave(EVERYDAY))
 
             assertEquals(
                 setOf(OVEN, HOB, WINDOW, LIGHTS, KEYS, WALLET, PHONE),
@@ -324,7 +324,7 @@ class CheckEndingStorageTest {
             val umbrella = listItems().single { it.onlyToday }
             assertNull(items.change(umbrella.id, ItemDraft(checkNotNull(ItemName.of("Test name")), "fish", null)))
 
-            assertNull(endings.finish(EVERYDAY))
+            assertNull(endings.leave(EVERYDAY))
             items.addThing(EVERYDAY, ReadyThing.UMBRELLA, onlyToday = false)
 
             val again = listItems().single { it.catalogCode == "umbrella" }
@@ -372,7 +372,7 @@ class CheckEndingStorageTest {
             // The last step of a finish: the copy and the end of the check must be undone with it.
             sql("CREATE TRIGGER refuse BEFORE INSERT ON deleted_record BEGIN SELECT RAISE(ABORT, 'no'); END")
 
-            assertEquals(LeavingHomeError.StorageFailed, endings.finish(EVERYDAY))
+            assertEquals(LeavingHomeError.StorageFailed, endings.leave(EVERYDAY))
 
             assertEquals(checksBefore, allChecks())
             assertEquals(rowsBefore, checkItems())
@@ -386,7 +386,7 @@ class CheckEndingStorageTest {
             lists.ensureStarterLists()
             sql("CREATE TRIGGER refuse BEFORE UPDATE ON leaving_check BEGIN SELECT RAISE(ABORT, 'no'); END")
 
-            assertEquals(LeavingHomeError.StorageFailed, endings.finish(EVERYDAY))
+            assertEquals(LeavingHomeError.StorageFailed, endings.leave(EVERYDAY))
 
             assertEquals(emptyList(), allChecks())
             assertEquals(emptyList(), checkItems())
@@ -549,7 +549,7 @@ class CheckEndingStorageTest {
             assertEquals(2, endedChecks().size)
 
             // Leaving with a list that has no check yet closes the open one too.
-            assertNull(endings.finish(EVERYDAY))
+            assertNull(endings.leave(EVERYDAY))
 
             assertEquals(emptyList(), openChecks())
             assertEquals(4, endedChecks().size)

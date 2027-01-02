@@ -2,6 +2,9 @@ package com.konolin.idontknow.addons.leavinghome.data
 
 import androidx.room3.useWriterConnection
 import com.konolin.idontknow.addons.leavinghome.LeavingHomeUnderTest
+import com.konolin.idontknow.addons.leavinghome.domain.CheckEndingRepository
+import com.konolin.idontknow.addons.leavinghome.domain.LeavingHomeError
+import com.konolin.idontknow.addons.leavinghome.domain.Outcome
 import com.konolin.idontknow.core.addonapi.ExportResult
 import com.konolin.idontknow.core.testing.FakeClock
 import kotlinx.coroutines.test.runTest
@@ -30,6 +33,10 @@ internal fun testId(number: Int): Uuid = Uuid.parse("00000000-0000-4000-9000-${n
 
 /** A time [milliseconds] after 1970, so that each column of a test row can have its own. */
 internal fun at(milliseconds: Long): Instant = Instant.fromEpochMilliseconds(milliseconds)
+
+/** Leaves with the list, and says only why that failed, if it did. */
+internal suspend fun CheckEndingRepository.leave(listId: Uuid): LeavingHomeError? =
+    (finish(listId) as? Outcome.Failure)?.error
 
 /** Runs [statement] on the database: for rows no DAO can write yet, and for triggers. */
 internal suspend fun LeavingHomeUnderTest.sql(statement: String) {

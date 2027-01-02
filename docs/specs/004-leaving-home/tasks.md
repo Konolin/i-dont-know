@@ -35,7 +35,7 @@ It is built in three steps that each work alone: lists and checks (T1 to T9), re
   - Blocked by: T5
   - Modules: `addons/leaving-home`, `maestro/leaving-home/`
   - Done when: the key works by drag and by screen reader; `CheckFlowTest` finishes a check; a failed finish leaves it open; finishing keeps nothing of things removed from the list, their notes included (tested against the export), and no ticked state; compared with `check-all-ready` and `check-leave-unchecked`; a Maestro flow finishes a check. Leaving returns to the picker until T7.
-- [ ] T7: The stamp and the summary (#108) – covers AC-58, AC-61, AC-62, AC-65, AC-68, and AC-60 from Home and Today
+- [x] T7: The stamp and the summary (#108) – covers AC-58, AC-61, AC-62, AC-65, AC-68, and AC-60 from Home and Today
   - Blocked by: T6
   - Modules: `addons/leaving-home`
   - Done when: stamp choice and result texts tested; compared with `stamp` and `summary`.

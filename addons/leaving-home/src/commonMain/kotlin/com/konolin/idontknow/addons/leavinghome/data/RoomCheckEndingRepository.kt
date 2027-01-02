@@ -7,11 +7,14 @@ import com.konolin.idontknow.addons.leavinghome.domain.CheckEndingRepository
 import com.konolin.idontknow.addons.leavinghome.domain.Checked
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingHomeError
 import com.konolin.idontknow.addons.leavinghome.domain.Outcome
+import com.konolin.idontknow.addons.leavinghome.domain.Stamp
+import com.konolin.idontknow.addons.leavinghome.domain.stampOfTheDay
 import com.konolin.idontknow.core.storage.AddonDatabaseHolder
 import com.konolin.idontknow.core.storage.answerStorageFailure
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
+import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -21,6 +24,7 @@ class RoomCheckEndingRepository(
     private val clock: Clock,
     private val currentTimeZone: () -> TimeZone,
     private val log: Logger,
+    private val random: Random = Random.Default,
 ) : CheckEndingRepository {
     override val openList: Flow<Outcome<Uuid?>> =
         database
@@ -34,7 +38,16 @@ class RoomCheckEndingRepository(
         return open.firstOrNull { now - it.startedAt < CLOSES_AFTER }?.listId
     }
 
-    override suspend fun finish(listId: Uuid): LeavingHomeError? =
+    override suspend fun finish(listId: Uuid): Outcome<Uuid?> {
+        var stamped: Uuid? = null
+        val error = finishing(listId) { stamped = it }
+        return if (error == null) Outcome.Success(stamped) else Outcome.Failure(error)
+    }
+
+    private suspend fun finishing(
+        listId: Uuid,
+        onStamped: (Uuid) -> Unit,
+    ): LeavingHomeError? =
         database.change(log, "check: finish") { rows ->
             val list = rows.lists().findList(listId) ?: return@change LeavingHomeError.NotFound
             val now = clock.now()
@@ -42,7 +55,9 @@ class RoomCheckEndingRepository(
             if (rows.board(list, stored).total == 0) return@change null
             // With nothing ticked there may be nothing stored yet.
             val check = stored ?: rows.startCheck(list, currentTimeZone(), now)
-            rows.end(check, list, endedAt = now, isClosed = false, now = now)
+            val stamp = rows.nextStamp(random)
+            rows.end(check.copy(stamp = stamp?.code), list, endedAt = now, isClosed = false, now = now)
+            if (stamp != null) onStamped(check.id)
             rows
                 .items()
                 .itemsOf(listId)
@@ -68,6 +83,13 @@ class RoomCheckEndingRepository(
                 .forEach { rows.closeCheck(it, now) }
             null
         }
+}
+
+/** The stamp for the check that is being finished, or null while stamps are off (AC-58). */
+private suspend fun LeavingHomeDatabase.nextStamp(random: Random): Stamp? {
+    // Until the settings are changed there is no row, and stamps are on.
+    if (reminders().settings()?.stamps == false) return null
+    return stampOfTheDay(endedChecks().lastStamps().mapNotNull(::stampOf), random)
 }
 
 /**
