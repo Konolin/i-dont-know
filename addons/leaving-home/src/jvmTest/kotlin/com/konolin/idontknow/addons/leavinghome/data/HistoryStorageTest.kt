@@ -44,6 +44,9 @@ private suspend fun LeavingHomeUnderTest.leftWithProof(): Uuid {
 private suspend fun LeavingHomeUnderTest.deletedIds(): List<String> =
     column("SELECT id FROM deleted_record ORDER BY id")
 
+private suspend fun LeavingHomeUnderTest.deletions(): List<String> =
+    column("SELECT id || ' ' || deletedAt FROM deleted_record ORDER BY id")
+
 private suspend fun LeavingHomeUnderTest.itemIds(checkId: Uuid): List<String> =
     column("SELECT id FROM leaving_check_item WHERE checkId = '$checkId'")
 
@@ -120,11 +123,12 @@ class HistoryStorageTest {
             assertNull(endings.leave(EVERYDAY))
             val id = all().single().id
             assertNull(history.delete(id))
-            val recorded = deletedIds()
+            val recorded = deletions()
             clock.time = NOW + 1.hours
 
             assertNull(history.delete(id))
 
-            assertEquals(recorded, deletedIds())
+            // Also not the same ids again with a later time.
+            assertEquals(recorded, deletions())
         }
 }
