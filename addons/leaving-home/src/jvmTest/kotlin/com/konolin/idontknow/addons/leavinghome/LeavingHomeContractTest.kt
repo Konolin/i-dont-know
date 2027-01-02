@@ -8,6 +8,7 @@ import com.konolin.idontknow.addons.leavinghome.domain.CheckRepository
 import com.konolin.idontknow.addons.leavinghome.domain.ItemRepository
 import com.konolin.idontknow.addons.leavinghome.domain.ListRepository
 import com.konolin.idontknow.addons.leavinghome.domain.OwnThingRepository
+import com.konolin.idontknow.addons.leavinghome.domain.SettingsRepository
 import com.konolin.idontknow.core.storage.AddonDatabaseHolder
 import com.konolin.idontknow.core.testing.AddonContractTests
 import com.konolin.idontknow.core.testing.AddonUnderTest
@@ -33,6 +34,7 @@ internal class LeavingHomeUnderTest(
     val checks = koin.get<CheckRepository>()
     val endings = koin.get<CheckEndingRepository>()
     val history = koin.get<CheckHistoryRepository>()
+    val settings = koin.get<SettingsRepository>()
     val database = koin.get<AddonDatabaseHolder<LeavingHomeDatabase>>(named(addon.id.value))
 
     /** A record is a check the user left with. The screens that write one come with 004 T6. */

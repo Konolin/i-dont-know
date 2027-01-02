@@ -14,4 +14,5 @@ internal class HallNavigation(
     val onHistory: () -> Unit,
     /** One of the earlier checks. */
     val onOpenCheck: (checkId: Uuid) -> Unit,
+    val onSettings: () -> Unit,
 )

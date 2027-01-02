@@ -5,6 +5,8 @@ import androidx.room3.Entity
 import androidx.room3.Insert
 import androidx.room3.PrimaryKey
 import androidx.room3.Query
+import androidx.room3.Update
+import kotlinx.coroutines.flow.Flow
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -67,4 +69,10 @@ interface ReminderDao {
 
     @Query("SELECT * FROM leaving_settings LIMIT 1")
     suspend fun settings(): SettingsEntity?
+
+    @Query("SELECT * FROM leaving_settings LIMIT 1")
+    fun observeSettings(): Flow<List<SettingsEntity>>
+
+    @Update
+    suspend fun updateSettings(settings: SettingsEntity)
 }

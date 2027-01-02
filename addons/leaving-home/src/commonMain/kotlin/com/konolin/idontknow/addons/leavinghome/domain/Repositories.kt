@@ -166,4 +166,18 @@ interface CheckHistoryRepository {
 
     /** Deletes a check with its items and proof records, and remembers its id (AC-121). */
     suspend fun delete(id: Uuid): LeavingHomeError?
+
+    /** Deletes the checks that have been kept as long as the settings say (AC-105). */
+    suspend fun deleteOld(): LeavingHomeError?
+}
+
+/** The addon's settings (AC-103). */
+interface SettingsRepository {
+    /** The settings now and after every change. */
+    val settings: Flow<Outcome<Settings>>
+
+    suspend fun setStamps(isOn: Boolean): LeavingHomeError?
+
+    /** Stores how long to keep earlier checks and deletes at once those that are older (AC-105, AC-106). */
+    suspend fun setHistoryDays(days: Int?): LeavingHomeError?
 }

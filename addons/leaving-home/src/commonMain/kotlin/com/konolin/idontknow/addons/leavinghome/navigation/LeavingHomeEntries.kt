@@ -12,6 +12,7 @@ import com.konolin.idontknow.addons.leavinghome.ui.hall.HallScreen
 import com.konolin.idontknow.addons.leavinghome.ui.history.HistoryScreen
 import com.konolin.idontknow.addons.leavinghome.ui.list.ListScreen
 import com.konolin.idontknow.addons.leavinghome.ui.quick.QuickCheckScreen
+import com.konolin.idontknow.addons.leavinghome.ui.settings.SettingsScreen
 import com.konolin.idontknow.addons.leavinghome.ui.summary.StampScreen
 import com.konolin.idontknow.addons.leavinghome.ui.summary.SummaryScreen
 import com.konolin.idontknow.addons.leavinghome.ui.take.TakeNavigation
@@ -38,6 +39,7 @@ private fun EntryProviderScope<NavKey>.hallEntries(navigator: AddonNavigator) {
                 onTake = { id -> navigator.open(TakeRoute(id)) },
                 onHistory = { navigator.open(HistoryRoute) },
                 onOpenCheck = { id -> navigator.open(EarlierCheckRoute(id)) },
+                onSettings = { navigator.open(SettingsRoute) },
             ),
         )
     }
@@ -48,6 +50,7 @@ private fun EntryProviderScope<NavKey>.hallEntries(navigator: AddonNavigator) {
         SummaryScreen(it.checkId, onBack = navigator::back, onNewCheck = {}, isEarlier = true)
     }
     entry<StampRoute> { StampScreen(it.checkId, onDone = navigator::back) }
+    entry<SettingsRoute> { SettingsScreen(onBack = navigator::back) }
 }
 
 /** The lists and what is on them. */
