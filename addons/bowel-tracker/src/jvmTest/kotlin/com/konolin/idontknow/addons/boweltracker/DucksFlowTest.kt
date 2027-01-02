@@ -174,6 +174,7 @@ class DucksFlowTest {
                 shown(Res.string.bowel_duck_classic_hello)
                 openDucks()
                 shown("Here from the start")
+                onNodeWithText(getString(Res.string.bowel_duck_use)).assertDoesNotExist()
             }
         }
 
@@ -395,6 +396,7 @@ class DucksFlowTest {
 
             launchApp {
                 shown(Res.string.bowel_duck_king_hello)
+                onNodeWithText(getString(Res.string.bowel_duck_classic_hello)).assertDoesNotExist()
             }
         }
 
@@ -461,6 +463,7 @@ class DucksFlowTest {
             launchApp {
                 saveFromRoom()
                 shown("And new ducks moved in: Regular, King")
+                onNodeWithText("And a new duck moved in:", substring = true).assertDoesNotExist()
             }
         }
 
@@ -483,6 +486,7 @@ class DucksFlowTest {
 
             launchApp {
                 shown(Res.string.bowel_duck_regular_hello)
+                onNodeWithText(getString(Res.string.bowel_duck_classic_hello)).assertDoesNotExist()
             }
         }
 
@@ -505,6 +509,7 @@ class DucksFlowTest {
                 duck("King").performScrollTo().performClick()
                 button(Res.string.bowel_duck_use).performScrollTo().performClick()
                 shown(Res.string.bowel_duck_failed)
+                onNodeWithText(getString(Res.string.bowel_duck_king_hello)).assertDoesNotExist()
             }
         }
 

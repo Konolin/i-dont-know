@@ -66,7 +66,7 @@ internal fun EntryFormScreen(
     var askDiscard by rememberSaveable { mutableStateOf(false) }
     // While something is being stored there is nothing left to discard, and the screen closes by itself once it is
     // stored. Left before that, it would close twice and take the screen below with it.
-    val storing = editing != null && (editing.saving || editing.choosingDuck)
+    val storing = editing?.storing == true
     val back = {
         when {
             storing -> {}
@@ -85,8 +85,7 @@ internal fun EntryFormScreen(
     val close by rememberUpdatedState(onClose)
     val saved = editing?.saved == true
     val brought = editing?.brought
-    // What a new entry brought is shown first (AC-74).
-    val done = (saved && brought == null) || editing?.duckChosen == true || state == EntryFormUiState.Gone
+    val done = state.closesForm
     LaunchedEffect(done) { if (done) close() }
 
     NavigationBackHandler(
@@ -122,6 +121,17 @@ internal fun EntryFormScreen(
         )
     }
 }
+
+private val EntryFormUiState.Editing.storing: Boolean get() = saving || choosingDuck
+
+/** Stored with nothing to show, or nothing left to edit. What a new entry brought is shown first (AC-74). */
+private val EntryFormUiState.closesForm: Boolean
+    get() =
+        when (this) {
+            is EntryFormUiState.Editing -> (saved && brought == null) || duckChosen
+            EntryFormUiState.Gone -> true
+            else -> false
+        }
 
 @Composable
 internal fun EntryFormContent(
