@@ -520,6 +520,10 @@ class DucksFlowTest {
                 launchApp { koin -> koin.add(entry(back = 1.days, halves = 10)) }
 
                 launchApp {
+                    // With large text the duck on the toilet is further down the room.
+                    val way = hasContentDescription("Ducks") and hasClickAction()
+                    waitUntilExactlyOneExists(way, timeoutMillis = 5_000)
+                    onNode(way).performScrollTo()
                     openDucks()
                     duck("King").performScrollTo().performClick()
                     shown("Came with the trophy Ghost wipe")

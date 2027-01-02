@@ -101,7 +101,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
   - Modules: `addons/bowel-tracker` (`ui/ducks`, `ui/found`, `ui/bathroom`, `ui/form`, `domain/`, `data/`)
   - Done when: tests for each duck's unlock, for the chosen duck being locked again, for a failed store and for leaving the found screen right after choosing;
     a duck chosen after saving an entry says its own hello line in the room, not the line about that entry (AC-59); `DucksFlowTest` passes; compared side by side with `ducks`, `ducks-locked`, `found-duck`, `found-trophy` and `room-another-duck`.
-- [ ] T7: Delete and accessibility check (#29) – covers AC-39 to AC-41, AC-46, AC-60, AC-69
+- [x] T7: Delete and accessibility check (#29) – covers AC-39 to AC-41, AC-46, AC-60, AC-69
   - Blocked by: T10, T14, T15, 000 T10
   - Modules: `addons/bowel-tracker`, `composeApp` (tests only), `maestro/bowel-tracker/`
   - Done when: delete tests pass, including failure; `DeleteEntryFlowTest` and `BowelTrackerFlowTest` pass; labels, 48 dp targets and 200% text
