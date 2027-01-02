@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -96,12 +97,13 @@ private fun Section(
 ) {
     val spacing = MaterialTheme.spacing
     val style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(spacing.small),
+    // The count goes below the title when the two don't fit beside each other.
+    FlowRow(
+        horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier.fillMaxWidth().padding(start = spacing.medium, end = spacing.medium, top = spacing.medium),
     ) {
         val ink = MaterialTheme.colorScheme.onSurface
-        Text(title, color = ink, style = style, modifier = Modifier.weight(1f).semantics { heading() })
+        Text(title, color = ink, style = style, modifier = Modifier.semantics { heading() })
         val unlocked = ducks.count { it in state.unlocked }
         Text(stringResource(Res.string.bowel_part_found, unlocked, ducks.size), color = ink, style = style)
     }
