@@ -42,6 +42,10 @@ public class FakeLocationProvider : LocationProvider {
     public var cancelled: Int = 0
         private set
 
+    /** How often the app's settings were opened. */
+    public var settingsOpened: Int = 0
+        private set
+
     /** Binds this as the app's [LocationProvider]. */
     public fun module(): Module = module { single<LocationProvider> { this@FakeLocationProvider } }
 
@@ -49,6 +53,10 @@ public class FakeLocationProvider : LocationProvider {
 
     override suspend fun permissionState(): LocationPermissionState =
         if (permission == LocationPermissionState.Blocked) LocationPermissionState.CanAsk else permission
+
+    override fun openAppSettings() {
+        settingsOpened++
+    }
 
     override suspend fun requestPermission(): LocationPermissionState {
         if (permission == LocationPermissionState.Blocked) return permission

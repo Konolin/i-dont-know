@@ -13,6 +13,7 @@ kotlin {
         commonMain.dependencies {
             // `api`: the addon's public class shows types of these.
             api(projects.core.addonApi)
+            implementation(projects.core.location)
             implementation(projects.core.storage)
             implementation(projects.core.ui)
             implementation(libs.datetime)

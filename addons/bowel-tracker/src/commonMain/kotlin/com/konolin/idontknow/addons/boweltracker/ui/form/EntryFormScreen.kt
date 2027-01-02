@@ -26,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -88,24 +89,18 @@ internal fun EntryFormScreen(
     val done = state.closesForm
     LaunchedEffect(done) { if (done) close() }
 
+    // Nothing is looked for while the app is in the background (AC-36).
+    LifecycleStartEffect(viewModel) {
+        viewModel.location.show()
+        onStopOrDispose { viewModel.location.hide() }
+    }
+
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = storing || (changed && !saved && !done),
         onBackCompleted = back,
     )
-    val actions =
-        remember(viewModel) {
-            FormActions(
-                rate = viewModel::rate,
-                toggleKind = viewModel::toggle,
-                pickType = viewModel::pickType,
-                changeMinutes = viewModel::changeMinutes,
-                togglePlace = viewModel::toggle,
-                pickDate = viewModel::pickDate,
-                pickTime = viewModel::pickTime,
-                save = viewModel::save,
-            )
-        }
+    val actions = rememberActions(viewModel)
     if (brought != null) {
         FoundScreen(brought, editing.duckFailed, onUseDuck = viewModel::useDuck, onDone = onClose)
     } else {
@@ -121,6 +116,28 @@ internal fun EntryFormScreen(
         )
     }
 }
+
+@Composable
+private fun rememberActions(viewModel: EntryFormViewModel): FormActions =
+    remember(viewModel) {
+        FormActions(
+            rate = viewModel::rate,
+            toggleKind = viewModel::toggle,
+            pickType = viewModel::pickType,
+            changeMinutes = viewModel::changeMinutes,
+            togglePlace = viewModel::toggle,
+            pickDate = viewModel::pickDate,
+            pickTime = viewModel::pickTime,
+            save = viewModel::save,
+            location =
+                LocationActions(
+                    ask = viewModel.location::ask,
+                    answered = viewModel.location::answered,
+                    remove = viewModel.location::remove,
+                    openSettings = viewModel.location::openSettings,
+                ),
+        )
+    }
 
 private val EntryFormUiState.Editing.storing: Boolean get() = saving || choosingDuck
 
@@ -153,7 +170,7 @@ internal fun EntryFormContent(
                 }
 
                 is EntryFormUiState.Editing -> {
-                    FormLayout(state, description, actions)
+                    FormLayout(state, description, actions, isNew)
                 }
 
                 EntryFormUiState.Loading, EntryFormUiState.Gone -> {}
@@ -171,6 +188,7 @@ private fun FormLayout(
     state: EntryFormUiState.Editing,
     description: TextFieldState,
     actions: FormActions,
+    isNew: Boolean,
 ) {
     // Measured above the keyboard, which leaves less room like a low screen does.
     BoxWithConstraints(Modifier.imePadding()) {
@@ -183,7 +201,7 @@ private fun FormLayout(
             if (fixed) header()
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 if (!fixed) header()
-                FormFields(state, description, actions)
+                FormFields(state, description, actions, isNew)
                 if (!fixed) SaveButton(state, onSave = actions.save)
             }
             if (fixed) SaveButton(state, onSave = actions.save)

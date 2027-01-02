@@ -15,6 +15,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.DuckLine
 import com.konolin.idontknow.addons.boweltracker.domain.EntryDescription
 import com.konolin.idontknow.addons.boweltracker.domain.EntryDraft
 import com.konolin.idontknow.addons.boweltracker.domain.EntryKind
+import com.konolin.idontknow.addons.boweltracker.domain.EntryLocation
 import com.konolin.idontknow.addons.boweltracker.domain.Minutes
 import com.konolin.idontknow.addons.boweltracker.domain.Money
 import com.konolin.idontknow.addons.boweltracker.domain.ObserveShownDuckUseCase
@@ -32,6 +33,7 @@ import com.konolin.idontknow.addons.boweltracker.domain.kindLine
 import com.konolin.idontknow.addons.boweltracker.domain.payFor
 import com.konolin.idontknow.addons.boweltracker.domain.timeZone
 import com.konolin.idontknow.addons.boweltracker.ui.STOP_AFTER_MILLIS
+import com.konolin.idontknow.core.location.LocationProvider
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -63,6 +65,7 @@ data class FormValues(
     val place: Place? = null,
     val stoolType: StoolType? = null,
     val minutes: Minutes? = null,
+    val location: EntryLocation? = null,
 )
 
 /** What the form says below the minutes while the place is Work (AC-88). */
@@ -114,6 +117,7 @@ sealed interface EntryFormUiState {
         val duckChosen: Boolean,
         /** The choice of the duck that just moved in could not be stored. */
         val duckFailed: Boolean,
+        val locating: Locating,
     ) : EntryFormUiState {
         val canSave: Boolean get() = values.rating != null && !saving
     }
@@ -162,14 +166,22 @@ class EntryFormViewModel(
     private val clock: Clock,
     private val currentTimeZone: () -> TimeZone,
     private val worker: CoroutineDispatcher,
+    locationProvider: LocationProvider,
 ) : ViewModel() {
     /** The field's own state, so that typing never waits for the rest of the screen. */
     val description = TextFieldState()
 
     private val loaded = MutableStateFlow<Loaded>(Loaded.Not)
 
+    internal val location =
+        LocationSearch(locationProvider, viewModelScope) { found ->
+            loaded.change { copy(values = values.copy(location = found)) }
+        }
+
+    private val form = combine(loaded, location.state, ::Pair)
+
     val state: StateFlow<EntryFormUiState> =
-        combine(loaded, places.places, settings.settings, observeShownDuck()) { loaded, own, stored, duck ->
+        combine(form, places.places, settings.settings, observeShownDuck()) { (loaded, locating), own, stored, duck ->
             when {
                 loaded is Loaded.Failed || own is Outcome.Failure || stored is Outcome.Failure -> {
                     EntryFormUiState.Failed
@@ -182,7 +194,7 @@ class EntryFormViewModel(
                 loaded is Loaded.Yes && own is Outcome.Success && stored is Outcome.Success -> {
                     // "Today" is the day it is where the phone is, also for an entry logged somewhere else (AC-47).
                     val today = clock.now().toLocalDateTime(currentTimeZone()).date
-                    loaded.form.toState(own.value, stored.value, duck, today)
+                    loaded.form.toState(own.value, stored.value, duck, today).copy(locating = locating)
                 }
 
                 else -> {
@@ -263,6 +275,8 @@ class EntryFormViewModel(
         form: Form,
         draft: EntryDraft,
     ) {
+        // Saving while the phone is still looking saves the entry without a position (AC-36).
+        location.cancel()
         loaded.change { copy(saving = true, saveFailed = false) }
         viewModelScope.launch {
             // Leaving the form doesn't stop the write.
@@ -361,6 +375,7 @@ private fun formOf(
                 place = entry.place,
                 stoolType = entry.stoolType,
                 minutes = entry.minutes,
+                location = entry.location,
             ),
         openedDescription = text,
         line = DuckLine.ForRating(entry.rating),
@@ -369,7 +384,6 @@ private fun formOf(
 
 private fun LocalTime.toMinutes() = LocalTime(hour, minute)
 
-/** What the form doesn't show yet (001 T6) stays as the entry has it. */
 private fun Form.draft(
     occurredAt: Instant,
     rating: Rating,
@@ -381,7 +395,7 @@ private fun Form.draft(
     stoolType = values.stoolType,
     minutes = values.minutes,
     place = values.place,
-    location = entry?.location,
+    location = values.location,
     // The field takes no more than fits.
     description = checkNotNull(EntryDescription.of(description)),
 )
@@ -409,6 +423,7 @@ private fun Form.toState(
     choosingDuck = choosingDuck,
     duckChosen = duckChosen,
     duckFailed = duckFailed,
+    locating = Locating.IDLE,
 )
 
 /** Worked out from the minutes on the form and the pay the entry would be saved with (AC-88). */

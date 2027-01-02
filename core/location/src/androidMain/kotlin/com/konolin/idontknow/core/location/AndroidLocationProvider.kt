@@ -2,15 +2,19 @@ package com.konolin.idontknow.core.location
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.Looper
+import android.provider.Settings
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -39,9 +43,19 @@ private class AndroidLocation(
     override val isPreciseGranted get() = isGranted(Manifest.permission.ACCESS_FINE_LOCATION)
     override val isApproximateGranted get() = isGranted(Manifest.permission.ACCESS_COARSE_LOCATION)
 
-    override fun isOn(provider: String): Boolean {
-        val exists = provider != FUSED_PROVIDER || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-        return exists && manager.isProviderEnabled(provider)
+    override fun isOn(provider: String) =
+        hasProvider(provider, Build.VERSION.SDK_INT) && manager.isProviderEnabled(provider)
+
+    override fun openAppSettings(): Boolean {
+        val page = Uri.fromParts("package", context.packageName, null)
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, page)
+        return try {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (_: ActivityNotFoundException) {
+            // smell-ok: Android says a phone may lack the page, and false says that
+            false
+        }
     }
 
     private fun isGranted(permission: String) =

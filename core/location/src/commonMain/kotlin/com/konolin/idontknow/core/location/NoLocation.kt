@@ -12,6 +12,8 @@ private object NoLocationProvider : LocationProvider {
 
     override suspend fun permissionState(): LocationPermissionState = LocationPermissionState.Blocked
 
+    override fun openAppSettings(): Unit = Unit
+
     override suspend fun requestPermission(): LocationPermissionState = LocationPermissionState.Blocked
 
     override suspend fun currentPosition(timeout: Duration): PositionResult = PositionResult.Unavailable

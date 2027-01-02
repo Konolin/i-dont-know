@@ -113,6 +113,7 @@ iOS parts wait until release 1 is fully developed and are listed in [ios-later.m
     and cancel, app sent to the background; labels and 48 dp targets on the new controls; no position logged; `BowelTrackerFlowTest`
     also exports an entry with a location; the location button shows on Android and the add-entry Maestro flow saves an entry with
     a simulated location on the emulator; a refusal of the Android 17 button shows the right one of AC-32 and AC-33 (plan.md).
+  - Open: all but the last point. It needs an Android 17 phone; until then a refusal there shows `bowel_location_denied`.
 
 T6 comes last: it depends on an alpha library, and the addon is useful without it.
 
