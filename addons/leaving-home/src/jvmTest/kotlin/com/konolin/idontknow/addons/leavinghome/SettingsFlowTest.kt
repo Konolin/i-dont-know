@@ -457,6 +457,21 @@ class SettingsFlowTest {
         }
 
     @Test
+    fun `AC-110 the quick action says so too if an old check can't be deleted`() =
+        flow {
+            launchApp { koin -> leftAt(koin, clock, LEAVING - 90.days) }
+            changeDatabase(addon.id, REFUSE_DELETE)
+            addon.isQuick = true
+            launchApp {
+                waitUntilShown(Res.string.leaving_delete_failed)
+                // Over the check, which opens all the same.
+                waitUntilShown(Res.string.leaving_stay)
+            }
+            assertEquals(1, databaseNumber(addon.id, ENDED))
+            assertEquals(0, databaseNumber(addon.id, DELETED))
+        }
+
+    @Test
     fun `AC-108 settings that can't be read say so and nothing is deleted on a guess`() =
         flow {
             launchApp {
