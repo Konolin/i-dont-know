@@ -18,7 +18,10 @@ public class FakeLocationProvider : LocationProvider {
     /** Whether location is on for the whole phone. */
     public var isOn: Boolean = true
 
-    /** What may be read now. */
+    /**
+     * What may be read now. [LocationPermissionState.Blocked] stands for a phone that refuses without showing its
+     * prompt, which [permissionState] can't tell, as on Android.
+     */
     public var permission: LocationPermissionState = LocationPermissionState.CanAsk
 
     /** What the user answers when the prompt is shown. */
@@ -44,9 +47,11 @@ public class FakeLocationProvider : LocationProvider {
 
     override suspend fun isLocationEnabled(): Boolean = isOn
 
-    override suspend fun permissionState(): LocationPermissionState = permission
+    override suspend fun permissionState(): LocationPermissionState =
+        if (permission == LocationPermissionState.Blocked) LocationPermissionState.CanAsk else permission
 
     override suspend fun requestPermission(): LocationPermissionState {
+        if (permission == LocationPermissionState.Blocked) return permission
         prompts++
         permission = answer
         return permission

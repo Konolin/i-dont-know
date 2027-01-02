@@ -99,6 +99,26 @@ class ScreenPermissionLauncherTest {
             assertEquals(LocationPermissionState.Granted(isPrecise = true), next.await())
         }
 
+    @Test
+    fun `a second request waits for the first and then shows a prompt of its own`() =
+        runTest {
+            val prompt = Prompt()
+            launcher.attach(prompt)
+            val first = async { launcher.request() }
+            val second = async { launcher.request() }
+            runCurrent()
+            assertEquals(1, prompt.shown)
+
+            launcher.onAnswer(answer(approximate = true))
+            runCurrent()
+            assertEquals(LocationPermissionState.Granted(isPrecise = false), first.await())
+            assertFalse(second.isCompleted)
+            assertEquals(2, prompt.shown)
+
+            launcher.onAnswer(answer(precise = true))
+            assertEquals(LocationPermissionState.Granted(isPrecise = true), second.await())
+        }
+
     private fun TestScope.ask(
         prompt: Prompt,
         answer: PermissionAnswer?,
@@ -116,4 +136,16 @@ class ScreenPermissionLauncherTest {
         approximate: Boolean = false,
         explains: Boolean = false,
     ) = PermissionAnswer(precise, approximate, explains)
+
+    @Test
+    fun `what Android reports is read as it was given`() {
+        val rough = permissionAnswer(mapOf("fine" to false, "coarse" to true), "fine", "coarse", wouldExplain = true)
+
+        assertEquals(PermissionAnswer(isPreciseGranted = false, isApproximateGranted = true, true), rough)
+    }
+
+    @Test
+    fun `a request that Android broke off is no refusal`() {
+        assertEquals(null, permissionAnswer(emptyMap(), "fine", "coarse", wouldExplain = false))
+    }
 }

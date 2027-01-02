@@ -56,7 +56,7 @@ Facts found before planning, each with its source.
 
 | Module | Change |
 | --- | --- |
-| `core/location` | New: `LocationProvider` and `LocationPermissionLauncher` interfaces, and a `LocationButton(label, onResult)` composable (the system button on Android, a normal button with `label` on iOS), with Android and iOS implementations |
+| `core/location` | New: `LocationProvider` and `LocationPermissionLauncher` interfaces, and a `LocationButton(label, onAsk, onAnswered)` composable (the system button on Android, a normal button with `label` on iOS), with Android and iOS implementations |
 | `androidApp` | Registers the Android permission launcher with the activity; manifest declares the location permissions (ADR-0018) |
 | `core/testing` | `FakeLocationProvider`; `runAddonFlowTest`, `startAddon` and `StoredAddonUnderTest` take extra Koin modules, so a test can bind it (T1) |
 | `addons/bowel-tracker` | New addon: `BowelTrackerAddon`, `di/`, `navigation/`, `ui/bathroom`, `ui/list`, `ui/detail`, `ui/form`, `ui/settings`, `ui/stats`, `ui/trophies`, `ui/ducks`, `ui/found`, `ui/drawing` (the roll, the ducks, the food, and `BathroomColors.kt`), `domain/`, `data/` |
@@ -266,7 +266,8 @@ public interface LocationProvider {
   normal prompt through `LocationPermissionLauncher`. Request whenever it isn't granted. "Blocked" means
   `shouldShowRequestPermissionRationale` is false both before and after a refusal. Dismissing the first prompt looks
   the same, so nothing is remembered: the next tap asks again. Open settings with
-  `Settings.ACTION_APPLICATION_DETAILS_SETTINGS`.
+  `Settings.ACTION_APPLICATION_DETAILS_SETTINGS`. On 17+ a refusal of the system's button arrives only as
+  `onAnswered(false)`: T6 has to tell AC-32 from AC-33 there, and `LocationProvider` may need one more call for it.
 - Android provider: `fused` when it exists (API 31+) and is enabled; otherwise `network` and `gps` together, first valid fix
   wins. GPS alone usually fails indoors. A fix without `hasAccuracy()` isn't valid (AC-35). On cancel (AC-36) use the
   `CancellationSignal` on API 30+, `removeUpdates(listener)` on API 29.

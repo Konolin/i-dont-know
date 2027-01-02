@@ -65,7 +65,7 @@ private class AndroidLocation(
                     }
                     stop = signal::cancel
                 } else {
-                    val listener = OneFix { trySend(it.toFix()) }
+                    val listener = OneFix(onFix = { trySend(it.toFix()) }, onDisabled = { close() })
                     manager.requestLocationUpdates(provider, 0L, 0f, listener, Looper.getMainLooper())
                     stop = { manager.removeUpdates(listener) }
                 }
@@ -85,12 +85,13 @@ private class AndroidLocation(
 /** Android 10 calls all four methods, which only later versions give a body of their own. */
 private class OneFix(
     private val onFix: (Location) -> Unit,
+    private val onDisabled: () -> Unit,
 ) : LocationListener {
     override fun onLocationChanged(location: Location) = onFix(location)
 
     override fun onProviderEnabled(provider: String) = Unit
 
-    override fun onProviderDisabled(provider: String) = Unit
+    override fun onProviderDisabled(provider: String) = onDisabled()
 
     @Deprecated("Android 10 still calls it")
     override fun onStatusChanged(

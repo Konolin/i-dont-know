@@ -33,6 +33,26 @@ public data class PermissionAnswer(
 )
 
 /**
+ * What the user answered, from [granted]: each permission that was asked for, with whether it is given. Null when it is
+ * empty: Android broke the request off then, so the user hasn't refused anything.
+ */
+public fun permissionAnswer(
+    granted: Map<String, Boolean>,
+    precise: String,
+    approximate: String,
+    wouldExplain: Boolean,
+): PermissionAnswer? =
+    if (granted.isEmpty()) {
+        null
+    } else {
+        PermissionAnswer(
+            isPreciseGranted = granted[precise] == true,
+            isApproximateGranted = granted[approximate] == true,
+            wouldExplain = wouldExplain,
+        )
+    }
+
+/**
  * [LocationPermissionLauncher] for a phone where a screen shows the prompt, as on Android. The screen comes and goes,
  * so it calls [attach], [detach] and [onAnswer], all on the main thread, as [request] must be too.
  */

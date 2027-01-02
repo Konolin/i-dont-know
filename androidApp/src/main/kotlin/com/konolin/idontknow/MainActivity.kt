@@ -10,9 +10,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
-import com.konolin.idontknow.core.location.PermissionAnswer
 import com.konolin.idontknow.core.location.PermissionPrompt
 import com.konolin.idontknow.core.location.ScreenPermissionLauncher
+import com.konolin.idontknow.core.location.permissionAnswer
 import com.konolin.idontknow.core.storage.DialogFileSaver
 import com.konolin.idontknow.core.storage.PickedDocument
 import com.konolin.idontknow.core.storage.SaveDialog
@@ -42,13 +42,9 @@ class MainActivity : ComponentActivity() {
     // Registered like the picker. The answer may arrive in a new activity, after the phone was turned.
     private val locationRequest =
         registerForActivityResult(RequestMultiplePermissions()) { granted ->
-            locationPermission.onAnswer(
-                PermissionAnswer(
-                    isPreciseGranted = granted[ACCESS_FINE_LOCATION] == true,
-                    isApproximateGranted = granted[ACCESS_COARSE_LOCATION] == true,
-                    wouldExplain = shouldShowRequestPermissionRationale(ACCESS_COARSE_LOCATION),
-                ),
-            )
+            val explains = shouldShowRequestPermissionRationale(ACCESS_COARSE_LOCATION)
+            val answer = permissionAnswer(granted, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, explains)
+            locationPermission.onAnswer(answer)
         }
     private val locationPrompt =
         object : PermissionPrompt {

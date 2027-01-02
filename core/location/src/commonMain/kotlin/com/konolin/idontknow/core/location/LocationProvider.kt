@@ -13,7 +13,9 @@ public interface LocationProvider {
     /** What may be asked for without showing anything. */
     public suspend fun permissionState(): LocationPermissionState
 
-    /** Shows the system's prompt where it still shows one, and answers with what came of it. */
+    /**
+     * Shows the system's prompt where it still shows one, and answers with what came of it. Call it on the main thread.
+     */
     public suspend fun requestPermission(): LocationPermissionState
 
     /**

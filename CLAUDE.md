@@ -28,7 +28,7 @@ androidApp/          Android entry point: MainActivity, manifest, application id
 iosApp/              thin Swift wrapper (MainViewController only)
 composeApp/          app shell, a KMP library: Koin start, Navigation 3 back stack, `registeredAddons`
 core/addon-api       the Addon contract (interfaces only)
-core/<service>       storage, media, notifications, security, logging, ui, testing
+core/<service>       storage, media, notifications, security, logging, location, ui, testing
 addons/<name>        one module per addon
 build-logic/         Gradle convention plugins
 gradle/libs.versions.toml  the only place versions live

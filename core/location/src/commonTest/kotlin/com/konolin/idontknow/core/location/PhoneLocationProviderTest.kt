@@ -4,14 +4,20 @@ import co.touchlab.kermit.LogWriter
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
 import co.touchlab.kermit.StaticConfig
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PhoneLocationProviderTest {
     private val phone = Phone()
     private val logged = mutableListOf<String>()
@@ -41,10 +47,20 @@ class PhoneLocationProviderTest {
         var reports: Map<String, Fix> = emptyMap()
         val asked = mutableListOf<String>()
 
+        /** Providers that are on and never report, and how many of them are still listened to. */
+        var isSilent = false
+        var listening = 0
+
         override fun isOn(provider: String) = provider in on
 
         override fun fixes(provider: String): Flow<Fix> {
             asked += provider
+            if (isSilent) {
+                return flow<Fix> {
+                    listening++
+                    awaitCancellation()
+                }.onCompletion { listening-- }
+            }
             return reports[provider]?.let { flowOf(it) } ?: emptyFlow()
         }
     }
@@ -93,5 +109,17 @@ class PhoneLocationProviderTest {
 
             assertEquals(PositionResult.Unavailable, provider.currentPosition(30.seconds))
             assertEquals(listOf("location: unavailable"), logged)
+        }
+
+    @Test
+    fun `AC-35 the search lasts as long as the caller says and then lets every provider go`() =
+        runTest {
+            phone.on = setOf("network", "gps")
+            phone.isSilent = true
+
+            assertEquals(PositionResult.Unavailable, provider.currentPosition(5.seconds))
+            assertEquals(5_000, currentTime)
+            assertEquals(listOf("network", "gps"), phone.asked)
+            assertEquals(0, phone.listening)
         }
 }
