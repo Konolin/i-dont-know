@@ -14,10 +14,11 @@ internal class NotificationOpenActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val host = application as? NotificationHost
-        val key = decodeBackgroundKey(intent.identifier)
+        val keys = intent.identifier?.split(SHOWN_SEPARATOR).orEmpty()
+        val key = decodeBackgroundKey(keys.firstOrNull())
         if (host != null && key != null) {
             // A tap on a button doesn't take the notification away by itself.
-            decodeBackgroundKey(intent.getStringExtra(EXTRA_SHOWN))?.let { shown ->
+            decodeBackgroundKey(keys.getOrNull(1))?.let { shown ->
                 getSystemService(NotificationManager::class.java).cancel(shown.encode(), NOTIFICATION_ID)
             }
             host.opened(key)

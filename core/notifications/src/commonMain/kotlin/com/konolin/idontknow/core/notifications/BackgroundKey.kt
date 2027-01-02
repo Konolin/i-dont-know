@@ -31,17 +31,25 @@ public data class BackgroundKey(
     public fun encode(): String = listOfNotNull(addon.value, kind, recordId?.toString()).joinToString(SEPARATOR)
 }
 
+/** How many parts a key without a record has; one with a record has its id after them. */
+private const val PARTS_WITHOUT_ID = 2
+
 /** The key that [text] holds, or null if it isn't one. What comes from outside the code is not trusted. */
 public fun decodeBackgroundKey(text: String?): BackgroundKey? {
-    val parts = text?.split(SEPARATOR)
-    if (parts == null || parts.size !in 2..3) return null
-    val id = parts.getOrNull(2)
-    val recordId = id?.let { Uuid.parseOrNull(it) }
-    if (id != null && recordId == null) return null
-    return try {
-        BackgroundKey(AddonId(parts[0]), parts[1], recordId)
+    val parts = text?.split(SEPARATOR).orEmpty()
+    val recordId = parts.getOrNull(PARTS_WITHOUT_ID)?.let { Uuid.parseOrNull(it) }
+    val isShaped = parts.size == PARTS_WITHOUT_ID || (parts.size == PARTS_WITHOUT_ID + 1 && recordId != null)
+    return if (isShaped) keyOrNull(parts.first(), parts[1], recordId) else null
+}
+
+private fun keyOrNull(
+    addon: String,
+    kind: String,
+    recordId: Uuid?,
+): BackgroundKey? =
+    try {
+        BackgroundKey(AddonId(addon), kind, recordId)
     } catch (_: IllegalArgumentException) {
         // smell-ok: null is the answer for text that is no key
         null
     }
-}
