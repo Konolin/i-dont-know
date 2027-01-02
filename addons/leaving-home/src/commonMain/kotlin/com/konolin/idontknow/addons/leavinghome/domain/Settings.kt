@@ -18,7 +18,7 @@ private const val DEFAULT_HISTORY_DAYS = 90
 val HISTORY_CHOICES: List<Int?> = listOf(SHORT_HISTORY_DAYS, DEFAULT_HISTORY_DAYS, null)
 
 /** Whether a check that ended at [endedAt] has been kept for [days] by [now], so it is to be deleted (AC-105). */
-fun isKeptLongEnough(
+fun isDueForDeletion(
     endedAt: Instant,
     days: Int?,
     now: Instant,

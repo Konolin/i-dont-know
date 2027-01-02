@@ -7,7 +7,7 @@ import com.konolin.idontknow.addons.leavinghome.domain.EndedCheck
 import com.konolin.idontknow.addons.leavinghome.domain.LastLeft
 import com.konolin.idontknow.addons.leavinghome.domain.LeavingHomeError
 import com.konolin.idontknow.addons.leavinghome.domain.Outcome
-import com.konolin.idontknow.addons.leavinghome.domain.isKeptLongEnough
+import com.konolin.idontknow.addons.leavinghome.domain.isDueForDeletion
 import com.konolin.idontknow.addons.leavinghome.domain.listedAt
 import com.konolin.idontknow.core.storage.AddonDatabaseHolder
 import com.konolin.idontknow.core.storage.answerStorageFailure
@@ -81,7 +81,7 @@ internal suspend fun LeavingHomeDatabase.deleteOldChecks(now: Instant) {
     val days = storedSettings().historyDays
     checks()
         .ended()
-        .filter { check -> check.endedAt?.let { isKeptLongEnough(it, days, now) } == true }
+        .filter { check -> check.endedAt?.let { isDueForDeletion(it, days, now) } == true }
         .forEach { deleteCheck(it, now) }
 }
 

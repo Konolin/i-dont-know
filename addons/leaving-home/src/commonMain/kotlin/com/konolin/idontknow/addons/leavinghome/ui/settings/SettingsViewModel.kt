@@ -8,7 +8,7 @@ import com.konolin.idontknow.addons.leavinghome.domain.LeavingHomeError
 import com.konolin.idontknow.addons.leavinghome.domain.Outcome
 import com.konolin.idontknow.addons.leavinghome.domain.Settings
 import com.konolin.idontknow.addons.leavinghome.domain.SettingsRepository
-import com.konolin.idontknow.addons.leavinghome.domain.isKeptLongEnough
+import com.konolin.idontknow.addons.leavinghome.domain.isDueForDeletion
 import com.konolin.idontknow.addons.leavinghome.ui.STOP_AFTER_MILLIS
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,7 +74,7 @@ class SettingsViewModel(
         if ((state.value !is SettingsUiState.Loaded) || days == current) return
         val isShorter = days != null && (current == null || days < current)
         val now = clock.now()
-        if (isShorter && checks.any { isKeptLongEnough(it.endedAt, days, now) }) {
+        if (isShorter && checks.any { isDueForDeletion(it.endedAt, days, now) }) {
             own.update { it.copy(asking = days) }
         } else {
             store(SettingsFailure.SAVE) { stored.setHistoryDays(days) }
