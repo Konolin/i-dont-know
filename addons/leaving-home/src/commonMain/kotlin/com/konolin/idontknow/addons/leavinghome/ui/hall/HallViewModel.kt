@@ -67,10 +67,9 @@ class HallViewModel(
 
     val state: StateFlow<HallUiState> =
         combine(lists.lists, history.lastLeft, own) { read, last, own ->
-            // A summary that can't be read is left out. The lists still work.
             val summary = (last as? Outcome.Success)?.value?.takeIf { it.showsSummaryAt(own.now) }
             when {
-                read !is Outcome.Success || own.startFailed -> {
+                read !is Outcome.Success || last !is Outcome.Success || own.startFailed -> {
                     HallUiState.Failed
                 }
 
@@ -84,7 +83,12 @@ class HallViewModel(
                     HallUiState.Loaded(read.value, canAdd, own.naming, own.opening, summary?.checkId)
                 }
             }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), HallUiState.Loading)
+            // Nothing old is replayed once the screen has been away: the lists would flash where a summary belongs.
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS, replayExpirationMillis = 0),
+            HallUiState.Loading,
+        )
 
     init {
         viewModelScope.launch {

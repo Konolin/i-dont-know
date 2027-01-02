@@ -105,6 +105,20 @@ class SummaryStorageTest {
         }
 
     @Test
+    fun `AC-60 a summary put away while the clock was ahead does not hide a newer one`() =
+        storageTest {
+            lists.ensureStarterLists()
+            clock.time = NOW + 24.hours
+            stamped()
+            assertNull(history.putSummariesAway())
+            clock.time = NOW
+
+            val newer = assertNotNull(stamped())
+
+            assertEquals(LastLeft(newer, NOW, isPutAway = false), last())
+        }
+
+    @Test
     fun `AC-49 AC-58 a check of nothing gets no stamp`() =
         storageTest {
             lists.ensureStarterLists()

@@ -363,6 +363,26 @@ class SummaryFlowTest {
         }
 
     @Test
+    fun `AC-60 New check puts the summary away even if nothing is changed`() =
+        flow {
+            launchApp {
+                openCheck()
+                leave()
+                tapText(Res.string.leaving_done)
+                waitUntilSummary()
+
+                tapText(Res.string.leaving_new_check)
+                waitUntilShown(Res.string.leaving_stay)
+                pressBack()
+                pressBack()
+
+                waitUntilAtTheLists()
+            }
+            launchApp { waitUntilAtTheLists() }
+            assertEquals(0, databaseNumber(addon.id, NOT_PUT_AWAY))
+        }
+
+    @Test
     fun `AC-61 New check opens the first list if that of the summary was deleted`() =
         flow {
             launchApp {
@@ -418,6 +438,22 @@ class SummaryFlowTest {
                 waitUntilAtTheLists()
             }
             launchApp { waitUntilAtTheLists() }
+        }
+
+    @Test
+    fun `AC-108 the hall says so if the last check can't be looked for`() =
+        flow {
+            launchApp {
+                openCheck()
+                leave()
+                assertAtTheStamp()
+            }
+            // Of what the hall reads, only the checks have this column, so the lists still load.
+            changeDatabase(addon.id, "ALTER TABLE leaving_check RENAME COLUMN endedAt TO gone")
+            launchApp {
+                waitUntilShown(Res.string.leaving_load_failed)
+                assertEquals(0, howMany(hasText(getString(Res.string.leaving_list_new))))
+            }
         }
 
     @Test

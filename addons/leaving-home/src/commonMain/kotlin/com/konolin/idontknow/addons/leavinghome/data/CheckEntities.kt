@@ -131,7 +131,14 @@ interface CheckDao {
 /** What reads the checks that have ended. */
 @Dao
 interface EndedCheckDao {
-    @Query("SELECT * FROM leaving_check WHERE isClosed = 0 AND endedAt IS NOT NULL ORDER BY endedAt DESC, id LIMIT 1")
+    // A summary still up comes before any that was put away: a check from a clock that was ahead must not hide the ones
+    // after it.
+    @Query(
+        """
+        SELECT * FROM leaving_check WHERE isClosed = 0 AND endedAt IS NOT NULL
+        ORDER BY summaryDismissed, endedAt DESC, id LIMIT 1
+        """,
+    )
     fun observeLastLeft(): Flow<List<CheckEntity>>
 
     @Query("SELECT * FROM leaving_check WHERE id = :id AND endedAt IS NOT NULL")
