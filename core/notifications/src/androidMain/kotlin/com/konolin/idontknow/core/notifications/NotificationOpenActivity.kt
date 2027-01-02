@@ -1,0 +1,30 @@
+package com.konolin.idontknow.core.notifications
+
+import android.app.Activity
+import android.app.NotificationManager
+import android.content.Intent
+import android.os.Bundle
+
+/**
+ * Where a tap on a notification lands. It is not exported, so no other app can open a screen this way; it hands the key
+ * on inside the process and shows the app, whose launcher activity reads nothing of what it is started with (spec 004
+ * AC-115).
+ */
+internal class NotificationOpenActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val host = application as? NotificationHost
+        val key = decodeBackgroundKey(intent.identifier)
+        if (host != null && key != null) {
+            // A tap on a button doesn't take the notification away by itself.
+            decodeBackgroundKey(intent.getStringExtra(EXTRA_SHOWN))?.let { shown ->
+                getSystemService(NotificationManager::class.java).cancel(shown.encode(), NOTIFICATION_ID)
+            }
+            host.opened(key)
+            packageManager
+                .getLaunchIntentForPackage(packageName)
+                ?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
+        finish()
+    }
+}

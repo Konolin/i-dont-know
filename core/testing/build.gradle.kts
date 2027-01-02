@@ -13,6 +13,7 @@ kotlin {
         commonMain.dependencies {
             api(projects.core.addonApi)
             api(projects.core.location)
+            api(projects.core.notifications)
             implementation(libs.koin.core)
             api(projects.core.security)
             api(libs.coroutines.test)
